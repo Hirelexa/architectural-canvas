@@ -1,0 +1,124 @@
+import { Link } from "@tanstack/react-router";
+import type { ReactNode, ComponentPropsWithoutRef } from "react";
+
+export function CoralBadge({ children }: { children: ReactNode }) {
+  return (
+    <span className="inline-flex items-center justify-center rounded-md bg-coral text-white font-bold uppercase tracking-wider text-xs md:text-sm px-3 py-1.5 shadow-[2px_2px_0_0_rgba(0,0,0,0.15)]">
+      {children}
+    </span>
+  );
+}
+
+interface CTAButtonProps extends ComponentPropsWithoutRef<"button"> {
+  as?: "button";
+  variant?: "coral" | "ink" | "outline";
+}
+export function CTAButton({
+  variant = "coral",
+  className = "",
+  children,
+  ...rest
+}: CTAButtonProps) {
+  const styles =
+    variant === "coral"
+      ? "bg-coral text-white hover:brightness-95"
+      : variant === "ink"
+        ? "bg-ink text-paper hover:bg-graphite"
+        : "bg-transparent text-ink border-2 border-ink hover:bg-ink hover:text-paper";
+  return (
+    <button
+      {...rest}
+      className={`inline-flex items-center justify-center rounded-md px-5 py-3 font-bold uppercase tracking-wider text-xs md:text-sm transition-all ${styles} ${className}`}
+    >
+      {children}
+    </button>
+  );
+}
+
+export function GridCell({
+  children,
+  variant = "paper",
+  className = "",
+}: {
+  children?: ReactNode;
+  variant?: "paper" | "graphite" | "image";
+  className?: string;
+}) {
+  const bg =
+    variant === "graphite"
+      ? "bg-graphite text-paper"
+      : variant === "image"
+        ? "bg-ink"
+        : "bg-paper text-ink";
+  return (
+    <div className={`relative border-2 border-ink ${bg} ${className}`}>
+      {children}
+    </div>
+  );
+}
+
+export function PageTitle({
+  eyebrow,
+  title,
+  intro,
+}: {
+  eyebrow?: string;
+  title: string;
+  intro?: string;
+}) {
+  return (
+    <div className="border-b-2 border-ink px-6 md:px-12 py-10 md:py-16 bg-paper">
+      {eyebrow && (
+        <p className="uppercase tracking-[0.2em] text-xs text-graphite mb-4">
+          {eyebrow}
+        </p>
+      )}
+      <h1 className="uppercase font-bold tracking-tight text-3xl md:text-5xl lg:text-6xl leading-[1.05] text-ink">
+        {title}
+      </h1>
+      {intro && (
+        <p className="mt-6 max-w-3xl text-sm md:text-base text-graphite leading-relaxed">
+          {intro}
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function SectionHeader({ title }: { title: string }) {
+  return (
+    <div className="border-y-2 border-ink bg-ink text-paper px-6 md:px-12 py-3">
+      <h2 className="uppercase font-bold tracking-wider text-sm md:text-base">
+        · {title}
+      </h2>
+    </div>
+  );
+}
+
+export function LinkButton({
+  to,
+  children,
+  variant = "coral",
+  params,
+}: {
+  to: string;
+  children: ReactNode;
+  variant?: "coral" | "ink" | "outline";
+  params?: Record<string, string>;
+}) {
+  const styles =
+    variant === "coral"
+      ? "bg-coral text-white"
+      : variant === "ink"
+        ? "bg-ink text-paper"
+        : "bg-transparent text-ink border-2 border-ink hover:bg-ink hover:text-paper";
+  return (
+    <Link
+      to={to as string}
+      params={params as never}
+      className={`inline-flex items-center justify-center rounded-md px-5 py-3 font-bold uppercase tracking-wider text-xs md:text-sm transition-all ${styles}`}
+    >
+      {children}
+    </Link>
+  );
+}

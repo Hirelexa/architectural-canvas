@@ -1,0 +1,89 @@
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { Layout } from "@/components/site/Layout";
+import { CoralBadge, LinkButton } from "@/components/site/ui";
+import { DESTINATION_BY_SLUG, DESTINATIONS } from "@/data/destinations";
+
+export const Route = createFileRoute("/destinations/$slug")({
+  loader: ({ params }) => {
+    const dest = DESTINATION_BY_SLUG[params.slug];
+    if (!dest) throw notFound();
+    return { dest };
+  },
+  head: ({ loaderData }) => ({
+    meta: loaderData
+      ? [
+          { title: `${loaderData.dest.name} — Architecture Tour · Artchitectours` },
+          { name: "description", content: loaderData.dest.description.slice(0, 155) },
+          { property: "og:image", content: loaderData.dest.image },
+        ]
+      : [{ title: "Destination not found" }, { name: "robots", content: "noindex" }],
+  }),
+  component: DestinationDetail,
+  errorComponent: ({ error }) => (
+    <Layout>
+      <div className="p-10 text-sm">{error.message}</div>
+    </Layout>
+  ),
+  notFoundComponent: () => (
+    <Layout>
+      <div className="p-10">
+        <h1 className="text-2xl font-bold uppercase">Destination not found</h1>
+        <Link to="/destinations" className="underline mt-4 inline-block">
+          ← Back to destinations
+        </Link>
+      </div>
+    </Layout>
+  ),
+});
+
+function DestinationDetail() {
+  const { dest } = Route.useLoaderData();
+  const others = DESTINATIONS.filter((d) => d.slug !== dest.slug);
+  return (
+    <Layout>
+      <div className="grid grid-cols-1 lg:grid-cols-2 border-b-2 border-ink">
+        <div className="relative aspect-[4/3] lg:aspect-auto lg:min-h-[520px] border-b-2 lg:border-b-0 lg:border-r-2 border-ink overflow-hidden">
+          <img src={dest.image} alt={dest.name} className="absolute inset-0 h-full w-full object-cover" />
+        </div>
+        <div className="bg-graphite text-paper p-8 md:p-12 flex flex-col">
+          <p className="text-xs uppercase tracking-[0.2em] opacity-80">
+            · {dest.country}
+          </p>
+          <h1 className="mt-4 uppercase font-bold text-4xl md:text-5xl lg:text-6xl leading-[0.95]">
+            {dest.name}
+          </h1>
+          <p className="mt-6 text-sm md:text-base leading-relaxed max-w-xl">
+            {dest.description}
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <LinkButton to="/contact" variant="coral">
+              Request this tour
+            </LinkButton>
+            <LinkButton to="/tailor-made-tours" variant="outline">
+              Build a tailor made trip
+            </LinkButton>
+          </div>
+        </div>
+      </div>
+
+      <div className="border-b-2 border-ink bg-ink text-paper px-6 md:px-12 py-3 uppercase font-bold text-sm">
+        · Other destinations
+      </div>
+      <div className="grid grid-cols-2 md:grid-cols-4">
+        {others.map((d) => (
+          <Link
+            key={d.slug}
+            to="/destinations/$slug"
+            params={{ slug: d.slug }}
+            className="relative aspect-[4/3] border-2 border-ink -m-[1px] overflow-hidden group"
+          >
+            <img src={d.image} alt={d.name} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform group-hover:scale-105" />
+            <div className="absolute inset-x-0 bottom-4 flex justify-center">
+              <CoralBadge>{d.name}</CoralBadge>
+            </div>
+          </Link>
+        ))}
+      </div>
+    </Layout>
+  );
+}
