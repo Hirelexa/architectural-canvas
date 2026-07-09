@@ -264,7 +264,7 @@ export const DESTINATIONS: Destination[] = [
     country: "Argentina",
     image: buenosAires,
     description:
-      "Evolving from the Roots Buenos Aires, the capital of Argentina, is one of the most important tourist destinations in the world, which, together with its infrastructure, makes it…",
+      "Buenos Aires, the capital of Argentina, is one of the most important tourist destinations in the world, which, together with its infrastructure, makes it one of the most important cosmopolitan cities in America. It is called “The Paris of America” and the most European metropolis in Latin America — along its history the city has welcomed migration waves from various European countries, from which it has absorbed several influences. The city's architecture presents a mix of diverse periods and styles: Spanish colonial, neo-classical, modern and contemporary architecture. Puerto Madero and unique buildings such as the Planetario (Galileo Galilei), Banco de Londres and the National Library (Clorindo Testa), MALBA (Gastón Atelman, Martín Fourcade and Alfredo Tapia), the República Building and Repsol YPF (César Pelli) and Banco Ciudad (Norman Foster) can all be included in the tour.",
     sourceUrl: "https://www.artchitectours.com/tour/tours-in-buenos-aires/",
   },
   {
@@ -318,7 +318,7 @@ export const DESTINATIONS: Destination[] = [
     country: "Denmark",
     image: copenhagen,
     description:
-      "World Capital of Architecture 2023- UIA- UNESCO Copenhagen is Denmark’s capital; situated on the shores of the cold Baltic Sea, it attracts visitors thanks to its port’sactivity, the great…",
+      "Copenhagen is Denmark's capital, situated on the shores of the cold Baltic Sea; it attracts visitors thanks to its port's activity, the great variety of cultural attractions and also its gastronomy. Despite being the largest city in Denmark, it is relatively small and pleasant, human in scale — different from other great European metropolises. In 2023 it was awarded World Capital of Architecture by the UIA and UNESCO. Alongside the colorful historical architecture of Nyhavn and the medieval Frederiksstaden, Copenhagen has an assortment of significant avant-garde architecture, with recent works by Danish and international architects such as the Sampension Headquarters, the Royal Playhouse, the National Aquarium, the Black Diamond, the Maritime Museum and the Royal Danish Opera House.",
     sourceUrl: "https://www.artchitectours.com/tour/tours-in-copenhagen/",
   },
   {
@@ -588,7 +588,7 @@ export const DESTINATIONS: Destination[] = [
     country: "Italy",
     image: milan,
     description:
-      "The vanguard of Italian architecture Milan, capital of Lombardy, is a city steeped in history everywhere. From the Roman colony of San Lorenzo, through the Paleochristian basilicas of Sant'Ambrogio, San Nazaro…",
+      "Milan, capital of Lombardy, is a city steeped in history everywhere — from the Roman colony of San Lorenzo, through the Paleochristian basilicas of Sant'Ambrogio, San Nazaro in Brolo, San Simpliciano and Sant'Eustorgio (which still stand today), to the modern and contemporary constructions built during the wave of architectural activity around Expo 2015. Milan has important ambassadors in the world of architecture such as Massimiliano Fuksas and Renzo Piano, with works by architects of all nationalities including the Porta Nuova business district, the CityLife district, the new Università Bocconi building and the Fondazione Prada Museum of contemporary art — an architectural center in full boil that must not be missed.",
     sourceUrl: "https://www.artchitectours.com/tour/tours-in-milan/",
   },
   {
@@ -669,7 +669,7 @@ export const DESTINATIONS: Destination[] = [
     country: "Norway",
     image: oslo,
     description:
-      "The architectural avant-garde of the North Oslo, the capital of Norway, has a very diverse architecture and is undergoing a new urban and architectural development to take into account. In…",
+      "Oslo, the capital of Norway, has a very diverse architecture and is undergoing new urban and architectural development. In 2008 the city's new urban vision was presented with the award-winning Oslo Opera House, the remodeling of the sea front, the Munch/Stenersen museum and the new Deichman Library — a milestone that began a new architectural era, alongside the Oslo Architecture Triennale, the largest architectural festival in the north. A must-see is the Astrup Fearnley Museum of Modern Art designed by Renzo Piano in the Tjuvnholmen district, along with the Mortensrud church by Jensen & Skodvin Architects, the Norwegian Center for Design and Architecture, and the Vulkan district with its sustainable architecture.",
     sourceUrl: "https://www.artchitectours.com/tour/tours-in-oslo/",
   },
   {
@@ -885,7 +885,7 @@ export const DESTINATIONS: Destination[] = [
     country: "Japan",
     image: tokyo,
     description:
-      "The ultramodern capital of Japan Tokyo is the ultramodern capital of Japan. Most of its buildings are modern and contemporary, which, along with its characteristic neon and crowded streets…",
+      "Tokyo is the ultramodern capital of Japan. Most of its buildings are modern and contemporary, which, along with its characteristic neon and crowded streets, gives the city the look of the true city of tomorrow. Among its most iconic buildings are the Tokyo Skytree, Tokyo Tower, Rainbow Bridge, Kenzo Tange's National Yoyogi Gym, the Tokyo Metropolitan Government Building, Tokyo Big Sight, the Asahi Beer Hall designed by Philippe Starck, and the International Forum of Tokyo by Rafael Viñoly, among many others — impressive examples of the creativity architects have shown adapting to the city's very high density. All of this makes Tokyo a great destination for lovers of the most avant-garde constructions.",
     sourceUrl: "https://www.artchitectours.com/tour/tours-in-tokyo/",
   },
   {

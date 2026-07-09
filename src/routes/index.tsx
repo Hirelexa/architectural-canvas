@@ -105,38 +105,41 @@ function Index() {
           </div>
         </Reveal>
 
-        {/* Destination detail panel (page 3 pattern) */}
+        {/* Destination detail panel */}
         {opened && (
-          <Reveal as="div" className="border-t-2 border-ink grid grid-cols-1 md:grid-cols-4">
-            <div className="md:col-span-1 border-r-2 border-ink bg-graphite text-paper">
-              <div className="relative aspect-[4/3] border-b-2 border-ink">
-                <LightboxTrigger src={opened.image} alt={opened.name} caption={`${opened.name}, ${opened.country}`}>
-                  <img
-                    src={opened.image}
-                    alt={opened.name}
-                    className="absolute inset-0 h-full w-full object-cover"
-                  />
-                </LightboxTrigger>
-                <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
-                  <CoralBadge>{opened.name}</CoralBadge>
-                </div>
-              </div>
-              <div className="p-5 text-sm leading-relaxed">
-                {opened.description}
-                <div className="mt-5">
-                  <Link
-                    to="/destinations/$slug"
-                    params={{ slug: opened.slug }}
-                    className="inline-flex items-center bg-coral text-white uppercase font-bold text-xs px-4 py-2 rounded-md transition-transform hover:scale-[1.03] active:scale-[0.97]"
-                  >
-                    Request this tour →
-                  </Link>
-                </div>
+          <Reveal as="div" className="border-t-2 border-ink grid grid-cols-1 md:grid-cols-2">
+            <div className="relative aspect-[4/3] md:aspect-auto md:min-h-[380px] border-b-2 md:border-b-0 md:border-r-2 border-ink overflow-hidden">
+              <LightboxTrigger src={opened.image} alt={opened.name} caption={`${opened.name}, ${opened.country}`}>
+                <img
+                  src={opened.image}
+                  alt={opened.name}
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+              </LightboxTrigger>
+              <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center">
+                <CoralBadge>{opened.name}</CoralBadge>
               </div>
             </div>
-            <div className="hidden md:block border-r-2 border-ink aspect-[4/3]" />
-            <div className="hidden md:block border-r-2 border-ink aspect-[4/3]" />
-            <div className="hidden md:block aspect-[4/3]" />
+            <div className="bg-graphite text-paper p-6 md:p-10 flex flex-col justify-center">
+              <p className="text-xs uppercase tracking-[0.2em] opacity-70">· {opened.country}</p>
+              <h3 className="mt-2 uppercase font-bold text-2xl md:text-3xl leading-tight">{opened.name}</h3>
+              <p className="mt-4 text-sm md:text-base leading-relaxed max-w-xl">{opened.description}</p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Link
+                  to="/contact"
+                  className="inline-flex items-center bg-coral text-white uppercase font-bold text-xs px-4 py-2 rounded-md transition-transform hover:scale-[1.03] active:scale-[0.97]"
+                >
+                  Request this tour →
+                </Link>
+                <Link
+                  to="/destinations/$slug"
+                  params={{ slug: opened.slug }}
+                  className="inline-flex items-center border-2 border-paper text-paper uppercase font-bold text-xs px-4 py-2 rounded-md transition-transform hover:scale-[1.03] active:scale-[0.97] hover:bg-paper hover:text-ink"
+                >
+                  View full destination →
+                </Link>
+              </div>
+            </div>
           </Reveal>
         )}
       </section>
