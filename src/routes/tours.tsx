@@ -166,7 +166,9 @@ function ToursPage() {
       </div>
 
       <div className="p-8 md:p-12 flex items-center justify-center">
-        <CoralBadge>Book your architecture tour</CoralBadge>
+        <Link to="/contact" className="transition-transform hover:scale-105 active:scale-95">
+          <CoralBadge>Book your architecture tour</CoralBadge>
+        </Link>
       </div>
     </Layout>
   );

@@ -215,12 +215,15 @@ function Index() {
         <Reveal>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-0">
           {/* Row 1 */}
-          <div className="group relative border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden">
+          <Link
+            to="/reviews"
+            className="group relative block border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden"
+          >
             <img src={reviewGroup} alt="Tour group review" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
             <div className="absolute inset-0 flex items-center justify-center">
               <CoralBadge>Reviews</CoralBadge>
             </div>
-          </div>
+          </Link>
           <div className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-8 flex items-center text-center aspect-[4/3]">
             <p className="text-sm md:text-[15px] leading-relaxed">
               "We were delighted with our 4-hour architectural tour of Tokyo with
