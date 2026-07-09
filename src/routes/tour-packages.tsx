@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Layout } from "@/components/site/Layout";
-import { PageTitle, CoralBadge } from "@/components/site/ui";
+import { PageTitle, CoralBadge, SectionHeader } from "@/components/site/ui";
 import { ContactForm } from "@/components/site/ContactForm";
 import { Reveal } from "@/components/site/Reveal";
+import { TourCard } from "@/components/site/TourCard";
+import { TOURS } from "@/data/tours";
 
 export const Route = createFileRoute("/tour-packages")({
   head: () => ({
@@ -41,6 +43,15 @@ function Page() {
               <h3 className="uppercase font-bold text-lg md:text-xl">{p.title}</h3>
               <p className="mt-3 text-sm text-graphite leading-relaxed">{p.body}</p>
             </div>
+          </Reveal>
+        ))}
+      </div>
+
+      <SectionHeader title="Example tour: view a full itinerary" />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+        {TOURS.map((t, i) => (
+          <Reveal key={t.slug} delay={(i % 3) * 80}>
+            <TourCard tour={t} />
           </Reveal>
         ))}
       </div>

@@ -22,6 +22,7 @@ import { Route as ArchitectureTripsRouteImport } from './routes/architecture-tri
 import { Route as ArchitectureTalksRouteImport } from './routes/architecture-talks'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as TourSlugRouteImport } from './routes/tour.$slug'
 import { Route as DestinationsSlugRouteImport } from './routes/destinations_.$slug'
 
 const ToursRoute = ToursRouteImport.update({
@@ -89,6 +90,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TourSlugRoute = TourSlugRouteImport.update({
+  id: '/tour/$slug',
+  path: '/tour/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DestinationsSlugRoute = DestinationsSlugRouteImport.update({
   id: '/destinations_/$slug',
   path: '/destinations/$slug',
@@ -110,6 +116,7 @@ export interface FileRoutesByFullPath {
   '/tour-packages': typeof TourPackagesRoute
   '/tours': typeof ToursRoute
   '/destinations/$slug': typeof DestinationsSlugRoute
+  '/tour/$slug': typeof TourSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -126,6 +133,7 @@ export interface FileRoutesByTo {
   '/tour-packages': typeof TourPackagesRoute
   '/tours': typeof ToursRoute
   '/destinations/$slug': typeof DestinationsSlugRoute
+  '/tour/$slug': typeof TourSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -143,6 +151,7 @@ export interface FileRoutesById {
   '/tour-packages': typeof TourPackagesRoute
   '/tours': typeof ToursRoute
   '/destinations_/$slug': typeof DestinationsSlugRoute
+  '/tour/$slug': typeof TourSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -161,6 +170,7 @@ export interface FileRouteTypes {
     | '/tour-packages'
     | '/tours'
     | '/destinations/$slug'
+    | '/tour/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -177,6 +187,7 @@ export interface FileRouteTypes {
     | '/tour-packages'
     | '/tours'
     | '/destinations/$slug'
+    | '/tour/$slug'
   id:
     | '__root__'
     | '/'
@@ -193,6 +204,7 @@ export interface FileRouteTypes {
     | '/tour-packages'
     | '/tours'
     | '/destinations_/$slug'
+    | '/tour/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -210,6 +222,7 @@ export interface RootRouteChildren {
   TourPackagesRoute: typeof TourPackagesRoute
   ToursRoute: typeof ToursRoute
   DestinationsSlugRoute: typeof DestinationsSlugRoute
+  TourSlugRoute: typeof TourSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -305,6 +318,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tour/$slug': {
+      id: '/tour/$slug'
+      path: '/tour/$slug'
+      fullPath: '/tour/$slug'
+      preLoaderRoute: typeof TourSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/destinations_/$slug': {
       id: '/destinations_/$slug'
       path: '/destinations/$slug'
@@ -330,6 +350,7 @@ const rootRouteChildren: RootRouteChildren = {
   TourPackagesRoute: TourPackagesRoute,
   ToursRoute: ToursRoute,
   DestinationsSlugRoute: DestinationsSlugRoute,
+  TourSlugRoute: TourSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
