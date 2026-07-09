@@ -136,11 +136,6 @@ export function LightboxTrigger({
       className={`group/lightbox relative block w-full h-full text-left ${className}`}
     >
       {children}
-      <span className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 group-hover/lightbox:opacity-100 transition-opacity bg-ink/20">
-        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-paper/90 text-ink text-base">
-          ⤢
-        </span>
-      </span>
     </button>
   );
 }

@@ -77,33 +77,37 @@ function ToursPage() {
         </LightboxTrigger>
       </div>
 
-      {SECTIONS.map((s) => (
+      {SECTIONS.map((s, i) => (
         <Reveal key={s.id} as="div">
           <SectionHeader title={s.title} />
-          <div className="grid grid-cols-1 md:grid-cols-3 border-b-2 border-ink">
-            <div className="md:col-span-2 p-6 md:p-10 border-r-0 md:border-r-2 border-ink">
-              <p className="text-sm md:text-base leading-relaxed max-w-2xl">
-                {s.body}
-              </p>
+          {i === 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-3 border-b-2 border-ink">
+              <div className="md:col-span-2 p-6 md:p-10 border-r-0 md:border-r-2 border-ink">
+                <p className="text-sm md:text-base leading-relaxed max-w-2xl">{s.body}</p>
+              </div>
+              <div className="p-6 md:p-10 bg-graphite text-paper">
+                <p className="text-xs uppercase tracking-[0.2em] opacity-70 mb-3">· Featured</p>
+                <ul className="space-y-2 text-sm">
+                  {FEATURED.map((d) => (
+                    <li key={d.slug}>
+                      <Link to="/destinations/$slug" params={{ slug: d.slug }} className="underline underline-offset-4 hover:text-coral transition-colors">
+                        {d.name}, {d.country}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          ) : (
+            <div className="p-6 md:p-10 border-b-2 border-ink">
+              <p className="text-sm md:text-base leading-relaxed max-w-2xl">{s.body}</p>
               {"link" in s && s.link && (
                 <div className="mt-6">
                   <LinkButton to={s.link}>Discover →</LinkButton>
                 </div>
               )}
             </div>
-            <div className="p-6 md:p-10 bg-graphite text-paper">
-              <p className="text-xs uppercase tracking-[0.2em] opacity-70 mb-3">· Featured</p>
-              <ul className="space-y-2 text-sm">
-                {FEATURED.map((d) => (
-                  <li key={d.slug}>
-                    <Link to="/destinations/$slug" params={{ slug: d.slug }} className="underline underline-offset-4 hover:text-coral transition-colors">
-                      {d.name}, {d.country}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
+          )}
         </Reveal>
       ))}
 
