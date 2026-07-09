@@ -974,3 +974,74 @@ export const DESTINATIONS: Destination[] = [
 export const DESTINATION_BY_SLUG = Object.fromEntries(
   DESTINATIONS.map((d) => [d.slug, d]),
 );
+
+// Matches the region grouping used on artchitectours.com/architecture-tourism/
+export const CONTINENTS = [
+  "Europe",
+  "Asia",
+  "Middle East",
+  "Africa",
+  "North & Central America",
+  "South America",
+  "Oceania",
+] as const;
+
+export type Continent = (typeof CONTINENTS)[number];
+
+const CONTINENT_BY_COUNTRY: Record<string, Continent> = {
+  Austria: "Europe",
+  Belgium: "Europe",
+  "Czech Republic": "Europe",
+  Denmark: "Europe",
+  Finland: "Europe",
+  France: "Europe",
+  Georgia: "Europe",
+  Germany: "Europe",
+  Greece: "Europe",
+  Hungary: "Europe",
+  Italy: "Europe",
+  Latvia: "Europe",
+  Lithuania: "Europe",
+  Netherlands: "Europe",
+  Norway: "Europe",
+  Poland: "Europe",
+  Portugal: "Europe",
+  Russia: "Europe",
+  Slovenia: "Europe",
+  Spain: "Europe",
+  Sweden: "Europe",
+  Switzerland: "Europe",
+  Turkey: "Europe",
+  "United Kingdom": "Europe",
+  China: "Asia",
+  "Hong Kong SAR": "Asia",
+  India: "Asia",
+  Indonesia: "Asia",
+  Japan: "Asia",
+  Malaysia: "Asia",
+  Singapore: "Asia",
+  "South Korea": "Asia",
+  Thailand: "Asia",
+  Azerbaijan: "Middle East",
+  Bahrain: "Middle East",
+  Iran: "Middle East",
+  Qatar: "Middle East",
+  Morocco: "Africa",
+  Canada: "North & Central America",
+  Cuba: "North & Central America",
+  Mexico: "North & Central America",
+  Panama: "North & Central America",
+  "United States": "North & Central America",
+  Argentina: "South America",
+  Brazil: "South America",
+  Chile: "South America",
+  Colombia: "South America",
+  Peru: "South America",
+  Uruguay: "South America",
+  Venezuela: "South America",
+  Australia: "Oceania",
+};
+
+export function continentForCountry(country: string): Continent | undefined {
+  return CONTINENT_BY_COUNTRY[country];
+}

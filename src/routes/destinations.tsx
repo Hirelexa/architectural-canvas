@@ -4,7 +4,7 @@ import { Layout } from "@/components/site/Layout";
 import { PageTitle } from "@/components/site/ui";
 import { DestinationCard } from "@/components/site/DestinationCard";
 import { Reveal } from "@/components/site/Reveal";
-import { DESTINATIONS } from "@/data/destinations";
+import { CONTINENTS, DESTINATIONS, continentForCountry, type Continent } from "@/data/destinations";
 
 export const Route = createFileRoute("/destinations")({
   head: () => ({
@@ -19,16 +19,30 @@ export const Route = createFileRoute("/destinations")({
 function DestinationsPage() {
   const [q, setQ] = useState("");
   const [country, setCountry] = useState("");
+  const [region, setRegion] = useState<Continent | "">("");
+
+  const regionCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const d of DESTINATIONS) {
+      const c = continentForCountry(d.country);
+      if (c) counts[c] = (counts[c] ?? 0) + 1;
+    }
+    return counts;
+  }, []);
 
   const countries = useMemo(
-    () => Array.from(new Set(DESTINATIONS.map((d) => d.country))).sort(),
-    [],
+    () =>
+      Array.from(new Set(DESTINATIONS.map((d) => d.country)))
+        .filter((c) => !region || continentForCountry(c) === region)
+        .sort(),
+    [region],
   );
 
   const filtered = DESTINATIONS.filter((d) => {
     const matchQ = d.name.toLowerCase().includes(q.toLowerCase());
     const matchC = !country || d.country === country;
-    return matchQ && matchC;
+    const matchR = !region || continentForCountry(d.country) === region;
+    return matchQ && matchC && matchR;
   });
 
   return (
@@ -38,6 +52,33 @@ function DestinationsPage() {
         title="Architecture cities, curated by architects"
         intro="A living index of cities where our architect-guides run tours: canonical modernist landmarks, contemporary icons and hidden urbanist gems across 90+ destinations worldwide."
       />
+
+      <div className="border-b-2 border-ink px-6 md:px-12 py-5 flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => setRegion("")}
+          className={`border-2 border-ink px-3 py-1.5 rounded-md uppercase tracking-wider text-xs font-bold transition-all hover:scale-105 active:scale-95 ${
+            region === "" ? "bg-coral text-white" : "bg-paper text-ink hover:bg-neutral-500/10"
+          }`}
+        >
+          All regions
+        </button>
+        {CONTINENTS.filter((c) => regionCounts[c]).map((c) => (
+          <button
+            key={c}
+            type="button"
+            onClick={() => {
+              setRegion(c);
+              setCountry("");
+            }}
+            className={`border-2 border-ink px-3 py-1.5 rounded-md uppercase tracking-wider text-xs font-bold transition-all hover:scale-105 active:scale-95 ${
+              region === c ? "bg-coral text-white" : "bg-paper text-ink hover:bg-neutral-500/10"
+            }`}
+          >
+            {c} · {regionCounts[c]}
+          </button>
+        ))}
+      </div>
 
       <div className="border-b-2 border-ink px-6 md:px-12 py-5 flex flex-col md:flex-row gap-3 md:items-center">
         <input
@@ -56,12 +97,13 @@ function DestinationsPage() {
             <option key={c}>{c}</option>
           ))}
         </select>
-        {(q || country) && (
+        {(q || country || region) && (
           <button
             type="button"
             onClick={() => {
               setQ("");
               setCountry("");
+              setRegion("");
             }}
             className="border-2 border-ink px-4 py-3 uppercase tracking-wider text-sm font-bold transition-all hover:bg-ink hover:text-paper active:scale-95"
           >

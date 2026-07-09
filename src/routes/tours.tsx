@@ -5,9 +5,33 @@ import { Reveal } from "@/components/site/Reveal";
 import { LightboxTrigger } from "@/components/site/Lightbox";
 import { DESTINATION_BY_SLUG } from "@/data/destinations";
 import serviceTours from "@/assets/service-tours.jpg";
+import barcelonaNews from "@/assets/tour-news/barcelona-news.jpg";
+import tokyoNews from "@/assets/tour-news/tokyo-news.jpg";
+import globalNews from "@/assets/tour-news/global-news.jpg";
 
 const FEATURED_SLUGS = ["barcelona", "tokyo", "copenhagen", "chicago"] as const;
 const FEATURED = FEATURED_SLUGS.map((slug) => DESTINATION_BY_SLUG[slug]);
+
+const NEWS = [
+  {
+    img: barcelonaNews,
+    title: "New booking tool for tours in Barcelona",
+    body: "Try it and explore Barcelona's architecture with our architect guide.",
+    url: "https://www.artchitectours.com/tours-in-barcelona-discover-city/",
+  },
+  {
+    img: tokyoNews,
+    title: "Architectural tours in Tokyo, a success",
+    body: "In 6 months we ran more than 70 architecture tours guided by expert architects in Tokyo — over 1,300 people in June alone.",
+    url: "https://www.artchitectours.com/architectural-tours-in-tokyo-a-success/",
+  },
+  {
+    img: globalNews,
+    title: "Over 2,000 people worldwide in a single month",
+    body: "A look back at one of our busiest months running architecture tours across our network of cities.",
+    url: "https://www.artchitectours.com/in-september-we-host-over-2000-people-worldwide/",
+  },
+];
 
 export const Route = createFileRoute("/tours")({
   head: () => ({
@@ -110,6 +134,36 @@ function ToursPage() {
           )}
         </Reveal>
       ))}
+
+      <SectionHeader title="Latest tour news" />
+      <div className="grid grid-cols-1 md:grid-cols-3">
+        {NEWS.map((n, i) => (
+          <Reveal key={n.url} delay={(i % 3) * 80}>
+            <article className="border-2 border-ink -m-[1px] bg-paper">
+              <div className="relative aspect-[16/10] border-b-2 border-ink overflow-hidden">
+                <LightboxTrigger src={n.img} alt={n.title} href={n.url} linkLabel="Read more ↗">
+                  <img
+                    src={n.img}
+                    alt={n.title}
+                    loading="lazy"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover/lightbox:scale-105"
+                  />
+                </LightboxTrigger>
+              </div>
+              <a
+                href={n.url}
+                target="_blank"
+                rel="noreferrer"
+                className="block p-6 transition-colors hover:bg-neutral-500/10"
+              >
+                <h3 className="uppercase font-bold text-base leading-snug">{n.title}</h3>
+                <p className="mt-3 text-sm text-graphite leading-relaxed">{n.body}</p>
+                <p className="mt-4 text-xs uppercase tracking-widest text-graphite">Read more →</p>
+              </a>
+            </article>
+          </Reveal>
+        ))}
+      </div>
 
       <div className="p-8 md:p-12 flex items-center justify-center">
         <CoralBadge>Book your architecture tour</CoralBadge>

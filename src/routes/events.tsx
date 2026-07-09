@@ -41,6 +41,14 @@ const OFFER = [
   { t: "Services & catering", b: "On-site logistics, transfers and design-minded catering partners." },
 ];
 
+const PROCESS = [
+  { n: "01", t: "Conceptualisation", b: "We contact the most suitable professional and share and prepare the syllabus with you." },
+  { n: "02", t: "Budget", b: "A transparent budget covering the room, stewardesses, accommodation, transportation and every line item." },
+  { n: "03", t: "Registers", b: "We handle attendee registration and the paperwork that comes with it." },
+  { n: "04", t: "Preparation", b: "Gala dinners, gifts, receipts and the full logistics of your event, prepared in advance." },
+  { n: "05", t: "Control", b: "On-site control throughout the event, so nothing is left to chance." },
+];
+
 const TESTIMONIALS = [
   {
     q: "Muchas gracias por el buen servicio que nos diste en la fira. Me parece muy interesante que ofrezcan turismo de arquitectura.",
@@ -49,6 +57,14 @@ const TESTIMONIALS = [
   {
     q: "Les visites que vam fer ens van agradar molt. Us felicito per la iniciativa, la bona tria dels edificis i la professionalitat de tot l'equip.",
     n: "Pich-Aguilera Studio — Construmat",
+  },
+  {
+    q: "Pues ya regresando de la convención en USA. Nada mas darte las gracias porque todo salió perfecto. Sin contratiempos y la verdad los chicos quedaron fascinados, realmente superó las expectativas de varios.",
+    n: "Profesor de Arquitectura — Univ. Anáhuac México",
+  },
+  {
+    q: "Nous sommes bien rentrés, avec regrets de quitter cette ville fascinante Berlin. Je voulais une fois de plus te remercier de dire combien nous avions apprécié ces deux jours de séminaire avec ton assistance, le groupe était ravi.",
+    n: "Client — Berlin seminar",
   },
 ];
 
@@ -78,6 +94,21 @@ function Page() {
             <div key={o.t} className="border-2 border-ink -m-[1px] p-6 md:p-8 min-h-[220px] bg-paper flex flex-col transition-colors hover:bg-neutral-500/10">
               <CoralBadge>{o.t}</CoralBadge>
               <p className="mt-5 text-sm text-graphite leading-relaxed">{o.b}</p>
+            </div>
+          ))}
+        </div>
+      </Reveal>
+
+      <div className="border-b-2 border-ink bg-ink text-paper px-6 md:px-12 py-3 uppercase font-bold text-sm">
+        · How we work
+      </div>
+      <Reveal>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5">
+          {PROCESS.map((p) => (
+            <div key={p.n} className="border-2 border-ink -m-[1px] p-6 md:p-8 min-h-[180px] flex flex-col bg-paper">
+              <span className="text-3xl font-bold text-coral">{p.n}</span>
+              <h3 className="mt-3 uppercase font-bold text-sm tracking-wider">{p.t}</h3>
+              <p className="mt-2 text-xs text-graphite leading-relaxed">{p.b}</p>
             </div>
           ))}
         </div>
