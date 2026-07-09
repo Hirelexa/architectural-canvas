@@ -1,9 +1,12 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Layout } from "@/components/site/Layout";
-import { CoralBadge, LinkButton } from "@/components/site/ui";
+import { LinkButton } from "@/components/site/ui";
+import { LightboxTrigger } from "@/components/site/Lightbox";
+import { DestinationCard } from "@/components/site/DestinationCard";
+import { Reveal } from "@/components/site/Reveal";
 import { DESTINATION_BY_SLUG, DESTINATIONS } from "@/data/destinations";
 
-export const Route = createFileRoute("/destinations/$slug")({
+export const Route = createFileRoute("/destinations_/$slug")({
   loader: ({ params }) => {
     const dest = DESTINATION_BY_SLUG[params.slug];
     if (!dest) throw notFound();
@@ -38,12 +41,14 @@ export const Route = createFileRoute("/destinations/$slug")({
 
 function DestinationDetail() {
   const { dest } = Route.useLoaderData();
-  const others = DESTINATIONS.filter((d) => d.slug !== dest.slug);
+  const others = DESTINATIONS.filter((d) => d.slug !== dest.slug).slice(0, 8);
   return (
     <Layout>
       <div className="grid grid-cols-1 lg:grid-cols-2 border-b-2 border-ink">
         <div className="relative aspect-[4/3] lg:aspect-auto lg:min-h-[520px] border-b-2 lg:border-b-0 lg:border-r-2 border-ink overflow-hidden">
-          <img src={dest.image} alt={dest.name} className="absolute inset-0 h-full w-full object-cover" />
+          <LightboxTrigger src={dest.image} alt={dest.name} caption={`${dest.name}, ${dest.country}`}>
+            <img src={dest.image} alt={dest.name} className="absolute inset-0 h-full w-full object-cover" />
+          </LightboxTrigger>
         </div>
         <div className="bg-graphite text-paper p-8 md:p-12 flex flex-col">
           <p className="text-xs uppercase tracking-[0.2em] opacity-80">
@@ -66,22 +71,17 @@ function DestinationDetail() {
         </div>
       </div>
 
-      <div className="border-b-2 border-ink bg-ink text-paper px-6 md:px-12 py-3 uppercase font-bold text-sm">
-        · Other destinations
+      <div className="border-b-2 border-ink bg-ink text-paper px-6 md:px-12 py-3 uppercase font-bold text-sm flex items-center justify-between">
+        <span>· Other destinations</span>
+        <Link to="/destinations" className="underline underline-offset-4 hover:text-coral normal-case font-normal text-xs">
+          View all 90+ cities →
+        </Link>
       </div>
       <div className="grid grid-cols-2 md:grid-cols-4">
-        {others.map((d) => (
-          <Link
-            key={d.slug}
-            to="/destinations/$slug"
-            params={{ slug: d.slug }}
-            className="relative aspect-[4/3] border-2 border-ink -m-[1px] overflow-hidden group"
-          >
-            <img src={d.image} alt={d.name} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform group-hover:scale-105" />
-            <div className="absolute inset-x-0 bottom-4 flex justify-center">
-              <CoralBadge>{d.name}</CoralBadge>
-            </div>
-          </Link>
+        {others.map((d, i) => (
+          <Reveal key={d.slug} delay={(i % 4) * 60}>
+            <DestinationCard destination={d} />
+          </Reveal>
         ))}
       </div>
     </Layout>

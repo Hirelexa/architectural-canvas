@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Layout } from "@/components/site/Layout";
 import { PageTitle, CoralBadge } from "@/components/site/ui";
 import { ContactForm } from "@/components/site/ContactForm";
+import { Reveal } from "@/components/site/Reveal";
 
 export const Route = createFileRoute("/tour-packages")({
   head: () => ({
@@ -26,19 +27,21 @@ function Page() {
       <PageTitle
         eyebrow="· Tour Packages"
         title="4-hour, 8-hour, 2-day and 3-day architecture tours"
-        intro="Ready-made formats designed with local architect-guides. Pick a duration, pick a city, and we handle the rest."
+        intro="Our standard architecture tour packages have a fixed duration and route — usually 4 or 8 hours, but by connecting different tours they can extend to two or three days. Let our architects advise you on how to take the most advantage of your guided visit in every city."
       />
 
       <div className="grid grid-cols-1 md:grid-cols-2">
-        {PACKAGES.map((p) => (
-          <div key={p.d} className="border-2 border-ink -m-[1px] bg-paper p-8 md:p-10 min-h-[280px] flex flex-col">
-            <div className="flex items-center justify-between mb-6">
-              <span className="text-5xl md:text-6xl font-bold tracking-tight">{p.d}</span>
-              <CoralBadge>Package</CoralBadge>
+        {PACKAGES.map((p, i) => (
+          <Reveal key={p.d} delay={(i % 2) * 80}>
+            <div className="border-2 border-ink -m-[1px] bg-paper p-8 md:p-10 min-h-[280px] flex flex-col transition-colors hover:bg-neutral-500/10">
+              <div className="flex items-center justify-between mb-6">
+                <span className="text-5xl md:text-6xl font-bold tracking-tight">{p.d}</span>
+                <CoralBadge>Package</CoralBadge>
+              </div>
+              <h3 className="uppercase font-bold text-lg md:text-xl">{p.title}</h3>
+              <p className="mt-3 text-sm text-graphite leading-relaxed">{p.body}</p>
             </div>
-            <h3 className="uppercase font-bold text-lg md:text-xl">{p.title}</h3>
-            <p className="mt-3 text-sm text-graphite leading-relaxed">{p.body}</p>
-          </div>
+          </Reveal>
         ))}
       </div>
 

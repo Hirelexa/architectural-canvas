@@ -1,8 +1,9 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { Layout } from "@/components/site/Layout";
 import { PageTitle } from "@/components/site/ui";
-import { CoralBadge } from "@/components/site/ui";
+import { DestinationCard } from "@/components/site/DestinationCard";
+import { Reveal } from "@/components/site/Reveal";
 import { DESTINATIONS } from "@/data/destinations";
 
 export const Route = createFileRoute("/destinations")({
@@ -43,45 +44,50 @@ function DestinationsPage() {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="SEARCH CITY..."
-          className="flex-1 border-2 border-ink bg-paper px-4 py-3 uppercase tracking-wider text-sm font-bold placeholder:text-graphite focus:outline-none"
+          className="flex-1 border-2 border-ink bg-paper px-4 py-3 uppercase tracking-wider text-sm font-bold placeholder:text-graphite focus:outline-none transition-colors focus:border-coral"
         />
         <select
           value={country}
           onChange={(e) => setCountry(e.target.value)}
-          className="border-2 border-ink bg-paper px-4 py-3 uppercase tracking-wider text-sm font-bold"
+          className="border-2 border-ink bg-paper px-4 py-3 uppercase tracking-wider text-sm font-bold transition-colors focus:border-coral focus:outline-none"
         >
           <option value="">ALL COUNTRIES</option>
           {countries.map((c) => (
             <option key={c}>{c}</option>
           ))}
         </select>
+        {(q || country) && (
+          <button
+            type="button"
+            onClick={() => {
+              setQ("");
+              setCountry("");
+            }}
+            className="border-2 border-ink px-4 py-3 uppercase tracking-wider text-sm font-bold transition-all hover:bg-ink hover:text-paper active:scale-95"
+          >
+            Clear ×
+          </button>
+        )}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-        {filtered.map((d) => (
-          <Link
-            key={d.slug}
-            to="/destinations/$slug"
-            params={{ slug: d.slug }}
-            className="relative aspect-[4/3] border-2 border-ink -m-[1px] overflow-hidden group"
-          >
-            <img
-              src={d.image}
-              alt={d.name}
-              loading="lazy"
-              className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-            />
-            <div className="absolute top-3 left-3">
-              <span className="bg-ink text-paper text-[10px] uppercase tracking-widest px-2 py-1">
-                {d.country}
-              </span>
-            </div>
-            <div className="absolute inset-x-0 bottom-4 flex justify-center">
-              <CoralBadge>{d.name}</CoralBadge>
-            </div>
-          </Link>
-        ))}
+      <div className="border-b-2 border-ink px-6 md:px-12 py-3 text-xs uppercase tracking-widest text-graphite">
+        {filtered.length} {filtered.length === 1 ? "city" : "cities"} found
       </div>
+
+      {filtered.length > 0 ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+          {filtered.map((d, i) => (
+            <Reveal key={d.slug} delay={(i % 6) * 60}>
+              <DestinationCard destination={d} showCountry />
+            </Reveal>
+          ))}
+        </div>
+      ) : (
+        <div className="px-6 md:px-12 py-20 text-center">
+          <p className="text-lg font-bold uppercase tracking-wider">No cities match your search</p>
+          <p className="mt-2 text-sm text-graphite">Try a different city name or clear the country filter.</p>
+        </div>
+      )}
     </Layout>
   );
 }

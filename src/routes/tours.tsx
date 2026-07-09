@@ -1,8 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Layout } from "@/components/site/Layout";
 import { PageTitle, SectionHeader, CoralBadge, LinkButton } from "@/components/site/ui";
-import { DESTINATIONS } from "@/data/destinations";
+import { Reveal } from "@/components/site/Reveal";
+import { LightboxTrigger } from "@/components/site/Lightbox";
+import { DESTINATION_BY_SLUG } from "@/data/destinations";
 import serviceTours from "@/assets/service-tours.jpg";
+
+const FEATURED_SLUGS = ["barcelona", "tokyo", "copenhagen", "chicago"] as const;
+const FEATURED = FEATURED_SLUGS.map((slug) => DESTINATION_BY_SLUG[slug]);
 
 export const Route = createFileRoute("/tours")({
   head: () => ({
@@ -23,7 +28,7 @@ const SECTIONS = [
   {
     id: "popular",
     title: "Popular Architecture Tours",
-    body: "Barcelona modernism, Tokyo contemporary, Copenhagen sustainable, New York highrise, Chicago origins, Berlin post-war. The routes our clients repeat most.",
+    body: "Barcelona modernism, Tokyo contemporary, Copenhagen sustainable, New York highrise, Chicago origins, Vienna Jugendstil. The routes our clients repeat most.",
   },
   {
     id: "packages",
@@ -36,6 +41,18 @@ const SECTIONS = [
     title: "Tailor Made Tours",
     body: "Tell us the city, the interests and the group. We design the route, brief the guide-architect and coordinate logistics end to end.",
     link: "/tailor-made-tours",
+  },
+  {
+    id: "workshops",
+    title: "Architecture Workshops",
+    body: "Educational workshops for students or the general public, from a 4-hour session to 2-3 day courses run with local universities.",
+    link: "/architecture-workshops",
+  },
+  {
+    id: "talks",
+    title: "Architecture Talks",
+    body: "Add a presentation by a local architecture or design professional to your trip, with simultaneous translation available.",
+    link: "/architecture-talks",
   },
   {
     id: "request",
@@ -55,11 +72,13 @@ function ToursPage() {
       />
 
       <div className="relative h-[42vh] min-h-[320px] border-b-2 border-ink overflow-hidden">
-        <img src={serviceTours} alt="Architects on tour" className="absolute inset-0 h-full w-full object-cover" />
+        <LightboxTrigger src={serviceTours} alt="Architects on tour">
+          <img src={serviceTours} alt="Architects on tour" className="absolute inset-0 h-full w-full object-cover" />
+        </LightboxTrigger>
       </div>
 
       {SECTIONS.map((s) => (
-        <div key={s.id}>
+        <Reveal key={s.id} as="div">
           <SectionHeader title={s.title} />
           <div className="grid grid-cols-1 md:grid-cols-3 border-b-2 border-ink">
             <div className="md:col-span-2 p-6 md:p-10 border-r-0 md:border-r-2 border-ink">
@@ -75,9 +94,9 @@ function ToursPage() {
             <div className="p-6 md:p-10 bg-graphite text-paper">
               <p className="text-xs uppercase tracking-[0.2em] opacity-70 mb-3">· Featured</p>
               <ul className="space-y-2 text-sm">
-                {DESTINATIONS.slice(0, 4).map((d) => (
+                {FEATURED.map((d) => (
                   <li key={d.slug}>
-                    <Link to="/destinations/$slug" params={{ slug: d.slug }} className="underline underline-offset-4 hover:text-coral">
+                    <Link to="/destinations/$slug" params={{ slug: d.slug }} className="underline underline-offset-4 hover:text-coral transition-colors">
                       {d.name}, {d.country}
                     </Link>
                   </li>
@@ -85,7 +104,7 @@ function ToursPage() {
               </ul>
             </div>
           </div>
-        </div>
+        </Reveal>
       ))}
 
       <div className="p-8 md:p-12 flex items-center justify-center">

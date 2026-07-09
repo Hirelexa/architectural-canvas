@@ -19,13 +19,13 @@ export function VerticalNav() {
             <Link
               key={tab.to}
               to={tab.to}
-              className="group relative w-[48px] h-full border-r border-paper/10 last:border-r-0 flex items-start justify-center pt-6"
+              className="group relative w-[54px] h-full border-r border-paper/10 last:border-r-0 flex items-start justify-center"
             >
               <span
-                className={`inline-block whitespace-nowrap uppercase font-bold text-[12px] tracking-[0.18em] px-3 py-1.5 border-2 border-ink rounded-md transition-colors ${
+                className={`sticky top-6 inline-block whitespace-nowrap uppercase font-bold text-[15px] tracking-[0.18em] px-3 py-2 border-2 border-ink rounded-2xl transition-colors ${
                   active
                     ? "bg-coral text-white"
-                    : "bg-graphite text-paper group-hover:bg-coral group-hover:text-white"
+                    : "bg-neutral-500 text-paper group-hover:bg-coral group-hover:text-white"
                 }`}
                 style={{ writingMode: "vertical-rl" }}
               >

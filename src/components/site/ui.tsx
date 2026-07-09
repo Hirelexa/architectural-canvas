@@ -1,5 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode, ComponentPropsWithoutRef } from "react";
+import { useScrollReveal } from "@/hooks/useScrollReveal";
+import { useCountUp } from "@/hooks/useCountUp";
 
 export function CoralBadge({ children }: { children: ReactNode }) {
   return (
@@ -28,10 +30,22 @@ export function CTAButton({
   return (
     <button
       {...rest}
-      className={`inline-flex items-center justify-center rounded-md px-5 py-3 font-bold uppercase tracking-wider text-xs md:text-sm transition-all ${styles} ${className}`}
+      className={`inline-flex items-center justify-center rounded-md px-5 py-3 font-bold uppercase tracking-wider text-xs md:text-sm transition-all duration-200 hover:scale-[1.03] active:scale-[0.97] disabled:opacity-60 disabled:pointer-events-none disabled:hover:scale-100 ${styles} ${className}`}
     >
       {children}
     </button>
+  );
+}
+
+export function StatCounter({ value, suffix = "" }: { value: string; suffix?: string }) {
+  const target = Number(value.replace(/[^0-9]/g, ""));
+  const { ref, visible } = useScrollReveal(0.4);
+  const current = useCountUp(target, visible);
+  return (
+    <span ref={ref as never}>
+      {current.toLocaleString()}
+      {suffix}
+    </span>
   );
 }
 
@@ -116,7 +130,7 @@ export function LinkButton({
     <Link
       to={to as string}
       params={params as never}
-      className={`inline-flex items-center justify-center rounded-md px-5 py-3 font-bold uppercase tracking-wider text-xs md:text-sm transition-all ${styles}`}
+      className={`inline-flex items-center justify-center rounded-md px-5 py-3 font-bold uppercase tracking-wider text-xs md:text-sm transition-all duration-200 hover:scale-[1.03] active:scale-[0.97] ${styles}`}
     >
       {children}
     </Link>

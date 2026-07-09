@@ -17,10 +17,12 @@ import { Route as EventsRouteImport } from './routes/events'
 import { Route as DestinationsRouteImport } from './routes/destinations'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as BlogRouteImport } from './routes/blog'
+import { Route as ArchitectureWorkshopsRouteImport } from './routes/architecture-workshops'
 import { Route as ArchitectureTripsRouteImport } from './routes/architecture-trips'
+import { Route as ArchitectureTalksRouteImport } from './routes/architecture-talks'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as DestinationsSlugRouteImport } from './routes/destinations.$slug'
+import { Route as DestinationsSlugRouteImport } from './routes/destinations_.$slug'
 
 const ToursRoute = ToursRouteImport.update({
   id: '/tours',
@@ -62,9 +64,19 @@ const BlogRoute = BlogRouteImport.update({
   path: '/blog',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ArchitectureWorkshopsRoute = ArchitectureWorkshopsRouteImport.update({
+  id: '/architecture-workshops',
+  path: '/architecture-workshops',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ArchitectureTripsRoute = ArchitectureTripsRouteImport.update({
   id: '/architecture-trips',
   path: '/architecture-trips',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArchitectureTalksRoute = ArchitectureTalksRouteImport.update({
+  id: '/architecture-talks',
+  path: '/architecture-talks',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -78,18 +90,20 @@ const IndexRoute = IndexRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const DestinationsSlugRoute = DestinationsSlugRouteImport.update({
-  id: '/$slug',
-  path: '/$slug',
-  getParentRoute: () => DestinationsRoute,
+  id: '/destinations_/$slug',
+  path: '/destinations/$slug',
+  getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/architecture-talks': typeof ArchitectureTalksRoute
   '/architecture-trips': typeof ArchitectureTripsRoute
+  '/architecture-workshops': typeof ArchitectureWorkshopsRoute
   '/blog': typeof BlogRoute
   '/contact': typeof ContactRoute
-  '/destinations': typeof DestinationsRouteWithChildren
+  '/destinations': typeof DestinationsRoute
   '/events': typeof EventsRoute
   '/reviews': typeof ReviewsRoute
   '/tailor-made-tours': typeof TailorMadeToursRoute
@@ -100,10 +114,12 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/architecture-talks': typeof ArchitectureTalksRoute
   '/architecture-trips': typeof ArchitectureTripsRoute
+  '/architecture-workshops': typeof ArchitectureWorkshopsRoute
   '/blog': typeof BlogRoute
   '/contact': typeof ContactRoute
-  '/destinations': typeof DestinationsRouteWithChildren
+  '/destinations': typeof DestinationsRoute
   '/events': typeof EventsRoute
   '/reviews': typeof ReviewsRoute
   '/tailor-made-tours': typeof TailorMadeToursRoute
@@ -115,23 +131,27 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/architecture-talks': typeof ArchitectureTalksRoute
   '/architecture-trips': typeof ArchitectureTripsRoute
+  '/architecture-workshops': typeof ArchitectureWorkshopsRoute
   '/blog': typeof BlogRoute
   '/contact': typeof ContactRoute
-  '/destinations': typeof DestinationsRouteWithChildren
+  '/destinations': typeof DestinationsRoute
   '/events': typeof EventsRoute
   '/reviews': typeof ReviewsRoute
   '/tailor-made-tours': typeof TailorMadeToursRoute
   '/tour-packages': typeof TourPackagesRoute
   '/tours': typeof ToursRoute
-  '/destinations/$slug': typeof DestinationsSlugRoute
+  '/destinations_/$slug': typeof DestinationsSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/about'
+    | '/architecture-talks'
     | '/architecture-trips'
+    | '/architecture-workshops'
     | '/blog'
     | '/contact'
     | '/destinations'
@@ -145,7 +165,9 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/architecture-talks'
     | '/architecture-trips'
+    | '/architecture-workshops'
     | '/blog'
     | '/contact'
     | '/destinations'
@@ -159,7 +181,9 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/about'
+    | '/architecture-talks'
     | '/architecture-trips'
+    | '/architecture-workshops'
     | '/blog'
     | '/contact'
     | '/destinations'
@@ -168,21 +192,24 @@ export interface FileRouteTypes {
     | '/tailor-made-tours'
     | '/tour-packages'
     | '/tours'
-    | '/destinations/$slug'
+    | '/destinations_/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  ArchitectureTalksRoute: typeof ArchitectureTalksRoute
   ArchitectureTripsRoute: typeof ArchitectureTripsRoute
+  ArchitectureWorkshopsRoute: typeof ArchitectureWorkshopsRoute
   BlogRoute: typeof BlogRoute
   ContactRoute: typeof ContactRoute
-  DestinationsRoute: typeof DestinationsRouteWithChildren
+  DestinationsRoute: typeof DestinationsRoute
   EventsRoute: typeof EventsRoute
   ReviewsRoute: typeof ReviewsRoute
   TailorMadeToursRoute: typeof TailorMadeToursRoute
   TourPackagesRoute: typeof TourPackagesRoute
   ToursRoute: typeof ToursRoute
+  DestinationsSlugRoute: typeof DestinationsSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -243,11 +270,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/architecture-workshops': {
+      id: '/architecture-workshops'
+      path: '/architecture-workshops'
+      fullPath: '/architecture-workshops'
+      preLoaderRoute: typeof ArchitectureWorkshopsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/architecture-trips': {
       id: '/architecture-trips'
       path: '/architecture-trips'
       fullPath: '/architecture-trips'
       preLoaderRoute: typeof ArchitectureTripsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/architecture-talks': {
+      id: '/architecture-talks'
+      path: '/architecture-talks'
+      fullPath: '/architecture-talks'
+      preLoaderRoute: typeof ArchitectureTalksRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about': {
@@ -264,40 +305,31 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/destinations/$slug': {
-      id: '/destinations/$slug'
-      path: '/$slug'
+    '/destinations_/$slug': {
+      id: '/destinations_/$slug'
+      path: '/destinations/$slug'
       fullPath: '/destinations/$slug'
       preLoaderRoute: typeof DestinationsSlugRouteImport
-      parentRoute: typeof DestinationsRoute
+      parentRoute: typeof rootRouteImport
     }
   }
 }
 
-interface DestinationsRouteChildren {
-  DestinationsSlugRoute: typeof DestinationsSlugRoute
-}
-
-const DestinationsRouteChildren: DestinationsRouteChildren = {
-  DestinationsSlugRoute: DestinationsSlugRoute,
-}
-
-const DestinationsRouteWithChildren = DestinationsRoute._addFileChildren(
-  DestinationsRouteChildren,
-)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  ArchitectureTalksRoute: ArchitectureTalksRoute,
   ArchitectureTripsRoute: ArchitectureTripsRoute,
+  ArchitectureWorkshopsRoute: ArchitectureWorkshopsRoute,
   BlogRoute: BlogRoute,
   ContactRoute: ContactRoute,
-  DestinationsRoute: DestinationsRouteWithChildren,
+  DestinationsRoute: DestinationsRoute,
   EventsRoute: EventsRoute,
   ReviewsRoute: ReviewsRoute,
   TailorMadeToursRoute: TailorMadeToursRoute,
   TourPackagesRoute: TourPackagesRoute,
   ToursRoute: ToursRoute,
+  DestinationsSlugRoute: DestinationsSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Link } from "@tanstack/react-router";
-import heroImg from "@/assets/hero-architecture.jpg";
+import heroImg from "@/assets/hero-homepage.jpg";
 import serviceTours from "@/assets/service-tours.jpg";
 import serviceTrips from "@/assets/service-trips.jpg";
 import reviewGroup from "@/assets/review-group.jpg";
@@ -8,30 +8,34 @@ import instagramImg from "@/assets/instagram.jpg";
 import blogImg from "@/assets/blog.jpg";
 import { Layout } from "@/components/site/Layout";
 import { CoralBadge } from "@/components/site/ui";
-import { DESTINATIONS } from "@/data/destinations";
+import { Reveal } from "@/components/site/Reveal";
+import { LightboxTrigger } from "@/components/site/Lightbox";
+import { DESTINATION_BY_SLUG, type Destination } from "@/data/destinations";
 import { useState } from "react";
 
 export const Route = createFileRoute("/")({
   component: Index,
 });
 
+const FEATURED_SLUGS = ["copenhagen", "tokyo", "milan", "buenos-aires", "oslo"] as const;
+
 function Index() {
   const [openSlug, setOpenSlug] = useState<string | null>(null);
-  const opened = openSlug ? DESTINATIONS.find((d) => d.slug === openSlug) : null;
+  const opened = openSlug ? DESTINATION_BY_SLUG[openSlug] : null;
 
   // Grid layout mirroring the PDF: 4 columns x 3 rows with specific cells filled
-  const gridCells: (typeof DESTINATIONS[number] | null)[] = [
-    DESTINATIONS[0], // r1c1 copenhagen
+  const gridCells: (Destination | null)[] = [
+    DESTINATION_BY_SLUG[FEATURED_SLUGS[0]], // r1c1 copenhagen
     null,
-    DESTINATIONS[2], // r1c3 karuizawa
-    null,
-    null,
-    DESTINATIONS[1], // r2c2 milan
-    null,
-    DESTINATIONS[4], // r2c4 buenos aires
+    DESTINATION_BY_SLUG[FEATURED_SLUGS[1]], // r1c3 tokyo
     null,
     null,
-    DESTINATIONS[3], // r3c3 oslo
+    DESTINATION_BY_SLUG[FEATURED_SLUGS[2]], // r2c2 milan
+    null,
+    DESTINATION_BY_SLUG[FEATURED_SLUGS[3]], // r2c4 buenos aires
+    null,
+    null,
+    DESTINATION_BY_SLUG[FEATURED_SLUGS[4]], // r3c3 oslo
     null,
   ];
 
@@ -72,44 +76,48 @@ function Index() {
 
       {/* DESTINATIONS GRID */}
       <section className="border-b-2 border-ink">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-0">
-          {gridCells.map((d, i) => (
-            <div
-              key={i}
-              className="relative aspect-[4/3] border-2 border-ink -m-[1px] bg-paper"
-            >
-              {d && (
-                <button
-                  type="button"
-                  onClick={() => setOpenSlug(openSlug === d.slug ? null : d.slug)}
-                  className="group relative block h-full w-full overflow-hidden text-left"
-                >
-                  <img
-                    src={d.image}
-                    alt={`${d.name} architecture`}
-                    loading="lazy"
-                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <CoralBadge>{d.name}</CoralBadge>
-                  </div>
-                </button>
-              )}
-            </div>
-          ))}
-        </div>
+        <Reveal>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-0">
+            {gridCells.map((d, i) => (
+              <div
+                key={i}
+                className="relative aspect-[4/3] border-2 border-ink -m-[1px] bg-paper"
+              >
+                {d && (
+                  <button
+                    type="button"
+                    onClick={() => setOpenSlug(openSlug === d.slug ? null : d.slug)}
+                    className="group relative block h-full w-full overflow-hidden text-left"
+                  >
+                    <img
+                      src={d.image}
+                      alt={`${d.name} architecture`}
+                      loading="lazy"
+                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <CoralBadge>{d.name}</CoralBadge>
+                    </div>
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        </Reveal>
 
         {/* Destination detail panel (page 3 pattern) */}
         {opened && (
-          <div className="border-t-2 border-ink grid grid-cols-1 md:grid-cols-4">
+          <Reveal as="div" className="border-t-2 border-ink grid grid-cols-1 md:grid-cols-4">
             <div className="md:col-span-1 border-r-2 border-ink bg-graphite text-paper">
               <div className="relative aspect-[4/3] border-b-2 border-ink">
-                <img
-                  src={opened.image}
-                  alt={opened.name}
-                  className="absolute inset-0 h-full w-full object-cover"
-                />
-                <div className="absolute inset-x-0 bottom-3 flex justify-center">
+                <LightboxTrigger src={opened.image} alt={opened.name} caption={`${opened.name}, ${opened.country}`}>
+                  <img
+                    src={opened.image}
+                    alt={opened.name}
+                    className="absolute inset-0 h-full w-full object-cover"
+                  />
+                </LightboxTrigger>
+                <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
                   <CoralBadge>{opened.name}</CoralBadge>
                 </div>
               </div>
@@ -119,7 +127,7 @@ function Index() {
                   <Link
                     to="/destinations/$slug"
                     params={{ slug: opened.slug }}
-                    className="inline-flex items-center bg-coral text-white uppercase font-bold text-xs px-4 py-2 rounded-md"
+                    className="inline-flex items-center bg-coral text-white uppercase font-bold text-xs px-4 py-2 rounded-md transition-transform hover:scale-[1.03] active:scale-[0.97]"
                   >
                     Request this tour →
                   </Link>
@@ -129,12 +137,13 @@ function Index() {
             <div className="hidden md:block border-r-2 border-ink aspect-[4/3]" />
             <div className="hidden md:block border-r-2 border-ink aspect-[4/3]" />
             <div className="hidden md:block aspect-[4/3]" />
-          </div>
+          </Reveal>
         )}
       </section>
 
       {/* SERVICES GRID */}
       <section className="border-b-2 border-ink">
+        <Reveal>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-0">
           {/* Row 1 */}
           <div className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-10 flex items-center justify-center text-center aspect-[4/3]">
@@ -146,12 +155,12 @@ function Index() {
               professionalism of our guides.
             </p>
           </div>
-          <div className="relative border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden">
-            <img src={serviceTours} alt="Architects touring a museum" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+          <div className="group relative border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden">
+            <img src={serviceTours} alt="Architects touring a museum" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
           </div>
           <Link
             to="/events"
-            className="relative border-2 border-ink -m-[1px] aspect-[4/3] bg-paper flex items-center justify-center"
+            className="relative border-2 border-ink -m-[1px] aspect-[4/3] bg-paper flex items-center justify-center transition-colors hover:bg-neutral-500/10"
           >
             <CoralBadge>Events</CoralBadge>
           </Link>
@@ -159,7 +168,7 @@ function Index() {
           {/* Row 2 */}
           <Link
             to="/tours"
-            className="relative border-2 border-ink -m-[1px] aspect-[4/3] bg-paper flex items-center justify-center"
+            className="relative border-2 border-ink -m-[1px] aspect-[4/3] bg-paper flex items-center justify-center transition-colors hover:bg-neutral-500/10"
           >
             <CoralBadge>Tours</CoralBadge>
           </Link>
@@ -172,17 +181,17 @@ function Index() {
               performance to your budget.
             </p>
           </div>
-          <div className="relative border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden">
-            <img src={serviceTrips} alt="Group visiting concrete interior" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+          <div className="group relative border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden">
+            <img src={serviceTrips} alt="Group visiting concrete interior" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
           </div>
 
           {/* Row 3 */}
-          <div className="relative border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden">
-            <img src={serviceTrips} alt="Architecture trip participants" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+          <div className="group relative border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden">
+            <img src={serviceTrips} alt="Architecture trip participants" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
           </div>
           <Link
             to="/architecture-trips"
-            className="relative border-2 border-ink -m-[1px] aspect-[4/3] bg-paper flex items-center justify-center"
+            className="relative border-2 border-ink -m-[1px] aspect-[4/3] bg-paper flex items-center justify-center transition-colors hover:bg-neutral-500/10"
           >
             <CoralBadge>Trips</CoralBadge>
           </Link>
@@ -195,14 +204,16 @@ function Index() {
             </p>
           </div>
         </div>
+        </Reveal>
       </section>
 
       {/* REVIEWS / INSTAGRAM / BLOG */}
       <section className="border-b-2 border-ink">
+        <Reveal>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-0">
           {/* Row 1 */}
-          <div className="relative border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden">
-            <img src={reviewGroup} alt="Tour group review" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+          <div className="group relative border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden">
+            <img src={reviewGroup} alt="Tour group review" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
             <div className="absolute inset-0 flex items-center justify-center">
               <CoralBadge>Reviews</CoralBadge>
             </div>
@@ -232,9 +243,9 @@ function Index() {
             href="https://www.instagram.com/artchitectours"
             target="_blank"
             rel="noreferrer"
-            className="relative border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden"
+            className="group relative border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden"
           >
-            <img src={instagramImg} alt="Instagram feed" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+            <img src={instagramImg} alt="Instagram feed" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
             <div className="absolute inset-0 flex items-center justify-center">
               <CoralBadge>Instagram</CoralBadge>
             </div>
@@ -244,16 +255,16 @@ function Index() {
           {/* Row 3 */}
           <Link
             to="/blog"
-            className="relative border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden"
+            className="group relative border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden"
           >
-            <img src={blogImg} alt="Villa Savoye blog" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+            <img src={blogImg} alt="Villa Savoye blog" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
             <div className="absolute inset-0 flex items-center justify-center">
               <CoralBadge>Blog</CoralBadge>
             </div>
           </Link>
           <Link
             to="/blog"
-            className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-8 flex items-center justify-center text-center aspect-[4/3]"
+            className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-8 flex items-center justify-center text-center aspect-[4/3] transition-colors hover:bg-graphite/80"
           >
             <p className="text-sm md:text-base leading-relaxed underline underline-offset-4">
               Why travelling with a group of architects changes the way you see
@@ -262,7 +273,7 @@ function Index() {
           </Link>
           <Link
             to="/blog"
-            className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-8 flex items-center justify-center text-center aspect-[4/3]"
+            className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-8 flex items-center justify-center text-center aspect-[4/3] transition-colors hover:bg-graphite/80"
           >
             <p className="text-sm md:text-base leading-relaxed underline underline-offset-4">
               This is how our journey through the South of France unfolded: from
@@ -270,6 +281,7 @@ function Index() {
             </p>
           </Link>
         </div>
+        </Reveal>
       </section>
     </Layout>
   );

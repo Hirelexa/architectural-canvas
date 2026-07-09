@@ -38,19 +38,27 @@ function Page() {
           <ul className="mt-6 space-y-5 text-sm">
             <li>
               <p className="uppercase text-[10px] tracking-widest opacity-70">Mail</p>
-              <a href="mailto:info@artchitectours.com" className="block mt-1 underline">info@artchitectours.com</a>
-            </li>
-            <li>
-              <p className="uppercase text-[10px] tracking-widest opacity-70">Phone</p>
-              <p className="mt-1">+34 933 000 000</p>
+              <a href="mailto:info@artchitectours.com" className="block mt-1 underline hover:text-coral transition-colors">info@artchitectours.com</a>
+              <p className="mt-1 text-xs opacity-70">Response within 24/48 hours (Mon–Fri)</p>
             </li>
             <li>
               <p className="uppercase text-[10px] tracking-widest opacity-70">Skype</p>
-              <p className="mt-1">artchitectours</p>
+              <p className="mt-1">Artchitectourstravel</p>
+            </li>
+            <li>
+              <p className="uppercase text-[10px] tracking-widest opacity-70">Call center</p>
+              <ul className="mt-1 space-y-1">
+                <li>Spain: <a href="tel:+34935196690" className="underline transition-colors hover:text-coral">+34 935 196 690</a></li>
+                <li>U.S.: <a href="tel:+16467412375" className="underline transition-colors hover:text-coral">+1 646 741 23 75</a></li>
+                <li>U.K.: <a href="tel:+442033182153" className="underline transition-colors hover:text-coral">+44 20 33 18 21 53</a></li>
+                <li>France: <a href="tel:+33184886993" className="underline transition-colors hover:text-coral">+33 184 886 993</a></li>
+                <li>Brazil: <a href="tel:+55113958474" className="underline transition-colors hover:text-coral">+55 113 958 8474</a></li>
+                <li>Mexico: <a href="tel:+525541614970" className="underline transition-colors hover:text-coral">+52 554 161 4970</a></li>
+              </ul>
             </li>
             <li>
               <p className="uppercase text-[10px] tracking-widest opacity-70">Business hours</p>
-              <p className="mt-1">Mon–Fri · 09:00–18:00 CET</p>
+              <p className="mt-1">Mon–Fri · 09:30–18:00 (CET)</p>
             </li>
           </ul>
         </aside>
