@@ -15,7 +15,7 @@ import type {
   TourPackagesResponse,
 } from "./types";
 
-export const API_BASE_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000/api";
+export const API_BASE_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000/tours/api";
 // Tours are authored in we_travel_service (via the ops "Create Trip" flow) and served
 // from its own public read API, separate from the rest of the content in tours_service.
 export const WE_TRAVEL_API_BASE_URL =
