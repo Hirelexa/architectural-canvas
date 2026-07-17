@@ -6,6 +6,7 @@ import type {
   InquiryCreate,
   InquiryResponse,
   NewsResponse,
+  RegionCount,
   RegionsResponse,
   ReviewsResponse,
   StatsResponse,
@@ -68,16 +69,65 @@ export interface DestinationsParams {
   page?: number;
 }
 
-export function getDestinations(params?: DestinationsParams) {
-  return apiFetch<DestinationListResponse>(`/destinations${buildQuery(params)}`);
+// Destinations are the union of tours_service's seeded catalogue and
+// destinations authored in we_travel_service (A-T-T's Inventory tab). Each
+// source is fetched independently so one being unavailable doesn't blank
+// out the other.
+async function fetchDestinationsFrom(
+  baseUrl: string,
+  params?: DestinationsParams,
+): Promise<DestinationListResponse> {
+  try {
+    return await apiFetch<DestinationListResponse>(`/destinations${buildQuery(params)}`, undefined, baseUrl);
+  } catch {
+    return { data: [], meta: { total: 0, page: null, limit: null } };
+  }
 }
 
-export function getDestination(slug: string) {
-  return apiFetch<DestinationOut>(`/destinations/${encodeURIComponent(slug)}`);
+export async function getDestinations(params?: DestinationsParams): Promise<DestinationListResponse> {
+  const [seeded, authored] = await Promise.all([
+    fetchDestinationsFrom(API_BASE_URL, params),
+    fetchDestinationsFrom(WE_TRAVEL_API_BASE_URL, params),
+  ]);
+
+  const bySlug = new Map<string, DestinationOut>();
+  for (const d of seeded.data) bySlug.set(d.slug, d);
+  for (const d of authored.data) if (!bySlug.has(d.slug)) bySlug.set(d.slug, d);
+
+  let merged = Array.from(bySlug.values()).sort((a, b) => a.name.localeCompare(b.name));
+  if (params?.limit) merged = merged.slice(0, params.limit);
+
+  return {
+    data: merged,
+    meta: { total: seeded.meta.total + authored.meta.total, page: null, limit: params?.limit ?? null },
+  };
 }
 
-export function getDestinationRegions() {
-  return apiFetch<RegionsResponse>(`/destinations/regions`);
+export async function getDestination(slug: string): Promise<DestinationOut> {
+  try {
+    return await apiFetch<DestinationOut>(`/destinations/${encodeURIComponent(slug)}`);
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 404) {
+      return apiFetch<DestinationOut>(`/destinations/${encodeURIComponent(slug)}`, undefined, WE_TRAVEL_API_BASE_URL);
+    }
+    throw err;
+  }
+}
+
+export async function getDestinationRegions(): Promise<RegionsResponse> {
+  const [seeded, authored] = await Promise.all([
+    apiFetch<RegionsResponse>(`/destinations/regions`).catch((): RegionsResponse => ({ data: [] })),
+    apiFetch<RegionsResponse>(`/destinations/regions`, undefined, WE_TRAVEL_API_BASE_URL).catch(
+      (): RegionsResponse => ({ data: [] }),
+    ),
+  ]);
+
+  const counts = new Map<string, number>();
+  for (const r of [...seeded.data, ...authored.data]) {
+    counts.set(r.region, (counts.get(r.region) ?? 0) + r.count);
+  }
+  const data: RegionCount[] = Array.from(counts, ([region, count]) => ({ region, count }));
+  return { data };
 }
 
 export interface ToursParams {
