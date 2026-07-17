@@ -1,10 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import type { Destination } from "@/data/destinations";
+import type { DestinationOut } from "@/lib/api/types";
 import { CoralBadge } from "./ui";
 import { LightboxTrigger } from "./Lightbox";
 
 interface DestinationCardProps {
-  destination: Destination;
+  destination: DestinationOut;
   showCountry?: boolean;
   className?: string;
 }

@@ -38,11 +38,12 @@ function Page() {
       <div className="p-6 md:p-12">
         <ContactForm
           title="Design my tailor made tour"
+          formType="tailor-made"
           fields={[
             { name: "name", label: "Name", required: true },
             { name: "email", label: "Email", type: "email", required: true },
             { name: "city", label: "City / destination", required: true },
-            { name: "group", label: "Group size" },
+            { name: "group", label: "Group size", apiField: "groupSize" },
             { name: "date", label: "Date", type: "date" },
             { name: "duration", label: "Duration (hours / days)" },
             { name: "interests", label: "Interests (contemporary, modernism, urbanism, landscape, interiors…)", full: true },

@@ -1,5 +1,8 @@
 import { useState } from "react";
 import { CTAButton } from "./ui";
+import { useCreateInquiry } from "@/hooks/use-api";
+import { ApiError } from "@/lib/api/client";
+import type { FormType, InquiryCreate } from "@/lib/api/types";
 
 interface Field {
   name: string;
@@ -8,12 +11,16 @@ interface Field {
   textarea?: boolean;
   required?: boolean;
   full?: boolean;
+  /** Backend InquiryCreate key this field maps to, if it differs from `name`. */
+  apiField?: keyof InquiryCreate;
 }
 
 interface ContactFormProps {
   title?: string;
   fields?: Field[];
   submitLabel?: string;
+  formType: FormType;
+  source?: string;
 }
 
 const DEFAULT_FIELDS: Field[] = [
@@ -29,8 +36,12 @@ export function ContactForm({
   title = "Tell us your architectural tour idea",
   fields = DEFAULT_FIELDS,
   submitLabel = "Send message",
+  formType,
+  source,
 }: ContactFormProps) {
   const [status, setStatus] = useState<Status>("idle");
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const { mutate } = useCreateInquiry();
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -39,11 +50,39 @@ export function ContactForm({
       form.reportValidity();
       return;
     }
+
+    const data = new FormData(form);
+    const values: Record<string, string> = { formType, source: source ?? formType };
+    for (const f of fields) {
+      const value = (data.get(f.name) as string | null)?.trim();
+      if (!value) continue;
+      const key = f.apiField ?? f.name;
+      values[key] = value;
+    }
+    const payload = values as unknown as InquiryCreate;
+
     setStatus("submitting");
-    window.setTimeout(() => {
-      setStatus("success");
-      form.reset();
-    }, 900);
+    setErrorMessage(null);
+    mutate(payload, {
+      onSuccess: () => {
+        setStatus("success");
+        form.reset();
+      },
+      onError: (err) => {
+        setStatus("error");
+        if (err instanceof ApiError) {
+          if (err.status === 429) {
+            setErrorMessage("Too many requests. Please try again in a minute.");
+          } else if (err.status === 400 && err.fields) {
+            setErrorMessage(Object.values(err.fields).join(" "));
+          } else {
+            setErrorMessage(err.message || "Something went wrong. Please try again.");
+          }
+        } else {
+          setErrorMessage("Something went wrong. Please try again.");
+        }
+      },
+    });
   };
 
   const submitting = status === "submitting";
@@ -90,7 +129,7 @@ export function ContactForm({
       <div className="border-t-2 border-ink p-4 flex items-center justify-between gap-4 flex-wrap min-h-[68px]">
         <p
           className={`text-xs uppercase tracking-wider transition-colors ${
-            status === "success" ? "text-coral font-bold" : "text-graphite"
+            status === "success" ? "text-coral font-bold" : status === "error" ? "text-coral" : "text-graphite"
           }`}
           role="status"
           aria-live="polite"
@@ -99,7 +138,9 @@ export function ContactForm({
             ? "· Message received. We will reply within 24h."
             : status === "submitting"
               ? "· Sending your message…"
-              : "· We reply within 24 hours."}
+              : status === "error"
+                ? `· ${errorMessage ?? "Something went wrong. Please try again."}`
+                : "· We reply within 24 hours."}
         </p>
         <CTAButton type="submit" disabled={submitting} className="min-w-[168px] justify-center">
           {submitting ? (

@@ -10,32 +10,43 @@ import { Layout } from "@/components/site/Layout";
 import { CoralBadge } from "@/components/site/ui";
 import { Reveal } from "@/components/site/Reveal";
 import { LightboxTrigger } from "@/components/site/Lightbox";
-import { DESTINATION_BY_SLUG, type Destination } from "@/data/destinations";
-import { useState } from "react";
+import { useDestinations, useReviews, useBlogPosts } from "@/hooks/use-api";
+import type { DestinationOut } from "@/lib/api/types";
+import { useMemo, useState } from "react";
 
 export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const FEATURED_SLUGS = ["copenhagen", "tokyo", "milan", "buenos-aires", "oslo"] as const;
+const FEATURED_SLUGS = ["copenhagen", "tokyo", "milan", "buenos-aires", "oslo"];
 
 function Index() {
   const [openSlug, setOpenSlug] = useState<string | null>(null);
-  const opened = openSlug ? DESTINATION_BY_SLUG[openSlug] : null;
+  const featuredQuery = useDestinations({ slugs: FEATURED_SLUGS.join(",") });
+  const reviewsQuery = useReviews({ limit: 2 });
+  const blogQuery = useBlogPosts({ limit: 2 });
+
+  const bySlug = useMemo(
+    () => new Map((featuredQuery.data?.data ?? []).map((d) => [d.slug, d])),
+    [featuredQuery.data],
+  );
+  const opened = openSlug ? (bySlug.get(openSlug) ?? null) : null;
+  const reviews = reviewsQuery.data?.data ?? [];
+  const blogPosts = blogQuery.data?.data ?? [];
 
   // Grid layout mirroring the PDF: 4 columns x 3 rows with specific cells filled
-  const gridCells: (Destination | null)[] = [
-    DESTINATION_BY_SLUG[FEATURED_SLUGS[0]], // r1c1 copenhagen
+  const gridCells: (DestinationOut | null)[] = [
+    bySlug.get(FEATURED_SLUGS[0]) ?? null, // r1c1 copenhagen
     null,
-    DESTINATION_BY_SLUG[FEATURED_SLUGS[1]], // r1c3 tokyo
-    null,
-    null,
-    DESTINATION_BY_SLUG[FEATURED_SLUGS[2]], // r2c2 milan
-    null,
-    DESTINATION_BY_SLUG[FEATURED_SLUGS[3]], // r2c4 buenos aires
+    bySlug.get(FEATURED_SLUGS[1]) ?? null, // r1c3 tokyo
     null,
     null,
-    DESTINATION_BY_SLUG[FEATURED_SLUGS[4]], // r3c3 oslo
+    bySlug.get(FEATURED_SLUGS[2]) ?? null, // r2c2 milan
+    null,
+    bySlug.get(FEATURED_SLUGS[3]) ?? null, // r2c4 buenos aires
+    null,
+    null,
+    bySlug.get(FEATURED_SLUGS[4]) ?? null, // r3c3 oslo
     null,
   ];
 
@@ -225,22 +236,14 @@ function Index() {
             </div>
           </Link>
           <div className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-8 flex items-center text-center aspect-[4/3]">
-            <p className="text-sm md:text-[15px] leading-relaxed">
-              "We were delighted with our 4-hour architectural tour of Tokyo with
-              Yamaki-san. A guide with deep experience and knowledge who showed
-              us the perfect combination of old and modern architecture. Despite
-              the weather, we had a great time and learned to see Tokyo through
-              new eyes. 100% recommendable!"
-            </p>
+            {reviews[0] && (
+              <p className="text-sm md:text-[15px] leading-relaxed">"{reviews[0].body}"</p>
+            )}
           </div>
           <div className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-8 flex items-center text-center aspect-[4/3]">
-            <p className="text-sm md:text-[15px] leading-relaxed">
-              "On April 25, 2025 we did a 4-hour guided architecture visit of
-              Valencia with César. It was fabulous! César was very friendly and
-              gave us tons of information. We walked a lot and learned so much
-              about Valencia, its history and its architecture. A wonderful way
-              to discover the essence of this great city."
-            </p>
+            {reviews[1] && (
+              <p className="text-sm md:text-[15px] leading-relaxed">"{reviews[1].body}"</p>
+            )}
           </div>
 
           {/* Row 2 */}
@@ -272,19 +275,21 @@ function Index() {
             to="/blog"
             className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-8 flex items-center justify-center text-center aspect-[4/3] transition-colors hover:bg-graphite/80"
           >
-            <p className="text-sm md:text-base leading-relaxed underline underline-offset-4">
-              Why travelling with a group of architects changes the way you see
-              architecture
-            </p>
+            {blogPosts[0] && (
+              <p className="text-sm md:text-base leading-relaxed underline underline-offset-4">
+                {blogPosts[0].title}
+              </p>
+            )}
           </Link>
           <Link
             to="/blog"
             className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-8 flex items-center justify-center text-center aspect-[4/3] transition-colors hover:bg-graphite/80"
           >
-            <p className="text-sm md:text-base leading-relaxed underline underline-offset-4">
-              This is how our journey through the South of France unfolded: from
-              the Cité Radieuse to Château La Coste
-            </p>
+            {blogPosts[1] && (
+              <p className="text-sm md:text-base leading-relaxed underline underline-offset-4">
+                {blogPosts[1].title}
+              </p>
+            )}
           </Link>
         </div>
         </Reveal>

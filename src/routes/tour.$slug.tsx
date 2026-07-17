@@ -1,16 +1,21 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Layout } from "@/components/site/Layout";
-import { SectionHeader, LinkButton } from "@/components/site/ui";
+import { SectionHeader, LinkButton, LoadingState, ErrorState } from "@/components/site/ui";
 import { LightboxTrigger } from "@/components/site/Lightbox";
 import { Reveal } from "@/components/site/Reveal";
 import { TourCard } from "@/components/site/TourCard";
-import { TOUR_BY_SLUG, TOURS } from "@/data/tours";
+import { tourQueryOptions, useTour, useTours } from "@/hooks/use-api";
+import { ApiError } from "@/lib/api/client";
 
 export const Route = createFileRoute("/tour/$slug")({
-  loader: ({ params }) => {
-    const tour = TOUR_BY_SLUG[params.slug];
-    if (!tour) throw notFound();
-    return { tour };
+  loader: async ({ params, context }) => {
+    try {
+      const tour = await context.queryClient.ensureQueryData(tourQueryOptions(params.slug));
+      return { tour };
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 404) throw notFound();
+      throw err;
+    }
   },
   head: ({ loaderData }) => ({
     meta: loaderData
@@ -40,11 +45,17 @@ export const Route = createFileRoute("/tour/$slug")({
 });
 
 function TourDetail() {
-  const { tour } = Route.useLoaderData();
-  const related = tour.relatedSlugs
-    .map((slug) => TOUR_BY_SLUG[slug])
-    .filter((t): t is (typeof TOURS)[number] => Boolean(t));
-  const extraGallery = tour.gallery.slice(1);
+  const { slug } = Route.useParams();
+  const { data: tour } = useTour(slug);
+  const hasRelated = Boolean(tour?.relatedSlugs.length);
+  const relatedQuery = useTours(
+    { slugs: tour?.relatedSlugs.join(",") },
+    { enabled: hasRelated },
+  );
+  const related = hasRelated ? (relatedQuery.data?.data ?? []) : [];
+  const extraGallery = tour?.gallery.slice(1) ?? [];
+
+  if (!tour) return null;
 
   return (
     <Layout>
@@ -111,18 +122,26 @@ function TourDetail() {
         </>
       )}
 
-      {related.length > 0 && (
+      {hasRelated && (
         <>
           <div className="border-b-2 border-ink bg-ink text-paper px-6 md:px-12 py-3 uppercase font-bold text-sm">
             · Other tours
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-3">
-            {related.map((t, i) => (
-              <Reveal key={t.slug} delay={(i % 3) * 80}>
-                <TourCard tour={t} />
-              </Reveal>
-            ))}
-          </div>
+          {relatedQuery.isLoading ? (
+            <LoadingState />
+          ) : relatedQuery.isError ? (
+            <ErrorState />
+          ) : (
+            related.length > 0 && (
+              <div className="grid grid-cols-2 md:grid-cols-3">
+                {related.map((t, i) => (
+                  <Reveal key={t.slug} delay={(i % 3) * 80}>
+                    <TourCard tour={t} />
+                  </Reveal>
+                ))}
+              </div>
+            )
+          )}
         </>
       )}
     </Layout>

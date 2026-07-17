@@ -1,10 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import type { Tour } from "@/data/tours";
+import type { TourListItem } from "@/lib/api/types";
 import { CoralBadge } from "./ui";
 import { LightboxTrigger } from "./Lightbox";
 
 interface TourCardProps {
-  tour: Tour;
+  tour: TourListItem;
   className?: string;
 }
 

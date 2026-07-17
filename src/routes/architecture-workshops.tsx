@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Layout } from "@/components/site/Layout";
-import { PageTitle } from "@/components/site/ui";
+import { PageTitle, LoadingState, ErrorState } from "@/components/site/ui";
 import { ContactForm } from "@/components/site/ContactForm";
 import { Reveal } from "@/components/site/Reveal";
+import { useTestimonials } from "@/hooks/use-api";
 
 export const Route = createFileRoute("/architecture-workshops")({
   head: () => ({
@@ -15,6 +16,9 @@ export const Route = createFileRoute("/architecture-workshops")({
 });
 
 function Page() {
+  const { data, isLoading, isError } = useTestimonials({ tag: "workshops" });
+  const testimonials = data?.data ?? [];
+
   return (
     <Layout>
       <PageTitle
@@ -30,28 +34,27 @@ function Page() {
           that in some cases can count as study credit at their home university.
         </p>
       </div>
-      <Reveal as="section" className="border-b-2 border-ink p-8 md:p-10 bg-graphite text-paper">
-        <p className="text-sm md:text-base leading-relaxed italic">
-          "Thank you for your workshop last week, we had a large group of 160
-          people and you did a great job with conceptualization, planning,
-          logistics and then performing at the park in front of Sagrada Família
-          creating those 3 models by groups under the Barcelona sun… fantastic…
-          and thanks for the umbrellas!! The interior special visit to Sagrada
-          Família combined excellently, congratulations to all 4
-          architect-guides."
-        </p>
-        <p className="mt-5 text-xs uppercase tracking-widest opacity-80">
-          Workshop in Barcelona — Consultancy, German Firm
-        </p>
-      </Reveal>
+      {isLoading ? (
+        <LoadingState />
+      ) : isError ? (
+        <ErrorState />
+      ) : (
+        testimonials.map((t) => (
+          <Reveal key={t.id} as="section" className="border-b-2 border-ink p-8 md:p-10 bg-graphite text-paper">
+            <p className="text-sm md:text-base leading-relaxed italic">"{t.quote}"</p>
+            <p className="mt-5 text-xs uppercase tracking-widest opacity-80">{t.authorName}</p>
+          </Reveal>
+        ))
+      )}
       <div className="p-6 md:p-12">
         <ContactForm
           title="Design my architecture workshop"
+          formType="workshop"
           fields={[
             { name: "name", label: "Name", required: true },
             { name: "email", label: "Email", type: "email", required: true },
             { name: "city", label: "City / destination", required: true },
-            { name: "group", label: "Group size" },
+            { name: "group", label: "Group size", apiField: "groupSize" },
             { name: "date", label: "Date", type: "date" },
             { name: "duration", label: "Duration (4h / 2-3 days)" },
             { name: "message", label: "Message", textarea: true, full: true },

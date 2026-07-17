@@ -24,6 +24,7 @@ function Page() {
       <div className="grid grid-cols-1 lg:grid-cols-3">
         <div className="lg:col-span-2 p-6 md:p-12 border-b-2 lg:border-b-0 lg:border-r-2 border-ink">
           <ContactForm
+            formType="contact"
             fields={[
               { name: "name", label: "Name", required: true },
               { name: "email", label: "Email", type: "email", required: true },

@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Layout } from "@/components/site/Layout";
-import { PageTitle } from "@/components/site/ui";
+import { PageTitle, LoadingState, ErrorState } from "@/components/site/ui";
 import { ContactForm } from "@/components/site/ContactForm";
 import { Reveal } from "@/components/site/Reveal";
+import { useTestimonials } from "@/hooks/use-api";
 
 export const Route = createFileRoute("/architecture-talks")({
   head: () => ({
@@ -15,6 +16,9 @@ export const Route = createFileRoute("/architecture-talks")({
 });
 
 function Page() {
+  const { data, isLoading, isError } = useTestimonials({ tag: "talks" });
+  const testimonials = data?.data ?? [];
+
   return (
     <Layout>
       <PageTitle
@@ -31,34 +35,26 @@ function Page() {
           so language is never a reason to renounce the best speaker.
         </p>
       </div>
-      <Reveal>
-        <div className="grid grid-cols-1 md:grid-cols-2 border-b-2 border-ink">
-          <div className="border-2 border-ink -m-[1px] p-8 md:p-10 min-h-[200px] flex flex-col justify-between">
-            <p className="text-sm md:text-base leading-relaxed italic">
-              "I would really like to thank you, as well as Ms. Concha, very
-              much for preparing our study visit and presenting us through
-              Madrid Río park and the M30 control centre last week. We really
-              enjoyed it and so did our students."
-            </p>
-            <p className="mt-5 text-xs uppercase tracking-widest text-graphite">
-              Ms Nadine Smeyers — Transportation Research Institute (IMOB), Hasselt University
-            </p>
+      {isLoading ? (
+        <LoadingState />
+      ) : isError ? (
+        <ErrorState />
+      ) : (
+        <Reveal>
+          <div className="grid grid-cols-1 md:grid-cols-2 border-b-2 border-ink">
+            {testimonials.map((t) => (
+              <div key={t.id} className="border-2 border-ink -m-[1px] p-8 md:p-10 min-h-[200px] flex flex-col justify-between">
+                <p className="text-sm md:text-base leading-relaxed italic">"{t.quote}"</p>
+                <p className="mt-5 text-xs uppercase tracking-widest text-graphite">{t.authorName}</p>
+              </div>
+            ))}
           </div>
-          <div className="border-2 border-ink -m-[1px] p-8 md:p-10 min-h-[200px] flex flex-col justify-between">
-            <p className="text-sm md:text-base leading-relaxed italic">
-              "Te escribo para agradecerte por todo el trabajo que habéis hecho
-              en este grupo! El cliente y el grupo estaban muy contentos y
-              satisfechos de la visita, ¡Natalia ha sido perfecta!"
-            </p>
-            <p className="mt-5 text-xs uppercase tracking-widest text-graphite">
-              Destination Management Company — Chile
-            </p>
-          </div>
-        </div>
-      </Reveal>
+        </Reveal>
+      )}
       <div className="p-6 md:p-12">
         <ContactForm
           title="Add a talk to my tour"
+          formType="talk"
           fields={[
             { name: "name", label: "Name", required: true },
             { name: "email", label: "Email", type: "email", required: true },

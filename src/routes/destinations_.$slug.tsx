@@ -1,16 +1,21 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Layout } from "@/components/site/Layout";
-import { LinkButton } from "@/components/site/ui";
+import { LinkButton, LoadingState, ErrorState } from "@/components/site/ui";
 import { LightboxTrigger } from "@/components/site/Lightbox";
 import { DestinationCard } from "@/components/site/DestinationCard";
 import { Reveal } from "@/components/site/Reveal";
-import { DESTINATION_BY_SLUG, DESTINATIONS } from "@/data/destinations";
+import { destinationQueryOptions, useDestination, useDestinations } from "@/hooks/use-api";
+import { ApiError } from "@/lib/api/client";
 
 export const Route = createFileRoute("/destinations_/$slug")({
-  loader: ({ params }) => {
-    const dest = DESTINATION_BY_SLUG[params.slug];
-    if (!dest) throw notFound();
-    return { dest };
+  loader: async ({ params, context }) => {
+    try {
+      const dest = await context.queryClient.ensureQueryData(destinationQueryOptions(params.slug));
+      return { dest };
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 404) throw notFound();
+      throw err;
+    }
   },
   head: ({ loaderData }) => ({
     meta: loaderData
@@ -40,8 +45,13 @@ export const Route = createFileRoute("/destinations_/$slug")({
 });
 
 function DestinationDetail() {
-  const { dest } = Route.useLoaderData();
-  const others = DESTINATIONS.filter((d) => d.slug !== dest.slug).slice(0, 8);
+  const { slug } = Route.useParams();
+  const { data: dest } = useDestination(slug);
+  const othersQuery = useDestinations({ exclude: slug, limit: 8 });
+  const others = othersQuery.data?.data ?? [];
+
+  if (!dest) return null;
+
   return (
     <Layout>
       <div className="grid grid-cols-1 lg:grid-cols-2 border-b-2 border-ink">
@@ -77,13 +87,19 @@ function DestinationDetail() {
           View all 90+ cities →
         </Link>
       </div>
-      <div className="grid grid-cols-2 md:grid-cols-4">
-        {others.map((d, i) => (
-          <Reveal key={d.slug} delay={(i % 4) * 60}>
-            <DestinationCard destination={d} />
-          </Reveal>
-        ))}
-      </div>
+      {othersQuery.isLoading ? (
+        <LoadingState />
+      ) : othersQuery.isError ? (
+        <ErrorState />
+      ) : (
+        <div className="grid grid-cols-2 md:grid-cols-4">
+          {others.map((d, i) => (
+            <Reveal key={d.slug} delay={(i % 4) * 60}>
+              <DestinationCard destination={d} />
+            </Reveal>
+          ))}
+        </div>
+      )}
     </Layout>
   );
 }

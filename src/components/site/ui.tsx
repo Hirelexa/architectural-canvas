@@ -109,6 +109,27 @@ export function SectionHeader({ title }: { title: string }) {
   );
 }
 
+export function LoadingState({ label = "Loading…" }: { label?: string }) {
+  return (
+    <div className="px-6 md:px-12 py-20 text-center">
+      <p className="text-sm uppercase tracking-widest text-graphite">{label}</p>
+    </div>
+  );
+}
+
+export function ErrorState({
+  label = "Something went wrong. Please try again.",
+}: {
+  label?: string;
+}) {
+  return (
+    <div className="px-6 md:px-12 py-20 text-center">
+      <p className="text-lg font-bold uppercase tracking-wider">Unable to load content</p>
+      <p className="mt-2 text-sm text-graphite">{label}</p>
+    </div>
+  );
+}
+
 export function LinkButton({
   to,
   children,
