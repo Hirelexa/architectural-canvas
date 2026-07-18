@@ -1,10 +1,11 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Layout } from "@/components/site/Layout";
-import { LinkButton, LoadingState, ErrorState } from "@/components/site/ui";
+import { LinkButton, LoadingState, ErrorState, SectionHeader } from "@/components/site/ui";
 import { LightboxTrigger } from "@/components/site/Lightbox";
 import { DestinationCard } from "@/components/site/DestinationCard";
+import { TourCard } from "@/components/site/TourCard";
 import { Reveal } from "@/components/site/Reveal";
-import { destinationQueryOptions, useDestination, useDestinations } from "@/hooks/use-api";
+import { destinationQueryOptions, useDestination, useDestinations, useTours } from "@/hooks/use-api";
 import { ApiError } from "@/lib/api/client";
 
 export const Route = createFileRoute("/destinations_/$slug")({
@@ -50,6 +51,9 @@ function DestinationDetail() {
   const othersQuery = useDestinations({ exclude: slug, limit: 8 });
   const others = othersQuery.data?.data ?? [];
 
+  const toursQuery = useTours({ city: dest?.name }, { enabled: !!dest });
+  const tours = toursQuery.data?.data ?? [];
+
   if (!dest) return null;
 
   return (
@@ -80,6 +84,25 @@ function DestinationDetail() {
           </div>
         </div>
       </div>
+
+      <SectionHeader title={`Guided Tours in ${dest.name}`} />
+      {toursQuery.isLoading ? (
+        <LoadingState />
+      ) : toursQuery.isError ? (
+        <ErrorState />
+      ) : tours.length === 0 ? (
+        <div className="border-b-2 border-ink px-6 md:px-12 py-12 text-sm text-graphite/70">
+          No scheduled departures for {dest.name} currently. You can request a custom proposal using the button above.
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border-b-2 border-ink">
+          {tours.map((t, i) => (
+            <Reveal key={t.slug} delay={(i % 3) * 80}>
+              <TourCard tour={t} />
+            </Reveal>
+          ))}
+        </div>
+      )}
 
       <div className="border-b-2 border-ink bg-ink text-paper px-6 md:px-12 py-3 uppercase font-bold text-sm flex items-center justify-between">
         <span>· Other destinations</span>
