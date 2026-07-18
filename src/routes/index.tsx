@@ -138,6 +138,7 @@ function Index() {
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link
                   to="/contact"
+                  search={{ city: opened.name }}
                   className="inline-flex items-center bg-coral text-white uppercase font-bold text-xs px-4 py-2 rounded-md transition-transform hover:scale-[1.03] active:scale-[0.97]"
                 >
                   Request this tour →

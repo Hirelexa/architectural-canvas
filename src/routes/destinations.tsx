@@ -59,12 +59,23 @@ function DestinationsPage() {
     [destinations, region, countryToContinent],
   );
 
-  const filtered = destinations.filter((d) => {
-    const matchQ = d.name.toLowerCase().includes(q.toLowerCase());
-    const matchC = !country || d.country === country;
-    const matchR = !region || d.continent === region;
-    return matchQ && matchC && matchR;
-  });
+  const filtered = useMemo(() => {
+    const list = destinations.filter((d) => {
+      const matchQ = d.name.toLowerCase().includes(q.toLowerCase());
+      const matchC = !country || d.country === country;
+      const matchR = !region || d.continent === region;
+      return matchQ && matchC && matchR;
+    });
+
+    return [...list].sort((a, b) => {
+      const aFeatured = a.is_featured ? 1 : 0;
+      const bFeatured = b.is_featured ? 1 : 0;
+      if (aFeatured !== bFeatured) {
+        return bFeatured - aFeatured;
+      }
+      return a.name.localeCompare(b.name);
+    });
+  }, [destinations, q, country, region]);
 
   return (
     <Layout>

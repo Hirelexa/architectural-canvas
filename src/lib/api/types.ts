@@ -12,6 +12,7 @@ export interface DestinationOut {
   image: string;
   description: string;
   sourceUrl?: string | null;
+  is_featured?: boolean | null;
 }
 
 export interface DestinationListResponse {

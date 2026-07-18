@@ -92,7 +92,7 @@ function Page() {
         <p className="uppercase font-bold text-lg md:text-xl">
           Planning a congress or a delegation?
         </p>
-        <LinkButton to="/contact">Talk to our events team</LinkButton>
+        <LinkButton to="/contact" search={{ tour: "Architecture Congress / Delegation" }}>Talk to our events team</LinkButton>
       </div>
     </Layout>
   );

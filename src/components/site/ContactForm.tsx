@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { CTAButton } from "./ui";
 import { useCreateInquiry } from "@/hooks/use-api";
 import { ApiError } from "@/lib/api/client";
@@ -21,6 +21,7 @@ interface ContactFormProps {
   submitLabel?: string;
   formType: FormType;
   source?: string;
+  defaultValues?: Record<string, string>;
 }
 
 const DEFAULT_FIELDS: Field[] = [
@@ -38,9 +39,11 @@ export function ContactForm({
   submitLabel = "Send message",
   formType,
   source,
+  defaultValues,
 }: ContactFormProps) {
   const [status, setStatus] = useState<Status>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const { mutate } = useCreateInquiry();
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -66,21 +69,29 @@ export function ContactForm({
     mutate(payload, {
       onSuccess: () => {
         setStatus("success");
+        setToast({
+          type: "success",
+          message: "Request sent",
+        });
         form.reset();
       },
       onError: (err) => {
         setStatus("error");
+        let msg = "Something went wrong. Please try again.";
         if (err instanceof ApiError) {
           if (err.status === 429) {
-            setErrorMessage("Too many requests. Please try again in a minute.");
+            msg = "Too many requests. Please try again in a minute.";
           } else if (err.status === 400 && err.fields) {
-            setErrorMessage(Object.values(err.fields).join(" "));
+            msg = Object.values(err.fields).join(" ");
           } else {
-            setErrorMessage(err.message || "Something went wrong. Please try again.");
+            msg = err.message || "Something went wrong. Please try again.";
           }
-        } else {
-          setErrorMessage("Something went wrong. Please try again.");
         }
+        setErrorMessage(msg);
+        setToast({
+          type: "error",
+          message: msg,
+        });
       },
     });
   };
@@ -88,71 +99,152 @@ export function ContactForm({
   const submitting = status === "submitting";
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="border-2 border-ink bg-paper transition-opacity"
-      aria-busy={submitting}
-    >
-      <div className="bg-ink text-paper px-5 py-3 uppercase font-bold text-sm tracking-wider">
-        · {title}
-      </div>
-      <div className={`grid grid-cols-1 md:grid-cols-2 gap-0 transition-opacity duration-300 ${submitting ? "opacity-50" : ""}`}>
-        {fields.map((f) => (
-          <label
-            key={f.name}
-            className={`group flex flex-col border-2 border-ink -m-[1px] p-4 transition-colors focus-within:bg-neutral-500/10 ${f.full ? "md:col-span-2" : ""}`}
+    <>
+      <form
+        onSubmit={handleSubmit}
+        className="border-2 border-ink bg-paper transition-opacity"
+        aria-busy={submitting}
+      >
+        <div className="bg-ink text-paper px-5 py-3 uppercase font-bold text-sm tracking-wider">
+          · {title}
+        </div>
+        <div className={`grid grid-cols-1 md:grid-cols-2 gap-0 transition-opacity duration-300 ${submitting ? "opacity-50" : ""}`}>
+          {fields.map((f) => (
+            <label
+              key={f.name}
+              className={`group flex flex-col border-2 border-ink -m-[1px] p-4 transition-colors focus-within:bg-neutral-500/10 ${f.full ? "md:col-span-2" : ""}`}
+            >
+              <span className="text-[10px] uppercase tracking-[0.2em] text-graphite mb-2 transition-colors group-focus-within:text-coral">
+                {f.label}
+                {f.required ? " *" : ""}
+              </span>
+              {f.textarea ? (
+                <textarea
+                  name={f.name}
+                  required={f.required}
+                  disabled={submitting}
+                  defaultValue={defaultValues?.[f.name]}
+                  rows={5}
+                  className="bg-transparent focus:outline-none font-mono text-sm resize-none disabled:cursor-not-allowed invalid:text-coral"
+                />
+              ) : (
+                <input
+                  type={f.type ?? "text"}
+                  name={f.name}
+                  required={f.required}
+                  disabled={submitting}
+                  defaultValue={defaultValues?.[f.apiField ?? f.name] ?? defaultValues?.[f.name]}
+                  className="bg-transparent focus:outline-none font-mono text-sm disabled:cursor-not-allowed invalid:text-coral"
+                />
+              )}
+            </label>
+          ))}
+        </div>
+        <div className="border-t-2 border-ink p-4 flex items-center justify-between gap-4 flex-wrap min-h-[68px]">
+          <p
+            className={`text-xs uppercase tracking-wider transition-colors ${
+              status === "success" ? "text-coral font-bold" : status === "error" ? "text-coral" : "text-graphite"
+            }`}
+            role="status"
+            aria-live="polite"
           >
-            <span className="text-[10px] uppercase tracking-[0.2em] text-graphite mb-2 transition-colors group-focus-within:text-coral">
-              {f.label}
-              {f.required ? " *" : ""}
-            </span>
-            {f.textarea ? (
-              <textarea
-                name={f.name}
-                required={f.required}
-                disabled={submitting}
-                rows={5}
-                className="bg-transparent focus:outline-none font-mono text-sm resize-none disabled:cursor-not-allowed invalid:text-coral"
-              />
+            {status === "success"
+              ? "· Message received. We will reply within 24h."
+              : status === "submitting"
+                ? "· Sending your message…"
+                : status === "error"
+                  ? `· ${errorMessage ?? "Something went wrong. Please try again."}`
+                  : "· We reply within 24 hours."}
+          </p>
+          <CTAButton type="submit" disabled={submitting} className="min-w-[168px] justify-center">
+            {submitting ? (
+              <span className="inline-flex items-center gap-2">
+                <span className="h-3.5 w-3.5 rounded-full border-2 border-white/40 border-t-white animate-spin" />
+                Sending…
+              </span>
             ) : (
-              <input
-                type={f.type ?? "text"}
-                name={f.name}
-                required={f.required}
-                disabled={submitting}
-                className="bg-transparent focus:outline-none font-mono text-sm disabled:cursor-not-allowed invalid:text-coral"
-              />
+              submitLabel
             )}
-          </label>
-        ))}
+          </CTAButton>
+        </div>
+      </form>
+
+      {toast && (
+        <Toast
+          type={toast.type}
+          message={toast.message}
+          onClose={() => setToast(null)}
+        />
+      )}
+    </>
+  );
+}
+
+interface ToastProps {
+  type: "success" | "error";
+  message: string;
+  onClose: () => void;
+}
+
+function Toast({ type, message, onClose }: ToastProps) {
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      onClose();
+    }, 6000);
+    return () => clearTimeout(timer);
+  }, [onClose]);
+
+  const isSuccess = type === "success";
+
+  return (
+    <div
+      style={{
+        boxShadow: "0 10px 30px rgba(0, 0, 0, 0.08)",
+        animation: "toast-in 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards",
+      }}
+      className={`fixed top-24 right-6 z-[9999] flex items-start gap-4 bg-white border border-neutral-100 p-4 rounded-xl min-w-[320px] max-w-[420px] border-l-[6px] ${
+        isSuccess ? "border-l-green-500" : "border-l-[#ff5353]"
+      }`}
+      role="alert"
+    >
+      <style dangerouslySetInnerHTML={{__html: `
+        @keyframes toast-in {
+          from { transform: translateY(-12px) scale(0.97); opacity: 0; }
+          to { transform: translateY(0) scale(1); opacity: 1; }
+        }
+      `}} />
+      
+      {/* Icon */}
+      <div className="flex-shrink-0 mt-0.5">
+        {isSuccess ? (
+          <div className="h-6 w-6 rounded-full bg-green-500 text-white flex items-center justify-center font-bold text-sm">
+            ✓
+          </div>
+        ) : (
+          <div className="h-6 w-6 rounded-full bg-[#ff5353] text-white flex items-center justify-center font-bold text-xs">
+            !
+          </div>
+        )}
       </div>
-      <div className="border-t-2 border-ink p-4 flex items-center justify-between gap-4 flex-wrap min-h-[68px]">
-        <p
-          className={`text-xs uppercase tracking-wider transition-colors ${
-            status === "success" ? "text-coral font-bold" : status === "error" ? "text-coral" : "text-graphite"
-          }`}
-          role="status"
-          aria-live="polite"
-        >
-          {status === "success"
-            ? "· Message received. We will reply within 24h."
-            : status === "submitting"
-              ? "· Sending your message…"
-              : status === "error"
-                ? `· ${errorMessage ?? "Something went wrong. Please try again."}`
-                : "· We reply within 24 hours."}
+
+      {/* Content */}
+      <div className="flex-grow pr-2">
+        <h4 className="text-[13px] font-extrabold uppercase tracking-wider text-neutral-800">
+          {isSuccess ? "SUCCESS" : "ERROR"}
+        </h4>
+        <p className="text-[12px] text-neutral-500 mt-1 leading-normal font-medium">
+          {message}
         </p>
-        <CTAButton type="submit" disabled={submitting} className="min-w-[168px] justify-center">
-          {submitting ? (
-            <span className="inline-flex items-center gap-2">
-              <span className="h-3.5 w-3.5 rounded-full border-2 border-white/40 border-t-white animate-spin" />
-              Sending…
-            </span>
-          ) : (
-            submitLabel
-          )}
-        </CTAButton>
       </div>
-    </form>
+
+      {/* Close button */}
+      <button
+        onClick={onClose}
+        className="flex-shrink-0 text-neutral-400 hover:text-neutral-700 transition-colors font-light text-base leading-none -mt-0.5"
+        aria-label="Close"
+      >
+        ✕
+      </button>
+    </div>
   );
 }

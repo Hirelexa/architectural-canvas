@@ -6,7 +6,6 @@ import { LightboxTrigger } from "@/components/site/Lightbox";
 import { useDestinations, useNews } from "@/hooks/use-api";
 import serviceTours from "@/assets/service-tours.jpg";
 
-const FEATURED_SLUGS = ["barcelona", "tokyo", "copenhagen", "chicago"];
 
 export const Route = createFileRoute("/tours")({
   head: () => ({
@@ -28,6 +27,7 @@ const SECTIONS = [
     id: "popular",
     title: "Popular Architecture Tours",
     body: "Barcelona modernism, Tokyo contemporary, Copenhagen sustainable, New York highrise, Chicago origins, Vienna Jugendstil. The routes our clients repeat most.",
+    link: "/destinations",
   },
   {
     id: "packages",
@@ -62,7 +62,7 @@ const SECTIONS = [
 ] as const;
 
 function ToursPage() {
-  const featuredQuery = useDestinations({ slugs: FEATURED_SLUGS.join(",") });
+  const featuredQuery = useDestinations({ is_featured: true });
   const newsQuery = useNews({ limit: 3 });
   const featured = featuredQuery.data?.data ?? [];
   const news = newsQuery.data?.data ?? [];

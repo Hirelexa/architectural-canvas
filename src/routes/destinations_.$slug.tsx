@@ -71,7 +71,7 @@ function DestinationDetail() {
             {dest.description}
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <LinkButton to="/contact" variant="coral">
+            <LinkButton to="/contact" search={{ city: dest.name }} variant="coral">
               Request this tour
             </LinkButton>
             <LinkButton to="/tailor-made-tours" variant="outline">

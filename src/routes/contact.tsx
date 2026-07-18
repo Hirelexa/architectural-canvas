@@ -3,7 +3,18 @@ import { Layout } from "@/components/site/Layout";
 import { PageTitle } from "@/components/site/ui";
 import { ContactForm } from "@/components/site/ContactForm";
 
+type ContactSearch = {
+  city?: string;
+  tour?: string;
+};
+
 export const Route = createFileRoute("/contact")({
+  validateSearch: (search: Record<string, unknown>): ContactSearch => {
+    return {
+      city: search.city as string | undefined,
+      tour: search.tour as string | undefined,
+    };
+  },
   head: () => ({
     meta: [
       { title: "Contact — Tell Us Your Architectural Tour Idea · Artchitectours" },
@@ -14,6 +25,8 @@ export const Route = createFileRoute("/contact")({
 });
 
 function Page() {
+  const { city, tour } = Route.useSearch();
+
   return (
     <Layout>
       <PageTitle
@@ -25,6 +38,10 @@ function Page() {
         <div className="lg:col-span-2 p-6 md:p-12 border-b-2 lg:border-b-0 lg:border-r-2 border-ink">
           <ContactForm
             formType="contact"
+            defaultValues={{
+              city: city ?? "",
+              message: tour ? `I would like to request more information about the tour: ${tour}.` : "",
+            }}
             fields={[
               { name: "name", label: "Name", required: true },
               { name: "email", label: "Email", type: "email", required: true },

@@ -135,11 +135,13 @@ export function LinkButton({
   children,
   variant = "coral",
   params,
+  search,
 }: {
   to: string;
   children: ReactNode;
   variant?: "coral" | "ink" | "outline";
   params?: Record<string, string>;
+  search?: Record<string, any>;
 }) {
   const styles =
     variant === "coral"
@@ -151,9 +153,11 @@ export function LinkButton({
     <Link
       to={to as string}
       params={params as never}
+      search={search as never}
       className={`inline-flex items-center justify-center rounded-md px-5 py-3 font-bold uppercase tracking-wider text-xs md:text-sm transition-all duration-200 hover:scale-[1.03] active:scale-[0.97] ${styles}`}
     >
       {children}
     </Link>
   );
 }
+

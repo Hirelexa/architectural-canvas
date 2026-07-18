@@ -67,6 +67,7 @@ export interface DestinationsParams {
   exclude?: string;
   limit?: number;
   page?: number;
+  is_featured?: boolean;
 }
 
 // Destinations are the union of tours_service's seeded catalogue and

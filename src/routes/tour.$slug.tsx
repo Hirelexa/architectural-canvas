@@ -81,7 +81,7 @@ function TourDetail() {
           </dl>
 
           <div className="mt-8 flex flex-wrap gap-3">
-            <LinkButton to="/contact" variant="coral">
+            <LinkButton to="/contact" search={{ tour: tour.title, city: tour.city }} variant="coral">
               Request this tour
             </LinkButton>
             <LinkButton to="/tailor-made-tours" variant="outline">
