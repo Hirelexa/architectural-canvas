@@ -62,9 +62,9 @@ const SECTIONS = [
 ] as const;
 
 function ToursPage() {
-  const featuredQuery = useDestinations({ is_featured: true });
+  const featuredQuery = useDestinations({ is_featured: true, limit: 4 });
   const newsQuery = useNews({ limit: 3 });
-  const featured = featuredQuery.data?.data ?? [];
+  const featured = (featuredQuery.data?.data ?? []).slice(0, 4);
   const news = newsQuery.data?.data ?? [];
 
   return (
