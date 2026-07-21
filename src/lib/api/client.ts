@@ -139,11 +139,11 @@ export interface ToursParams {
 }
 
 export function getTours(params?: ToursParams) {
-  return apiFetch<TourListResponse>(`/tours${buildQuery(params)}`, undefined, WE_TRAVEL_API_BASE_URL);
+  return apiFetch<TourListResponse>(`/tours${buildQuery({ ...params, site: "tour" })}`, undefined, WE_TRAVEL_API_BASE_URL);
 }
 
 export function getTour(slug: string) {
-  return apiFetch<TourDetail>(`/tours/${encodeURIComponent(slug)}`, undefined, WE_TRAVEL_API_BASE_URL);
+  return apiFetch<TourDetail>(`/tours/${encodeURIComponent(slug)}?site=tour`, undefined, WE_TRAVEL_API_BASE_URL);
 }
 
 export function getTourPackages() {

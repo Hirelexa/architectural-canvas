@@ -3,7 +3,8 @@ import { Layout } from "@/components/site/Layout";
 import { PageTitle, SectionHeader, CoralBadge, LinkButton, LoadingState, ErrorState } from "@/components/site/ui";
 import { Reveal } from "@/components/site/Reveal";
 import { LightboxTrigger } from "@/components/site/Lightbox";
-import { useDestinations, useNews } from "@/hooks/use-api";
+import { TourCard } from "@/components/site/TourCard";
+import { useDestinations, useNews, useTours } from "@/hooks/use-api";
 import serviceTours from "@/assets/service-tours.jpg";
 
 
@@ -64,8 +65,10 @@ const SECTIONS = [
 function ToursPage() {
   const featuredQuery = useDestinations({ is_featured: true });
   const newsQuery = useNews({ limit: 3 });
+  const allToursQuery = useTours();
   const featured = featuredQuery.data?.data ?? [];
   const news = newsQuery.data?.data ?? [];
+  const allTours = allToursQuery.data?.data ?? [];
 
   return (
     <Layout>
@@ -80,6 +83,23 @@ function ToursPage() {
           <img src={serviceTours} alt="Architects on tour" className="absolute inset-0 h-full w-full object-cover" />
         </LightboxTrigger>
       </div>
+
+      <SectionHeader title={`All Tours${allTours.length ? ` (${allTours.length})` : ""}`} />
+      {allToursQuery.isLoading ? (
+        <LoadingState />
+      ) : allToursQuery.isError ? (
+        <ErrorState />
+      ) : allTours.length === 0 ? (
+        <div className="p-10 text-sm text-graphite">No tours published yet.</div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+          {allTours.map((t, i) => (
+            <Reveal key={t.slug} delay={(i % 3) * 80}>
+              <TourCard tour={t} />
+            </Reveal>
+          ))}
+        </div>
+      )}
 
       {SECTIONS.map((s, i) => (
         <Reveal key={s.id} as="div">
