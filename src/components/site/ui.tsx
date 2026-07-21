@@ -3,9 +3,9 @@ import type { ReactNode, ComponentPropsWithoutRef } from "react";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 import { useCountUp } from "@/hooks/useCountUp";
 
-export function CoralBadge({ children }: { children: ReactNode }) {
+export function CoralBadge({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <span className="inline-flex items-center justify-center rounded-2xl bg-coral text-white font-bold uppercase tracking-wider text-xs md:text-sm px-5 py-2.5 shadow-[2px_2px_0_0_rgba(0,0,0,0.15)] border border-ink">
+    <span className={`inline-flex items-center justify-center rounded-2xl bg-coral text-white font-bold uppercase tracking-wider text-xs md:text-sm px-5 py-2.5 shadow-[2px_2px_0_0_rgba(0,0,0,0.15)] border border-ink ${className}`}>
       {children}
     </span>
   );

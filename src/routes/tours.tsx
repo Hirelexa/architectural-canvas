@@ -1,11 +1,10 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Layout } from "@/components/site/Layout";
 import { PageTitle, SectionHeader, CoralBadge, LoadingState, ErrorState } from "@/components/site/ui";
 import { Reveal } from "@/components/site/Reveal";
 import { LightboxTrigger } from "@/components/site/Lightbox";
-import { useNews } from "@/hooks/use-api";
-import serviceTours from "@/assets/service-tours.jpg";
+import { useNews, useTours } from "@/hooks/use-api";
 import heroArchitecture from "@/assets/hero-architecture.jpg";
 import serviceTrips from "@/assets/service-trips.jpg";
 import blogJpg from "@/assets/blog.jpg";
@@ -28,7 +27,7 @@ export const Route = createFileRoute("/tours")({
   component: ToursPage,
 });
 
-const POPULAR_TOURS = [
+const STATIC_POPULAR_TOURS = [
   {
     id: "barcelona",
     title: "Barcelona 21st Century Urbanism: Spaces for People",
@@ -73,15 +72,56 @@ const POPULAR_TOURS = [
   },
 ];
 
+function formatTitleLines(city: string, title: string): string[] {
+  const parts = title.split(/[–:-]/).map(p => p.trim()).filter(Boolean);
+  if (parts.length >= 2) {
+    return parts.slice(0, 3);
+  }
+  const words = title.split(" ");
+  if (words.length <= 3) return [title];
+  if (words.length <= 6) {
+    const mid = Math.ceil(words.length / 2);
+    return [words.slice(0, mid).join(" "), words.slice(mid).join(" ")];
+  }
+  const chunk = Math.ceil(words.length / 3);
+  return [
+    words.slice(0, chunk).join(" "),
+    words.slice(chunk, chunk * 2).join(" "),
+    words.slice(chunk * 2).join(" "),
+  ];
+}
+
 function ToursPage() {
   const newsQuery = useNews({ limit: 3 });
   const news = newsQuery.data?.data ?? [];
 
+  const toursQuery = useTours({ limit: 100 });
+  const apiTours = toursQuery.data?.data ?? [];
+
   const [popularOffset, setPopularOffset] = useState(0);
-  const visibleTours = Array.from({ length: 4 }, (_, i) => POPULAR_TOURS[(popularOffset + i) % POPULAR_TOURS.length]);
+
+  const popularList = useMemo(() => {
+    if (apiTours.length > 0) {
+      return apiTours.map((t) => ({
+        id: t.slug || t.title,
+        title: t.title,
+        lines: formatTitleLines(t.city, t.title),
+        image: t.heroImage || heroArchitecture,
+        link: "/tours-display",
+      }));
+    }
+    return STATIC_POPULAR_TOURS;
+  }, [apiTours]);
+
+  const visibleTours = useMemo(() => {
+    if (popularList.length === 0) return [];
+    return Array.from({ length: Math.min(4, popularList.length) }, (_, i) => popularList[(popularOffset + i) % popularList.length]);
+  }, [popularList, popularOffset]);
 
   const handleNextPopular = () => {
-    setPopularOffset((prev) => (prev + 1) % POPULAR_TOURS.length);
+    if (popularList.length > 0) {
+      setPopularOffset((prev) => (prev + 1) % popularList.length);
+    }
   };
 
   return (
@@ -102,36 +142,43 @@ function ToursPage() {
           </div>
 
           <div className="relative bg-paper overflow-hidden flex flex-row items-stretch">
-            <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-y-2 border-ink">
-              {visibleTours.map((t, idx) => (
-                <Link
-                  key={t.id}
-                  to={t.link}
-                  className={`group relative aspect-[4/3] border-ink overflow-hidden bg-ink flex items-center justify-center p-3 ${
-                    idx === 0 ? "border-l-0" : "border-t-2 sm:border-t-0 border-l-2"
-                  }`}
-                >
-                  <img
-                    src={t.image}
-                    alt={t.title}
-                    className="absolute inset-0 h-full w-full object-cover opacity-90 transition-transform duration-500 group-hover:scale-105 group-hover:opacity-100"
-                  />
-                  {/* Flat Compact Organic Stacked Pill Badge (#FF6B5A) */}
-                  <div className="relative z-10 text-center flex flex-col items-center justify-center max-w-[92%] select-none">
-                    {t.lines.map((line, idx) => (
-                      <span
-                        key={idx}
-                        className={`bg-[#FF6B5A] text-white text-xs md:text-sm font-bold leading-[1.3] px-[14px] md:px-[16px] py-[6px] rounded-[16px] inline-block w-fit mx-auto ${
-                          idx > 0 ? "-mt-[5px]" : ""
-                        }`}
-                      >
-                        {line}
-                      </span>
-                    ))}
-                  </div>
-                </Link>
-              ))}
-            </div>
+            {toursQuery.isLoading ? (
+              <div className="p-12 w-full flex justify-center">
+                <LoadingState label="Loading popular tours…" />
+              </div>
+            ) : (
+              <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-y-2 border-ink">
+                {visibleTours.map((t, idx) => (
+                  <Link
+                    key={t.id + idx}
+                    to={t.link}
+                    className={`group relative aspect-[4/3] border-ink overflow-hidden bg-ink flex items-center justify-center p-3 ${
+                      idx === 0 ? "border-l-0" : "border-t-2 sm:border-t-0 border-l-2"
+                    }`}
+                  >
+                    <img
+                      src={t.image}
+                      alt={t.title}
+                      className="absolute inset-0 h-full w-full object-cover opacity-90 transition-transform duration-500 group-hover:scale-105 group-hover:opacity-100"
+                      onError={(e: any) => { e.target.src = heroArchitecture }}
+                    />
+                    {/* Flat Compact Organic Stacked Pill Badge (#FF6B5A) */}
+                    <div className="relative z-10 text-center flex flex-col items-center justify-center max-w-[92%] select-none">
+                      {t.lines.map((line, lineIdx) => (
+                        <span
+                          key={lineIdx}
+                          className={`bg-[#FF6B5A] text-white text-xs md:text-sm font-bold leading-[1.3] px-[14px] md:px-[16px] py-[6px] rounded-[16px] inline-block w-fit mx-auto ${
+                            lineIdx > 0 ? "-mt-[5px]" : ""
+                          }`}
+                        >
+                          {line}
+                        </span>
+                      ))}
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
 
             {/* Dedicated Right Action Cell for Arrow (No Top/Bottom Border Lines) */}
             <div className="shrink-0 w-10 md:w-14 bg-paper flex items-center justify-center border-l-2 border-ink">
