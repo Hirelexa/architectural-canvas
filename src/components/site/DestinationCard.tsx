@@ -25,6 +25,9 @@ export function DestinationCard({ destination: d, showCountry = false, className
           alt={`${d.name} architecture`}
           loading="lazy"
           className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          onError={(e: any) => {
+            e.target.src = "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=800&auto=format&fit=crop";
+          }}
         />
       </LightboxTrigger>
 

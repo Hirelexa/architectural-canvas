@@ -27,7 +27,7 @@ export function VerticalNav() {
                     ? "bg-coral text-white"
                     : "bg-neutral-500 text-paper group-hover:bg-coral group-hover:text-white"
                 }`}
-                style={{ writingMode: "vertical-rl" }}
+                style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
               >
                 {tab.label} ·
               </span>

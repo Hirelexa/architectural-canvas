@@ -33,13 +33,15 @@ export function TourCard({ tour, className = "" }: TourCardProps) {
         </span>
       </div>
 
-      <div className="absolute inset-x-0 bottom-4 flex justify-center px-3">
+      <div className="absolute inset-x-0 bottom-4 flex justify-center px-3 max-w-full">
         <Link
           to="/tour/$slug"
           params={{ slug: tour.slug }}
-          className="transition-transform hover:scale-105 active:scale-95"
+          className="transition-transform hover:scale-105 active:scale-95 max-w-full block"
         >
-          <CoralBadge>{tour.title}</CoralBadge>
+          <CoralBadge className="max-w-full !inline-block !text-left truncate whitespace-nowrap overflow-hidden text-ellipsis">
+            {tour.title}
+          </CoralBadge>
         </Link>
       </div>
     </div>
