@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as ToursDisplayRouteImport } from './routes/tours-display'
 import { Route as ToursRouteImport } from './routes/tours'
 import { Route as TourPackagesRouteImport } from './routes/tour-packages'
 import { Route as TailorMadeToursRouteImport } from './routes/tailor-made-tours'
@@ -25,6 +26,11 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as TourSlugRouteImport } from './routes/tour.$slug'
 import { Route as DestinationsSlugRouteImport } from './routes/destinations_.$slug'
 
+const ToursDisplayRoute = ToursDisplayRouteImport.update({
+  id: '/tours-display',
+  path: '/tours-display',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ToursRoute = ToursRouteImport.update({
   id: '/tours',
   path: '/tours',
@@ -115,6 +121,7 @@ export interface FileRoutesByFullPath {
   '/tailor-made-tours': typeof TailorMadeToursRoute
   '/tour-packages': typeof TourPackagesRoute
   '/tours': typeof ToursRoute
+  '/tours-display': typeof ToursDisplayRoute
   '/destinations/$slug': typeof DestinationsSlugRoute
   '/tour/$slug': typeof TourSlugRoute
 }
@@ -132,6 +139,7 @@ export interface FileRoutesByTo {
   '/tailor-made-tours': typeof TailorMadeToursRoute
   '/tour-packages': typeof TourPackagesRoute
   '/tours': typeof ToursRoute
+  '/tours-display': typeof ToursDisplayRoute
   '/destinations/$slug': typeof DestinationsSlugRoute
   '/tour/$slug': typeof TourSlugRoute
 }
@@ -150,6 +158,7 @@ export interface FileRoutesById {
   '/tailor-made-tours': typeof TailorMadeToursRoute
   '/tour-packages': typeof TourPackagesRoute
   '/tours': typeof ToursRoute
+  '/tours-display': typeof ToursDisplayRoute
   '/destinations_/$slug': typeof DestinationsSlugRoute
   '/tour/$slug': typeof TourSlugRoute
 }
@@ -169,6 +178,7 @@ export interface FileRouteTypes {
     | '/tailor-made-tours'
     | '/tour-packages'
     | '/tours'
+    | '/tours-display'
     | '/destinations/$slug'
     | '/tour/$slug'
   fileRoutesByTo: FileRoutesByTo
@@ -186,6 +196,7 @@ export interface FileRouteTypes {
     | '/tailor-made-tours'
     | '/tour-packages'
     | '/tours'
+    | '/tours-display'
     | '/destinations/$slug'
     | '/tour/$slug'
   id:
@@ -203,6 +214,7 @@ export interface FileRouteTypes {
     | '/tailor-made-tours'
     | '/tour-packages'
     | '/tours'
+    | '/tours-display'
     | '/destinations_/$slug'
     | '/tour/$slug'
   fileRoutesById: FileRoutesById
@@ -221,12 +233,20 @@ export interface RootRouteChildren {
   TailorMadeToursRoute: typeof TailorMadeToursRoute
   TourPackagesRoute: typeof TourPackagesRoute
   ToursRoute: typeof ToursRoute
+  ToursDisplayRoute: typeof ToursDisplayRoute
   DestinationsSlugRoute: typeof DestinationsSlugRoute
   TourSlugRoute: typeof TourSlugRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/tours-display': {
+      id: '/tours-display'
+      path: '/tours-display'
+      fullPath: '/tours-display'
+      preLoaderRoute: typeof ToursDisplayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tours': {
       id: '/tours'
       path: '/tours'
@@ -349,6 +369,7 @@ const rootRouteChildren: RootRouteChildren = {
   TailorMadeToursRoute: TailorMadeToursRoute,
   TourPackagesRoute: TourPackagesRoute,
   ToursRoute: ToursRoute,
+  ToursDisplayRoute: ToursDisplayRoute,
   DestinationsSlugRoute: DestinationsSlugRoute,
   TourSlugRoute: TourSlugRoute,
 }
