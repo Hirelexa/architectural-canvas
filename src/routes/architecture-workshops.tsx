@@ -9,7 +9,11 @@ export const Route = createFileRoute("/architecture-workshops")({
   head: () => ({
     meta: [
       { title: "Architecture Workshops — Educational Workshops · Artchitectours" },
-      { name: "description", content: "Educational architecture workshops for students or the general public, led by local architects, from a 4-hour session to 2-3 day courses." },
+      {
+        name: "description",
+        content:
+          "Educational architecture workshops for students or the general public, led by local architects, from a 4-hour session to 2-3 day courses.",
+      },
     ],
   }),
   component: Page,
@@ -28,10 +32,10 @@ function Page() {
       />
       <div className="border-b-2 border-ink px-6 md:px-12 py-8 md:py-10">
         <p className="max-w-3xl text-sm md:text-base leading-relaxed text-graphite">
-          We design your workshop in architecture and design with local
-          universities, from a mini one of 4 hours to courses of 2-3 days. These
-          workshops put students in contact with local ones, providing training
-          that in some cases can count as study credit at their home university.
+          We design your workshop in architecture and design with local universities, from a mini
+          one of 4 hours to courses of 2-3 days. These workshops put students in contact with local
+          ones, providing training that in some cases can count as study credit at their home
+          university.
         </p>
       </div>
       {isLoading ? (
@@ -40,7 +44,11 @@ function Page() {
         <ErrorState />
       ) : (
         testimonials.map((t) => (
-          <Reveal key={t.id} as="section" className="border-b-2 border-ink p-8 md:p-10 bg-graphite text-paper">
+          <Reveal
+            key={t.id}
+            as="section"
+            className="border-b-2 border-ink p-8 md:p-10 bg-graphite text-paper"
+          >
             <p className="text-sm md:text-base leading-relaxed italic">"{t.quote}"</p>
             <p className="mt-5 text-xs uppercase tracking-widest opacity-80">{t.authorName}</p>
           </Reveal>

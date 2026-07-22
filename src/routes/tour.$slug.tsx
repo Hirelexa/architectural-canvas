@@ -48,10 +48,7 @@ function TourDetail() {
   const { slug } = Route.useParams();
   const { data: tour } = useTour(slug);
   const hasRelated = Boolean(tour?.relatedSlugs.length);
-  const relatedQuery = useTours(
-    { slugs: tour?.relatedSlugs.join(",") },
-    { enabled: hasRelated },
-  );
+  const relatedQuery = useTours({ slugs: tour?.relatedSlugs.join(",") }, { enabled: hasRelated });
   const related = hasRelated ? (relatedQuery.data?.data ?? []) : [];
   const extraGallery = tour?.gallery.slice(1) ?? [];
 
@@ -62,7 +59,11 @@ function TourDetail() {
       <div className="grid grid-cols-1 lg:grid-cols-2 border-b-2 border-ink">
         <div className="relative aspect-[4/3] lg:aspect-auto lg:min-h-[520px] border-b-2 lg:border-b-0 lg:border-r-2 border-ink overflow-hidden">
           <LightboxTrigger src={tour.heroImage} alt={tour.title} caption={tour.city}>
-            <img src={tour.heroImage} alt={tour.title} className="absolute inset-0 h-full w-full object-cover" />
+            <img
+              src={tour.heroImage}
+              alt={tour.title}
+              className="absolute inset-0 h-full w-full object-cover"
+            />
           </LightboxTrigger>
         </div>
         <div className="bg-graphite text-paper p-8 md:p-12 flex flex-col">
@@ -81,7 +82,11 @@ function TourDetail() {
           </dl>
 
           <div className="mt-8 flex flex-wrap gap-3">
-            <LinkButton to="/contact" search={{ tour: tour.title, city: tour.city }} variant="coral">
+            <LinkButton
+              to="/contact"
+              search={{ tour: tour.title, city: tour.city }}
+              variant="coral"
+            >
               Request this tour
             </LinkButton>
             <LinkButton to="/tailor-made-tours" variant="outline">
@@ -107,7 +112,11 @@ function TourDetail() {
             {extraGallery.map((img, i) => (
               <Reveal key={img} delay={(i % 3) * 80}>
                 <div className="group relative aspect-[4/3] border-2 border-ink -m-[1px] overflow-hidden">
-                  <LightboxTrigger src={img} alt={`${tour.title} — photo ${i + 2}`} caption={tour.city}>
+                  <LightboxTrigger
+                    src={img}
+                    alt={`${tour.title} — photo ${i + 2}`}
+                    caption={tour.city}
+                  >
                     <img
                       src={img}
                       alt={`${tour.title} — photo ${i + 2}`}

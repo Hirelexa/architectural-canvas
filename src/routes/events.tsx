@@ -8,7 +8,11 @@ export const Route = createFileRoute("/events")({
   head: () => ({
     meta: [
       { title: "Architecture Events & Congress Support · Artchitectours" },
-      { name: "description", content: "Congress support, speakers, thematic routes, guide-architects, services and catering for architecture events." },
+      {
+        name: "description",
+        content:
+          "Congress support, speakers, thematic routes, guide-architects, services and catering for architecture events.",
+      },
     ],
   }),
   component: Page,
@@ -39,7 +43,10 @@ function Page() {
           <Reveal>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4">
               {categories.map((c) => (
-                <div key={c.title} className="group border-2 border-ink -m-[1px] p-6 md:p-8 min-h-[240px] bg-graphite text-paper flex flex-col transition-colors hover:bg-ink">
+                <div
+                  key={c.title}
+                  className="group border-2 border-ink -m-[1px] p-6 md:p-8 min-h-[240px] bg-graphite text-paper flex flex-col transition-colors hover:bg-ink"
+                >
                   <CoralBadge>{c.title}</CoralBadge>
                   <p className="mt-5 text-sm leading-relaxed opacity-90">{c.body}</p>
                 </div>
@@ -50,7 +57,10 @@ function Page() {
           <Reveal>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
               {offer.map((o) => (
-                <div key={o.title} className="border-2 border-ink -m-[1px] p-6 md:p-8 min-h-[220px] bg-paper flex flex-col transition-colors hover:bg-neutral-500/10">
+                <div
+                  key={o.title}
+                  className="border-2 border-ink -m-[1px] p-6 md:p-8 min-h-[220px] bg-paper flex flex-col transition-colors hover:bg-neutral-500/10"
+                >
                   <CoralBadge>{o.title}</CoralBadge>
                   <p className="mt-5 text-sm text-graphite leading-relaxed">{o.body}</p>
                 </div>
@@ -64,7 +74,10 @@ function Page() {
           <Reveal>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5">
               {process.map((p) => (
-                <div key={p.step} className="border-2 border-ink -m-[1px] p-6 md:p-8 min-h-[180px] flex flex-col bg-paper">
+                <div
+                  key={p.step}
+                  className="border-2 border-ink -m-[1px] p-6 md:p-8 min-h-[180px] flex flex-col bg-paper"
+                >
                   <span className="text-3xl font-bold text-coral">{p.step}</span>
                   <h3 className="mt-3 uppercase font-bold text-sm tracking-wider">{p.title}</h3>
                   <p className="mt-2 text-xs text-graphite leading-relaxed">{p.body}</p>
@@ -79,9 +92,14 @@ function Page() {
         <Reveal>
           <div className="grid grid-cols-1 md:grid-cols-2 border-t-2 border-ink">
             {testimonials.map((t) => (
-              <div key={t.id} className="border-2 border-ink -m-[1px] p-8 md:p-10 min-h-[180px] flex flex-col justify-between">
+              <div
+                key={t.id}
+                className="border-2 border-ink -m-[1px] p-8 md:p-10 min-h-[180px] flex flex-col justify-between"
+              >
                 <p className="text-sm md:text-base leading-relaxed italic">"{t.quote}"</p>
-                <p className="mt-5 text-xs uppercase tracking-widest text-graphite">{t.authorName}</p>
+                <p className="mt-5 text-xs uppercase tracking-widest text-graphite">
+                  {t.authorName}
+                </p>
               </div>
             ))}
           </div>
@@ -92,7 +110,9 @@ function Page() {
         <p className="uppercase font-bold text-lg md:text-xl">
           Planning a congress or a delegation?
         </p>
-        <LinkButton to="/contact" search={{ tour: "Architecture Congress / Delegation" }}>Talk to our events team</LinkButton>
+        <LinkButton to="/contact" search={{ tour: "Architecture Congress / Delegation" }}>
+          Talk to our events team
+        </LinkButton>
       </div>
     </Layout>
   );

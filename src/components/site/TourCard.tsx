@@ -10,7 +10,9 @@ interface TourCardProps {
 
 export function TourCard({ tour, className = "" }: TourCardProps) {
   return (
-    <div className={`group relative aspect-[4/3] border-2 border-ink -m-[1px] overflow-hidden bg-paper ${className}`}>
+    <div
+      className={`group relative aspect-[4/3] border-2 border-ink -m-[1px] overflow-hidden bg-paper ${className}`}
+    >
       <LightboxTrigger
         src={tour.heroImage}
         alt={tour.title}

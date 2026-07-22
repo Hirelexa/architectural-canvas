@@ -8,7 +8,11 @@ export const Route = createFileRoute("/reviews")({
   head: () => ({
     meta: [
       { title: "Reviews — What Our Travellers Say · Artchitectours" },
-      { name: "description", content: "Reviews from architects, designers and design-minded travellers who joined our guided architecture tours." },
+      {
+        name: "description",
+        content:
+          "Reviews from architects, designers and design-minded travellers who joined our guided architecture tours.",
+      },
     ],
   }),
   component: Page,
@@ -20,7 +24,11 @@ function Page() {
 
   return (
     <Layout>
-      <PageTitle eyebrow="· Reviews" title="What our travellers say" intro="A selection of recent reviews from our architecture tours around the world." />
+      <PageTitle
+        eyebrow="· Reviews"
+        title="What our travellers say"
+        intro="A selection of recent reviews from our architecture tours around the world."
+      />
       {isLoading ? (
         <LoadingState />
       ) : isError ? (

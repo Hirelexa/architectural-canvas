@@ -108,7 +108,9 @@ export function ContactForm({
         <div className="bg-ink text-paper px-5 py-3 uppercase font-bold text-sm tracking-wider">
           · {title}
         </div>
-        <div className={`grid grid-cols-1 md:grid-cols-2 gap-0 transition-opacity duration-300 ${submitting ? "opacity-50" : ""}`}>
+        <div
+          className={`grid grid-cols-1 md:grid-cols-2 gap-0 transition-opacity duration-300 ${submitting ? "opacity-50" : ""}`}
+        >
           {fields.map((f) => (
             <label
               key={f.name}
@@ -120,6 +122,7 @@ export function ContactForm({
               </span>
               {f.textarea ? (
                 <textarea
+                  suppressHydrationWarning
                   name={f.name}
                   required={f.required}
                   disabled={submitting}
@@ -129,6 +132,7 @@ export function ContactForm({
                 />
               ) : (
                 <input
+                  suppressHydrationWarning
                   type={f.type ?? "text"}
                   name={f.name}
                   required={f.required}
@@ -143,7 +147,11 @@ export function ContactForm({
         <div className="border-t-2 border-ink p-4 flex items-center justify-between gap-4 flex-wrap min-h-[68px]">
           <p
             className={`text-xs uppercase tracking-wider transition-colors ${
-              status === "success" ? "text-coral font-bold" : status === "error" ? "text-coral" : "text-graphite"
+              status === "success"
+                ? "text-coral font-bold"
+                : status === "error"
+                  ? "text-coral"
+                  : "text-graphite"
             }`}
             role="status"
             aria-live="polite"
@@ -169,13 +177,7 @@ export function ContactForm({
         </div>
       </form>
 
-      {toast && (
-        <Toast
-          type={toast.type}
-          message={toast.message}
-          onClose={() => setToast(null)}
-        />
-      )}
+      {toast && <Toast type={toast.type} message={toast.message} onClose={() => setToast(null)} />}
     </>
   );
 }
@@ -207,13 +209,17 @@ function Toast({ type, message, onClose }: ToastProps) {
       }`}
       role="alert"
     >
-      <style dangerouslySetInnerHTML={{__html: `
+      <style
+        dangerouslySetInnerHTML={{
+          __html: `
         @keyframes toast-in {
           from { transform: translateY(-12px) scale(0.97); opacity: 0; }
           to { transform: translateY(0) scale(1); opacity: 1; }
         }
-      `}} />
-      
+      `,
+        }}
+      />
+
       {/* Icon */}
       <div className="flex-shrink-0 mt-0.5">
         {isSuccess ? (
@@ -232,13 +238,12 @@ function Toast({ type, message, onClose }: ToastProps) {
         <h4 className="text-[13px] font-extrabold uppercase tracking-wider text-neutral-800">
           {isSuccess ? "SUCCESS" : "ERROR"}
         </h4>
-        <p className="text-[12px] text-neutral-500 mt-1 leading-normal font-medium">
-          {message}
-        </p>
+        <p className="text-[12px] text-neutral-500 mt-1 leading-normal font-medium">{message}</p>
       </div>
 
       {/* Close button */}
       <button
+        suppressHydrationWarning
         onClick={onClose}
         className="flex-shrink-0 text-neutral-400 hover:text-neutral-700 transition-colors font-light text-base leading-none -mt-0.5"
         aria-label="Close"

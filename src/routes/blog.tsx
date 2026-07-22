@@ -10,7 +10,11 @@ export const Route = createFileRoute("/blog")({
   head: () => ({
     meta: [
       { title: "Blog — Architecture Travel Journal · Artchitectours" },
-      { name: "description", content: "Notes from the road: reflections, guide-architect essays and photo journals from our architecture tours." },
+      {
+        name: "description",
+        content:
+          "Notes from the road: reflections, guide-architect essays and photo journals from our architecture tours.",
+      },
     ],
   }),
   component: Page,

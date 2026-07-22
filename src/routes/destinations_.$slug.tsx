@@ -5,7 +5,12 @@ import { LightboxTrigger } from "@/components/site/Lightbox";
 import { DestinationCard } from "@/components/site/DestinationCard";
 import { TourCard } from "@/components/site/TourCard";
 import { Reveal } from "@/components/site/Reveal";
-import { destinationQueryOptions, useDestination, useDestinations, useTours } from "@/hooks/use-api";
+import {
+  destinationQueryOptions,
+  useDestination,
+  useDestinations,
+  useTours,
+} from "@/hooks/use-api";
 import { ApiError } from "@/lib/api/client";
 
 export const Route = createFileRoute("/destinations_/$slug")({
@@ -60,20 +65,24 @@ function DestinationDetail() {
     <Layout>
       <div className="grid grid-cols-1 lg:grid-cols-2 border-b-2 border-ink">
         <div className="relative aspect-[4/3] lg:aspect-auto lg:min-h-[520px] border-b-2 lg:border-b-0 lg:border-r-2 border-ink overflow-hidden">
-          <LightboxTrigger src={dest.image} alt={dest.name} caption={`${dest.name}, ${dest.country}`}>
-            <img src={dest.image} alt={dest.name} className="absolute inset-0 h-full w-full object-cover" />
+          <LightboxTrigger
+            src={dest.image}
+            alt={dest.name}
+            caption={`${dest.name}, ${dest.country}`}
+          >
+            <img
+              src={dest.image}
+              alt={dest.name}
+              className="absolute inset-0 h-full w-full object-cover"
+            />
           </LightboxTrigger>
         </div>
         <div className="bg-graphite text-paper p-8 md:p-12 flex flex-col">
-          <p className="text-xs uppercase tracking-[0.2em] opacity-80">
-            · {dest.country}
-          </p>
+          <p className="text-xs uppercase tracking-[0.2em] opacity-80">· {dest.country}</p>
           <h1 className="mt-4 uppercase font-bold text-4xl md:text-5xl lg:text-6xl leading-[0.95]">
             {dest.name}
           </h1>
-          <p className="mt-6 text-sm md:text-base leading-relaxed max-w-xl">
-            {dest.description}
-          </p>
+          <p className="mt-6 text-sm md:text-base leading-relaxed max-w-xl">{dest.description}</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <LinkButton to="/contact" search={{ city: dest.name }} variant="coral">
               Request this tour
@@ -92,7 +101,8 @@ function DestinationDetail() {
         <ErrorState />
       ) : tours.length === 0 ? (
         <div className="border-b-2 border-ink px-6 md:px-12 py-12 text-sm text-graphite/70">
-          No scheduled departures for {dest.name} currently. You can request a custom proposal using the button above.
+          No scheduled departures for {dest.name} currently. You can request a custom proposal using
+          the button above.
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border-b-2 border-ink">
@@ -106,7 +116,10 @@ function DestinationDetail() {
 
       <div className="border-b-2 border-ink bg-ink text-paper px-6 md:px-12 py-3 uppercase font-bold text-sm flex items-center justify-between">
         <span>· Other destinations</span>
-        <Link to="/destinations" className="underline underline-offset-4 hover:text-coral normal-case font-normal text-xs">
+        <Link
+          to="/destinations"
+          className="underline underline-offset-4 hover:text-coral normal-case font-normal text-xs"
+        >
           View all 90+ cities →
         </Link>
       </div>

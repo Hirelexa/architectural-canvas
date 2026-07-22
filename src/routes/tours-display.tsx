@@ -10,7 +10,11 @@ export const Route = createFileRoute("/tours-display")({
   head: () => ({
     meta: [
       { title: "All Architecture Tours — Catalogue · Artchitectours" },
-      { name: "description", content: "Browse our complete catalogue of architect-led guided tours across 90+ cities worldwide." },
+      {
+        name: "description",
+        content:
+          "Browse our complete catalogue of architect-led guided tours across 90+ cities worldwide.",
+      },
     ],
   }),
   component: ToursDisplayPage,
@@ -25,7 +29,7 @@ function ToursDisplayPage() {
 
   const cities = useMemo(
     () => Array.from(new Set(tours.map((t) => t.city).filter(Boolean))).sort(),
-    [tours]
+    [tours],
   );
 
   const filtered = useMemo(() => {
@@ -44,12 +48,14 @@ function ToursDisplayPage() {
       {/* Filter Bar */}
       <div className="border-b-2 border-ink px-6 md:px-12 py-5 flex flex-col md:flex-row gap-3 md:items-center font-mono">
         <input
+          suppressHydrationWarning
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="SEARCH TOUR OR CITY..."
           className="flex-1 border-2 border-ink bg-paper px-4 py-3 uppercase tracking-wider text-sm font-bold placeholder:text-graphite focus:outline-none transition-colors focus:border-coral"
         />
         <select
+          suppressHydrationWarning
           value={city}
           onChange={(e) => setCity(e.target.value)}
           className="border-2 border-ink bg-paper px-4 py-3 uppercase tracking-wider text-sm font-bold transition-colors focus:border-coral focus:outline-none cursor-pointer"
@@ -63,6 +69,7 @@ function ToursDisplayPage() {
         </select>
         {(q || city) && (
           <button
+            suppressHydrationWarning
             type="button"
             onClick={() => {
               setQ("");
@@ -91,8 +98,12 @@ function ToursDisplayPage() {
             </div>
           ) : (
             <div className="px-6 md:px-12 py-20 text-center font-mono">
-              <p className="text-lg font-bold uppercase tracking-wider">No tours match your search</p>
-              <p className="mt-2 text-sm text-graphite">Try a different search term or clear the city filter.</p>
+              <p className="text-lg font-bold uppercase tracking-wider">
+                No tours match your search
+              </p>
+              <p className="mt-2 text-sm text-graphite">
+                Try a different search term or clear the city filter.
+              </p>
             </div>
           )}
         </>

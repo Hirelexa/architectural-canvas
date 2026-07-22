@@ -17,10 +17,10 @@ import type {
 } from "./types";
 
 export const BACKEND_URL =
-  import.meta.env.VITE_BACKEND_URL ?? "http://ec2-3-111-170-250.ap-south-1.compute.amazonaws.com:8000";
+  import.meta.env.VITE_BACKEND_URL ??
+  "http://ec2-3-111-170-250.ap-south-1.compute.amazonaws.com:8000";
 
-export const API_BASE_URL =
-  import.meta.env.VITE_API_URL ?? `${BACKEND_URL}/tours/api`;
+export const API_BASE_URL = import.meta.env.VITE_API_URL ?? `${BACKEND_URL}/tours/api`;
 
 // Tours are authored in we_travel_service (via the ops "Create Trip" flow) and served
 // from its own public read API, separate from the rest of the content in tours_service.
@@ -50,7 +50,11 @@ function buildQuery<T extends object>(params?: T): string {
   return qs ? `?${qs}` : "";
 }
 
-async function apiFetch<T>(path: string, init?: RequestInit, baseUrl: string = API_BASE_URL): Promise<T> {
+async function apiFetch<T>(
+  path: string,
+  init?: RequestInit,
+  baseUrl: string = API_BASE_URL,
+): Promise<T> {
   const res = await fetch(`${baseUrl}${path}`, {
     headers: { "Content-Type": "application/json", ...init?.headers },
     ...init,
@@ -84,18 +88,28 @@ async function fetchDestinationsFrom(
   params?: DestinationsParams,
 ): Promise<DestinationListResponse> {
   try {
-    return await apiFetch<DestinationListResponse>(`/destinations${buildQuery(params)}`, undefined, baseUrl);
+    return await apiFetch<DestinationListResponse>(
+      `/destinations${buildQuery(params)}`,
+      undefined,
+      baseUrl,
+    );
   } catch {
     return { data: [], meta: { total: 0, page: null, limit: null } };
   }
 }
 
-export async function getDestinations(params?: DestinationsParams): Promise<DestinationListResponse> {
+export async function getDestinations(
+  params?: DestinationsParams,
+): Promise<DestinationListResponse> {
   return fetchDestinationsFrom(WE_TRAVEL_API_BASE_URL, params);
 }
 
 export async function getDestination(slug: string): Promise<DestinationOut> {
-  return apiFetch<DestinationOut>(`/destinations/${encodeURIComponent(slug)}`, undefined, WE_TRAVEL_API_BASE_URL);
+  return apiFetch<DestinationOut>(
+    `/destinations/${encodeURIComponent(slug)}`,
+    undefined,
+    WE_TRAVEL_API_BASE_URL,
+  );
 }
 
 export async function getDestinationRegions(): Promise<RegionsResponse> {
@@ -112,11 +126,19 @@ export interface ToursParams {
 }
 
 export function getTours(params?: ToursParams) {
-  return apiFetch<TourListResponse>(`/tours${buildQuery({ ...params, site: "tour" })}`, undefined, WE_TRAVEL_API_BASE_URL);
+  return apiFetch<TourListResponse>(
+    `/tours${buildQuery({ ...params, site: "tour" })}`,
+    undefined,
+    WE_TRAVEL_API_BASE_URL,
+  );
 }
 
 export function getTour(slug: string) {
-  return apiFetch<TourDetail>(`/tours/${encodeURIComponent(slug)}?site=tour`, undefined, WE_TRAVEL_API_BASE_URL);
+  return apiFetch<TourDetail>(
+    `/tours/${encodeURIComponent(slug)}?site=tour`,
+    undefined,
+    WE_TRAVEL_API_BASE_URL,
+  );
 }
 
 export function getTourPackages() {

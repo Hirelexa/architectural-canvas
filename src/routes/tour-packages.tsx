@@ -1,6 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Layout } from "@/components/site/Layout";
-import { PageTitle, CoralBadge, SectionHeader, LoadingState, ErrorState } from "@/components/site/ui";
+import {
+  PageTitle,
+  CoralBadge,
+  SectionHeader,
+  LoadingState,
+  ErrorState,
+} from "@/components/site/ui";
 import { ContactForm } from "@/components/site/ContactForm";
 import { Reveal } from "@/components/site/Reveal";
 import { TourCard } from "@/components/site/TourCard";
@@ -10,7 +16,11 @@ export const Route = createFileRoute("/tour-packages")({
   head: () => ({
     meta: [
       { title: "Tour Packages — 4h, 8h, 2-Day & 3-Day Architecture Tours · Artchitectours" },
-      { name: "description", content: "Choose a 4-hour, 8-hour, 2-day or 3-day guided architecture tour package led by architects." },
+      {
+        name: "description",
+        content:
+          "Choose a 4-hour, 8-hour, 2-day or 3-day guided architecture tour package led by architects.",
+      },
     ],
   }),
   component: Page,
@@ -40,7 +50,9 @@ function Page() {
             <Reveal key={p.duration} delay={(i % 2) * 80}>
               <div className="border-2 border-ink -m-[1px] bg-paper p-8 md:p-10 min-h-[280px] flex flex-col transition-colors hover:bg-neutral-500/10">
                 <div className="flex items-center justify-between mb-6">
-                  <span className="text-5xl md:text-6xl font-bold tracking-tight">{p.duration}</span>
+                  <span className="text-5xl md:text-6xl font-bold tracking-tight">
+                    {p.duration}
+                  </span>
                   <CoralBadge>Package</CoralBadge>
                 </div>
                 <h3 className="uppercase font-bold text-lg md:text-xl">{p.title}</h3>
