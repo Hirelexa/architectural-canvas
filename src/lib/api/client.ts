@@ -16,11 +16,16 @@ import type {
   TourPackagesResponse,
 } from "./types";
 
-export const API_BASE_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000/tours/api";
+export const BACKEND_URL =
+  import.meta.env.VITE_BACKEND_URL ?? "http://ec2-3-111-170-250.ap-south-1.compute.amazonaws.com:8000";
+
+export const API_BASE_URL =
+  import.meta.env.VITE_API_URL ?? `${BACKEND_URL}/tours/api`;
+
 // Tours are authored in we_travel_service (via the ops "Create Trip" flow) and served
 // from its own public read API, separate from the rest of the content in tours_service.
 export const WE_TRAVEL_API_BASE_URL =
-  import.meta.env.VITE_WE_TRAVEL_API_URL ?? "http://localhost:8000/we-travel/api/v1/public";
+  import.meta.env.VITE_WE_TRAVEL_API_URL ?? `${BACKEND_URL}/we-travel/api/v1/public`;
 
 export class ApiError extends Error {
   status: number;
@@ -94,9 +99,9 @@ export async function getDestination(slug: string): Promise<DestinationOut> {
 }
 
 export async function getDestinationRegions(): Promise<RegionsResponse> {
-  return apiFetch<RegionsResponse>(`/destinations/regions`, undefined, WE_TRAVEL_API_BASE_URL).catch(
-    (): RegionsResponse => ({ data: [] }),
-  );
+  return apiFetch<RegionsResponse>(`/destinations/regions`, undefined, WE_TRAVEL_API_BASE_URL)
+    .catch(() => apiFetch<RegionsResponse>(`/destinations/regions`, undefined, API_BASE_URL))
+    .catch((): RegionsResponse => ({ data: [] }));
 }
 
 export interface ToursParams {
