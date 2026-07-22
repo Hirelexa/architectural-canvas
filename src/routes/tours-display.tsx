@@ -84,7 +84,7 @@ function ToursDisplayPage() {
           {filtered.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border-b-2 border-r-2 border-ink bg-paper">
               {filtered.map((tour, i) => (
-                <Reveal key={tour.id} delay={(i % 6) * 60}>
+                <Reveal key={tour.slug} delay={(i % 6) * 60}>
                   <TourCard tour={tour} />
                 </Reveal>
               ))}
