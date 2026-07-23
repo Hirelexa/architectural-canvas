@@ -18,7 +18,7 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const FEATURED_SLUGS = ["copenhagen", "tokyo", "milan", "buenos-aires", "oslo"];
+const FEATURED_SLUGS = ["copenhagen", "tokyo", "milan", "buenos-aires", "oslo", "barcelona"];
 
 function Index() {
   const [openSlug, setOpenSlug] = useState<string | null>(null);
@@ -44,7 +44,7 @@ function Index() {
     bySlug.get(FEATURED_SLUGS[2]) ?? null, // r2c2 milan
     null,
     bySlug.get(FEATURED_SLUGS[3]) ?? null, // r2c4 buenos aires
-    null,
+    bySlug.get(FEATURED_SLUGS[5]) ?? null, // r3c1 barcelona
     null,
     bySlug.get(FEATURED_SLUGS[4]) ?? null, // r3c3 oslo
     null,

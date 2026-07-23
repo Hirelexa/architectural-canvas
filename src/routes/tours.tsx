@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Layout } from "@/components/site/Layout";
 import {
@@ -111,8 +111,6 @@ function ToursPage() {
   const toursQuery = useTours({ limit: 100 });
   const apiTours = toursQuery.data?.data ?? [];
 
-  const [popularOffset, setPopularOffset] = useState(0);
-
   const popularList = useMemo(() => {
     if (apiTours.length > 0) {
       return apiTours.map((t) => ({
@@ -125,20 +123,6 @@ function ToursPage() {
     }
     return STATIC_POPULAR_TOURS;
   }, [apiTours]);
-
-  const visibleTours = useMemo(() => {
-    if (popularList.length === 0) return [];
-    return Array.from(
-      { length: Math.min(4, popularList.length) },
-      (_, i) => popularList[(popularOffset + i) % popularList.length],
-    );
-  }, [popularList, popularOffset]);
-
-  const handleNextPopular = () => {
-    if (popularList.length > 0) {
-      setPopularOffset((prev) => (prev + 1) % popularList.length);
-    }
-  };
 
   return (
     <Layout>
@@ -157,58 +141,46 @@ function ToursPage() {
             <h2 className="font-bold text-sm md:text-base text-ink">Popular tours</h2>
           </div>
 
-          <div className="relative bg-paper overflow-hidden flex flex-row items-stretch">
+          <div className="relative bg-paper overflow-hidden flex flex-row items-stretch border-y-2 border-ink">
             {toursQuery.isLoading ? (
               <div className="p-12 w-full flex justify-center">
                 <LoadingState label="Loading popular tours…" />
               </div>
             ) : (
-              <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-y-2 border-ink">
-                {visibleTours.map((t, idx) => (
-                  <Link
-                    key={t.id + idx}
-                    to={t.link}
-                    className={`group relative aspect-[4/3] border-ink overflow-hidden bg-ink flex items-center justify-center p-3 ${
-                      idx === 0 ? "border-l-0" : "border-t-2 sm:border-t-0 border-l-2"
-                    }`}
-                  >
-                    <img
-                      src={t.image}
-                      alt={t.title}
-                      className="absolute inset-0 h-full w-full object-cover opacity-90 transition-transform duration-500 group-hover:scale-105 group-hover:opacity-100"
-                      onError={(e) => {
-                        e.currentTarget.src = heroArchitecture;
-                      }}
-                    />
-                    {/* Flat Compact Organic Stacked Pill Badge (#FF6B5A) */}
-                    <div className="relative z-10 text-center flex flex-col items-center justify-center max-w-[92%] select-none">
-                      {t.lines.map((line, lineIdx) => (
-                        <span
-                          key={lineIdx}
-                          className={`bg-[#FF6B5A] text-white text-xs md:text-sm font-bold leading-[1.3] px-[14px] md:px-[16px] py-[6px] rounded-[16px] inline-block w-fit mx-auto ${
-                            lineIdx > 0 ? "-mt-[5px]" : ""
-                          }`}
-                        >
-                          {line}
-                        </span>
-                      ))}
-                    </div>
-                  </Link>
-                ))}
+              <div className="flex-1 flex flex-row items-stretch overflow-hidden">
+                <div className="flex flex-row items-stretch marquee-track hover:[animation-play-state:paused] gap-0">
+                  {popularList.concat(popularList).map((t, idx) => (
+                    <Link
+                      key={t.id + "-" + idx}
+                      to={t.link}
+                      className="group relative w-[280px] md:w-[360px] shrink-0 aspect-[4/3] border-r-2 border-ink overflow-hidden bg-ink flex items-center justify-center p-3"
+                    >
+                      <img
+                        src={t.image}
+                        alt={t.title}
+                        className="absolute inset-0 h-full w-full object-cover opacity-90 transition-transform duration-500 group-hover:scale-105 group-hover:opacity-100"
+                        onError={(e) => {
+                          e.currentTarget.src = heroArchitecture;
+                        }}
+                      />
+                      {/* Flat Compact Organic Stacked Pill Badge (#FF6B5A) */}
+                      <div className="relative z-10 text-center flex flex-col items-center justify-center max-w-[92%] select-none">
+                        {t.lines.map((line, lineIdx) => (
+                          <span
+                            key={lineIdx}
+                            className={`bg-[#FF6B5A] text-white text-xs md:text-sm font-bold leading-[1.3] px-[14px] md:px-[16px] py-[6px] rounded-[16px] inline-block w-fit mx-auto ${
+                              lineIdx > 0 ? "-mt-[5px]" : ""
+                            }`}
+                          >
+                            {line}
+                          </span>
+                        ))}
+                      </div>
+                    </Link>
+                  ))}
+                </div>
               </div>
             )}
-
-            {/* Dedicated Right Action Cell for Arrow (No Top/Bottom Border Lines) */}
-            <div className="shrink-0 w-10 md:w-14 bg-paper flex items-center justify-center border-l-2 border-ink">
-              <button
-                suppressHydrationWarning
-                onClick={handleNextPopular}
-                className="text-ink hover:text-coral transition-colors text-xl md:text-2xl font-bold font-mono cursor-pointer p-2"
-                aria-label="Next popular tours"
-              >
-                →
-              </button>
-            </div>
           </div>
 
           <div className="px-6 md:px-12 mt-4 flex items-center justify-between text-xs md:text-sm font-bold uppercase tracking-wider">
