@@ -48,6 +48,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
+            suppressHydrationWarning
             onClick={() => {
               router.invalidate();
               reset();
@@ -74,10 +75,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Artchitectours — Architecture Travel Agency, Guided Tours by Architects" },
-      { name: "description", content: "Worldwide architecture travel agency. Guided tours by architects across 90+ cities. Plan your year of architecture tours." },
+      {
+        name: "description",
+        content:
+          "Worldwide architecture travel agency. Guided tours by architects across 90+ cities. Plan your year of architecture tours.",
+      },
       { name: "author", content: "Artchitectours" },
       { property: "og:title", content: "Artchitectours — Architecture Travel Agency" },
-      { property: "og:description", content: "Guided architecture tours by architects across 90+ cities worldwide." },
+      {
+        property: "og:description",
+        content: "Guided architecture tours by architects across 90+ cities worldwide.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -106,11 +114,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
-      <head>
+    <html lang="en" suppressHydrationWarning>
+      <head suppressHydrationWarning>
         <HeadContent />
       </head>
-      <body>
+      <body suppressHydrationWarning>
         {children}
         <Scripts />
       </body>

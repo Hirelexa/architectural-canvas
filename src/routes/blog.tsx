@@ -1,97 +1,120 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState, useMemo } from "react";
 import { Layout } from "@/components/site/Layout";
-import { PageTitle, CoralBadge } from "@/components/site/ui";
+import { PageTitle, CoralBadge, LoadingState, ErrorState } from "@/components/site/ui";
 import { LightboxTrigger } from "@/components/site/Lightbox";
 import { Reveal } from "@/components/site/Reveal";
-import groupArchitects from "@/assets/blog/group-architects.jpg";
-import southOfFrance from "@/assets/blog/south-of-france.jpg";
-import chinaRealArchitecture from "@/assets/blog/china-real-architecture.jpg";
-import chinaBestTime from "@/assets/blog/china-best-time.jpg";
-import alvarAalto from "@/assets/blog/alvar-aalto.jpg";
-import berlin from "@/assets/blog/berlin.jpg";
+import { useBlogPosts, type BlogPost } from "@/hooks/use-api";
 
 export const Route = createFileRoute("/blog")({
   head: () => ({
     meta: [
       { title: "Blog — Architecture Travel Journal · Artchitectours" },
-      { name: "description", content: "Notes from the road: reflections, guide-architect essays and photo journals from our architecture tours." },
+      {
+        name: "description",
+        content:
+          "Notes from the road: reflections, guide-architect essays and photo journals from our architecture tours.",
+      },
     ],
   }),
   component: Page,
 });
 
-const POSTS = [
-  {
-    t: "Why travelling with a group of architects changes the way you see architecture",
-    img: groupArchitects,
-    tag: "Essay",
-    url: "https://www.artchitectours.com/group-architecture-trip-benefits/",
-  },
-  {
-    t: "This is how our journey through the South of France unfolded: from the Cité Radieuse to Château La Coste",
-    img: southOfFrance,
-    tag: "Journal",
-    url: "https://www.artchitectours.com/architecture-journey-south-france-may-2026/",
-  },
-  {
-    t: "Architecture trip to China: beyond tourist tours, closer to real architecture",
-    img: chinaRealArchitecture,
-    tag: "Journal",
-    url: "https://www.artchitectours.com/architecture-trip-china-beyond-tourism/",
-  },
-  {
-    t: "The best time to travel to China if you are interested in architecture: why October makes all the difference",
-    img: chinaBestTime,
-    tag: "Guide",
-    url: "https://www.artchitectours.com/best-time-visit-china-architecture-october/",
-  },
-  {
-    t: "Alvar Aalto: the master of Nordic architecture and his legacy in Finland",
-    img: alvarAalto,
-    tag: "History",
-    url: "https://www.artchitectours.com/alvar-aalto-architecture-finland-legacy/",
-  },
-  {
-    t: "Book your architecture tour in Berlin: the city that reinvented itself through design and urban renewal",
-    img: berlin,
-    tag: "Guide",
-    url: "https://www.artchitectours.com/berlin-architecture-tour-urban-renewal/",
-  },
-];
+function BlogRow({ posts }: { posts: BlogPost[] }) {
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
-function Page() {
   return (
-    <Layout>
-      <PageTitle eyebrow="· Blog" title="Notes from architecture travel" intro="Essays and photo journals from our architect-guides, on the buildings, cities and journeys that shape our tours." />
-      <div className="grid grid-cols-1 md:grid-cols-2">
-        {POSTS.map((p, i) => (
-          <Reveal key={p.t} delay={(i % 4) * 80}>
-            <article className="border-2 border-ink -m-[1px] bg-paper">
-              <div className="relative aspect-[16/10] border-b-2 border-ink overflow-hidden">
+    <div
+      onMouseLeave={() => setHoveredIndex(null)}
+      className="flex flex-col md:flex-row border-b-2 border-r-2 border-ink bg-paper w-full overflow-hidden h-[420px] md:h-[460px]"
+    >
+      {posts.map((p, i) => {
+        let flexClass = "flex-1";
+        if (hoveredIndex !== null) {
+          flexClass = hoveredIndex === i ? "flex-[2]" : "flex-1";
+        }
+
+        return (
+          <div
+            key={p.id}
+            onMouseEnter={() => setHoveredIndex(i)}
+            className={`transition-[flex] duration-500 ease-in-out border-t-2 border-l-2 border-ink flex flex-col h-full min-w-0 ${flexClass}`}
+          >
+            <article className="h-full flex flex-col justify-between">
+              {/* Image section taking 70% height */}
+              <div className="relative h-[70%] border-b-2 border-ink overflow-hidden shrink-0">
                 <LightboxTrigger
-                  src={p.img}
-                  alt={p.t}
+                  src={p.image}
+                  alt={p.title}
                   caption={p.tag}
                   href={p.url}
                   linkLabel="Read article ↗"
                 >
-                  <img src={p.img} alt={p.t} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover/lightbox:scale-105" />
+                  <img
+                    src={p.image}
+                    alt={p.title}
+                    loading="lazy"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover/lightbox:scale-105"
+                  />
                 </LightboxTrigger>
-                <div className="pointer-events-none absolute top-3 left-3"><CoralBadge>{p.tag}</CoralBadge></div>
+                <div className="pointer-events-none absolute top-3 left-3">
+                  <CoralBadge>{p.tag}</CoralBadge>
+                </div>
               </div>
+
+              {/* Text section taking 30% height */}
               <a
                 href={p.url}
                 target="_blank"
                 rel="noreferrer"
-                className="block p-6 md:p-8 transition-colors hover:bg-neutral-500/10"
+                className="h-[30%] flex flex-col justify-between p-4 transition-colors hover:bg-neutral-500/10"
               >
-                <h2 className="uppercase font-bold text-lg md:text-xl leading-tight">{p.t}</h2>
-                <p className="mt-4 text-xs uppercase tracking-widest text-graphite">Read article →</p>
+                <h2 className="uppercase font-bold text-xs md:text-sm leading-snug line-clamp-2">
+                  {p.title}
+                </h2>
+                <p className="mt-2 text-[11px] uppercase tracking-widest text-graphite">
+                  Read article →
+                </p>
               </a>
             </article>
-          </Reveal>
-        ))}
-      </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function Page() {
+  const { data, isLoading, isError } = useBlogPosts();
+  const posts = data?.data ?? [];
+
+  const rows = useMemo(() => {
+    const chunked: BlogPost[][] = [];
+    for (let i = 0; i < posts.length; i += 3) {
+      chunked.push(posts.slice(i, i + 3));
+    }
+    return chunked;
+  }, [posts]);
+
+  return (
+    <Layout>
+      <PageTitle
+        title="BLOG ·"
+        intro="Explore architecture, design, cities, and travel through expert articles, inspiring stories, and unique perspectives from around the world."
+      />
+      {isLoading ? (
+        <LoadingState />
+      ) : isError ? (
+        <ErrorState />
+      ) : (
+        <div className="flex flex-col">
+          {rows.map((rowPosts, rowIdx) => (
+            <Reveal key={rowIdx} delay={rowIdx * 100}>
+              <BlogRow posts={rowPosts} />
+            </Reveal>
+          ))}
+        </div>
+      )}
     </Layout>
   );
 }

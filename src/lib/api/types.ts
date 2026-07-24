@@ -1,0 +1,182 @@
+export interface ListMeta {
+  total: number;
+  page?: number | null;
+  limit?: number | null;
+}
+
+export interface DestinationOut {
+  slug: string;
+  name: string;
+  country: string;
+  continent: string;
+  image: string;
+  description: string;
+  sourceUrl?: string | null;
+  is_featured?: boolean | null;
+}
+
+export interface DestinationListResponse {
+  data: DestinationOut[];
+  meta: ListMeta;
+}
+
+export interface RegionCount {
+  region: string;
+  count: number;
+}
+
+export interface RegionsResponse {
+  data: RegionCount[];
+}
+
+export interface TourMetaOut {
+  label: string;
+  value: string;
+}
+
+export interface TourListItem {
+  slug: string;
+  title: string;
+  city: string;
+  heroImage: string;
+  gallery: string[];
+  meta: TourMetaOut[];
+  relatedSlugs: string[];
+}
+
+export interface TourDetail extends TourListItem {
+  description: string[];
+  sourceUrl?: string | null;
+}
+
+export interface TourListResponse {
+  data: TourListItem[];
+  meta: ListMeta;
+}
+
+export interface TourPackageOut {
+  duration: string;
+  title: string;
+  body: string;
+}
+
+export interface TourPackagesResponse {
+  data: TourPackageOut[];
+}
+
+export interface ReviewOut {
+  id: string;
+  context: string;
+  authorName: string;
+  body: string;
+  createdAt: string;
+}
+
+export interface ReviewsResponse {
+  data: ReviewOut[];
+  meta: ListMeta;
+}
+
+export type TestimonialTag = "talks" | "workshops" | "events";
+
+export interface TestimonialOut {
+  id: string;
+  tag: TestimonialTag;
+  quote: string;
+  authorName: string;
+}
+
+export interface TestimonialsResponse {
+  data: TestimonialOut[];
+}
+
+export type BlogPostTag = "Essay" | "Journal" | "Guide" | "History";
+
+export interface BlogPostOut {
+  id: string;
+  title: string;
+  image: string;
+  tag: BlogPostTag;
+  url: string;
+  publishedAt: string;
+}
+
+export interface BlogPostsResponse {
+  data: BlogPostOut[];
+  meta: ListMeta;
+}
+
+export interface NewsArticleOut {
+  id: string;
+  image: string;
+  title: string;
+  body: string;
+  url: string;
+  publishedAt: string;
+}
+
+export interface NewsResponse {
+  data: NewsArticleOut[];
+}
+
+export interface EventCategoryOut {
+  title: string;
+  body: string;
+}
+
+export interface EventOfferOut {
+  title: string;
+  body: string;
+}
+
+export interface EventProcessStepOut {
+  step: string;
+  title: string;
+  body: string;
+}
+
+export interface EventsInfoResponse {
+  categories: EventCategoryOut[];
+  offer: EventOfferOut[];
+  process: EventProcessStepOut[];
+}
+
+export interface StatsResponse {
+  collaborators: number;
+  cities: number;
+  countries: number;
+  personsPerYear: number;
+  clients: number;
+}
+
+export type FormType = "contact" | "tour-package" | "tailor-made" | "talk" | "workshop";
+export type InquiryStatus = "received" | "in_review" | "responded" | "closed";
+
+export interface InquiryCreate {
+  formType: FormType;
+  name: string;
+  email: string;
+  city?: string;
+  date?: string;
+  packageType?: string;
+  groupSize?: string;
+  duration?: string;
+  interests?: string;
+  message: string;
+  source?: string;
+}
+
+export interface InquiryResponse {
+  id: string;
+  status: InquiryStatus;
+  createdAt: string;
+}
+
+export interface ErrorResponse {
+  error: string;
+}
+
+export interface ValidationErrorResponse {
+  error: string;
+  fields: Record<string, string>;
+}

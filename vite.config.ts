@@ -12,4 +12,11 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  // Pinned to 5174 (tours site). artchitectours-grid-journey (trips) uses 5173 and
+  // A-T-T (admin) uses 5175 — see ATAT_backend .env CORS_ORIGINS for the allow-list.
+  // strictPort: true so a stray process on 5174 fails loudly instead of silently
+  // drifting to another port that the backend's CORS then blocks.
+  vite: {
+    server: { port: 5174, strictPort: true },
+  },
 });

@@ -10,32 +10,43 @@ import { Layout } from "@/components/site/Layout";
 import { CoralBadge } from "@/components/site/ui";
 import { Reveal } from "@/components/site/Reveal";
 import { LightboxTrigger } from "@/components/site/Lightbox";
-import { DESTINATION_BY_SLUG, type Destination } from "@/data/destinations";
-import { useState } from "react";
+import { useDestinations, useReviews, useBlogPosts } from "@/hooks/use-api";
+import type { DestinationOut } from "@/lib/api/types";
+import { useMemo, useState } from "react";
 
 export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const FEATURED_SLUGS = ["copenhagen", "tokyo", "milan", "buenos-aires", "oslo"] as const;
+const FEATURED_SLUGS = ["copenhagen", "tokyo", "milan", "buenos-aires", "oslo", "barcelona"];
 
 function Index() {
   const [openSlug, setOpenSlug] = useState<string | null>(null);
-  const opened = openSlug ? DESTINATION_BY_SLUG[openSlug] : null;
+  const featuredQuery = useDestinations({ slugs: FEATURED_SLUGS.join(",") });
+  const reviewsQuery = useReviews({ limit: 2 });
+  const blogQuery = useBlogPosts({ limit: 2 });
+
+  const bySlug = useMemo(
+    () => new Map((featuredQuery.data?.data ?? []).map((d) => [d.slug, d])),
+    [featuredQuery.data],
+  );
+  const opened = openSlug ? (bySlug.get(openSlug) ?? null) : null;
+  const reviews = reviewsQuery.data?.data ?? [];
+  const blogPosts = blogQuery.data?.data ?? [];
 
   // Grid layout mirroring the PDF: 4 columns x 3 rows with specific cells filled
-  const gridCells: (Destination | null)[] = [
-    DESTINATION_BY_SLUG[FEATURED_SLUGS[0]], // r1c1 copenhagen
+  const gridCells: (DestinationOut | null)[] = [
+    bySlug.get(FEATURED_SLUGS[0]) ?? null, // r1c1 copenhagen
     null,
-    DESTINATION_BY_SLUG[FEATURED_SLUGS[1]], // r1c3 tokyo
-    null,
-    null,
-    DESTINATION_BY_SLUG[FEATURED_SLUGS[2]], // r2c2 milan
-    null,
-    DESTINATION_BY_SLUG[FEATURED_SLUGS[3]], // r2c4 buenos aires
+    bySlug.get(FEATURED_SLUGS[1]) ?? null, // r1c3 tokyo
     null,
     null,
-    DESTINATION_BY_SLUG[FEATURED_SLUGS[4]], // r3c3 oslo
+    bySlug.get(FEATURED_SLUGS[2]) ?? null, // r2c2 milan
+    null,
+    bySlug.get(FEATURED_SLUGS[3]) ?? null, // r2c4 buenos aires
+    bySlug.get(FEATURED_SLUGS[5]) ?? null, // r3c1 barcelona
+    null,
+    bySlug.get(FEATURED_SLUGS[4]) ?? null, // r3c3 oslo
     null,
   ];
 
@@ -79,12 +90,10 @@ function Index() {
         <Reveal>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-0">
             {gridCells.map((d, i) => (
-              <div
-                key={i}
-                className="relative aspect-[4/3] border-2 border-ink -m-[1px] bg-paper"
-              >
+              <div key={i} className="relative aspect-[4/3] border-2 border-ink -m-[1px] bg-paper">
                 {d && (
                   <button
+                    suppressHydrationWarning
                     type="button"
                     onClick={() => setOpenSlug(openSlug === d.slug ? null : d.slug)}
                     className="group relative block h-full w-full overflow-hidden text-left"
@@ -109,7 +118,11 @@ function Index() {
         {opened && (
           <Reveal as="div" className="border-t-2 border-ink grid grid-cols-1 md:grid-cols-2">
             <div className="relative aspect-[4/3] md:aspect-auto md:min-h-[380px] border-b-2 md:border-b-0 md:border-r-2 border-ink overflow-hidden">
-              <LightboxTrigger src={opened.image} alt={opened.name} caption={`${opened.name}, ${opened.country}`}>
+              <LightboxTrigger
+                src={opened.image}
+                alt={opened.name}
+                caption={`${opened.name}, ${opened.country}`}
+              >
                 <img
                   src={opened.image}
                   alt={opened.name}
@@ -122,11 +135,16 @@ function Index() {
             </div>
             <div className="bg-graphite text-paper p-6 md:p-10 flex flex-col justify-center">
               <p className="text-xs uppercase tracking-[0.2em] opacity-70">· {opened.country}</p>
-              <h3 className="mt-2 uppercase font-bold text-2xl md:text-3xl leading-tight">{opened.name}</h3>
-              <p className="mt-4 text-sm md:text-base leading-relaxed max-w-xl">{opened.description}</p>
+              <h3 className="mt-2 uppercase font-bold text-2xl md:text-3xl leading-tight">
+                {opened.name}
+              </h3>
+              <p className="mt-4 text-sm md:text-base leading-relaxed max-w-xl">
+                {opened.description}
+              </p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link
                   to="/contact"
+                  search={{ city: opened.name }}
                   className="inline-flex items-center bg-coral text-white uppercase font-bold text-xs px-4 py-2 rounded-md transition-transform hover:scale-[1.03] active:scale-[0.97]"
                 >
                   Request this tour →
@@ -147,146 +165,168 @@ function Index() {
       {/* SERVICES GRID */}
       <section className="border-b-2 border-ink">
         <Reveal>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-0">
-          {/* Row 1 */}
-          <div className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-10 flex items-center justify-center text-center aspect-[4/3]">
-            <p className="max-w-md text-sm md:text-base leading-relaxed">
-              Our guides are professionals in the field of construction:
-              urbanists, architects, landscapers, engineers… All residents of the
-              cities of our tours and trips. Don't miss the opportunity to live
-              this unique experience where you will enjoy the experience and
-              professionalism of our guides.
-            </p>
-          </div>
-          <div className="group relative border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden">
-            <img src={serviceTours} alt="Architects touring a museum" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-          </div>
-          <Link
-            to="/events"
-            className="relative border-2 border-ink -m-[1px] aspect-[4/3] bg-paper flex items-center justify-center transition-colors hover:bg-neutral-500/10"
-          >
-            <CoralBadge>Events</CoralBadge>
-          </Link>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-0">
+            {/* Row 1 */}
+            <div className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-10 flex items-center justify-center text-center aspect-[4/3]">
+              <p className="max-w-md text-sm md:text-base leading-relaxed">
+                Our guides are professionals in the field of construction: urbanists, architects,
+                landscapers, engineers… All residents of the cities of our tours and trips. Don't
+                miss the opportunity to live this unique experience where you will enjoy the
+                experience and professionalism of our guides.
+              </p>
+            </div>
+            <div className="group relative border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden">
+              <img
+                src={serviceTours}
+                alt="Architects touring a museum"
+                loading="lazy"
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+            </div>
+            <Link
+              to="/events"
+              className="relative border-2 border-ink -m-[1px] aspect-[4/3] bg-paper flex items-center justify-center transition-colors hover:bg-neutral-500/10"
+            >
+              <CoralBadge>Events</CoralBadge>
+            </Link>
 
-          {/* Row 2 */}
-          <Link
-            to="/tours"
-            className="relative border-2 border-ink -m-[1px] aspect-[4/3] bg-paper flex items-center justify-center transition-colors hover:bg-neutral-500/10"
-          >
-            <CoralBadge>Tours</CoralBadge>
-          </Link>
-          <div className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-10 flex items-center justify-center text-center aspect-[4/3]">
-            <p className="max-w-md text-sm md:text-base leading-relaxed">
-              Organize your study trip to update your team or as an incentive for
-              your clients or suppliers. We adapt the contents according to the
-              interests of your company or institution. Delegate the success of
-              your trips to our professionals and get the best possible
-              performance to your budget.
-            </p>
-          </div>
-          <div className="group relative border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden">
-            <img src={serviceTrips} alt="Group visiting concrete interior" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-          </div>
+            {/* Row 2 */}
+            <Link
+              to="/tours"
+              className="relative border-2 border-ink -m-[1px] aspect-[4/3] bg-paper flex items-center justify-center transition-colors hover:bg-neutral-500/10"
+            >
+              <CoralBadge>Tours</CoralBadge>
+            </Link>
+            <div className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-10 flex items-center justify-center text-center aspect-[4/3]">
+              <p className="max-w-md text-sm md:text-base leading-relaxed">
+                Organize your study trip to update your team or as an incentive for your clients or
+                suppliers. We adapt the contents according to the interests of your company or
+                institution. Delegate the success of your trips to our professionals and get the
+                best possible performance to your budget.
+              </p>
+            </div>
+            <div className="group relative border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden">
+              <img
+                src={serviceTrips}
+                alt="Group visiting concrete interior"
+                loading="lazy"
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+            </div>
 
-          {/* Row 3 */}
-          <div className="group relative border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden">
-            <img src={serviceTrips} alt="Architecture trip participants" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+            {/* Row 3 */}
+            <div className="group relative border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden">
+              <img
+                src={serviceTrips}
+                alt="Architecture trip participants"
+                loading="lazy"
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+            </div>
+            <Link
+              to="/architecture-trips"
+              className="relative border-2 border-ink -m-[1px] aspect-[4/3] bg-paper flex items-center justify-center transition-colors hover:bg-neutral-500/10"
+            >
+              <CoralBadge>Trips</CoralBadge>
+            </Link>
+            <div className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-10 flex items-center justify-center text-center aspect-[4/3]">
+              <p className="max-w-md text-sm md:text-base leading-relaxed">
+                As experts in architecture we will find the best location for your congress, hotels
+                with an interest in design and architecture, the thematic activities best suited to
+                your target or group, the best speakers, routes, guide-architects, services and
+                caterings.
+              </p>
+            </div>
           </div>
-          <Link
-            to="/architecture-trips"
-            className="relative border-2 border-ink -m-[1px] aspect-[4/3] bg-paper flex items-center justify-center transition-colors hover:bg-neutral-500/10"
-          >
-            <CoralBadge>Trips</CoralBadge>
-          </Link>
-          <div className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-10 flex items-center justify-center text-center aspect-[4/3]">
-            <p className="max-w-md text-sm md:text-base leading-relaxed">
-              As experts in architecture we will find the best location for your
-              congress, hotels with an interest in design and architecture, the
-              thematic activities best suited to your target or group, the best
-              speakers, routes, guide-architects, services and caterings.
-            </p>
-          </div>
-        </div>
         </Reveal>
       </section>
 
       {/* REVIEWS / INSTAGRAM / BLOG */}
       <section className="border-b-2 border-ink">
         <Reveal>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-0">
-          {/* Row 1 */}
-          <Link
-            to="/reviews"
-            className="group relative block border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden"
-          >
-            <img src={reviewGroup} alt="Tour group review" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-            <div className="absolute inset-0 flex items-center justify-center">
-              <CoralBadge>Reviews</CoralBadge>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-0">
+            {/* Row 1 */}
+            <Link
+              to="/reviews"
+              className="group relative block border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden"
+            >
+              <img
+                src={reviewGroup}
+                alt="Tour group review"
+                loading="lazy"
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 flex items-center justify-center">
+                <CoralBadge>Reviews</CoralBadge>
+              </div>
+            </Link>
+            <div className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-8 flex items-center text-center aspect-[4/3]">
+              {reviews[0] && (
+                <p className="text-sm md:text-[15px] leading-relaxed">"{reviews[0].body}"</p>
+              )}
             </div>
-          </Link>
-          <div className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-8 flex items-center text-center aspect-[4/3]">
-            <p className="text-sm md:text-[15px] leading-relaxed">
-              "We were delighted with our 4-hour architectural tour of Tokyo with
-              Yamaki-san. A guide with deep experience and knowledge who showed
-              us the perfect combination of old and modern architecture. Despite
-              the weather, we had a great time and learned to see Tokyo through
-              new eyes. 100% recommendable!"
-            </p>
-          </div>
-          <div className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-8 flex items-center text-center aspect-[4/3]">
-            <p className="text-sm md:text-[15px] leading-relaxed">
-              "On April 25, 2025 we did a 4-hour guided architecture visit of
-              Valencia with César. It was fabulous! César was very friendly and
-              gave us tons of information. We walked a lot and learned so much
-              about Valencia, its history and its architecture. A wonderful way
-              to discover the essence of this great city."
-            </p>
-          </div>
+            <div className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-8 flex items-center text-center aspect-[4/3]">
+              {reviews[1] && (
+                <p className="text-sm md:text-[15px] leading-relaxed">"{reviews[1].body}"</p>
+              )}
+            </div>
 
-          {/* Row 2 */}
-          <div className="border-2 border-ink -m-[1px] bg-paper aspect-[4/3]" />
-          <a
-            href="https://www.instagram.com/artchitectours"
-            target="_blank"
-            rel="noreferrer"
-            className="group relative border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden"
-          >
-            <img src={instagramImg} alt="Instagram feed" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-            <div className="absolute inset-0 flex items-center justify-center">
-              <CoralBadge>Instagram</CoralBadge>
-            </div>
-          </a>
-          <div className="border-2 border-ink -m-[1px] bg-paper aspect-[4/3]" />
+            {/* Row 2 */}
+            <div className="border-2 border-ink -m-[1px] bg-paper aspect-[4/3]" />
+            <a
+              href="https://www.instagram.com/artchitectours"
+              target="_blank"
+              rel="noreferrer"
+              className="group relative border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden"
+            >
+              <img
+                src={instagramImg}
+                alt="Instagram feed"
+                loading="lazy"
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 flex items-center justify-center">
+                <CoralBadge>Instagram</CoralBadge>
+              </div>
+            </a>
+            <div className="border-2 border-ink -m-[1px] bg-paper aspect-[4/3]" />
 
-          {/* Row 3 */}
-          <Link
-            to="/blog"
-            className="group relative border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden"
-          >
-            <img src={blogImg} alt="Villa Savoye blog" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-            <div className="absolute inset-0 flex items-center justify-center">
-              <CoralBadge>Blog</CoralBadge>
-            </div>
-          </Link>
-          <Link
-            to="/blog"
-            className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-8 flex items-center justify-center text-center aspect-[4/3] transition-colors hover:bg-graphite/80"
-          >
-            <p className="text-sm md:text-base leading-relaxed underline underline-offset-4">
-              Why travelling with a group of architects changes the way you see
-              architecture
-            </p>
-          </Link>
-          <Link
-            to="/blog"
-            className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-8 flex items-center justify-center text-center aspect-[4/3] transition-colors hover:bg-graphite/80"
-          >
-            <p className="text-sm md:text-base leading-relaxed underline underline-offset-4">
-              This is how our journey through the South of France unfolded: from
-              the Cité Radieuse to Château La Coste
-            </p>
-          </Link>
-        </div>
+            {/* Row 3 */}
+            <Link
+              to="/blog"
+              className="group relative border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden"
+            >
+              <img
+                src={blogImg}
+                alt="Villa Savoye blog"
+                loading="lazy"
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 flex items-center justify-center">
+                <CoralBadge>Blog</CoralBadge>
+              </div>
+            </Link>
+            <Link
+              to="/blog"
+              className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-8 flex items-center justify-center text-center aspect-[4/3] transition-colors hover:bg-graphite/80"
+            >
+              {blogPosts[0] && (
+                <p className="text-sm md:text-base leading-relaxed underline underline-offset-4">
+                  {blogPosts[0].title}
+                </p>
+              )}
+            </Link>
+            <Link
+              to="/blog"
+              className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-8 flex items-center justify-center text-center aspect-[4/3] transition-colors hover:bg-graphite/80"
+            >
+              {blogPosts[1] && (
+                <p className="text-sm md:text-base leading-relaxed underline underline-offset-4">
+                  {blogPosts[1].title}
+                </p>
+              )}
+            </Link>
+          </div>
         </Reveal>
       </section>
     </Layout>

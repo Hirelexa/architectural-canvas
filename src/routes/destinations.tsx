@@ -1,49 +1,85 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { Layout } from "@/components/site/Layout";
-import { PageTitle } from "@/components/site/ui";
+import { PageTitle, LoadingState, ErrorState } from "@/components/site/ui";
 import { DestinationCard } from "@/components/site/DestinationCard";
 import { Reveal } from "@/components/site/Reveal";
-import { CONTINENTS, DESTINATIONS, continentForCountry, type Continent } from "@/data/destinations";
+import { useDestinationRegions, useDestinations } from "@/hooks/use-api";
 
 export const Route = createFileRoute("/destinations")({
   head: () => ({
     meta: [
       { title: "Destinations — Architecture Tours in 90+ Cities · Artchitectours" },
-      { name: "description", content: "Explore architecture destinations across Europe, Asia and the Americas. Guided tours by architects in 90+ cities." },
+      {
+        name: "description",
+        content:
+          "Explore architecture destinations across Europe, Asia and the Americas. Guided tours by architects in 90+ cities.",
+      },
     ],
   }),
   component: DestinationsPage,
 });
 
+// Matches the region grouping used on artchitectours.com/architecture-tourism/
+const REGION_ORDER = [
+  "Europe",
+  "Asia",
+  "Middle East",
+  "Africa",
+  "North & Central America",
+  "South America",
+  "Oceania",
+];
+
 function DestinationsPage() {
   const [q, setQ] = useState("");
   const [country, setCountry] = useState("");
-  const [region, setRegion] = useState<Continent | "">("");
+  const [region, setRegion] = useState("");
+
+  const destinationsQuery = useDestinations({ limit: 500 });
+  const regionsQuery = useDestinationRegions();
+
+  const destinations = useMemo(() => destinationsQuery.data?.data ?? [], [destinationsQuery.data]);
 
   const regionCounts = useMemo(() => {
     const counts: Record<string, number> = {};
-    for (const d of DESTINATIONS) {
-      const c = continentForCountry(d.country);
-      if (c) counts[c] = (counts[c] ?? 0) + 1;
-    }
+    for (const r of regionsQuery.data?.data ?? []) counts[r.region] = r.count;
     return counts;
-  }, []);
+  }, [regionsQuery.data]);
+
+  const orderedRegions = REGION_ORDER.filter((r) => regionCounts[r]);
+
+  const countryToContinent = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const d of destinations) map[d.country] = d.continent;
+    return map;
+  }, [destinations]);
 
   const countries = useMemo(
     () =>
-      Array.from(new Set(DESTINATIONS.map((d) => d.country)))
-        .filter((c) => !region || continentForCountry(c) === region)
+      Array.from(new Set(destinations.map((d) => d.country)))
+        .filter((c) => !region || countryToContinent[c] === region)
         .sort(),
-    [region],
+    [destinations, region, countryToContinent],
   );
 
-  const filtered = DESTINATIONS.filter((d) => {
-    const matchQ = d.name.toLowerCase().includes(q.toLowerCase());
-    const matchC = !country || d.country === country;
-    const matchR = !region || continentForCountry(d.country) === region;
-    return matchQ && matchC && matchR;
-  });
+  const filtered = useMemo(() => {
+    const list = destinations.filter((d) => {
+      const matchQ = d.name.toLowerCase().includes(q.toLowerCase());
+      const matchC = !country || d.country === country;
+      const matchR = !region || d.continent === region;
+      return matchQ && matchC && matchR;
+    });
+
+    return [...list].sort((a, b) => {
+      const aFeatured = a.is_featured ? 1 : 0;
+      const bFeatured = b.is_featured ? 1 : 0;
+      if (aFeatured !== bFeatured) {
+        return bFeatured - aFeatured;
+      }
+      return a.name.localeCompare(b.name);
+    });
+  }, [destinations, q, country, region]);
 
   return (
     <Layout>
@@ -55,6 +91,7 @@ function DestinationsPage() {
 
       <div className="border-b-2 border-ink px-6 md:px-12 py-5 flex flex-wrap gap-2">
         <button
+          suppressHydrationWarning
           type="button"
           onClick={() => setRegion("")}
           className={`border-2 border-ink px-3 py-1.5 rounded-md uppercase tracking-wider text-xs font-bold transition-all hover:scale-105 active:scale-95 ${
@@ -63,8 +100,9 @@ function DestinationsPage() {
         >
           All regions
         </button>
-        {CONTINENTS.filter((c) => regionCounts[c]).map((c) => (
+        {orderedRegions.map((c) => (
           <button
+            suppressHydrationWarning
             key={c}
             type="button"
             onClick={() => {
@@ -82,12 +120,14 @@ function DestinationsPage() {
 
       <div className="border-b-2 border-ink px-6 md:px-12 py-5 flex flex-col md:flex-row gap-3 md:items-center">
         <input
+          suppressHydrationWarning
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="SEARCH CITY..."
           className="flex-1 border-2 border-ink bg-paper px-4 py-3 uppercase tracking-wider text-sm font-bold placeholder:text-graphite focus:outline-none transition-colors focus:border-coral"
         />
         <select
+          suppressHydrationWarning
           value={country}
           onChange={(e) => setCountry(e.target.value)}
           className="border-2 border-ink bg-paper px-4 py-3 uppercase tracking-wider text-sm font-bold transition-colors focus:border-coral focus:outline-none"
@@ -99,6 +139,7 @@ function DestinationsPage() {
         </select>
         {(q || country || region) && (
           <button
+            suppressHydrationWarning
             type="button"
             onClick={() => {
               setQ("");
@@ -112,23 +153,35 @@ function DestinationsPage() {
         )}
       </div>
 
-      <div className="border-b-2 border-ink px-6 md:px-12 py-3 text-xs uppercase tracking-widest text-graphite">
-        {filtered.length} {filtered.length === 1 ? "city" : "cities"} found
-      </div>
-
-      {filtered.length > 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((d, i) => (
-            <Reveal key={d.slug} delay={(i % 6) * 60}>
-              <DestinationCard destination={d} showCountry />
-            </Reveal>
-          ))}
-        </div>
+      {destinationsQuery.isLoading ? (
+        <LoadingState />
+      ) : destinationsQuery.isError ? (
+        <ErrorState />
       ) : (
-        <div className="px-6 md:px-12 py-20 text-center">
-          <p className="text-lg font-bold uppercase tracking-wider">No cities match your search</p>
-          <p className="mt-2 text-sm text-graphite">Try a different city name or clear the country filter.</p>
-        </div>
+        <>
+          <div className="border-b-2 border-ink px-6 md:px-12 py-3 text-xs uppercase tracking-widest text-graphite">
+            {filtered.length} {filtered.length === 1 ? "city" : "cities"} found
+          </div>
+
+          {filtered.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+              {filtered.map((d, i) => (
+                <Reveal key={d.slug} delay={(i % 6) * 60}>
+                  <DestinationCard destination={d} showCountry />
+                </Reveal>
+              ))}
+            </div>
+          ) : (
+            <div className="px-6 md:px-12 py-20 text-center">
+              <p className="text-lg font-bold uppercase tracking-wider">
+                No cities match your search
+              </p>
+              <p className="mt-2 text-sm text-graphite">
+                Try a different city name or clear the country filter.
+              </p>
+            </div>
+          )}
+        </>
       )}
     </Layout>
   );

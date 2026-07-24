@@ -58,6 +58,7 @@ export function LightboxProvider({ children }: { children: ReactNode }) {
           className="fixed inset-0 z-50 flex items-center justify-center bg-ink/90 p-4 md:p-10 animate-[fadeIn_0.2s_ease-out]"
         >
           <button
+            suppressHydrationWarning
             type="button"
             onClick={close}
             aria-label="Close"
@@ -126,6 +127,7 @@ export function LightboxTrigger({
   const { open } = useLightbox();
   return (
     <button
+      suppressHydrationWarning
       type="button"
       onClick={(e) => {
         e.preventDefault();
