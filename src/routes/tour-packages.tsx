@@ -11,6 +11,7 @@ import { ContactForm } from "@/components/site/ContactForm";
 import { Reveal } from "@/components/site/Reveal";
 import { TourCard } from "@/components/site/TourCard";
 import { useTourPackages, useTours } from "@/hooks/use-api";
+import { ReferenceGallery } from "@/components/site/ReferenceGallery";
 
 export const Route = createFileRoute("/tour-packages")({
   head: () => ({
@@ -47,21 +48,25 @@ function Page() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2">
           {packages.map((p, i) => (
-            <Reveal key={p.duration} delay={(i % 2) * 80}>
-              <div className="border-2 border-ink -m-[1px] bg-paper p-8 md:p-10 min-h-[280px] flex flex-col transition-colors hover:bg-neutral-500/10">
-                <div className="flex items-center justify-between mb-6">
-                  <span className="text-5xl md:text-6xl font-bold tracking-tight">
-                    {p.duration}
-                  </span>
-                  <CoralBadge>Package</CoralBadge>
-                </div>
-                <h3 className="uppercase font-bold text-lg md:text-xl">{p.title}</h3>
-                <p className="mt-3 text-sm text-graphite leading-relaxed">{p.body}</p>
+            <Reveal
+              key={p.duration}
+              delay={(i % 2) * 80}
+              className="border-2 border-ink -m-[1px] bg-paper p-8 md:p-10 min-h-[280px] flex flex-col transition-colors hover:bg-neutral-500/10"
+            >
+              <div className="flex items-center justify-between mb-6">
+                <span className="text-5xl md:text-6xl font-bold tracking-tight">
+                  {p.duration}
+                </span>
+                <CoralBadge>Package</CoralBadge>
               </div>
+              <h3 className="uppercase font-bold text-lg md:text-xl">{p.title}</h3>
+              <p className="mt-3 text-sm text-graphite leading-relaxed">{p.body}</p>
             </Reveal>
           ))}
         </div>
       )}
+
+      <ReferenceGallery pageSlug="tour-packages" />
 
       <SectionHeader title="Example tour: view a full itinerary" />
       {toursQuery.isLoading ? (
@@ -71,7 +76,7 @@ function Page() {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
           {tours.map((t, i) => (
-            <Reveal key={t.slug} delay={(i % 3) * 80}>
+            <Reveal key={t.slug} delay={(i % 3) * 80} className="-m-[1px]">
               <TourCard tour={t} />
             </Reveal>
           ))}

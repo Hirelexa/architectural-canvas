@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { X } from "lucide-react";
 import { Layout } from "@/components/site/Layout";
 import { PageTitle, CoralBadge, LinkButton, LoadingState, ErrorState } from "@/components/site/ui";
 import { Reveal } from "@/components/site/Reveal";
@@ -19,6 +21,7 @@ export const Route = createFileRoute("/events")({
 });
 
 function Page() {
+  const [selectedCategory, setSelectedCategory] = useState<any | null>(null);
   const eventsInfoQuery = useEventsInfo();
   const testimonialsQuery = useTestimonials({ tag: "events" });
   const categories = eventsInfoQuery.data?.categories ?? [];
@@ -45,10 +48,19 @@ function Page() {
               {categories.map((c) => (
                 <div
                   key={c.title}
-                  className="group border-2 border-ink -m-[1px] p-6 md:p-8 min-h-[240px] bg-graphite text-paper flex flex-col transition-colors hover:bg-ink"
+                  className="group border-2 border-ink -m-[1px] p-6 md:p-8 min-h-[280px] bg-graphite text-paper flex flex-col justify-between transition-colors hover:bg-ink"
                 >
-                  <CoralBadge>{c.title}</CoralBadge>
-                  <p className="mt-5 text-sm leading-relaxed opacity-90">{c.body}</p>
+                  <div>
+                    <CoralBadge>{c.title}</CoralBadge>
+                    <p className="mt-5 text-sm leading-relaxed opacity-90 line-clamp-[7]">{c.body}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCategory(c)}
+                    className="mt-6 text-xs font-bold uppercase tracking-wider text-coral hover:underline text-left self-start"
+                  >
+                    Read more →
+                  </button>
                 </div>
               ))}
             </div>
@@ -114,6 +126,82 @@ function Page() {
           Talk to our events team
         </LinkButton>
       </div>
+
+      {/* Dialog Modal */}
+      {selectedCategory && (
+        <>
+          {/* Overlay */}
+          <div
+            onClick={() => setSelectedCategory(null)}
+            className="fixed inset-0 bg-ink/75 backdrop-blur-sm z-50 transition-opacity"
+          />
+          {/* Centered Modal */}
+          <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90vw] max-w-3xl max-h-[85vh] overflow-y-auto bg-paper border-2 border-ink z-50 p-6 md:p-10 flex flex-col shadow-2xl animate-in fade-in zoom-in duration-300 text-ink event-category-modal">
+            <style dangerouslySetInnerHTML={{__html: `
+              .event-category-modal::-webkit-scrollbar {
+                display: none;
+              }
+              .event-category-modal {
+                -ms-overflow-style: none;
+                scrollbar-width: none;
+              }
+            `}} />
+            <button
+              onClick={() => setSelectedCategory(null)}
+              className="absolute top-4 right-4 text-ink hover:text-coral transition-colors"
+              aria-label="Close dialog"
+            >
+              <X className="h-6 w-6" />
+            </button>
+
+            <div className="border-b-2 border-ink pb-4">
+              <CoralBadge>{selectedCategory.title}</CoralBadge>
+              <h2 className="mt-3 uppercase font-bold text-2xl md:text-3xl tracking-tight">
+                {selectedCategory.title}
+              </h2>
+            </div>
+
+            <div className="mt-6 text-sm md:text-base leading-relaxed text-graphite whitespace-pre-wrap">
+              {selectedCategory.body}
+            </div>
+
+            {selectedCategory.images && selectedCategory.images.length > 0 && (
+              <div className="mt-8">
+                <h3 className="font-mono text-xs uppercase tracking-wider text-ink/40 border-b border-ink/10 pb-2 mb-4">
+                  Reference Images
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  {selectedCategory.images.map((url: string, index: number) => (
+                    <div key={index} className="relative aspect-[3/2] overflow-hidden border-2 border-ink bg-neutral-100 group">
+                      <img
+                        src={url}
+                        alt={`${selectedCategory.title} reference ${index + 1}`}
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="mt-8 flex justify-end gap-3 border-t border-ink/10 pt-6">
+              <button
+                onClick={() => setSelectedCategory(null)}
+                className="border-2 border-ink text-ink font-bold uppercase text-xs px-4 py-2 hover:bg-ink hover:text-paper transition-colors"
+              >
+                Close
+              </button>
+              <LinkButton
+                to="/contact"
+                search={{ city: selectedCategory.title }}
+                variant="coral"
+              >
+                Request this category
+              </LinkButton>
+            </div>
+          </div>
+        </>
+      )}
     </Layout>
   );
 }

@@ -8,13 +8,42 @@ const TABS = [
   { label: "DESTINATIONS", to: "/destinations" },
 ] as const;
 
+function getTabStyle(label: string) {
+  let padTop = 12;     // visual top (CSS paddingTop)
+  let padBottom = 12;  // visual bottom (CSS paddingBottom)
+  let padLeft = 6;     // visual left (CSS paddingLeft)
+  let padRight = 6;    // visual right (CSS paddingRight)
+
+  if (label === "CONTACT") {
+    padTop = 14;
+    padBottom = 14;
+    padLeft = 7;
+    padRight = 7;
+  } else if (label === "TOURS") {
+    padTop = 12;
+    padBottom = 12;
+    padLeft = 6;
+    padRight = 6;
+  } else if (label === "DESTINATIONS") {
+    padTop = 14; // 12 + 2px
+    padLeft = 6;
+    padRight = 6;
+  }
+
+  return {
+    paddingTop: `${padTop}px`,
+    paddingBottom: `${padBottom}px`,
+    paddingLeft: `${padLeft}px`,
+    paddingRight: `${padRight}px`,
+  };
+}
+
 export function VerticalNav() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   return (
     <aside className="hidden md:flex shrink-0 self-stretch border-r-2 border-ink bg-ink text-paper min-h-[520px]">
       <div className="flex flex-row h-full">
         {TABS.map((tab) => {
-          const active = pathname === tab.to;
           return (
             <Link
               key={tab.to}
@@ -22,14 +51,17 @@ export function VerticalNav() {
               className="group relative w-[54px] h-full border-r border-paper/10 last:border-r-0 flex items-start justify-center"
             >
               <span
-                className={`sticky top-6 inline-block whitespace-nowrap uppercase font-bold text-[15px] tracking-[0.18em] px-3 py-2 border-2 border-ink rounded-2xl transition-colors ${
-                  active
-                    ? "bg-coral text-white"
-                    : "bg-neutral-500 text-paper group-hover:bg-coral group-hover:text-white"
-                }`}
-                style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
+                className="sticky top-[26px] inline-flex items-center justify-center whitespace-nowrap uppercase font-mono font-extrabold text-[18px] tracking-[0.08em] border-2 border-ink rounded-[11px] transition-colors bg-[#737373] text-paper group-hover:bg-[#FF6B5A] group-hover:text-white"
+                style={{
+                  writingMode: "vertical-rl",
+                  transform: "rotate(180deg)",
+                  ...getTabStyle(tab.label),
+                }}
               >
-                {tab.label} ·
+                <span>
+                  {tab.label}
+                  <span className="inline-block translate-y-[5px] text-[18px] font-bold">·</span>
+                </span>
               </span>
             </Link>
           );

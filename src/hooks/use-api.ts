@@ -19,6 +19,7 @@ export const queryKeys = {
   news: (params?: api.NewsParams) => ["news", params ?? {}] as const,
   eventsInfo: () => ["events-info"] as const,
   stats: () => ["stats"] as const,
+  pageGallery: (slug: string) => ["page-gallery", slug] as const,
 };
 
 export function destinationQueryOptions(slug: string) {
@@ -117,5 +118,12 @@ export function useStats() {
 export function useCreateInquiry() {
   return useMutation({
     mutationFn: (payload: InquiryCreate) => api.createInquiry(payload),
+  });
+}
+
+export function usePageGallery(pageSlug: string) {
+  return useQuery({
+    queryKey: queryKeys.pageGallery(pageSlug),
+    queryFn: () => api.getPageGallery(pageSlug),
   });
 }

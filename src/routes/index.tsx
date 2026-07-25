@@ -12,7 +12,7 @@ import { Reveal } from "@/components/site/Reveal";
 import { LightboxTrigger } from "@/components/site/Lightbox";
 import { useDestinations, useReviews, useBlogPosts } from "@/hooks/use-api";
 import type { DestinationOut } from "@/lib/api/types";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -21,7 +21,6 @@ export const Route = createFileRoute("/")({
 const FEATURED_SLUGS = ["copenhagen", "tokyo", "milan", "buenos-aires", "oslo", "barcelona"];
 
 function Index() {
-  const [openSlug, setOpenSlug] = useState<string | null>(null);
   const featuredQuery = useDestinations({ slugs: FEATURED_SLUGS.join(",") });
   const reviewsQuery = useReviews({ limit: 2 });
   const blogQuery = useBlogPosts({ limit: 2 });
@@ -30,7 +29,6 @@ function Index() {
     () => new Map((featuredQuery.data?.data ?? []).map((d) => [d.slug, d])),
     [featuredQuery.data],
   );
-  const opened = openSlug ? (bySlug.get(openSlug) ?? null) : null;
   const reviews = reviewsQuery.data?.data ?? [];
   const blogPosts = blogQuery.data?.data ?? [];
 
@@ -92,10 +90,9 @@ function Index() {
             {gridCells.map((d, i) => (
               <div key={i} className="relative aspect-[4/3] border-2 border-ink -m-[1px] bg-paper">
                 {d && (
-                  <button
-                    suppressHydrationWarning
-                    type="button"
-                    onClick={() => setOpenSlug(openSlug === d.slug ? null : d.slug)}
+                  <Link
+                    to="/destinations/$slug"
+                    params={{ slug: d.slug }}
                     className="group relative block h-full w-full overflow-hidden text-left"
                   >
                     <img
@@ -107,59 +104,12 @@ function Index() {
                     <div className="absolute inset-0 flex items-center justify-center">
                       <CoralBadge>{d.name}</CoralBadge>
                     </div>
-                  </button>
+                  </Link>
                 )}
               </div>
             ))}
           </div>
         </Reveal>
-
-        {/* Destination detail panel */}
-        {opened && (
-          <Reveal as="div" className="border-t-2 border-ink grid grid-cols-1 md:grid-cols-2">
-            <div className="relative aspect-[4/3] md:aspect-auto md:min-h-[380px] border-b-2 md:border-b-0 md:border-r-2 border-ink overflow-hidden">
-              <LightboxTrigger
-                src={opened.image}
-                alt={opened.name}
-                caption={`${opened.name}, ${opened.country}`}
-              >
-                <img
-                  src={opened.image}
-                  alt={opened.name}
-                  className="absolute inset-0 h-full w-full object-cover"
-                />
-              </LightboxTrigger>
-              <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center">
-                <CoralBadge>{opened.name}</CoralBadge>
-              </div>
-            </div>
-            <div className="bg-graphite text-paper p-6 md:p-10 flex flex-col justify-center">
-              <p className="text-xs uppercase tracking-[0.2em] opacity-70">· {opened.country}</p>
-              <h3 className="mt-2 uppercase font-bold text-2xl md:text-3xl leading-tight">
-                {opened.name}
-              </h3>
-              <p className="mt-4 text-sm md:text-base leading-relaxed max-w-xl">
-                {opened.description}
-              </p>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <Link
-                  to="/contact"
-                  search={{ city: opened.name }}
-                  className="inline-flex items-center bg-coral text-white uppercase font-bold text-xs px-4 py-2 rounded-md transition-transform hover:scale-[1.03] active:scale-[0.97]"
-                >
-                  Request this tour →
-                </Link>
-                <Link
-                  to="/destinations/$slug"
-                  params={{ slug: opened.slug }}
-                  className="inline-flex items-center border-2 border-paper text-paper uppercase font-bold text-xs px-4 py-2 rounded-md transition-transform hover:scale-[1.03] active:scale-[0.97] hover:bg-paper hover:text-ink"
-                >
-                  View full destination →
-                </Link>
-              </div>
-            </div>
-          </Reveal>
-        )}
       </section>
 
       {/* SERVICES GRID */}

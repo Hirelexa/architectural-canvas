@@ -1,9 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Layout } from "@/components/site/Layout";
 import { PageTitle, LoadingState, ErrorState } from "@/components/site/ui";
 import { ContactForm } from "@/components/site/ContactForm";
 import { Reveal } from "@/components/site/Reveal";
 import { useTestimonials } from "@/hooks/use-api";
+import { ReferenceGallery } from "@/components/site/ReferenceGallery";
 
 export const Route = createFileRoute("/architecture-talks")({
   head: () => ({
@@ -25,19 +26,36 @@ function Page() {
 
   return (
     <Layout>
-      <PageTitle
-        eyebrow="· Talks"
-        title="Architecture talks & presentations"
-        intro="Add a high added-value component to your architecture, urbanism or design trip or guided tour. Our team searches our local network to select the best professional of the construction or design sector to bring a professional presentation to your group."
-      />
-      <div className="border-b-2 border-ink px-6 md:px-12 py-8 md:py-10">
-        <p className="max-w-3xl text-sm md:text-base leading-relaxed text-graphite">
-          An introductory presentation or talk by an architecture or design professional at the
-          beginning of the activities will focus the group on the desired topic and help bring out
-          the best of your guided visit. We offer simultaneous translation and interpretation
-          services, so language is never a reason to renounce the best speaker.
-        </p>
-      </div>
+      <Reveal as="section" className="border-b-2 border-ink px-6 md:px-12 py-12 md:py-16 bg-paper text-ink">
+        <div className="max-w-3xl mx-auto text-center">
+          <h1 className="text-3xl md:text-4xl lg:text-5xl font-normal uppercase tracking-wide text-ink mb-12">
+            ARCHITECTURE TALKS
+          </h1>
+          
+          <div className="space-y-6 text-sm md:text-base leading-relaxed text-graphite text-left">
+            <p>
+              Do you want to add a high added value component to your architecture, urbanism or design trip or guided tour?
+            </p>
+            <p>
+              Our team will search in our local network in order to select the <strong>best professional of the construction or design sector</strong> with guarantees of bringing a high added value to the group during their activities through a <strong>professional presentation</strong>.
+            </p>
+            <p>
+              <strong>Presentations about concrete topics</strong> suggested by our clients or suggested by Artchitectours, done in singular places.
+            </p>
+            <p>
+              An <strong>introductory presentation or talk</strong> by an <strong>architecture or design professional</strong> at the beginning of the activities will focus the group in the desired topic, give key instructions and will help to bring out the best of your architecture guided visit.
+            </p>
+            <p>
+              We offer simultaneous translation service, interpretation, etc. In order not to have to renounce to the the best speaker because of language problems.
+            </p>
+          </div>
+          
+          <p className="mt-12 text-sm md:text-base font-normal">
+            <Link to="/contact" className="text-coral hover:underline">Contact us</Link> and we will advise you.
+          </p>
+        </div>
+      </Reveal>
+      <ReferenceGallery pageSlug="architecture-talks" />
       {isLoading ? (
         <LoadingState />
       ) : isError ? (

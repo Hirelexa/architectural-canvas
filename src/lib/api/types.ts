@@ -122,6 +122,7 @@ export interface NewsResponse {
 export interface EventCategoryOut {
   title: string;
   body: string;
+  images?: string[];
 }
 
 export interface EventOfferOut {
@@ -179,4 +180,15 @@ export interface ErrorResponse {
 export interface ValidationErrorResponse {
   error: string;
   fields: Record<string, string>;
+}
+
+export interface PageGalleryOut {
+  id: number;
+  page_slug: string;
+  image_urls: string | null;
+  images: string[];
+}
+
+export interface PageGalleryListResponse {
+  data: PageGalleryOut[];
 }

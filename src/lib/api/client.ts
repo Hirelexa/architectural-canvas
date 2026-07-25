@@ -14,6 +14,7 @@ import type {
   TourDetail,
   TourListResponse,
   TourPackagesResponse,
+  PageGalleryOut,
 } from "./types";
 
 export const BACKEND_URL =
@@ -198,4 +199,32 @@ export function createInquiry(payload: InquiryCreate) {
     method: "POST",
     body: JSON.stringify(payload),
   });
+}
+
+export function getPageGallery(pageSlug: string) {
+  return apiFetch<PageGalleryOut>(`/page-galleries/${pageSlug}`);
+}
+
+export interface TripInquiryCreate {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  destination?: string;
+  groupSize?: number;
+  inquiryType: string;
+  message: string;
+  language: string;
+  subscribeNewsletter: boolean;
+}
+
+export function createTripInquiry(payload: TripInquiryCreate) {
+  return apiFetch<{ id: string; status: string }>(
+    `/inquiries`,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    },
+    BACKEND_URL ? `${BACKEND_URL}/api/v1/trip` : "http://localhost:8000/api/v1/trip"
+  );
 }

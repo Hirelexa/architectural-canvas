@@ -4,7 +4,8 @@ import { Layout } from "@/components/site/Layout";
 import { PageTitle, CoralBadge, LoadingState, ErrorState } from "@/components/site/ui";
 import { LightboxTrigger } from "@/components/site/Lightbox";
 import { Reveal } from "@/components/site/Reveal";
-import { useBlogPosts, type BlogPost } from "@/hooks/use-api";
+import { useBlogPosts } from "@/hooks/use-api";
+import type { BlogPostOut as BlogPost } from "@/lib/api/types";
 
 export const Route = createFileRoute("/blog")({
   head: () => ({
