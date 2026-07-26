@@ -9,6 +9,8 @@ interface Field {
   label: string;
   type?: string;
   textarea?: boolean;
+  select?: boolean;
+  options?: { value: string; label: string }[];
   required?: boolean;
   full?: boolean;
   /** Backend InquiryCreate key this field maps to, if it differs from `name`. */
@@ -46,6 +48,29 @@ export function ContactForm({
   const [toast, setToast] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const { mutate } = useCreateInquiry();
 
+  // Inject preferred language selector dropdown dynamically if not present
+  const resolvedFields = [...fields];
+  if (!resolvedFields.some((f) => f.name === "language")) {
+    const msgIdx = resolvedFields.findIndex((f) => f.textarea);
+    const langField: Field = {
+      name: "language",
+      label: "Preferred Language",
+      select: true,
+      required: true,
+      options: [
+        { value: "English", label: "English" },
+        { value: "Spanish", label: "Spanish" },
+        { value: "French", label: "French" },
+        { value: "Portuguese", label: "Portuguese" },
+      ],
+    };
+    if (msgIdx !== -1) {
+      resolvedFields.splice(msgIdx, 0, langField);
+    } else {
+      resolvedFields.push(langField);
+    }
+  }
+
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
@@ -56,7 +81,7 @@ export function ContactForm({
 
     const data = new FormData(form);
     const values: Record<string, string> = { formType, source: source ?? formType };
-    for (const f of fields) {
+    for (const f of resolvedFields) {
       const value = (data.get(f.name) as string | null)?.trim();
       if (!value) continue;
       const key = f.apiField ?? f.name;
@@ -111,7 +136,7 @@ export function ContactForm({
         <div
           className={`grid grid-cols-1 md:grid-cols-2 gap-0 transition-opacity duration-300 ${submitting ? "opacity-50" : ""}`}
         >
-          {fields.map((f) => (
+          {resolvedFields.map((f) => (
             <label
               key={f.name}
               className={`group flex flex-col border-2 border-ink -m-[1px] p-4 transition-colors focus-within:bg-neutral-500/10 ${f.full ? "md:col-span-2" : ""}`}
@@ -130,6 +155,26 @@ export function ContactForm({
                   rows={5}
                   className="bg-transparent focus:outline-none font-mono text-sm resize-none disabled:cursor-not-allowed invalid:text-coral"
                 />
+              ) : f.select ? (
+                <select
+                  suppressHydrationWarning
+                  name={f.name}
+                  required={f.required}
+                  disabled={submitting}
+                  defaultValue={defaultValues?.[f.name] ?? "English"}
+                  className="bg-transparent focus:outline-none font-mono text-sm disabled:cursor-not-allowed border-none outline-none appearance-none cursor-pointer"
+                  style={{
+                    color: "inherit",
+                    backgroundColor: "transparent",
+                    padding: 0,
+                  }}
+                >
+                  {f.options?.map((opt) => (
+                    <option key={opt.value} value={opt.value} className="bg-paper text-ink font-mono text-sm">
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
               ) : (
                 <input
                   suppressHydrationWarning
