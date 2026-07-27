@@ -88,13 +88,40 @@ function Page() {
           title="Book a tour package"
           formType="tour-package"
           fields={[
-            { name: "name", label: "Name", required: true },
+            { name: "firstName", label: "First name", required: true },
+            { name: "lastName", label: "Last name", required: true },
             { name: "email", label: "Email", type: "email", required: true },
-            { name: "city", label: "City" },
-            { name: "package", label: "Package (4h / 8h / 2d / 3d)", apiField: "packageType" },
+            { name: "phone", label: "Phone", type: "tel" },
+            { name: "destination", label: "City / destination", required: true },
+            { name: "groupSize", label: "Group size", type: "number", required: true },
+            { name: "packageType", label: "Package (4h / 8h / 2d / 3d)", required: true },
             { name: "date", label: "Preferred date", type: "date" },
-            { name: "group", label: "Group size", apiField: "groupSize" },
             { name: "message", label: "Anything else?", textarea: true, full: true },
+            {
+              name: "subscribeNewsletter",
+              label: "Newsletter",
+              select: true,
+              required: true,
+              placeholder: "Choose one option",
+              options: [
+                { value: "true", label: "Yes, I want to subscribe" },
+                { value: "false", label: "No" },
+              ],
+            },
+            {
+              name: "language",
+              label: "Language",
+              select: true,
+              required: true,
+              placeholder: "Choose one option",
+              options: [
+                { value: "English", label: "English" },
+                { value: "Spanish", label: "Spanish" },
+                { value: "French", label: "French" },
+                { value: "Portuguese", label: "Portuguese" },
+                { value: "Other", label: "Other" },
+              ],
+            },
           ]}
           submitLabel="Request package"
         />

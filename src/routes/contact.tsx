@@ -42,23 +42,65 @@ function Page() {
         <div className="lg:col-span-2 p-6 md:p-12 border-b-2 lg:border-b-0 lg:border-r-2 border-ink">
           <ContactForm
             formType="contact"
+            title="Contact form"
             defaultValues={{
-              city: city ?? "",
+              destination: city ?? "",
               message: tour
                 ? `I would like to request more information about the tour: ${tour}.`
                 : "",
             }}
             fields={[
-              { name: "name", label: "Name", required: true },
+              { name: "firstName", label: "First name", required: true },
+              { name: "lastName", label: "Last name", required: true },
               { name: "email", label: "Email", type: "email", required: true },
-              { name: "city", label: "City / destination" },
-              { name: "date", label: "Date", type: "date" },
+              { name: "phone", label: "Phone", type: "tel" },
+              { name: "destination", label: "Destination", required: true },
+              { name: "groupSize", label: "Group size", type: "number", required: true },
+              {
+                name: "inquiryType",
+                label: "Inquiry type",
+                select: true,
+                placeholder: "Choose one option",
+                options: [
+                  { value: "Tours", label: "Tours" },
+                  { value: "Conferences", label: "Conferences" },
+                  { value: "Trips", label: "Trips" },
+                  { value: "Events", label: "Events" },
+                  { value: "Presentations and workshops", label: "Presentations and workshops" },
+                  { value: "Collaboration", label: "Collaboration" },
+                  { value: "Other", label: "Other" },
+                ],
+              },
               {
                 name: "message",
-                label: "Your architectural tour idea",
+                label: "Message",
                 textarea: true,
                 full: true,
+              },
+              {
+                name: "subscribeNewsletter",
+                label: "Newsletter",
+                select: true,
                 required: true,
+                placeholder: "Choose one option",
+                options: [
+                  { value: "true", label: "Yes, I want to subscribe" },
+                  { value: "false", label: "No" },
+                ],
+              },
+              {
+                name: "language",
+                label: "Language",
+                select: true,
+                required: true,
+                placeholder: "Choose one option",
+                options: [
+                  { value: "English", label: "English" },
+                  { value: "Spanish", label: "Spanish" },
+                  { value: "French", label: "French" },
+                  { value: "Portuguese", label: "Portuguese" },
+                  { value: "Other", label: "Other" },
+                ],
               },
             ]}
           />
