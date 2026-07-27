@@ -36,8 +36,7 @@ function ToursDisplayPage() {
     return tours.filter((t) => {
       const matchQ =
         t.title.toLowerCase().includes(q.toLowerCase()) ||
-        t.city.toLowerCase().includes(q.toLowerCase()) ||
-        (t.summary && t.summary.toLowerCase().includes(q.toLowerCase()));
+        t.city.toLowerCase().includes(q.toLowerCase());
       const matchCity = !city || t.city === city;
       return matchQ && matchCity;
     });

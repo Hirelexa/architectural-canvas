@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Layout } from "@/components/site/Layout";
 import { PageTitle } from "@/components/site/ui";
 import { ContactForm } from "@/components/site/ContactForm";
+import { Reveal } from "@/components/site/Reveal";
+import { ReferenceGallery } from "@/components/site/ReferenceGallery";
 
 export const Route = createFileRoute("/tailor-made-tours")({
   head: () => ({
@@ -20,24 +22,35 @@ export const Route = createFileRoute("/tailor-made-tours")({
 function Page() {
   return (
     <Layout>
-      <PageTitle
-        eyebrow="· Tailor Made"
-        title="Custom architecture tours designed with you"
-        intro="Explain us the idea or objective you want to obtain with your guided tour, and depending on the city and the available time, our architect-guides will design a tailor made tour. We can also arrange interior visits in public or private buildings that would not otherwise be accessible."
-      />
-      <div className="border-b-2 border-ink px-6 md:px-12 py-8 md:py-10">
-        <p className="max-w-3xl text-sm md:text-base leading-relaxed text-graphite">
-          Our tours with architects are private and customised for each client — we do not offer
-          programmed tours. The proposed itineraries are ideas for routes in each city; we
-          personalise everything according to your preferences and interests. We kindly ask for
-          advance notice, as we're unable to accommodate last-minute requests.
-        </p>
-        <p className="mt-4 max-w-3xl text-sm md:text-base leading-relaxed text-graphite">
-          Planning an architecture competition? A good idea is to explore and study the field and
-          the relevant topics involved during the preparatory works — contact us and we will support
-          you.
-        </p>
-      </div>
+      <Reveal as="section" className="border-b-2 border-ink px-6 md:px-12 py-12 md:py-16 bg-paper text-ink">
+        <div className="max-w-3xl mx-auto">
+          <h1 className="text-3xl md:text-4xl lg:text-5xl text-center font-normal uppercase tracking-wide text-ink mb-12">
+            TAILOR MADE TOURS
+          </h1>
+          
+          <div className="space-y-6 text-sm md:text-base leading-relaxed text-graphite">
+            <p>
+              Explain us the idea or objective you want to obtain doing the <strong>guided tour</strong> with our <strong>architect guide</strong> depending on the city where you are travelling and we will create <strong>tailor made tours</strong> depending on the available time for the <strong>architecture or design guided tour</strong>.
+            </p>
+            <p>
+              In case of being interested, we can arrange <strong>interior visits</strong> in public or private buildings in which someone travelling on their own could not be able to visit without Artchitectours’ help.
+            </p>
+            <p>
+              Our <strong>architecture tailor made tours and design guided visits</strong> are carefully planned in order to adapt to each group in particular: from the <strong>appropriate architecture guide</strong> assignment until the rest breaks, the type of transportation, etc.
+            </p>
+            <p>
+              As a travel agency we offer restaurants, transportation, tickets, extras, hotels... to make of your guided visit a complete experience for the senses.
+            </p>
+            <h2 className="text-xl md:text-2xl font-normal uppercase text-ink pt-4">
+              Support to architecture competitions
+            </h2>
+            <p>
+              In case of planning an architecture competition, a good idea is to explore and study the field and the relevant topics involved during the preparatory works. Contact us and we will support you.
+            </p>
+          </div>
+        </div>
+      </Reveal>
+      <ReferenceGallery pageSlug="tailor-made-tours" />
       <div className="p-6 md:p-12">
         <ContactForm
           title="Design my tailor made tour"

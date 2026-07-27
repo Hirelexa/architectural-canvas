@@ -14,18 +14,24 @@ import type {
   TourDetail,
   TourListResponse,
   TourPackagesResponse,
+  PageGalleryOut,
 } from "./types";
 
 export const BACKEND_URL =
-  import.meta.env.VITE_BACKEND_URL ??
-  "http://ec2-3-111-170-250.ap-south-1.compute.amazonaws.com:8000";
+  import.meta.env.VITE_BACKEND_URL ?? "";
 
-export const API_BASE_URL = import.meta.env.VITE_API_URL ?? `${BACKEND_URL}/tours/api`;
+export const API_BASE_URL =
+  import.meta.env.VITE_API_URL ??
+  import.meta.env.VITE_TOURS_API_BASE_URL ??
+  (BACKEND_URL ? `${BACKEND_URL}/tours/api` : "");
 
 // Tours are authored in we_travel_service (via the ops "Create Trip" flow) and served
 // from its own public read API, separate from the rest of the content in tours_service.
 export const WE_TRAVEL_API_BASE_URL =
-  import.meta.env.VITE_WE_TRAVEL_API_URL ?? `${BACKEND_URL}/we-travel/api/v1/public`;
+  import.meta.env.VITE_WE_TRAVEL_API_URL ??
+  (import.meta.env.VITE_API_BASE_URL
+    ? `${import.meta.env.VITE_API_BASE_URL}/public`
+    : (BACKEND_URL ? `${BACKEND_URL}/we-travel/api/v1/public` : ""));
 
 export class ApiError extends Error {
   status: number;
@@ -193,4 +199,32 @@ export function createInquiry(payload: InquiryCreate) {
     method: "POST",
     body: JSON.stringify(payload),
   });
+}
+
+export function getPageGallery(pageSlug: string) {
+  return apiFetch<PageGalleryOut>(`/page-galleries/${pageSlug}`);
+}
+
+export interface TripInquiryCreate {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  destination?: string;
+  groupSize?: number;
+  inquiryType: string;
+  message: string;
+  language: string;
+  subscribeNewsletter: boolean;
+}
+
+export function createTripInquiry(payload: TripInquiryCreate) {
+  return apiFetch<{ id: string; status: string }>(
+    `/inquiries`,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    },
+    BACKEND_URL ? `${BACKEND_URL}/api/v1/trip` : "http://localhost:8000/api/v1/trip"
+  );
 }

@@ -14,6 +14,7 @@ import { Route as ToursRouteImport } from './routes/tours'
 import { Route as TourPackagesRouteImport } from './routes/tour-packages'
 import { Route as TailorMadeToursRouteImport } from './routes/tailor-made-tours'
 import { Route as ReviewsRouteImport } from './routes/reviews'
+import { Route as NewsletterRouteImport } from './routes/newsletter'
 import { Route as EventsRouteImport } from './routes/events'
 import { Route as DestinationsRouteImport } from './routes/destinations'
 import { Route as ContactRouteImport } from './routes/contact'
@@ -49,6 +50,11 @@ const TailorMadeToursRoute = TailorMadeToursRouteImport.update({
 const ReviewsRoute = ReviewsRouteImport.update({
   id: '/reviews',
   path: '/reviews',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NewsletterRoute = NewsletterRouteImport.update({
+  id: '/newsletter',
+  path: '/newsletter',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EventsRoute = EventsRouteImport.update({
@@ -117,6 +123,7 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/destinations': typeof DestinationsRoute
   '/events': typeof EventsRoute
+  '/newsletter': typeof NewsletterRoute
   '/reviews': typeof ReviewsRoute
   '/tailor-made-tours': typeof TailorMadeToursRoute
   '/tour-packages': typeof TourPackagesRoute
@@ -135,6 +142,7 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/destinations': typeof DestinationsRoute
   '/events': typeof EventsRoute
+  '/newsletter': typeof NewsletterRoute
   '/reviews': typeof ReviewsRoute
   '/tailor-made-tours': typeof TailorMadeToursRoute
   '/tour-packages': typeof TourPackagesRoute
@@ -154,6 +162,7 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/destinations': typeof DestinationsRoute
   '/events': typeof EventsRoute
+  '/newsletter': typeof NewsletterRoute
   '/reviews': typeof ReviewsRoute
   '/tailor-made-tours': typeof TailorMadeToursRoute
   '/tour-packages': typeof TourPackagesRoute
@@ -174,6 +183,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/destinations'
     | '/events'
+    | '/newsletter'
     | '/reviews'
     | '/tailor-made-tours'
     | '/tour-packages'
@@ -192,6 +202,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/destinations'
     | '/events'
+    | '/newsletter'
     | '/reviews'
     | '/tailor-made-tours'
     | '/tour-packages'
@@ -210,6 +221,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/destinations'
     | '/events'
+    | '/newsletter'
     | '/reviews'
     | '/tailor-made-tours'
     | '/tour-packages'
@@ -229,6 +241,7 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   DestinationsRoute: typeof DestinationsRoute
   EventsRoute: typeof EventsRoute
+  NewsletterRoute: typeof NewsletterRoute
   ReviewsRoute: typeof ReviewsRoute
   TailorMadeToursRoute: typeof TailorMadeToursRoute
   TourPackagesRoute: typeof TourPackagesRoute
@@ -273,6 +286,13 @@ declare module '@tanstack/react-router' {
       path: '/reviews'
       fullPath: '/reviews'
       preLoaderRoute: typeof ReviewsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/newsletter': {
+      id: '/newsletter'
+      path: '/newsletter'
+      fullPath: '/newsletter'
+      preLoaderRoute: typeof NewsletterRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/events': {
@@ -365,6 +385,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   DestinationsRoute: DestinationsRoute,
   EventsRoute: EventsRoute,
+  NewsletterRoute: NewsletterRoute,
   ReviewsRoute: ReviewsRoute,
   TailorMadeToursRoute: TailorMadeToursRoute,
   TourPackagesRoute: TourPackagesRoute,
