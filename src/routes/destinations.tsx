@@ -36,7 +36,7 @@ function DestinationsPage() {
   const [country, setCountry] = useState("");
   const [region, setRegion] = useState("");
 
-  const destinationsQuery = useDestinations({ limit: 500 });
+  const destinationsQuery = useDestinations({ limit: 500, destination_type: "tours" });
   const regionsQuery = useDestinationRegions();
 
   const destinations = useMemo(() => destinationsQuery.data?.data ?? [], [destinationsQuery.data]);

@@ -21,7 +21,7 @@ export const Route = createFileRoute("/")({
 const FEATURED_SLUGS = ["copenhagen", "tokyo", "milan", "buenos-aires", "oslo", "barcelona"];
 
 function Index() {
-  const featuredQuery = useDestinations({ slugs: FEATURED_SLUGS.join(",") });
+  const featuredQuery = useDestinations({ slugs: FEATURED_SLUGS.join(","), destination_type: "tours" });
   const reviewsQuery = useReviews({ limit: 2 });
   const blogQuery = useBlogPosts({ limit: 2 });
 
