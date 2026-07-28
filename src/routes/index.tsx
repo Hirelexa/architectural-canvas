@@ -13,6 +13,7 @@ import { LightboxTrigger } from "@/components/site/Lightbox";
 import { useDestinations, useReviews, useBlogPosts } from "@/hooks/use-api";
 import type { DestinationOut } from "@/lib/api/types";
 import { useMemo } from "react";
+import { useLanguage } from "../lib/i18n";
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -24,6 +25,7 @@ function Index() {
   const featuredQuery = useDestinations({ slugs: FEATURED_SLUGS.join(","), destination_type: "tours" });
   const reviewsQuery = useReviews({ limit: 2 });
   const blogQuery = useBlogPosts({ limit: 2 });
+  const { t } = useLanguage();
 
   const bySlug = useMemo(
     () => new Map((featuredQuery.data?.data ?? []).map((d) => [d.slug, d])),
@@ -49,7 +51,7 @@ function Index() {
   ];
 
   return (
-    <Layout marquee="TRAVEL AGENCY EXPERT IN ARCHITECTURAL TOURS · CURATED BY ARCHITECTS · ARCHITECTURAL, URBANISM AND DESIGN FOCUS · TRAVEL : LIVE THE ARCHITECTURE ·">
+    <Layout marquee={t("home_marquee")}>
       {/* HERO */}
       <section className="relative border-b-2 border-ink">
         <div className="relative h-[70vh] min-h-[520px] w-full overflow-hidden">
@@ -61,12 +63,8 @@ function Index() {
             className="absolute inset-0 h-full w-full object-cover"
           />
           <div className="absolute inset-0 flex items-center justify-center px-6 text-center">
-            <h1 className="uppercase font-bold tracking-tight text-ink text-4xl md:text-6xl lg:text-7xl leading-[0.95]">
-              TYPOGRAPHIE:
-              <br />
-              TT INTERPHASES
-              <br />
-              MONO
+            <h1 className="uppercase font-bold tracking-tight text-ink text-4xl md:text-6xl lg:text-7xl leading-[0.95] whitespace-pre-line">
+              {t("hero.typography")}
             </h1>
           </div>
         </div>
@@ -77,7 +75,7 @@ function Index() {
         <div className="flex marquee-track whitespace-nowrap gap-8 py-3 px-6 text-xs md:text-sm font-bold uppercase tracking-wider">
           {Array.from({ length: 16 }).map((_, i) => (
             <span key={i} className="shrink-0">
-              PLAN YOUR YEAR OF ARCHITECTURE TOURS · BOOK YOUR SPOT NOW · START DISCOVERING ·
+              {t("default_marquee")}
             </span>
           ))}
         </div>
@@ -119,10 +117,7 @@ function Index() {
             {/* Row 1 */}
             <div className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-10 flex items-center justify-center text-center aspect-[4/3]">
               <p className="max-w-md text-sm md:text-base leading-relaxed">
-                Our guides are professionals in the field of construction: urbanists, architects,
-                landscapers, engineers… All residents of the cities of our tours and trips. Don't
-                miss the opportunity to live this unique experience where you will enjoy the
-                experience and professionalism of our guides.
+                {t("guides.description")}
               </p>
             </div>
             <div className="group relative border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden">
@@ -137,7 +132,7 @@ function Index() {
               to="/events"
               className="relative border-2 border-ink -m-[1px] aspect-[4/3] bg-paper flex items-center justify-center transition-colors hover:bg-neutral-500/10"
             >
-              <CoralBadge>Events</CoralBadge>
+              <CoralBadge>{t("events")}</CoralBadge>
             </Link>
 
             {/* Row 2 */}
@@ -145,7 +140,7 @@ function Index() {
               to="/tours"
               className="relative border-2 border-ink -m-[1px] aspect-[4/3] bg-paper flex items-center justify-center transition-colors hover:bg-neutral-500/10"
             >
-              <CoralBadge>Tours</CoralBadge>
+              <CoralBadge>{t("tours")}</CoralBadge>
             </Link>
             <div className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-10 flex items-center justify-center text-center aspect-[4/3]">
               <p className="max-w-md text-sm md:text-base leading-relaxed">

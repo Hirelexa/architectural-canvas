@@ -12,6 +12,7 @@ import { Reveal } from "@/components/site/Reveal";
 import { TourCard } from "@/components/site/TourCard";
 import { useTourPackages, useTours } from "@/hooks/use-api";
 import { ReferenceGallery } from "@/components/site/ReferenceGallery";
+import { useLanguage } from "../lib/i18n";
 
 export const Route = createFileRoute("/tour-packages")({
   head: () => ({
@@ -32,13 +33,14 @@ function Page() {
   const toursQuery = useTours();
   const packages = packagesQuery.data?.data ?? [];
   const tours = toursQuery.data?.data ?? [];
+  const { t } = useLanguage();
 
   return (
     <Layout>
       <PageTitle
-        eyebrow="· Tour Packages"
-        title="4-hour, 8-hour, 2-day and 3-day architecture tours"
-        intro="Our standard architecture tour packages have a fixed duration and route — usually 4 or 8 hours, but by connecting different tours they can extend to two or three days. Let our architects advise you on how to take the most advantage of your guided visit in every city."
+        eyebrow={t("packages.eyebrow")}
+        title={t("packages.title")}
+        intro={t("packages.intro")}
       />
 
       {packagesQuery.isLoading ? (
@@ -57,7 +59,7 @@ function Page() {
                 <span className="text-5xl md:text-6xl font-bold tracking-tight">
                   {p.duration}
                 </span>
-                <CoralBadge>Package</CoralBadge>
+                <CoralBadge>{t("form.label.inquiry_package")}</CoralBadge>
               </div>
               <h3 className="uppercase font-bold text-lg md:text-xl">{p.title}</h3>
               <p className="mt-3 text-sm text-graphite leading-relaxed">{p.body}</p>
@@ -68,7 +70,7 @@ function Page() {
 
       <ReferenceGallery pageSlug="tour-packages" />
 
-      <SectionHeader title="Example tour: view a full itinerary" />
+      <SectionHeader title={t("packages.example_tour")} />
       {toursQuery.isLoading ? (
         <LoadingState />
       ) : toursQuery.isError ? (
@@ -85,7 +87,7 @@ function Page() {
 
       <div className="p-6 md:p-12 bg-ink">
         <ContactForm
-          title="Book a tour package"
+          title={t("packages.form_title")}
           formType="tour-package"
           fields={[
             { name: "firstName", label: "First name", required: true },
@@ -123,7 +125,7 @@ function Page() {
               ],
             },
           ]}
-          submitLabel="Request package"
+          submitLabel={t("packages.submit")}
         />
       </div>
     </Layout>

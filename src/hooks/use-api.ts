@@ -17,7 +17,7 @@ export const queryKeys = {
   testimonials: (params?: api.TestimonialsParams) => ["testimonials", params ?? {}] as const,
   blogPosts: (params?: api.BlogPostsParams) => ["blog-posts", params ?? {}] as const,
   news: (params?: api.NewsParams) => ["news", params ?? {}] as const,
-  eventsInfo: () => ["events-info"] as const,
+  eventsInfo: (lang?: string) => ["events-info", lang ?? ""] as const,
   stats: () => ["stats"] as const,
   pageGallery: (slug: string) => ["page-gallery", slug] as const,
 };
@@ -101,10 +101,10 @@ export function useNews(params?: api.NewsParams) {
   });
 }
 
-export function useEventsInfo() {
+export function useEventsInfo(lang?: string) {
   return useQuery({
-    queryKey: queryKeys.eventsInfo(),
-    queryFn: () => api.getEventsInfo(),
+    queryKey: queryKeys.eventsInfo(lang),
+    queryFn: () => api.getEventsInfo(lang),
   });
 }
 
