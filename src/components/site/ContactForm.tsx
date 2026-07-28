@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { CTAButton } from "./ui";
 import { useCreateInquiry } from "@/hooks/use-api";
-import { ApiError } from "@/lib/api/client";
+import { ApiError, createTripInquiry } from "@/lib/api/client";
 import type { FormType, InquiryCreate } from "@/lib/api/types";
 import { useLanguage } from "../../lib/i18n";
 
@@ -14,8 +14,9 @@ interface Field {
   options?: { value: string; label: string }[];
   required?: boolean;
   full?: boolean;
+  placeholder?: string;
   /** Backend InquiryCreate key this field maps to, if it differs from `name`. */
-  apiField?: keyof InquiryCreate;
+  apiField?: string;
 }
 
 interface ContactFormProps {
@@ -90,38 +91,120 @@ export function ContactForm({
       const key = f.apiField ?? f.name;
       values[key] = value;
     }
-    const payload = values as unknown as InquiryCreate;
 
     setStatus("submitting");
     setErrorMessage(null);
-    mutate(payload, {
-      onSuccess: () => {
-        setStatus("success");
-        setToast({
-          type: "success",
-          message: t("form.status.success"),
-        });
-        form.reset();
-      },
-      onError: (err) => {
-        setStatus("error");
-        let msg = "Something went wrong. Please try again.";
-        if (err instanceof ApiError) {
-          if (err.status === 429) {
-            msg = "Too many requests. Please try again in a minute.";
-          } else if (err.status === 400 && err.fields) {
-            msg = Object.values(err.fields).join(" ");
-          } else {
-            msg = err.message || "Something went wrong. Please try again.";
+
+    const isTripInquiry = !!(values.firstName || values.lastName || values.subscribeNewsletter);
+
+    if (isTripInquiry) {
+      let mappedInquiryType = "Other";
+      if (formType === "contact") {
+        mappedInquiryType = values.inquiryType || "Other";
+      } else if (formType === "tour-package") {
+        mappedInquiryType = "Tour Package";
+      } else if (formType === "tailor-made") {
+        mappedInquiryType = "Tailor Made Tour";
+      } else if (formType === "workshop") {
+        mappedInquiryType = "Architecture Workshop";
+      } else if (formType === "talk") {
+        mappedInquiryType = "Architecture Talk";
+      }
+
+      // Collect all extra fields to append to the message
+      const extraFields: string[] = [];
+      if (values.packageType) {
+        extraFields.push(`Package: ${values.packageType}`);
+      }
+      if (values.date) {
+        extraFields.push(`Preferred date/dates: ${values.date}`);
+      }
+      if (values.duration) {
+        extraFields.push(`Duration: ${values.duration}`);
+      }
+      if (values.interests) {
+        extraFields.push(`Interests: ${values.interests}`);
+      }
+
+      let finalMessage = values.message ?? "";
+      if (extraFields.length > 0) {
+        const header = `--- Inquiry Details ---\n${extraFields.join("\n")}\n----------------------`;
+        finalMessage = finalMessage ? `${header}\n\nMessage:\n${finalMessage}` : header;
+      }
+
+      const tripPayload = {
+        firstName: values.firstName ?? "",
+        lastName: values.lastName ?? "",
+        email: values.email ?? "",
+        phone: values.phone ?? "",
+        destination: values.destination ?? values.city ?? "",
+        groupSize: values.groupSize ? Number(values.groupSize) : undefined,
+        inquiryType: mappedInquiryType,
+        message: finalMessage,
+        language: values.language || "English",
+        subscribeNewsletter: values.subscribeNewsletter === "true",
+      };
+
+      createTripInquiry(tripPayload)
+        .then(() => {
+          setStatus("success");
+          setToast({
+            type: "success",
+            message: "Request sent",
+          });
+          form.reset();
+        })
+        .catch((err) => {
+          setStatus("error");
+          let msg = "Something went wrong. Please try again.";
+          if (err instanceof ApiError) {
+            if (err.status === 429) {
+              msg = "Too many requests. Please try again in a minute.";
+            } else if (err.status === 400 && err.fields) {
+              msg = Object.values(err.fields).join(" ");
+            } else {
+              msg = err.message || "Something went wrong. Please try again.";
+            }
+          } else if (err instanceof Error) {
+            msg = err.message;
           }
-        }
-        setErrorMessage(msg);
-        setToast({
-          type: "error",
-          message: msg,
+          setErrorMessage(msg);
+          setToast({
+            type: "error",
+            message: msg,
+          });
         });
-      },
-    });
+    } else {
+      const payload = values as unknown as InquiryCreate;
+      mutate(payload, {
+        onSuccess: () => {
+          setStatus("success");
+          setToast({
+            type: "success",
+            message: "Request sent",
+          });
+          form.reset();
+        },
+        onError: (err) => {
+          setStatus("error");
+          let msg = "Something went wrong. Please try again.";
+          if (err instanceof ApiError) {
+            if (err.status === 429) {
+              msg = "Too many requests. Please try again in a minute.";
+            } else if (err.status === 400 && err.fields) {
+              msg = Object.values(err.fields).join(" ");
+            } else {
+              msg = err.message || "Something went wrong. Please try again.";
+            }
+          }
+          setErrorMessage(msg);
+          setToast({
+            type: "error",
+            message: msg,
+          });
+        },
+      });
+    }
   };
 
   const submitting = status === "submitting";
@@ -159,25 +242,41 @@ export function ContactForm({
                   className="bg-transparent focus:outline-none font-mono text-sm resize-none disabled:cursor-not-allowed invalid:text-coral"
                 />
               ) : f.select ? (
-                <select
-                  suppressHydrationWarning
-                  name={f.name}
-                  required={f.required}
-                  disabled={submitting}
-                  defaultValue={defaultValues?.[f.name] ?? "English"}
-                  className="bg-transparent focus:outline-none font-mono text-sm disabled:cursor-not-allowed border-none outline-none appearance-none cursor-pointer text-ink font-mono"
-                  style={{
-                    color: "inherit",
-                    backgroundColor: "transparent",
-                    padding: 0,
-                  }}
-                >
-                  {f.options?.map((opt) => (
-                    <option key={opt.value} value={opt.value} className="bg-paper text-ink font-mono text-sm">
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
+                <div className="relative w-full flex items-center mt-1">
+                  <select
+                    suppressHydrationWarning
+                    name={f.name}
+                    required={f.required}
+                    disabled={submitting}
+                    defaultValue={defaultValues?.[f.name] ?? (f.placeholder ? "" : (f.options?.[0]?.value ?? ""))}
+                    className="bg-transparent focus:outline-none font-mono text-sm disabled:cursor-not-allowed border-none outline-none appearance-none cursor-pointer w-full pr-8"
+                    style={{
+                      color: "inherit",
+                      backgroundColor: "transparent",
+                      padding: 0,
+                    }}
+                  >
+                    {f.placeholder && (
+                      <option value="" disabled hidden>
+                        {f.placeholder}
+                      </option>
+                    )}
+                    {f.options?.map((opt) => (
+                      <option key={opt.value} value={opt.value} className="bg-paper text-ink font-mono text-sm">
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                  <div className="absolute right-0 pointer-events-none text-graphite flex items-center pr-1">
+                    <svg
+                      className="h-3 w-3 fill-current"
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 20 20"
+                    >
+                      <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
+                    </svg>
+                  </div>
+                </div>
               ) : (
                 <input
                   suppressHydrationWarning

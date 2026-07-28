@@ -90,13 +90,40 @@ function Page() {
           title={t("packages.form_title")}
           formType="tour-package"
           fields={[
-            { name: "name", label: t("form.label.name"), required: true },
-            { name: "email", label: t("form.label.email"), type: "email", required: true },
-            { name: "city", label: t("form.label.city") },
-            { name: "package", label: t("form.label.package"), apiField: "packageType" },
-            { name: "date", label: t("form.label.preferred_date"), type: "date" },
-            { name: "group", label: t("form.label.group"), apiField: "groupSize" },
-            { name: "message", label: t("form.label.anything_else"), textarea: true, full: true },
+            { name: "firstName", label: "First name", required: true },
+            { name: "lastName", label: "Last name", required: true },
+            { name: "email", label: "Email", type: "email", required: true },
+            { name: "phone", label: "Phone", type: "tel" },
+            { name: "destination", label: "City / destination", required: true },
+            { name: "groupSize", label: "Group size", type: "number", required: true },
+            { name: "packageType", label: "Package (4h / 8h / 2d / 3d)", required: true },
+            { name: "date", label: "Preferred date", type: "date" },
+            { name: "message", label: "Anything else?", textarea: true, full: true },
+            {
+              name: "subscribeNewsletter",
+              label: "Newsletter",
+              select: true,
+              required: true,
+              placeholder: "Choose one option",
+              options: [
+                { value: "true", label: "Yes, I want to subscribe" },
+                { value: "false", label: "No" },
+              ],
+            },
+            {
+              name: "language",
+              label: "Language",
+              select: true,
+              required: true,
+              placeholder: "Choose one option",
+              options: [
+                { value: "English", label: "English" },
+                { value: "Spanish", label: "Spanish" },
+                { value: "French", label: "French" },
+                { value: "Portuguese", label: "Portuguese" },
+                { value: "Other", label: "Other" },
+              ],
+            },
           ]}
           submitLabel={t("packages.submit")}
         />

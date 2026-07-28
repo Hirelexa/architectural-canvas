@@ -84,11 +84,39 @@ function Page() {
           title="Add a talk to my tour"
           formType="talk"
           fields={[
-            { name: "name", label: "Name", required: true },
+            { name: "firstName", label: "First name", required: true },
+            { name: "lastName", label: "Last name", required: true },
             { name: "email", label: "Email", type: "email", required: true },
-            { name: "city", label: "City / destination", required: true },
+            { name: "phone", label: "Phone", type: "tel" },
+            { name: "destination", label: "City / destination", required: true },
+            { name: "groupSize", label: "Group size", type: "number", required: true },
             { name: "date", label: "Date", type: "date" },
             { name: "message", label: "Topic / message", textarea: true, full: true },
+            {
+              name: "subscribeNewsletter",
+              label: "Newsletter",
+              select: true,
+              required: true,
+              placeholder: "Choose one option",
+              options: [
+                { value: "true", label: "Yes, I want to subscribe" },
+                { value: "false", label: "No" },
+              ],
+            },
+            {
+              name: "language",
+              label: "Language",
+              select: true,
+              required: true,
+              placeholder: "Choose one option",
+              options: [
+                { value: "English", label: "English" },
+                { value: "Spanish", label: "Spanish" },
+                { value: "French", label: "French" },
+                { value: "Portuguese", label: "Portuguese" },
+                { value: "Other", label: "Other" },
+              ],
+            },
           ]}
           submitLabel="Request proposal"
         />

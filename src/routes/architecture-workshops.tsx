@@ -76,13 +76,40 @@ function Page() {
           title={t("workshops.form_title")}
           formType="workshop"
           fields={[
-            { name: "name", label: t("form.label.name"), required: true },
-            { name: "email", label: t("form.label.email"), type: "email", required: true },
-            { name: "city", label: t("form.label.city"), required: true },
-            { name: "group", label: t("form.label.group"), apiField: "groupSize" },
-            { name: "date", label: t("form.label.date"), type: "date" },
-            { name: "duration", label: t("form.label.duration") },
-            { name: "message", label: t("form.label.message"), textarea: true, full: true },
+            { name: "firstName", label: "First name", required: true },
+            { name: "lastName", label: "Last name", required: true },
+            { name: "email", label: "Email", type: "email", required: true },
+            { name: "phone", label: "Phone", type: "tel" },
+            { name: "destination", label: "City / destination", required: true },
+            { name: "groupSize", label: "Group size", type: "number", required: true },
+            { name: "date", label: "Date", type: "date" },
+            { name: "duration", label: "Duration (4h / 2-3 days)" },
+            { name: "message", label: "Message", textarea: true, full: true },
+            {
+              name: "subscribeNewsletter",
+              label: "Newsletter",
+              select: true,
+              required: true,
+              placeholder: "Choose one option",
+              options: [
+                { value: "true", label: "Yes, I want to subscribe" },
+                { value: "false", label: "No" },
+              ],
+            },
+            {
+              name: "language",
+              label: "Language",
+              select: true,
+              required: true,
+              placeholder: "Choose one option",
+              options: [
+                { value: "English", label: "English" },
+                { value: "Spanish", label: "Spanish" },
+                { value: "French", label: "French" },
+                { value: "Portuguese", label: "Portuguese" },
+                { value: "Other", label: "Other" },
+              ],
+            },
           ]}
           submitLabel={t("workshops.submit")}
         />
