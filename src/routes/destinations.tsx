@@ -5,6 +5,7 @@ import { PageTitle, LoadingState, ErrorState } from "@/components/site/ui";
 import { DestinationCard } from "@/components/site/DestinationCard";
 import { Reveal } from "@/components/site/Reveal";
 import { useDestinationRegions, useDestinations } from "@/hooks/use-api";
+import { useLanguage } from "../lib/i18n";
 
 export const Route = createFileRoute("/destinations")({
   head: () => ({
@@ -38,6 +39,7 @@ function DestinationsPage() {
 
   const destinationsQuery = useDestinations({ limit: 500 });
   const regionsQuery = useDestinationRegions();
+  const { t } = useLanguage();
 
   const destinations = useMemo(() => destinationsQuery.data?.data ?? [], [destinationsQuery.data]);
 
@@ -84,9 +86,9 @@ function DestinationsPage() {
   return (
     <Layout>
       <PageTitle
-        eyebrow="· Destinations"
-        title="Architecture cities, curated by architects"
-        intro="A living index of cities where our architect-guides run tours: canonical modernist landmarks, contemporary icons and hidden urbanist gems across 90+ destinations worldwide."
+        eyebrow={t("destinations.title") ? "· Destinations" : "· Destinations"}
+        title={t("destinations.title")}
+        intro={t("destinations.intro")}
       />
 
       <div className="border-b-2 border-ink px-6 md:px-12 py-5 flex flex-wrap gap-2">
@@ -98,7 +100,7 @@ function DestinationsPage() {
             region === "" ? "bg-coral text-white" : "bg-paper text-ink hover:bg-neutral-500/10"
           }`}
         >
-          All regions
+          {t("destinations.all_regions")}
         </button>
         {orderedRegions.map((c) => (
           <button
@@ -123,7 +125,7 @@ function DestinationsPage() {
           suppressHydrationWarning
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="SEARCH CITY..."
+          placeholder={t("destinations.search_placeholder").toUpperCase()}
           className="flex-1 border-2 border-ink bg-paper px-4 py-3 uppercase tracking-wider text-sm font-bold placeholder:text-graphite focus:outline-none transition-colors focus:border-coral"
         />
         <select
@@ -132,7 +134,7 @@ function DestinationsPage() {
           onChange={(e) => setCountry(e.target.value)}
           className="border-2 border-ink bg-paper px-4 py-3 uppercase tracking-wider text-sm font-bold transition-colors focus:border-coral focus:outline-none"
         >
-          <option value="">ALL COUNTRIES</option>
+          <option value="">{t("destinations.select_country").toUpperCase()}</option>
           {countries.map((c) => (
             <option key={c}>{c}</option>
           ))}
@@ -148,7 +150,7 @@ function DestinationsPage() {
             }}
             className="border-2 border-ink px-4 py-3 uppercase tracking-wider text-sm font-bold transition-all hover:bg-ink hover:text-paper active:scale-95"
           >
-            Clear ×
+            {t("clear")} ×
           </button>
         )}
       </div>
@@ -160,7 +162,7 @@ function DestinationsPage() {
       ) : (
         <>
           <div className="border-b-2 border-ink px-6 md:px-12 py-3 text-xs uppercase tracking-widest text-graphite">
-            {filtered.length} {filtered.length === 1 ? "city" : "cities"} found
+            {filtered.length} {filtered.length === 1 ? t("city") : t("cities")} {t("found")}
           </div>
 
           {filtered.length > 0 ? (
@@ -174,10 +176,10 @@ function DestinationsPage() {
           ) : (
             <div className="px-6 md:px-12 py-20 text-center">
               <p className="text-lg font-bold uppercase tracking-wider">
-                No cities match your search
+                {t("destinations.no_matches")}
               </p>
               <p className="mt-2 text-sm text-graphite">
-                Try a different city name or clear the country filter.
+                {t("destinations.no_matches_tip")}
               </p>
             </div>
           )}

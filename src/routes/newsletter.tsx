@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Layout } from "@/components/site/Layout";
 import { PageTitle } from "@/components/site/ui";
 import { NewsletterForm } from "@/components/site/NewsletterForm";
+import { useLanguage } from "../lib/i18n";
 
 export const Route = createFileRoute("/newsletter")({
   head: () => ({
@@ -17,12 +18,14 @@ export const Route = createFileRoute("/newsletter")({
 });
 
 function Page() {
+  const { t } = useLanguage();
+
   return (
     <Layout>
       <PageTitle
-        eyebrow="· Newsletter"
-        title="Subscribe to our Newsletter"
-        intro="Subscribe to our Newsletter to receive our last news and updates"
+        eyebrow={t("newsletter.eyebrow")}
+        title={t("newsletter.title")}
+        intro={t("newsletter.intro")}
       />
 
       <div className="max-w-2xl mx-auto px-6 py-12 md:py-16">
