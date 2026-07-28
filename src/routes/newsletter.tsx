@@ -10,7 +10,8 @@ export const Route = createFileRoute("/newsletter")({
       { title: "Subscribe to our Newsletter · Artchitectours" },
       {
         name: "description",
-        content: "Subscribe to our newsletter to receive the latest architecture news, tours and updates.",
+        content:
+          "Subscribe to our newsletter to receive the latest architecture news, tours and updates.",
       },
     ],
   }),

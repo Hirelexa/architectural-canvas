@@ -17,8 +17,7 @@ import type {
   PageGalleryOut,
 } from "./types";
 
-export const BACKEND_URL =
-  import.meta.env.VITE_BACKEND_URL ?? "";
+export const BACKEND_URL = import.meta.env.VITE_BACKEND_URL ?? "";
 
 export const API_BASE_URL =
   import.meta.env.VITE_API_URL ??
@@ -31,7 +30,9 @@ export const WE_TRAVEL_API_BASE_URL =
   import.meta.env.VITE_WE_TRAVEL_API_URL ??
   (import.meta.env.VITE_API_BASE_URL
     ? `${import.meta.env.VITE_API_BASE_URL}/public`
-    : (BACKEND_URL ? `${BACKEND_URL}/we-travel/api/v1/public` : ""));
+    : BACKEND_URL
+      ? `${BACKEND_URL}/we-travel/api/v1/public`
+      : "");
 
 export class ApiError extends Error {
   status: number;
@@ -231,6 +232,6 @@ export function createTripInquiry(payload: TripInquiryCreate) {
       method: "POST",
       body: JSON.stringify(payload),
     },
-    TRIP_API_BASE_URL
+    TRIP_API_BASE_URL,
   );
 }

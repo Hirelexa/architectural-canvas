@@ -28,29 +28,27 @@ function Page() {
 
   return (
     <Layout>
-      <Reveal as="section" className="border-b-2 border-ink px-6 md:px-12 py-12 md:py-16 bg-paper text-ink">
+      <Reveal
+        as="section"
+        className="border-b-2 border-ink px-6 md:px-12 py-12 md:py-16 bg-paper text-ink"
+      >
         <div className="max-w-3xl mx-auto text-center">
           <h1 className="text-3xl md:text-4xl lg:text-5xl font-normal uppercase tracking-wide text-ink mb-12">
             {t("workshops.title")}
           </h1>
-          
+
           <div className="space-y-6 text-sm md:text-base leading-relaxed text-graphite text-left">
-            <p>
-              {t("workshops.p1")}
-            </p>
-            <p>
-              {t("workshops.p2")}
-            </p>
-            <p>
-              {t("workshops.p3")}
-            </p>
-            <p>
-              {t("workshops.p4")}
-            </p>
+            <p>{t("workshops.p1")}</p>
+            <p>{t("workshops.p2")}</p>
+            <p>{t("workshops.p3")}</p>
+            <p>{t("workshops.p4")}</p>
           </div>
-          
+
           <p className="mt-12 text-sm md:text-base font-normal">
-            <Link to="/contact" className="text-coral hover:underline">{t("contact_us")}</Link> {t("workshops.advise")}
+            <Link to="/contact" className="text-coral hover:underline">
+              {t("contact_us")}
+            </Link>{" "}
+            {t("workshops.advise")}
           </p>
         </div>
       </Reveal>

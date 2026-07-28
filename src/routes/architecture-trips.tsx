@@ -25,11 +25,7 @@ function Page() {
 
   return (
     <Layout>
-      <PageTitle
-        eyebrow={t("trips.eyebrow")}
-        title={t("trips.title")}
-        intro={t("trips.intro")}
-      />
+      <PageTitle eyebrow={t("trips.eyebrow")} title={t("trips.title")} intro={t("trips.intro")} />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 border-b-2 border-ink">
         <div className="relative min-h-[380px] border-b-2 lg:border-b-0 lg:border-r-2 border-ink overflow-hidden">

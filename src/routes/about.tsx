@@ -39,11 +39,7 @@ function Page() {
 
   return (
     <Layout>
-      <PageTitle
-        eyebrow={t("about.eyebrow")}
-        title={t("about.title")}
-        intro={t("about.intro")}
-      />
+      <PageTitle eyebrow={t("about.eyebrow")} title={t("about.title")} intro={t("about.intro")} />
 
       <div className="relative h-[42vh] min-h-[320px] border-b-2 border-ink overflow-hidden">
         <LightboxTrigger src={hero} alt="Contemporary architecture">
@@ -84,25 +80,23 @@ function Page() {
           <h2 className="text-xl md:text-3xl text-center font-normal leading-normal text-ink mb-10">
             {t("about.heading")}
           </h2>
-          
+
           <div className="space-y-6 text-sm md:text-base leading-relaxed text-graphite">
+            <p>{t("about.p1")}</p>
+            <p>{t("about.p2")}</p>
+            <p>{t("about.p3")}</p>
+            <p>{t("about.p4")}</p>
             <p>
-              {t("about.p1")}
+              {t("about.p5_part1")}
+              <strong>event, journey or guided visit</strong>
+              {t("about.p5_part2")}
             </p>
             <p>
-              {t("about.p2")}
-            </p>
-            <p>
-              {t("about.p3")}
-            </p>
-            <p>
-              {t("about.p4")}
-            </p>
-            <p>
-              {t("about.p5_part1")}<strong>event, journey or guided visit</strong>{t("about.p5_part2")}
-            </p>
-            <p>
-              {t("about.p6_part1")}<a href="mailto:info@artchitectours.com" className="text-coral hover:underline">info@artchitectours.com</a>{t("about.p6_part2")}
+              {t("about.p6_part1")}
+              <a href="mailto:info@artchitectours.com" className="text-coral hover:underline">
+                info@artchitectours.com
+              </a>
+              {t("about.p6_part2")}
             </p>
           </div>
         </div>
@@ -121,15 +115,23 @@ function Page() {
           className="w-full px-6 md:px-12 py-6 flex items-center justify-between text-left focus:outline-none hover:bg-neutral-100/50 transition-colors"
         >
           <div className="flex flex-col">
-            <span className="uppercase font-mono text-[10px] tracking-wider text-ink/40">{t("about.keep_updated")}</span>
-            <span className="uppercase font-bold text-lg md:text-xl text-ink">{t("about.newsletter_title")}</span>
+            <span className="uppercase font-mono text-[10px] tracking-wider text-ink/40">
+              {t("about.keep_updated")}
+            </span>
+            <span className="uppercase font-bold text-lg md:text-xl text-ink">
+              {t("about.newsletter_title")}
+            </span>
           </div>
-          <span className={`text-sm transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`}>
+          <span
+            className={`text-sm transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`}
+          >
             ▼
           </span>
         </button>
-        
-        <div className={`overflow-hidden transition-all duration-300 ${isOpen ? "max-h-[1400px] border-t-2 border-ink bg-neutral-100/30 p-8 md:p-12" : "max-h-0"}`}>
+
+        <div
+          className={`overflow-hidden transition-all duration-300 ${isOpen ? "max-h-[1400px] border-t-2 border-ink bg-neutral-100/30 p-8 md:p-12" : "max-h-0"}`}
+        >
           <div className="max-w-xl mx-auto">
             <p className="text-xs md:text-sm text-graphite text-center mb-8">
               {t("about.newsletter_desc")}

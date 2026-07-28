@@ -248,7 +248,10 @@ export function ContactForm({
                     name={f.name}
                     required={f.required}
                     disabled={submitting}
-                    defaultValue={defaultValues?.[f.name] ?? (f.placeholder ? "" : (f.options?.[0]?.value ?? ""))}
+                    defaultValue={
+                      defaultValues?.[f.name] ??
+                      (f.placeholder ? "" : (f.options?.[0]?.value ?? ""))
+                    }
                     className="bg-transparent focus:outline-none font-mono text-sm disabled:cursor-not-allowed border-none outline-none appearance-none cursor-pointer w-full pr-8"
                     style={{
                       color: "inherit",
@@ -262,7 +265,11 @@ export function ContactForm({
                       </option>
                     )}
                     {f.options?.map((opt) => (
-                      <option key={opt.value} value={opt.value} className="bg-paper text-ink font-mono text-sm">
+                      <option
+                        key={opt.value}
+                        value={opt.value}
+                        className="bg-paper text-ink font-mono text-sm"
+                      >
                         {opt.label}
                       </option>
                     ))}

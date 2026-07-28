@@ -166,13 +166,27 @@ export function NewsletterForm() {
               onChange={(e) => setForm((p) => ({ ...p, inquiryType: e.target.value }))}
               className="w-full px-4 py-3 border-2 border-ink bg-paper text-ink font-mono text-sm outline-none cursor-pointer text-ink font-mono"
             >
-              <option value="" className="bg-paper text-ink font-mono">{t("form.placeholder.inquiry_choose")}</option>
-              <option value="Newsletter Subscription" className="bg-paper text-ink font-mono">{t("form.label.inquiry_news")}</option>
-              <option value="Tour Package" className="bg-paper text-ink font-mono">{t("form.label.inquiry_package")}</option>
-              <option value="Tailor Made Tour" className="bg-paper text-ink font-mono">{t("form.label.inquiry_tailor")}</option>
-              <option value="Architecture Workshop" className="bg-paper text-ink font-mono">{t("form.label.inquiry_workshop")}</option>
-              <option value="Architecture Talk" className="bg-paper text-ink font-mono">{t("form.label.inquiry_talk")}</option>
-              <option value="Other" className="bg-paper text-ink font-mono">{t("form.label.inquiry_other")}</option>
+              <option value="" className="bg-paper text-ink font-mono">
+                {t("form.placeholder.inquiry_choose")}
+              </option>
+              <option value="Newsletter Subscription" className="bg-paper text-ink font-mono">
+                {t("form.label.inquiry_news")}
+              </option>
+              <option value="Tour Package" className="bg-paper text-ink font-mono">
+                {t("form.label.inquiry_package")}
+              </option>
+              <option value="Tailor Made Tour" className="bg-paper text-ink font-mono">
+                {t("form.label.inquiry_tailor")}
+              </option>
+              <option value="Architecture Workshop" className="bg-paper text-ink font-mono">
+                {t("form.label.inquiry_workshop")}
+              </option>
+              <option value="Architecture Talk" className="bg-paper text-ink font-mono">
+                {t("form.label.inquiry_talk")}
+              </option>
+              <option value="Other" className="bg-paper text-ink font-mono">
+                {t("form.label.inquiry_other")}
+              </option>
             </select>
           </div>
 
@@ -200,8 +214,12 @@ export function NewsletterForm() {
                 onChange={(e) => setForm((p) => ({ ...p, subscribeNewsletter: e.target.value }))}
                 className="w-full px-4 py-3 border-2 border-ink bg-paper text-ink font-mono text-sm outline-none cursor-pointer text-ink font-mono"
               >
-                <option value="true" className="bg-paper text-ink font-mono">{t("form.label.subscribe_newsletter")}</option>
-                <option value="false" className="bg-paper text-ink font-mono">{t("form.label.no")}</option>
+                <option value="true" className="bg-paper text-ink font-mono">
+                  {t("form.label.subscribe_newsletter")}
+                </option>
+                <option value="false" className="bg-paper text-ink font-mono">
+                  {t("form.label.no")}
+                </option>
               </select>
             </div>
 
@@ -216,11 +234,21 @@ export function NewsletterForm() {
                 onChange={(e) => setForm((p) => ({ ...p, language: e.target.value }))}
                 className="w-full px-4 py-3 border-2 border-ink bg-paper text-ink font-mono text-sm outline-none cursor-pointer text-ink font-mono"
               >
-                <option value="English" className="bg-paper text-ink font-mono">English</option>
-                <option value="Spanish" className="bg-paper text-ink font-mono">Spanish</option>
-                <option value="French" className="bg-paper text-ink font-mono">French</option>
-                <option value="Catalan" className="bg-paper text-ink font-mono">Catalan</option>
-                <option value="Other" className="bg-paper text-ink font-mono">{t("form.label.inquiry_other")}</option>
+                <option value="English" className="bg-paper text-ink font-mono">
+                  English
+                </option>
+                <option value="Spanish" className="bg-paper text-ink font-mono">
+                  Spanish
+                </option>
+                <option value="French" className="bg-paper text-ink font-mono">
+                  French
+                </option>
+                <option value="Catalan" className="bg-paper text-ink font-mono">
+                  Catalan
+                </option>
+                <option value="Other" className="bg-paper text-ink font-mono">
+                  {t("form.label.inquiry_other")}
+                </option>
               </select>
             </div>
           </div>

@@ -10,10 +10,10 @@ const TABS = [
 ] as const;
 
 function getTabStyle(label: string) {
-  let padTop = 12;     // visual top (CSS paddingTop)
-  let padBottom = 12;  // visual bottom (CSS paddingBottom)
-  let padLeft = 6;     // visual left (CSS paddingLeft)
-  let padRight = 6;    // visual right (CSS paddingRight)
+  let padTop = 12; // visual top (CSS paddingTop)
+  let padBottom = 12; // visual bottom (CSS paddingBottom)
+  let padLeft = 6; // visual left (CSS paddingLeft)
+  let padRight = 6; // visual right (CSS paddingRight)
 
   if (label === "CONTACT") {
     padTop = 14;

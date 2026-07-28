@@ -178,9 +178,7 @@ function DestinationsPage() {
               <p className="text-lg font-bold uppercase tracking-wider">
                 {t("destinations.no_matches")}
               </p>
-              <p className="mt-2 text-sm text-graphite">
-                {t("destinations.no_matches_tip")}
-              </p>
+              <p className="mt-2 text-sm text-graphite">{t("destinations.no_matches_tip")}</p>
             </div>
           )}
         </>

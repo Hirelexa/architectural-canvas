@@ -54,7 +54,9 @@ function Page() {
                 >
                   <div>
                     <CoralBadge>{c.title}</CoralBadge>
-                    <p className="mt-5 text-sm leading-relaxed opacity-90 line-clamp-[7]">{c.body}</p>
+                    <p className="mt-5 text-sm leading-relaxed opacity-90 line-clamp-[7]">
+                      {c.body}
+                    </p>
                   </div>
                   <button
                     type="button"
@@ -121,9 +123,7 @@ function Page() {
       )}
 
       <div className="p-8 md:p-12 border-t-2 border-ink flex flex-wrap items-center justify-between gap-4">
-        <p className="uppercase font-bold text-lg md:text-xl">
-          {t("events.planning_title")}
-        </p>
+        <p className="uppercase font-bold text-lg md:text-xl">{t("events.planning_title")}</p>
         <LinkButton to="/contact" search={{ tour: "Architecture Congress / Delegation" }}>
           {t("events.talk_team")}
         </LinkButton>
@@ -139,7 +139,9 @@ function Page() {
           />
           {/* Centered Modal */}
           <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90vw] max-w-3xl max-h-[85vh] overflow-y-auto bg-paper border-2 border-ink z-50 p-6 md:p-10 flex flex-col shadow-2xl animate-in fade-in zoom-in duration-300 text-ink event-category-modal">
-            <style dangerouslySetInnerHTML={{__html: `
+            <style
+              dangerouslySetInnerHTML={{
+                __html: `
               .event-category-modal::-webkit-scrollbar {
                 display: none;
               }
@@ -147,7 +149,9 @@ function Page() {
                 -ms-overflow-style: none;
                 scrollbar-width: none;
               }
-            `}} />
+            `,
+              }}
+            />
             <button
               onClick={() => setSelectedCategory(null)}
               className="absolute top-4 right-4 text-ink hover:text-coral transition-colors"
@@ -174,7 +178,10 @@ function Page() {
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   {selectedCategory.images.map((url: string, index: number) => (
-                    <div key={index} className="relative aspect-[3/2] overflow-hidden border-2 border-ink bg-neutral-100 group">
+                    <div
+                      key={index}
+                      className="relative aspect-[3/2] overflow-hidden border-2 border-ink bg-neutral-100 group"
+                    >
                       <img
                         src={url}
                         alt={`${selectedCategory.title} reference ${index + 1}`}
@@ -193,11 +200,7 @@ function Page() {
               >
                 {t("events.close")}
               </button>
-              <LinkButton
-                to="/contact"
-                search={{ city: selectedCategory.title }}
-                variant="coral"
-              >
+              <LinkButton to="/contact" search={{ city: selectedCategory.title }} variant="coral">
                 {t("events.request_category")}
               </LinkButton>
             </div>

@@ -25,31 +25,24 @@ function Page() {
 
   return (
     <Layout>
-      <Reveal as="section" className="border-b-2 border-ink px-6 md:px-12 py-12 md:py-16 bg-paper text-ink">
+      <Reveal
+        as="section"
+        className="border-b-2 border-ink px-6 md:px-12 py-12 md:py-16 bg-paper text-ink"
+      >
         <div className="max-w-3xl mx-auto">
           <h1 className="text-3xl md:text-4xl lg:text-5xl text-center font-normal uppercase tracking-wide text-ink mb-12">
             {t("tailor.title")}
           </h1>
-          
+
           <div className="space-y-6 text-sm md:text-base leading-relaxed text-graphite">
-            <p>
-              {t("tailor.p1")}
-            </p>
-            <p>
-              {t("tailor.p2")}
-            </p>
-            <p>
-              {t("tailor.p3")}
-            </p>
-            <p>
-              {t("tailor.p4")}
-            </p>
+            <p>{t("tailor.p1")}</p>
+            <p>{t("tailor.p2")}</p>
+            <p>{t("tailor.p3")}</p>
+            <p>{t("tailor.p4")}</p>
             <h2 className="text-xl md:text-2xl font-normal uppercase text-ink pt-4">
               {t("tailor.competition_title")}
             </h2>
-            <p>
-              {t("tailor.competition_p")}
-            </p>
+            <p>{t("tailor.competition_p")}</p>
           </div>
         </div>
       </Reveal>

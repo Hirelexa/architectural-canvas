@@ -56,9 +56,7 @@ function Page() {
               className="border-2 border-ink -m-[1px] bg-paper p-8 md:p-10 min-h-[280px] flex flex-col transition-colors hover:bg-neutral-500/10"
             >
               <div className="flex items-center justify-between mb-6">
-                <span className="text-5xl md:text-6xl font-bold tracking-tight">
-                  {p.duration}
-                </span>
+                <span className="text-5xl md:text-6xl font-bold tracking-tight">{p.duration}</span>
                 <CoralBadge>{t("form.label.inquiry_package")}</CoralBadge>
               </div>
               <h3 className="uppercase font-bold text-lg md:text-xl">{p.title}</h3>

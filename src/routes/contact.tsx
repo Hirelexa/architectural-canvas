@@ -111,7 +111,9 @@ function Page() {
           <p className="text-xs uppercase tracking-[0.2em] opacity-80">· {t("contact.reach_us")}</p>
           <ul className="mt-6 space-y-5 text-sm">
             <li>
-              <p className="uppercase text-[10px] tracking-widest opacity-70">{t("contact.mail")}</p>
+              <p className="uppercase text-[10px] tracking-widest opacity-70">
+                {t("contact.mail")}
+              </p>
               <a
                 href="mailto:info@artchitectours.com"
                 className="block mt-1 underline hover:text-coral transition-colors"
@@ -121,11 +123,15 @@ function Page() {
               <p className="mt-1 text-xs opacity-70">{t("contact.mail_response")}</p>
             </li>
             <li>
-              <p className="uppercase text-[10px] tracking-widest opacity-70">{t("contact.skype")}</p>
+              <p className="uppercase text-[10px] tracking-widest opacity-70">
+                {t("contact.skype")}
+              </p>
               <p className="mt-1">Artchitectourstravel</p>
             </li>
             <li>
-              <p className="uppercase text-[10px] tracking-widest opacity-70">{t("contact.call_center")}</p>
+              <p className="uppercase text-[10px] tracking-widest opacity-70">
+                {t("contact.call_center")}
+              </p>
               <ul className="mt-1 space-y-1">
                 <li>
                   Spain:{" "}
@@ -184,7 +190,9 @@ function Page() {
               </ul>
             </li>
             <li>
-              <p className="uppercase text-[10px] tracking-widest opacity-70">{t("contact.business_hours")}</p>
+              <p className="uppercase text-[10px] tracking-widest opacity-70">
+                {t("contact.business_hours")}
+              </p>
               <p className="mt-1">{t("contact.business_hours_details")}</p>
             </li>
           </ul>

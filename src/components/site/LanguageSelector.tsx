@@ -26,11 +26,20 @@ export function LanguageSelector() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const currentDisplay = language === "ENG" ? "ENG" : language === "ESP" ? "ESP" : language === "FRA" ? "FRA" : language === "PORT" ? "PORT" : "CAT";
+  const currentDisplay =
+    language === "ENG"
+      ? "ENG"
+      : language === "ESP"
+        ? "ESP"
+        : language === "FRA"
+          ? "FRA"
+          : language === "PORT"
+            ? "PORT"
+            : "CAT";
 
   return (
-    <div 
-      ref={dropdownRef} 
+    <div
+      ref={dropdownRef}
       className="fixed top-[46px] right-2 md:right-4 z-40 font-mono text-xs text-ink"
     >
       <button
@@ -42,7 +51,9 @@ export function LanguageSelector() {
           <Globe className="h-3.5 w-3.5" />
           {currentDisplay}
         </span>
-        <ChevronDown className={`h-3 w-3 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} />
+        <ChevronDown
+          className={`h-3 w-3 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+        />
       </button>
 
       {isOpen && (
@@ -59,9 +70,7 @@ export function LanguageSelector() {
                     setIsOpen(false);
                   }}
                   className={`w-full text-left px-3 py-2 text-xs font-bold transition-colors duration-100 cursor-pointer ${
-                    isActive 
-                      ? "bg-coral text-white" 
-                      : "bg-paper text-ink hover:bg-neutral-500/10"
+                    isActive ? "bg-coral text-white" : "bg-paper text-ink hover:bg-neutral-500/10"
                   }`}
                 >
                   {lang.label}
