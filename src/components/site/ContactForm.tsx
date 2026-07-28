@@ -3,6 +3,7 @@ import { CTAButton } from "./ui";
 import { useCreateInquiry } from "@/hooks/use-api";
 import { ApiError, createTripInquiry } from "@/lib/api/client";
 import type { FormType, InquiryCreate } from "@/lib/api/types";
+import { useLanguage } from "../../lib/i18n";
 
 interface Field {
   name: string;
@@ -48,6 +49,7 @@ export function ContactForm({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [toast, setToast] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const { mutate } = useCreateInquiry();
+  const { t } = useLanguage();
 
   // Inject preferred language selector dropdown dynamically if not present
   const resolvedFields = [...fields];
@@ -55,7 +57,7 @@ export function ContactForm({
     const msgIdx = resolvedFields.findIndex((f) => f.textarea);
     const langField: Field = {
       name: "language",
-      label: "Preferred Language",
+      label: t("form.label.language"),
       select: true,
       required: true,
       options: [
@@ -63,6 +65,7 @@ export function ContactForm({
         { value: "Spanish", label: "Spanish" },
         { value: "French", label: "French" },
         { value: "Portuguese", label: "Portuguese" },
+        { value: "Catalan", label: "Catalan" },
       ],
     };
     if (msgIdx !== -1) {
@@ -214,7 +217,7 @@ export function ContactForm({
         aria-busy={submitting}
       >
         <div className="bg-ink text-paper px-5 py-3 uppercase font-bold text-sm tracking-wider">
-          · {title}
+          · {t("contact.title")}
         </div>
         <div
           className={`grid grid-cols-1 md:grid-cols-2 gap-0 transition-opacity duration-300 ${submitting ? "opacity-50" : ""}`}
@@ -225,7 +228,7 @@ export function ContactForm({
               className={`group flex flex-col border-2 border-ink -m-[1px] p-4 transition-colors focus-within:bg-neutral-500/10 ${f.full ? "md:col-span-2" : ""}`}
             >
               <span className="text-[10px] uppercase tracking-[0.2em] text-graphite mb-2 transition-colors group-focus-within:text-coral">
-                {f.label}
+                {t("form.label." + f.name)}
                 {f.required ? " *" : ""}
               </span>
               {f.textarea ? (
@@ -245,7 +248,10 @@ export function ContactForm({
                     name={f.name}
                     required={f.required}
                     disabled={submitting}
-                    defaultValue={defaultValues?.[f.name] ?? (f.placeholder ? "" : (f.options?.[0]?.value ?? ""))}
+                    defaultValue={
+                      defaultValues?.[f.name] ??
+                      (f.placeholder ? "" : (f.options?.[0]?.value ?? ""))
+                    }
                     className="bg-transparent focus:outline-none font-mono text-sm disabled:cursor-not-allowed border-none outline-none appearance-none cursor-pointer w-full pr-8"
                     style={{
                       color: "inherit",
@@ -259,7 +265,11 @@ export function ContactForm({
                       </option>
                     )}
                     {f.options?.map((opt) => (
-                      <option key={opt.value} value={opt.value} className="bg-paper text-ink font-mono text-sm">
+                      <option
+                        key={opt.value}
+                        value={opt.value}
+                        className="bg-paper text-ink font-mono text-sm"
+                      >
                         {opt.label}
                       </option>
                     ))}
@@ -301,12 +311,12 @@ export function ContactForm({
             aria-live="polite"
           >
             {status === "success"
-              ? "· Message received. We will reply within 24h."
+              ? "· " + t("form.status.success")
               : status === "submitting"
-                ? "· Sending your message…"
+                ? "· " + t("form.status.submitting")
                 : status === "error"
                   ? `· ${errorMessage ?? "Something went wrong. Please try again."}`
-                  : "· We reply within 24 hours."}
+                  : "· " + t("form.status.reply_time")}
           </p>
           <CTAButton type="submit" disabled={submitting} className="min-w-[168px] justify-center">
             {submitting ? (
@@ -315,7 +325,7 @@ export function ContactForm({
                 Sending…
               </span>
             ) : (
-              submitLabel
+              t("send_message")
             )}
           </CTAButton>
         </div>

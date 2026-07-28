@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Layout } from "@/components/site/Layout";
 import { PageTitle } from "@/components/site/ui";
 import { ContactForm } from "@/components/site/ContactForm";
+import { useLanguage } from "../lib/i18n";
 
 type ContactSearch = {
   city?: string;
@@ -30,13 +31,14 @@ export const Route = createFileRoute("/contact")({
 
 function Page() {
   const { city, tour } = Route.useSearch();
+  const { t } = useLanguage();
 
   return (
     <Layout>
       <PageTitle
-        eyebrow="· Contact"
-        title="Tell us your architectural tour idea"
-        intro="We reply within 24 hours. Send us the city, the group and the dates — our architect team will come back with a proposal."
+        eyebrow={t("contact.eyebrow")}
+        title={t("contact.title")}
+        intro={t("contact.intro")}
       />
       <div className="grid grid-cols-1 lg:grid-cols-3">
         <div className="lg:col-span-2 p-6 md:p-12 border-b-2 lg:border-b-0 lg:border-r-2 border-ink">
@@ -106,24 +108,30 @@ function Page() {
           />
         </div>
         <aside className="p-6 md:p-12 bg-graphite text-paper">
-          <p className="text-xs uppercase tracking-[0.2em] opacity-80">· Reach us</p>
+          <p className="text-xs uppercase tracking-[0.2em] opacity-80">· {t("contact.reach_us")}</p>
           <ul className="mt-6 space-y-5 text-sm">
             <li>
-              <p className="uppercase text-[10px] tracking-widest opacity-70">Mail</p>
+              <p className="uppercase text-[10px] tracking-widest opacity-70">
+                {t("contact.mail")}
+              </p>
               <a
                 href="mailto:info@artchitectours.com"
                 className="block mt-1 underline hover:text-coral transition-colors"
               >
                 info@artchitectours.com
               </a>
-              <p className="mt-1 text-xs opacity-70">Response within 24/48 hours (Mon–Fri)</p>
+              <p className="mt-1 text-xs opacity-70">{t("contact.mail_response")}</p>
             </li>
             <li>
-              <p className="uppercase text-[10px] tracking-widest opacity-70">Skype</p>
+              <p className="uppercase text-[10px] tracking-widest opacity-70">
+                {t("contact.skype")}
+              </p>
               <p className="mt-1">Artchitectourstravel</p>
             </li>
             <li>
-              <p className="uppercase text-[10px] tracking-widest opacity-70">Call center</p>
+              <p className="uppercase text-[10px] tracking-widest opacity-70">
+                {t("contact.call_center")}
+              </p>
               <ul className="mt-1 space-y-1">
                 <li>
                   Spain:{" "}
@@ -182,8 +190,10 @@ function Page() {
               </ul>
             </li>
             <li>
-              <p className="uppercase text-[10px] tracking-widest opacity-70">Business hours</p>
-              <p className="mt-1">Mon–Fri · 09:30–18:00 (CET)</p>
+              <p className="uppercase text-[10px] tracking-widest opacity-70">
+                {t("contact.business_hours")}
+              </p>
+              <p className="mt-1">{t("contact.business_hours_details")}</p>
             </li>
           </ul>
         </aside>

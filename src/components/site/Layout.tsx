@@ -4,21 +4,24 @@ import { VerticalNav, MobileNav } from "./VerticalNav";
 import { Footer } from "./Footer";
 import { LightboxProvider } from "./Lightbox";
 import { BackToTop, ScrollProgress } from "./BackToTop";
+import { LanguageSelector } from "./LanguageSelector";
+import { useLanguage } from "../../lib/i18n";
 
 interface LayoutProps {
   children: ReactNode;
   marquee?: string;
 }
 
-const DEFAULT_MARQUEE =
-  "PLAN YOUR YEAR OF ARCHITECTURE TOURS · BOOK YOUR SPOT NOW · START DISCOVERING ·";
+export function Layout({ children, marquee }: LayoutProps) {
+  const { t } = useLanguage();
+  const displayMarquee = marquee ?? t("default_marquee");
 
-export function Layout({ children, marquee = DEFAULT_MARQUEE }: LayoutProps) {
   return (
     <LightboxProvider>
-      <div className="min-h-screen w-full flex flex-col bg-paper text-ink">
+      <div className="min-h-screen w-full flex flex-col bg-paper text-ink relative">
         <ScrollProgress />
-        <MarqueeHeader text={marquee} />
+        <LanguageSelector />
+        <MarqueeHeader text={displayMarquee} />
         <MobileNav />
         <div className="flex flex-1 w-full">
           <VerticalNav />

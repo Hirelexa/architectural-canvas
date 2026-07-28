@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { Reveal } from "./Reveal";
 import { createTripInquiry } from "@/lib/api/client";
+import { useLanguage } from "../../lib/i18n";
 
 export function NewsletterForm() {
+  const { t } = useLanguage();
   const [form, setForm] = useState({
     firstName: "",
     lastName: "",
@@ -53,9 +55,9 @@ export function NewsletterForm() {
       {success ? (
         <Reveal className="text-center p-8 md:p-12 border-2 border-ink bg-paper animate-in fade-in duration-300">
           <span className="text-5xl mb-4 block">✉️</span>
-          <h2 className="text-2xl font-bold uppercase text-ink">Thank you for subscribing!</h2>
+          <h2 className="text-2xl font-bold uppercase text-ink">{t("form.status.news_success")}</h2>
           <p className="mt-4 text-graphite leading-relaxed">
-            We have received your subscription request. You are now signed up to receive our newsletter and updates.
+            {t("form.status.news_success_details")}
           </p>
         </Reveal>
       ) : (
@@ -69,7 +71,7 @@ export function NewsletterForm() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-ink mb-2">
-                First name *
+                {t("form.label.firstName")} *
               </label>
               <input
                 type="text"
@@ -83,7 +85,7 @@ export function NewsletterForm() {
 
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-ink mb-2">
-                Last name *
+                {t("form.label.lastName")} *
               </label>
               <input
                 type="text"
@@ -98,7 +100,7 @@ export function NewsletterForm() {
 
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-ink mb-2">
-              Email *
+              {t("form.label.email")} *
             </label>
             <input
               type="email"
@@ -112,7 +114,7 @@ export function NewsletterForm() {
 
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-ink mb-2">
-              Phone
+              {t("form.label.phone")}
             </label>
             <input
               type="tel"
@@ -125,7 +127,7 @@ export function NewsletterForm() {
 
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-ink mb-2">
-              Destination *
+              {t("form.label.destination")} *
             </label>
             <input
               type="text"
@@ -133,14 +135,14 @@ export function NewsletterForm() {
               disabled={loading}
               value={form.destination}
               onChange={(e) => setForm((p) => ({ ...p, destination: e.target.value }))}
-              placeholder="e.g. Barcelona, Copenhagen, Tokyo"
+              placeholder={t("form.placeholder.destination_eg")}
               className="w-full px-4 py-3 border-2 border-ink bg-paper text-ink font-mono text-sm outline-none focus:bg-neutral-50 transition-colors"
             />
           </div>
 
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-ink mb-2">
-              Group size *
+              {t("form.label.groupSize")} *
             </label>
             <input
               type="number"
@@ -155,28 +157,42 @@ export function NewsletterForm() {
 
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-ink mb-2">
-              Inquiry type *
+              {t("form.label.inquiryType")} *
             </label>
             <select
               required
               disabled={loading}
               value={form.inquiryType}
               onChange={(e) => setForm((p) => ({ ...p, inquiryType: e.target.value }))}
-              className="w-full px-4 py-3 border-2 border-ink bg-paper text-ink font-mono text-sm outline-none cursor-pointer"
+              className="w-full px-4 py-3 border-2 border-ink bg-paper text-ink font-mono text-sm outline-none cursor-pointer text-ink font-mono"
             >
-              <option value="">Choose one option</option>
-              <option value="Newsletter Subscription">Newsletter Subscription</option>
-              <option value="Tour Package">Tour Package</option>
-              <option value="Tailor Made Tour">Tailor Made Tour</option>
-              <option value="Architecture Workshop">Architecture Workshop</option>
-              <option value="Architecture Talk">Architecture Talk</option>
-              <option value="Other">Other</option>
+              <option value="" className="bg-paper text-ink font-mono">
+                {t("form.placeholder.inquiry_choose")}
+              </option>
+              <option value="Newsletter Subscription" className="bg-paper text-ink font-mono">
+                {t("form.label.inquiry_news")}
+              </option>
+              <option value="Tour Package" className="bg-paper text-ink font-mono">
+                {t("form.label.inquiry_package")}
+              </option>
+              <option value="Tailor Made Tour" className="bg-paper text-ink font-mono">
+                {t("form.label.inquiry_tailor")}
+              </option>
+              <option value="Architecture Workshop" className="bg-paper text-ink font-mono">
+                {t("form.label.inquiry_workshop")}
+              </option>
+              <option value="Architecture Talk" className="bg-paper text-ink font-mono">
+                {t("form.label.inquiry_talk")}
+              </option>
+              <option value="Other" className="bg-paper text-ink font-mono">
+                {t("form.label.inquiry_other")}
+              </option>
             </select>
           </div>
 
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-ink mb-2">
-              Message
+              {t("form.label.message")}
             </label>
             <textarea
               disabled={loading}
@@ -189,35 +205,50 @@ export function NewsletterForm() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-ink mb-2">
-                Newsletter *
+                {t("form.label.newsletter")} *
               </label>
               <select
                 required
                 disabled={loading}
                 value={form.subscribeNewsletter}
                 onChange={(e) => setForm((p) => ({ ...p, subscribeNewsletter: e.target.value }))}
-                className="w-full px-4 py-3 border-2 border-ink bg-paper text-ink font-mono text-sm outline-none cursor-pointer"
+                className="w-full px-4 py-3 border-2 border-ink bg-paper text-ink font-mono text-sm outline-none cursor-pointer text-ink font-mono"
               >
-                <option value="true">Yes, I want to subscribe</option>
-                <option value="false">No</option>
+                <option value="true" className="bg-paper text-ink font-mono">
+                  {t("form.label.subscribe_newsletter")}
+                </option>
+                <option value="false" className="bg-paper text-ink font-mono">
+                  {t("form.label.no")}
+                </option>
               </select>
             </div>
 
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-ink mb-2">
-                Language *
+                {t("form.label.language")} *
               </label>
               <select
                 required
                 disabled={loading}
                 value={form.language}
                 onChange={(e) => setForm((p) => ({ ...p, language: e.target.value }))}
-                className="w-full px-4 py-3 border-2 border-ink bg-paper text-ink font-mono text-sm outline-none cursor-pointer"
+                className="w-full px-4 py-3 border-2 border-ink bg-paper text-ink font-mono text-sm outline-none cursor-pointer text-ink font-mono"
               >
-                <option value="English">English</option>
-                <option value="Spanish">Spanish</option>
-                <option value="French">French</option>
-                <option value="Other">Other</option>
+                <option value="English" className="bg-paper text-ink font-mono">
+                  English
+                </option>
+                <option value="Spanish" className="bg-paper text-ink font-mono">
+                  Spanish
+                </option>
+                <option value="French" className="bg-paper text-ink font-mono">
+                  French
+                </option>
+                <option value="Catalan" className="bg-paper text-ink font-mono">
+                  Catalan
+                </option>
+                <option value="Other" className="bg-paper text-ink font-mono">
+                  {t("form.label.inquiry_other")}
+                </option>
               </select>
             </div>
           </div>
@@ -228,7 +259,7 @@ export function NewsletterForm() {
               disabled={loading}
               className="inline-flex items-center justify-center rounded-2xl bg-coral text-white font-bold uppercase tracking-wider text-xs md:text-sm px-6 py-3.5 shadow-[3px_3px_0_0_rgba(0,0,0,0.15)] border-2 border-ink hover:scale-[1.03] active:scale-[0.97] transition-all disabled:opacity-50 disabled:pointer-events-none"
             >
-              {loading ? "Sending..." : "Send Subscription"}
+              {loading ? t("form.status.submitting") : t("form.label.send_subscription")}
             </button>
           </div>
         </form>

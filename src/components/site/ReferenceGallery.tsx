@@ -15,8 +15,15 @@ export function ReferenceGallery({ pageSlug }: { pageSlug: string }) {
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
           {images.map((url, index) => (
-            <div key={index} className="relative aspect-[3/2] overflow-hidden border-2 border-ink bg-paper group">
-              <LightboxTrigger src={url} alt={`Reference ${index + 1}`} caption={`${pageSlug} reference`}>
+            <div
+              key={index}
+              className="relative aspect-[3/2] overflow-hidden border-2 border-ink bg-paper group"
+            >
+              <LightboxTrigger
+                src={url}
+                alt={`Reference ${index + 1}`}
+                caption={`${pageSlug} reference`}
+              >
                 <img
                   src={url}
                   alt={`Reference ${index + 1}`}

@@ -5,6 +5,7 @@ import { Layout } from "@/components/site/Layout";
 import { PageTitle, CoralBadge, LinkButton, LoadingState, ErrorState } from "@/components/site/ui";
 import { Reveal } from "@/components/site/Reveal";
 import { useEventsInfo, useTestimonials } from "@/hooks/use-api";
+import { useLanguage } from "../lib/i18n";
 
 export const Route = createFileRoute("/events")({
   head: () => ({
@@ -21,9 +22,10 @@ export const Route = createFileRoute("/events")({
 });
 
 function Page() {
+  const { language, t } = useLanguage();
   const [selectedCategory, setSelectedCategory] = useState<any | null>(null);
-  const eventsInfoQuery = useEventsInfo();
-  const testimonialsQuery = useTestimonials({ tag: "events" });
+  const eventsInfoQuery = useEventsInfo(language);
+  const testimonialsQuery = useTestimonials({ tag: "events", lang: language });
   const categories = eventsInfoQuery.data?.categories ?? [];
   const offer = eventsInfoQuery.data?.offer ?? [];
   const process = eventsInfoQuery.data?.process ?? [];
@@ -32,9 +34,9 @@ function Page() {
   return (
     <Layout>
       <PageTitle
-        eyebrow="· Events"
-        title="Architecture events, congresses & delegations"
-        intro="We are an events agency formed by architects, specialised in construction, architecture, urbanism and design. We coordinate the architectural side of your event end-to-end: venue, thematic routes, speakers and guide-architects."
+        eyebrow={t("events.eyebrow")}
+        title={t("events.title")}
+        intro={t("events.intro")}
       />
 
       {eventsInfoQuery.isLoading ? (
@@ -52,14 +54,16 @@ function Page() {
                 >
                   <div>
                     <CoralBadge>{c.title}</CoralBadge>
-                    <p className="mt-5 text-sm leading-relaxed opacity-90 line-clamp-[7]">{c.body}</p>
+                    <p className="mt-5 text-sm leading-relaxed opacity-90 line-clamp-[7]">
+                      {c.body}
+                    </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setSelectedCategory(c)}
                     className="mt-6 text-xs font-bold uppercase tracking-wider text-coral hover:underline text-left self-start"
                   >
-                    Read more →
+                    {t("read_more")} →
                   </button>
                 </div>
               ))}
@@ -81,7 +85,7 @@ function Page() {
           </Reveal>
 
           <div className="border-b-2 border-ink bg-ink text-paper px-6 md:px-12 py-3 uppercase font-bold text-sm">
-            · How we work
+            · {t("events.how_we_work")}
           </div>
           <Reveal>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5">
@@ -119,11 +123,9 @@ function Page() {
       )}
 
       <div className="p-8 md:p-12 border-t-2 border-ink flex flex-wrap items-center justify-between gap-4">
-        <p className="uppercase font-bold text-lg md:text-xl">
-          Planning a congress or a delegation?
-        </p>
+        <p className="uppercase font-bold text-lg md:text-xl">{t("events.planning_title")}</p>
         <LinkButton to="/contact" search={{ tour: "Architecture Congress / Delegation" }}>
-          Talk to our events team
+          {t("events.talk_team")}
         </LinkButton>
       </div>
 
@@ -137,7 +139,9 @@ function Page() {
           />
           {/* Centered Modal */}
           <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90vw] max-w-3xl max-h-[85vh] overflow-y-auto bg-paper border-2 border-ink z-50 p-6 md:p-10 flex flex-col shadow-2xl animate-in fade-in zoom-in duration-300 text-ink event-category-modal">
-            <style dangerouslySetInnerHTML={{__html: `
+            <style
+              dangerouslySetInnerHTML={{
+                __html: `
               .event-category-modal::-webkit-scrollbar {
                 display: none;
               }
@@ -145,7 +149,9 @@ function Page() {
                 -ms-overflow-style: none;
                 scrollbar-width: none;
               }
-            `}} />
+            `,
+              }}
+            />
             <button
               onClick={() => setSelectedCategory(null)}
               className="absolute top-4 right-4 text-ink hover:text-coral transition-colors"
@@ -168,11 +174,14 @@ function Page() {
             {selectedCategory.images && selectedCategory.images.length > 0 && (
               <div className="mt-8">
                 <h3 className="font-mono text-xs uppercase tracking-wider text-ink/40 border-b border-ink/10 pb-2 mb-4">
-                  Reference Images
+                  {t("events.reference_images")}
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   {selectedCategory.images.map((url: string, index: number) => (
-                    <div key={index} className="relative aspect-[3/2] overflow-hidden border-2 border-ink bg-neutral-100 group">
+                    <div
+                      key={index}
+                      className="relative aspect-[3/2] overflow-hidden border-2 border-ink bg-neutral-100 group"
+                    >
                       <img
                         src={url}
                         alt={`${selectedCategory.title} reference ${index + 1}`}
@@ -189,14 +198,10 @@ function Page() {
                 onClick={() => setSelectedCategory(null)}
                 className="border-2 border-ink text-ink font-bold uppercase text-xs px-4 py-2 hover:bg-ink hover:text-paper transition-colors"
               >
-                Close
+                {t("events.close")}
               </button>
-              <LinkButton
-                to="/contact"
-                search={{ city: selectedCategory.title }}
-                variant="coral"
-              >
-                Request this category
+              <LinkButton to="/contact" search={{ city: selectedCategory.title }} variant="coral">
+                {t("events.request_category")}
               </LinkButton>
             </div>
           </div>

@@ -3,6 +3,7 @@ import { Layout } from "@/components/site/Layout";
 import { PageTitle, CoralBadge, LoadingState, ErrorState } from "@/components/site/ui";
 import { Reveal } from "@/components/site/Reveal";
 import { useReviews } from "@/hooks/use-api";
+import { useLanguage } from "../lib/i18n";
 
 export const Route = createFileRoute("/reviews")({
   head: () => ({
@@ -21,13 +22,14 @@ export const Route = createFileRoute("/reviews")({
 function Page() {
   const { data, isLoading, isError } = useReviews();
   const reviews = data?.data ?? [];
+  const { t } = useLanguage();
 
   return (
     <Layout>
       <PageTitle
-        eyebrow="· Reviews"
-        title="What our travellers say"
-        intro="A selection of recent reviews from our architecture tours around the world."
+        eyebrow={t("reviews.eyebrow")}
+        title={t("reviews.title")}
+        intro={t("reviews.intro")}
       />
       {isLoading ? (
         <LoadingState />

@@ -16,13 +16,7 @@ import heroArchitecture from "@/assets/hero-architecture.jpg";
 import serviceTrips from "@/assets/service-trips.jpg";
 import blogJpg from "@/assets/blog.jpg";
 import reviewGroup from "@/assets/review-group.jpg";
-
-import tripBarcelona from "@/assets/popular-tours/trip-barcelona.jpg";
-import tripBrasilia from "@/assets/popular-tours/trip-brasilia.jpg";
-import tripPorto from "@/assets/popular-tours/trip-porto.jpg";
-import tripTokyo from "@/assets/popular-tours/trip-tokyo.jpg";
-import tripCopenhagen from "@/assets/popular-tours/trip-copenhagen.jpg";
-import tripChicago from "@/assets/popular-tours/trip-chicago.jpg";
+import type { NewsArticleOut } from "@/lib/api/types";
 
 export const Route = createFileRoute("/tours")({
   head: () => ({
@@ -37,51 +31,6 @@ export const Route = createFileRoute("/tours")({
   }),
   component: ToursPage,
 });
-
-const STATIC_POPULAR_TOURS = [
-  {
-    id: "barcelona",
-    title: "Barcelona 21st Century Urbanism: Spaces for People",
-    lines: ["Barcelona", "21st Century Urbanism", "Spaces for People"],
-    image: tripBarcelona,
-    link: "/destinations",
-  },
-  {
-    id: "brasilia",
-    title: "Brasilia Axis and Monumental Modernism",
-    lines: ["Brasilia Axis", "and Monumental", "Modernism"],
-    image: tripBrasilia,
-    link: "/destinations",
-  },
-  {
-    id: "lyon",
-    title: "Lyon Confluence Phase 2 - WWF Zero Carbon",
-    lines: ["Lyon Confluence", "Phase 2 - WWF", "Zero Carbon"],
-    image: tripPorto,
-    link: "/destinations",
-  },
-  {
-    id: "tokyo",
-    title: "Tokyo Contemporary Architecture",
-    lines: ["Tokyo Contemporary", "Architecture"],
-    image: tripTokyo,
-    link: "/destinations",
-  },
-  {
-    id: "copenhagen",
-    title: "Copenhagen Sustainable Urbanism & Housing",
-    lines: ["Copenhagen Sustainable", "Urbanism & Housing"],
-    image: tripCopenhagen,
-    link: "/destinations",
-  },
-  {
-    id: "chicago",
-    title: "Chicago Modernism & Highrise Origins",
-    lines: ["Chicago Modernism", "& Highrise Origins"],
-    image: tripChicago,
-    link: "/destinations",
-  },
-];
 
 function formatTitleLines(city: string, title: string): string[] {
   const parts = title
@@ -108,28 +57,20 @@ function formatTitleLines(city: string, title: string): string[] {
 function ToursPage() {
   const newsQuery = useNews({ limit: 3 });
   const news = newsQuery.data?.data ?? [];
-  const [selectedNews, setSelectedNews] = useState<any | null>(null);
+  const [selectedNews, setSelectedNews] = useState<NewsArticleOut | null>(null);
 
   const toursQuery = useTours({ limit: 100 });
-  const apiTours = toursQuery.data?.data ?? [];
 
   const popularList = useMemo(() => {
-    if (apiTours.length > 0) {
-      return apiTours.map((t) => ({
-        id: t.slug || t.title,
-        title: t.title,
-        lines: formatTitleLines(t.city, t.title),
-        image: t.heroImage || heroArchitecture,
-        slug: t.slug,
-        isDynamic: true,
-      }));
-    }
-    return STATIC_POPULAR_TOURS.map(t => ({
-      ...t,
-      slug: t.id,
-      isDynamic: false,
+    const apiTours = toursQuery.data?.data ?? [];
+    return apiTours.map((t) => ({
+      id: t.slug || t.title,
+      title: t.title,
+      lines: formatTitleLines(t.city, t.title),
+      image: t.heroImage || heroArchitecture,
+      slug: t.slug,
     }));
-  }, [apiTours]);
+  }, [toursQuery.data]);
 
   return (
     <Layout>
@@ -155,38 +96,44 @@ function ToursPage() {
               </div>
             ) : (
               <div className="flex-1 flex flex-row items-stretch overflow-hidden">
-                <div className="flex flex-row items-stretch marquee-track hover:[animation-play-state:paused] gap-0">
-                  {popularList.concat(popularList).map((t, idx) => (
-                    <Link
-                      key={t.id + "-" + idx}
-                      to={t.isDynamic ? "/tour/$slug" : ("/destinations" as any)}
-                      params={t.isDynamic ? ({ slug: t.slug } as any) : undefined}
-                      className="group relative w-[280px] md:w-[360px] shrink-0 aspect-[4/3] border-r-2 border-ink overflow-hidden bg-ink flex items-center justify-center p-3"
-                    >
-                      <img
-                        src={t.image}
-                        alt={t.title}
-                        className="absolute inset-0 h-full w-full object-cover opacity-90 transition-transform duration-500 group-hover:scale-105 group-hover:opacity-100"
-                        onError={(e) => {
-                          e.currentTarget.src = heroArchitecture;
-                        }}
-                      />
-                      {/* Flat Compact Organic Stacked Pill Badge (#FF6B5A) */}
-                      <div className="relative z-10 text-center flex flex-col items-center justify-center max-w-[92%] select-none">
-                        {t.lines.map((line, lineIdx) => (
-                          <span
-                            key={lineIdx}
-                            className={`bg-[#FF6B5A] text-white text-xs md:text-sm font-bold leading-[1.3] px-[14px] md:px-[16px] py-[6px] rounded-[16px] inline-block w-fit mx-auto ${
-                              lineIdx > 0 ? "-mt-[5px]" : ""
-                            }`}
-                          >
-                            {line}
-                          </span>
-                        ))}
-                      </div>
-                    </Link>
-                  ))}
-                </div>
+                {popularList.length > 0 ? (
+                  <div className="flex flex-row items-stretch marquee-track hover:[animation-play-state:paused] gap-0">
+                    {popularList.concat(popularList).map((t, idx) => (
+                      <Link
+                        key={t.id + "-" + idx}
+                        to="/tour/$slug"
+                        params={{ slug: t.slug }}
+                        className="group relative w-[280px] md:w-[360px] shrink-0 aspect-[4/3] border-r-2 border-ink overflow-hidden bg-ink flex items-center justify-center p-3"
+                      >
+                        <img
+                          src={t.image}
+                          alt={t.title}
+                          className="absolute inset-0 h-full w-full object-cover opacity-90 transition-transform duration-500 group-hover:scale-105 group-hover:opacity-100"
+                          onError={(e) => {
+                            e.currentTarget.src = heroArchitecture;
+                          }}
+                        />
+                        {/* Flat Compact Organic Stacked Pill Badge (#FF6B5A) */}
+                        <div className="relative z-10 text-center flex flex-col items-center justify-center max-w-[92%] select-none">
+                          {t.lines.map((line, lineIdx) => (
+                            <span
+                              key={lineIdx}
+                              className={`bg-[#FF6B5A] text-white text-xs md:text-sm font-bold leading-[1.3] px-[14px] md:px-[16px] py-[6px] rounded-[16px] inline-block w-fit mx-auto ${
+                                lineIdx > 0 ? "-mt-[5px]" : ""
+                              }`}
+                            >
+                              {line}
+                            </span>
+                          ))}
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="w-full py-12 text-center text-graphite/65 uppercase tracking-wider font-mono text-xs">
+                    No popular tours found
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -394,7 +341,9 @@ function ToursPage() {
                 <div className="flex-1 flex flex-col justify-between p-6 transition-colors hover:bg-neutral-500/10">
                   <div>
                     <h3 className="uppercase font-bold text-base leading-snug">{n.title}</h3>
-                    <p className="mt-3 text-sm text-graphite leading-relaxed line-clamp-5">{n.body}</p>
+                    <p className="mt-3 text-sm text-graphite leading-relaxed line-clamp-5">
+                      {n.body}
+                    </p>
                   </div>
                   <p className="mt-6 text-xs uppercase tracking-widest text-graphite group-hover/news:text-coral transition-colors">
                     Read more →
@@ -421,7 +370,9 @@ function ToursPage() {
           />
           {/* Centered Modal */}
           <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90vw] max-w-3xl max-h-[85vh] overflow-y-auto bg-paper border-2 border-ink z-50 p-6 md:p-10 flex flex-col shadow-2xl animate-in fade-in zoom-in duration-300 text-ink event-category-modal">
-            <style dangerouslySetInnerHTML={{__html: `
+            <style
+              dangerouslySetInnerHTML={{
+                __html: `
               .event-category-modal::-webkit-scrollbar {
                 display: none;
               }
@@ -429,7 +380,9 @@ function ToursPage() {
                 -ms-overflow-style: none;
                 scrollbar-width: none;
               }
-            `}} />
+            `,
+              }}
+            />
             <button
               onClick={() => setSelectedNews(null)}
               className="absolute top-4 right-4 text-ink hover:text-coral transition-colors"

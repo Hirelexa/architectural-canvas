@@ -1,18 +1,19 @@
 import { Link, useRouterState } from "@tanstack/react-router";
+import { useLanguage } from "../../lib/i18n";
 
 const TABS = [
-  { label: "CONTACT", to: "/contact" },
-  { label: "ABOUT US", to: "/about" },
-  { label: "EVENTS", to: "/events" },
-  { label: "TOURS", to: "/tours" },
-  { label: "DESTINATIONS", to: "/destinations" },
+  { label: "CONTACT", key: "nav.contact", to: "/contact" },
+  { label: "ABOUT US", key: "nav.about", to: "/about" },
+  { label: "EVENTS", key: "nav.events", to: "/events" },
+  { label: "TOURS", key: "nav.tours", to: "/tours" },
+  { label: "DESTINATIONS", key: "nav.destinations", to: "/destinations" },
 ] as const;
 
 function getTabStyle(label: string) {
-  let padTop = 12;     // visual top (CSS paddingTop)
-  let padBottom = 12;  // visual bottom (CSS paddingBottom)
-  let padLeft = 6;     // visual left (CSS paddingLeft)
-  let padRight = 6;    // visual right (CSS paddingRight)
+  let padTop = 12; // visual top (CSS paddingTop)
+  let padBottom = 12; // visual bottom (CSS paddingBottom)
+  let padLeft = 6; // visual left (CSS paddingLeft)
+  let padRight = 6; // visual right (CSS paddingRight)
 
   if (label === "CONTACT") {
     padTop = 14;
@@ -40,6 +41,8 @@ function getTabStyle(label: string) {
 
 export function VerticalNav() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const { t } = useLanguage();
+
   return (
     <aside className="hidden md:flex shrink-0 self-stretch border-r-2 border-ink bg-ink text-paper min-h-[520px]">
       <div className="flex flex-row h-full">
@@ -59,7 +62,7 @@ export function VerticalNav() {
                 }}
               >
                 <span>
-                  {tab.label}
+                  {t(tab.key)}
                   <span className="inline-block translate-y-[5px] text-[18px] font-bold">·</span>
                 </span>
               </span>
@@ -73,6 +76,8 @@ export function VerticalNav() {
 
 export function MobileNav() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const { t } = useLanguage();
+
   return (
     <nav className="md:hidden border-b-2 border-ink bg-ink text-paper overflow-x-auto">
       <ul className="flex gap-0 min-w-max">
@@ -86,7 +91,7 @@ export function MobileNav() {
                   active ? "bg-coral text-white" : "text-paper"
                 }`}
               >
-                {tab.label}
+                {t(tab.key)}
               </Link>
             </li>
           );

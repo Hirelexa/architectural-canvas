@@ -17,8 +17,7 @@ import type {
   PageGalleryOut,
 } from "./types";
 
-export const BACKEND_URL =
-  import.meta.env.VITE_BACKEND_URL ?? "";
+export const BACKEND_URL = import.meta.env.VITE_BACKEND_URL ?? "";
 
 export const API_BASE_URL =
   import.meta.env.VITE_API_URL ??
@@ -31,7 +30,9 @@ export const WE_TRAVEL_API_BASE_URL =
   import.meta.env.VITE_WE_TRAVEL_API_URL ??
   (import.meta.env.VITE_API_BASE_URL
     ? `${import.meta.env.VITE_API_BASE_URL}/public`
-    : (BACKEND_URL ? `${BACKEND_URL}/we-travel/api/v1/public` : ""));
+    : BACKEND_URL
+      ? `${BACKEND_URL}/we-travel/api/v1/public`
+      : "");
 
 export class ApiError extends Error {
   status: number;
@@ -164,6 +165,7 @@ export function getReviews(params?: ReviewsParams) {
 export interface TestimonialsParams {
   tag?: string;
   limit?: number;
+  lang?: string;
 }
 
 export function getTestimonials(params?: TestimonialsParams) {
@@ -187,8 +189,8 @@ export function getNews(params?: NewsParams) {
   return apiFetch<NewsResponse>(`/news${buildQuery(params)}`);
 }
 
-export function getEventsInfo() {
-  return apiFetch<EventsInfoResponse>(`/events-info`);
+export function getEventsInfo(lang?: string) {
+  return apiFetch<EventsInfoResponse>(`/events-info${lang ? `?lang=${lang}` : ""}`);
 }
 
 export function getStats() {
@@ -219,6 +221,10 @@ export interface TripInquiryCreate {
   subscribeNewsletter: boolean;
 }
 
+export const TRIP_API_BASE_URL =
+  import.meta.env.VITE_TRIP_API_BASE_URL ??
+  (BACKEND_URL ? `${BACKEND_URL}/api/v1/trip` : "http://localhost:8000/api/v1/trip");
+
 export function createTripInquiry(payload: TripInquiryCreate) {
   return apiFetch<{ id: string; status: string }>(
     `/inquiries`,
@@ -226,6 +232,6 @@ export function createTripInquiry(payload: TripInquiryCreate) {
       method: "POST",
       body: JSON.stringify(payload),
     },
-    BACKEND_URL ? `${BACKEND_URL}/api/v1/trip` : "http://localhost:8000/api/v1/trip"
+    TRIP_API_BASE_URL,
   );
 }
