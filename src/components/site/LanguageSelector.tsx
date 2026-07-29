@@ -43,6 +43,7 @@ export function LanguageSelector() {
       className="fixed top-[46px] right-2 md:right-4 z-40 font-mono text-xs text-ink"
     >
       <button
+        suppressHydrationWarning
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         className="flex items-center gap-2 px-3 py-2 border border-ink bg-paper uppercase font-bold tracking-wider hover:bg-neutral-100 transition-colors duration-150 cursor-pointer shadow-[1px_1px_0_0_rgba(0,0,0,1)] h-[38px] mt-[3px] rounded-sm"

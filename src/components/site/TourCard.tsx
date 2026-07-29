@@ -1,3 +1,4 @@
+import { useState, useEffect, useMemo } from "react";
 import { Link } from "@tanstack/react-router";
 import type { TourListItem } from "@/lib/api/types";
 import { CoralBadge } from "./ui";
@@ -9,12 +10,29 @@ interface TourCardProps {
 }
 
 export function TourCard({ tour, className = "" }: TourCardProps) {
+  const images = useMemo(() => {
+    const galleryImages = (tour.gallery || []).filter(Boolean);
+    return galleryImages.length > 0 ? galleryImages : [tour.heroImage];
+  }, [tour.gallery, tour.heroImage]);
+
+  const [currentIdx, setCurrentIdx] = useState(0);
+
+  useEffect(() => {
+    if (images.length <= 1) return;
+    const interval = setInterval(() => {
+      setCurrentIdx((prev) => (prev + 1) % images.length);
+    }, 3000);
+    return () => clearInterval(interval);
+  }, [images]);
+
+  const activeImage = images[currentIdx] || tour.heroImage;
+
   return (
     <div
       className={`group relative aspect-[4/3] border-2 border-ink -m-[1px] overflow-hidden bg-paper ${className}`}
     >
       <LightboxTrigger
-        src={tour.heroImage}
+        src={activeImage}
         alt={tour.title}
         caption={tour.city}
         linkTo="/tour/$slug"
@@ -22,10 +40,11 @@ export function TourCard({ tour, className = "" }: TourCardProps) {
         linkLabel="View tour →"
       >
         <img
-          src={tour.heroImage}
+          key={currentIdx}
+          src={activeImage}
           alt={tour.title}
           loading="lazy"
-          className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          className="absolute inset-0 h-full w-full object-cover transition-all duration-500 ease-in-out opacity-95 animate-in fade-in duration-300 group-hover:scale-105 group-hover:opacity-100"
         />
       </LightboxTrigger>
 

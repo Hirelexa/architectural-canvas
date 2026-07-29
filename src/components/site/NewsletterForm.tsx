@@ -74,6 +74,7 @@ export function NewsletterForm() {
                 {t("form.label.firstName")} *
               </label>
               <input
+                suppressHydrationWarning
                 type="text"
                 required
                 disabled={loading}
@@ -88,6 +89,7 @@ export function NewsletterForm() {
                 {t("form.label.lastName")} *
               </label>
               <input
+                suppressHydrationWarning
                 type="text"
                 required
                 disabled={loading}
@@ -103,6 +105,7 @@ export function NewsletterForm() {
               {t("form.label.email")} *
             </label>
             <input
+              suppressHydrationWarning
               type="email"
               required
               disabled={loading}
@@ -117,6 +120,7 @@ export function NewsletterForm() {
               {t("form.label.phone")}
             </label>
             <input
+              suppressHydrationWarning
               type="tel"
               disabled={loading}
               value={form.phone}
@@ -130,6 +134,7 @@ export function NewsletterForm() {
               {t("form.label.destination")} *
             </label>
             <input
+              suppressHydrationWarning
               type="text"
               required
               disabled={loading}
@@ -145,6 +150,7 @@ export function NewsletterForm() {
               {t("form.label.groupSize")} *
             </label>
             <input
+              suppressHydrationWarning
               type="number"
               required
               min={1}
@@ -160,6 +166,7 @@ export function NewsletterForm() {
               {t("form.label.inquiryType")} *
             </label>
             <select
+              suppressHydrationWarning
               required
               disabled={loading}
               value={form.inquiryType}
@@ -195,6 +202,7 @@ export function NewsletterForm() {
               {t("form.label.message")}
             </label>
             <textarea
+              suppressHydrationWarning
               disabled={loading}
               value={form.message}
               onChange={(e) => setForm((p) => ({ ...p, message: e.target.value }))}
@@ -208,6 +216,7 @@ export function NewsletterForm() {
                 {t("form.label.newsletter")} *
               </label>
               <select
+                suppressHydrationWarning
                 required
                 disabled={loading}
                 value={form.subscribeNewsletter}
@@ -228,6 +237,7 @@ export function NewsletterForm() {
                 {t("form.label.language")} *
               </label>
               <select
+                suppressHydrationWarning
                 required
                 disabled={loading}
                 value={form.language}
@@ -255,6 +265,7 @@ export function NewsletterForm() {
 
           <div className="pt-4 flex justify-end">
             <button
+              suppressHydrationWarning
               type="submit"
               disabled={loading}
               className="inline-flex items-center justify-center rounded-2xl bg-coral text-white font-bold uppercase tracking-wider text-xs md:text-sm px-6 py-3.5 shadow-[3px_3px_0_0_rgba(0,0,0,0.15)] border-2 border-ink hover:scale-[1.03] active:scale-[0.97] transition-all disabled:opacity-50 disabled:pointer-events-none"

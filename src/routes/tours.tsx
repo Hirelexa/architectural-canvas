@@ -95,10 +95,10 @@ function ToursPage() {
                 <LoadingState label="Loading popular tours…" />
               </div>
             ) : (
-              <div className="flex-1 flex flex-row items-stretch overflow-hidden">
+              <div className={`flex-1 flex flex-row items-stretch ${popularList.length >= 4 ? "overflow-hidden" : "overflow-x-auto"}`}>
                 {popularList.length > 0 ? (
-                  <div className="flex flex-row items-stretch marquee-track hover:[animation-play-state:paused] gap-0">
-                    {popularList.concat(popularList).map((t, idx) => (
+                  <div className={`flex flex-row items-stretch gap-0 ${popularList.length >= 4 ? "marquee-track hover:[animation-play-state:paused]" : ""}`}>
+                    {(popularList.length >= 4 ? popularList.concat(popularList) : popularList).map((t, idx) => (
                       <Link
                         key={t.id + "-" + idx}
                         to="/tour/$slug"
