@@ -62,7 +62,26 @@ async function apiFetch<T>(
   init?: RequestInit,
   baseUrl: string = API_BASE_URL,
 ): Promise<T> {
-  const res = await fetch(`${baseUrl}${path}`, {
+  let preferredLang: string | null = null;
+  if (typeof window !== "undefined" && window.localStorage) {
+    preferredLang = window.localStorage.getItem("app_lang") || window.localStorage.getItem("preferred_language") || window.localStorage.getItem("lang") || window.localStorage.getItem("language");
+  }
+
+  let finalPath = path;
+  if (preferredLang) {
+    try {
+      const url = new URL(path, "http://localhost");
+      if (!url.searchParams.has("lang")) {
+        url.searchParams.set("lang", preferredLang);
+        finalPath = url.pathname + url.search + url.hash;
+      }
+    } catch {
+      const connector = path.includes("?") ? "&" : "?";
+      finalPath = `${path}${connector}lang=${encodeURIComponent(preferredLang)}`;
+    }
+  }
+
+  const res = await fetch(`${baseUrl}${finalPath}`, {
     headers: { "Content-Type": "application/json", ...init?.headers },
     ...init,
   });
