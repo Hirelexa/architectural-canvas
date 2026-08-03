@@ -99,7 +99,10 @@ function ToursPage() {
             ) : (
               <div className={`flex-1 flex flex-row items-stretch ${popularList.length >= 4 ? "overflow-hidden" : "overflow-x-auto"}`}>
                 {popularList.length > 0 ? (
-                  <div className={`flex flex-row items-stretch gap-0 ${popularList.length >= 4 ? "marquee-track hover:[animation-play-state:paused]" : ""}`}>
+                  <div
+                    className={`flex flex-row items-stretch gap-0 ${popularList.length >= 4 ? "marquee-track hover:[animation-play-state:paused]" : ""}`}
+                    style={popularList.length >= 4 ? { animationDuration: `${popularList.length * 15}s` } : undefined}
+                  >
                     {(popularList.length >= 4 ? popularList.concat(popularList) : popularList).map((t, idx) => (
                       <Link
                         key={t.id + "-" + idx}
