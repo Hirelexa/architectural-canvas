@@ -45,6 +45,10 @@ export function TourCard({ tour, className = "" }: TourCardProps) {
           alt={tour.title}
           loading="lazy"
           className="absolute inset-0 h-full w-full object-cover transition-all duration-500 ease-in-out opacity-95 animate-in fade-in duration-300 group-hover:scale-105 group-hover:opacity-100"
+          onError={(e) => {
+            e.currentTarget.src =
+              "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=800&auto=format&fit=crop";
+          }}
         />
       </LightboxTrigger>
 

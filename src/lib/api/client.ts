@@ -143,8 +143,61 @@ function slugify(value: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
-const FALLBACK_TOUR_IMAGE =
-  "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=1200&auto=format&fit=crop";
+// Varied stock photos for tours whose destination has no usable image (either
+// no match, or a broken image_url like the leftover localhost:8000 upload
+// paths from the original WordPress import). Picking by a hash of the tour's
+// own title — rather than one single fallback — avoids every unmatched tour
+// looking identical.
+const FALLBACK_TOUR_IMAGES = [
+  "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=1200&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=1200&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1517090504586-fde19ea6066f?w=1200&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1460574283810-2aab119d8511?w=1200&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1467269204594-9661b134dd2b?w=1200&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1541417904950-b855846fe074?w=1200&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1481026469463-66327c86e544?w=1200&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1449034446853-66c86144b0ad?w=1200&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1524293581917-878a6d017c71?w=1200&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=1200&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1444723121867-7a241cacace9?w=1200&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=1200&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1480074568708-e7b720bb3f09?w=1200&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1496568816309-51d7c20e3b21?w=1200&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1449844908441-8829872d2607?w=1200&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1431274172761-fca41d930114?w=1200&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1546412414-8035e1776c9a?w=1200&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1523217582562-09d0def993a6?w=1200&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1524230659092-07f99a75c013?w=1200&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1502920917128-1aa500764cbd?w=1200&auto=format&fit=crop",
+];
+
+function isUsableImage(url: string | undefined | null): url is string {
+  return Boolean(url) && !url!.includes("localhost");
+}
+
+function hashIndex(seed: string, length: number): number {
+  let hash = 0;
+  for (let i = 0; i < seed.length; i++) hash = (hash * 31 + seed.charCodeAt(i)) | 0;
+  return Math.abs(hash) % length;
+}
+
+// Picks a stable-but-varied image per seed. Starts at a hashed index into the
+// pool, then probes forward for one not already used elsewhere in this batch —
+// so with a finite pool, each image only repeats once every image has already
+// been used at least once, instead of clustering on a few favorites.
+function pickDistinctImage(seed: string, pool: readonly string[], used: Set<string>): string {
+  const start = hashIndex(seed, pool.length);
+  for (let i = 0; i < pool.length; i++) {
+    const candidate = pool[(start + i) % pool.length];
+    if (!used.has(candidate)) {
+      used.add(candidate);
+      return candidate;
+    }
+  }
+  const candidate = pool[start];
+  used.add(candidate);
+  return candidate;
+}
 
 // The site's "tours" listing/detail pages showcase our tour_packages content
 // (tours_service), matched to their city via destinations (tours_service) —
@@ -161,12 +214,26 @@ async function loadDerivedTours(): Promise<TourListItem_[]> {
     toursCache = Promise.all([getTourPackages(), getDestinations({ limit: 500 })]).then(
       ([packagesRes, destinationsRes]) => {
         const destByName = new Map(destinationsRes.data.map((d) => [d.name.toLowerCase(), d]));
+        const citiesWithRealPhoto = new Set<string>();
+        const usedFallbackImages = new Set<string>();
 
         return packagesRes.data.map((p, i) => {
           const parts = p.title.split(/\s[-–—]\s/);
           const city = parts.length >= 2 ? parts[0].trim() : "Worldwide";
-          const dest = destByName.get(city.toLowerCase());
-          const heroImage = dest?.image || FALLBACK_TOUR_IMAGE;
+          const cityKey = city.toLowerCase();
+          const dest = destByName.get(cityKey);
+
+          // Show each destination's real photo once (its first tour); every
+          // other tour for that city, plus any tour with no destination
+          // match, draws a distinct picture from the fallback pool instead of
+          // repeating the same single image across dozens of cards.
+          let heroImage: string;
+          if (isUsableImage(dest?.image) && !citiesWithRealPhoto.has(cityKey)) {
+            heroImage = dest!.image;
+            citiesWithRealPhoto.add(cityKey);
+          } else {
+            heroImage = pickDistinctImage(p.title + i, FALLBACK_TOUR_IMAGES, usedFallbackImages);
+          }
 
           return {
             slug: `${slugify(p.title)}-${i}`,
