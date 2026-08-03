@@ -128,21 +128,53 @@ async function fetchDestinationsFrom(
 export async function getDestinations(
   params?: DestinationsParams,
 ): Promise<DestinationListResponse> {
-  return fetchDestinationsFrom(WE_TRAVEL_API_BASE_URL, params);
+  const [seeded, authored] = await Promise.all([
+    fetchDestinationsFrom(API_BASE_URL, params),
+    fetchDestinationsFrom(WE_TRAVEL_API_BASE_URL, params),
+  ]);
+
+  const bySlug = new Map<string, DestinationOut>();
+  for (const d of seeded.data) bySlug.set(d.slug, d);
+  for (const d of authored.data) if (!bySlug.has(d.slug)) bySlug.set(d.slug, d);
+
+  let merged = Array.from(bySlug.values()).sort((a, b) => a.name.localeCompare(b.name));
+  if (params?.limit) merged = merged.slice(0, params.limit);
+
+  return {
+    data: merged,
+    meta: { total: seeded.meta.total + authored.meta.total, page: null, limit: params?.limit ?? null },
+  };
 }
 
 export async function getDestination(slug: string): Promise<DestinationOut> {
-  return apiFetch<DestinationOut>(
-    `/destinations/${encodeURIComponent(slug)}`,
-    undefined,
-    WE_TRAVEL_API_BASE_URL,
-  );
+  try {
+    return await apiFetch<DestinationOut>(`/destinations/${encodeURIComponent(slug)}`);
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 404) {
+      return apiFetch<DestinationOut>(
+        `/destinations/${encodeURIComponent(slug)}`,
+        undefined,
+        WE_TRAVEL_API_BASE_URL,
+      );
+    }
+    throw err;
+  }
 }
 
 export async function getDestinationRegions(): Promise<RegionsResponse> {
-  return apiFetch<RegionsResponse>(`/destinations/regions`, undefined, WE_TRAVEL_API_BASE_URL)
-    .catch(() => apiFetch<RegionsResponse>(`/destinations/regions`, undefined, API_BASE_URL))
-    .catch((): RegionsResponse => ({ data: [] }));
+  const [seeded, authored] = await Promise.all([
+    apiFetch<RegionsResponse>(`/destinations/regions`).catch((): RegionsResponse => ({ data: [] })),
+    apiFetch<RegionsResponse>(`/destinations/regions`, undefined, WE_TRAVEL_API_BASE_URL).catch(
+      (): RegionsResponse => ({ data: [] }),
+    ),
+  ]);
+
+  const counts = new Map<string, number>();
+  for (const r of [...seeded.data, ...authored.data]) {
+    counts.set(r.region, (counts.get(r.region) ?? 0) + r.count);
+  }
+  const data: RegionCount[] = Array.from(counts, ([region, count]) => ({ region, count }));
+  return { data };
 }
 
 export interface ToursParams {
