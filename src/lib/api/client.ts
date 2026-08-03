@@ -12,6 +12,7 @@ import type {
   StatsResponse,
   TestimonialsResponse,
   TourDetail,
+  TourListItem,
   TourListResponse,
   TourPackagesResponse,
   PageGalleryOut,
@@ -106,74 +107,23 @@ export interface DestinationsParams {
   destination_type?: string;
 }
 
-// Destinations are the union of tours_service's seeded catalogue and
-// destinations authored in we_travel_service (A-T-T's Inventory tab). Each
-// source is fetched independently so one being unavailable doesn't blank
-// out the other.
-async function fetchDestinationsFrom(
-  baseUrl: string,
-  params?: DestinationsParams,
-): Promise<DestinationListResponse> {
-  try {
-    return await apiFetch<DestinationListResponse>(
-      `/destinations${buildQuery(params)}`,
-      undefined,
-      baseUrl,
-    );
-  } catch {
-    return { data: [], meta: { total: 0, page: null, limit: null } };
-  }
-}
-
+// This is the tours (Artchitectours) site, not the trips/we_travel app, so
+// destinations are read only from tours_service — never merged with
+// we_travel_service's trip-planning destinations.
 export async function getDestinations(
   params?: DestinationsParams,
 ): Promise<DestinationListResponse> {
-  const [seeded, authored] = await Promise.all([
-    fetchDestinationsFrom(API_BASE_URL, params),
-    fetchDestinationsFrom(WE_TRAVEL_API_BASE_URL, params),
-  ]);
-
-  const bySlug = new Map<string, DestinationOut>();
-  for (const d of seeded.data) bySlug.set(d.slug, d);
-  for (const d of authored.data) if (!bySlug.has(d.slug)) bySlug.set(d.slug, d);
-
-  let merged = Array.from(bySlug.values()).sort((a, b) => a.name.localeCompare(b.name));
-  if (params?.limit) merged = merged.slice(0, params.limit);
-
-  return {
-    data: merged,
-    meta: { total: seeded.meta.total + authored.meta.total, page: null, limit: params?.limit ?? null },
-  };
+  return apiFetch<DestinationListResponse>(`/destinations${buildQuery(params)}`);
 }
 
 export async function getDestination(slug: string): Promise<DestinationOut> {
-  try {
-    return await apiFetch<DestinationOut>(`/destinations/${encodeURIComponent(slug)}`);
-  } catch (err) {
-    if (err instanceof ApiError && err.status === 404) {
-      return apiFetch<DestinationOut>(
-        `/destinations/${encodeURIComponent(slug)}`,
-        undefined,
-        WE_TRAVEL_API_BASE_URL,
-      );
-    }
-    throw err;
-  }
+  return apiFetch<DestinationOut>(`/destinations/${encodeURIComponent(slug)}`);
 }
 
 export async function getDestinationRegions(): Promise<RegionsResponse> {
-  const [seeded, authored] = await Promise.all([
-    apiFetch<RegionsResponse>(`/destinations/regions`).catch((): RegionsResponse => ({ data: [] })),
-    apiFetch<RegionsResponse>(`/destinations/regions`, undefined, WE_TRAVEL_API_BASE_URL).catch(
-      (): RegionsResponse => ({ data: [] }),
-    ),
-  ]);
-
-  const counts = new Map<string, number>();
-  for (const r of [...seeded.data, ...authored.data]) {
-    counts.set(r.region, (counts.get(r.region) ?? 0) + r.count);
-  }
-  const data: RegionCount[] = Array.from(counts, ([region, count]) => ({ region, count }));
+  const data: RegionCount[] = (
+    await apiFetch<RegionsResponse>(`/destinations/regions`).catch((): RegionsResponse => ({ data: [] }))
+  ).data;
   return { data };
 }
 
@@ -184,20 +134,88 @@ export interface ToursParams {
   page?: number;
 }
 
-export function getTours(params?: ToursParams) {
-  return apiFetch<TourListResponse>(
-    `/tours${buildQuery({ ...params, site: "tour" })}`,
-    undefined,
-    WE_TRAVEL_API_BASE_URL,
-  );
+function slugify(value: string): string {
+  return value
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
 }
 
-export function getTour(slug: string) {
-  return apiFetch<TourDetail>(
-    `/tours/${encodeURIComponent(slug)}?site=tour`,
-    undefined,
-    WE_TRAVEL_API_BASE_URL,
-  );
+const FALLBACK_TOUR_IMAGE =
+  "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=1200&auto=format&fit=crop";
+
+// The site's "tours" listing/detail pages showcase our tour_packages content
+// (tours_service), matched to their city via destinations (tours_service) —
+// not we_travel_service's booking-departure schedule, which is a separate,
+// mostly-empty concept (real scheduled trips created via the ops CRM).
+let toursCache: Promise<TourListItem_[]> | null = null;
+
+interface TourListItem_ extends TourDetail {
+  __city: string;
+}
+
+async function loadDerivedTours(): Promise<TourListItem_[]> {
+  if (!toursCache) {
+    toursCache = Promise.all([getTourPackages(), getDestinations({ limit: 500 })]).then(
+      ([packagesRes, destinationsRes]) => {
+        const destByName = new Map(destinationsRes.data.map((d) => [d.name.toLowerCase(), d]));
+
+        return packagesRes.data.map((p, i) => {
+          const parts = p.title.split(/\s[-–—]\s/);
+          const city = parts.length >= 2 ? parts[0].trim() : "Worldwide";
+          const dest = destByName.get(city.toLowerCase());
+          const heroImage = dest?.image || FALLBACK_TOUR_IMAGE;
+
+          return {
+            slug: `${slugify(p.title)}-${i}`,
+            title: p.title,
+            city,
+            heroImage,
+            gallery: [heroImage],
+            meta: [{ label: "Duration", value: p.duration }],
+            relatedSlugs: [] as string[],
+            description: [p.body],
+            sourceUrl: dest?.sourceUrl ?? null,
+            __city: city,
+          };
+        });
+      },
+    );
+  }
+  return toursCache;
+}
+
+export async function getTours(params?: ToursParams): Promise<TourListResponse> {
+  const all = await loadDerivedTours();
+
+  let filtered = all;
+  if (params?.slugs) {
+    const wanted = new Set(params.slugs.split(","));
+    filtered = filtered.filter((t) => wanted.has(t.slug));
+  } else if (params?.city) {
+    filtered = filtered.filter((t) => t.city.toLowerCase() === params.city!.toLowerCase());
+  }
+
+  const limit = params?.limit ?? 12;
+  const data = filtered.slice(0, limit).map(({ __city, ...t }) => t);
+
+  return { data, meta: { total: filtered.length, page: null, limit } };
+}
+
+export async function getTour(slug: string): Promise<TourDetail> {
+  const all = await loadDerivedTours();
+  const tour = all.find((t) => t.slug === slug);
+  if (!tour) throw new ApiError(404, "Tour not found");
+
+  const relatedSlugs = all
+    .filter((t) => t.slug !== slug && t.city === tour.city)
+    .slice(0, 6)
+    .map((t) => t.slug);
+
+  const { __city, ...rest } = tour;
+  return { ...rest, relatedSlugs };
 }
 
 export function getTourPackages() {

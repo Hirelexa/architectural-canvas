@@ -51,7 +51,7 @@ function Page() {
         <div className="grid grid-cols-1 md:grid-cols-2">
           {packages.map((p, i) => (
             <Reveal
-              key={p.duration}
+              key={`${p.duration}-${p.title}-${i}`}
               delay={(i % 2) * 80}
               className="border-2 border-ink -m-[1px] bg-paper p-8 md:p-10 min-h-[280px] flex flex-col transition-colors hover:bg-neutral-500/10"
             >
