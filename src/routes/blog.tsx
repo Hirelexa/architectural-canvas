@@ -6,6 +6,7 @@ import { LightboxTrigger } from "@/components/site/Lightbox";
 import { Reveal } from "@/components/site/Reveal";
 import { useBlogPosts } from "@/hooks/use-api";
 import type { BlogPostOut as BlogPost } from "@/lib/api/types";
+import { useLanguage } from "@/lib/i18n";
 
 export const Route = createFileRoute("/blog")({
   head: () => ({
@@ -22,6 +23,7 @@ export const Route = createFileRoute("/blog")({
 });
 
 function BlogRow({ posts }: { posts: BlogPost[] }) {
+  const { t } = useLanguage();
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
   return (
@@ -49,7 +51,7 @@ function BlogRow({ posts }: { posts: BlogPost[] }) {
                   alt={p.title}
                   caption={p.tag}
                   href={p.url}
-                  linkLabel="Read article ↗"
+                  linkLabel={`${t("blog.read_article")} ↗`}
                 >
                   <img
                     src={p.image}
@@ -74,7 +76,7 @@ function BlogRow({ posts }: { posts: BlogPost[] }) {
                   {p.title}
                 </h2>
                 <p className="mt-2 text-[11px] uppercase tracking-widest text-graphite">
-                  Read article →
+                  {t("blog.read_article")} →
                 </p>
               </a>
             </article>
@@ -86,6 +88,7 @@ function BlogRow({ posts }: { posts: BlogPost[] }) {
 }
 
 function Page() {
+  const { t } = useLanguage();
   const { data, isLoading, isError } = useBlogPosts();
   const posts = data?.data ?? [];
 
@@ -100,8 +103,8 @@ function Page() {
   return (
     <Layout>
       <PageTitle
-        title="BLOG ·"
-        intro="Explore architecture, design, cities, and travel through expert articles, inspiring stories, and unique perspectives from around the world."
+        title={t("blog.title")}
+        intro={t("blog.intro")}
       />
       {isLoading ? (
         <LoadingState />

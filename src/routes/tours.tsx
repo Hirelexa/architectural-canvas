@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { X } from "lucide-react";
 import { Layout } from "@/components/site/Layout";
+import { useLanguage } from "@/lib/i18n";
 import {
   PageTitle,
   SectionHeader,
@@ -55,6 +56,7 @@ function formatTitleLines(city: string, title: string): string[] {
 }
 
 function ToursPage() {
+  const { t } = useLanguage();
   const newsQuery = useNews({ limit: 3 });
   const news = newsQuery.data?.data ?? [];
   const [selectedNews, setSelectedNews] = useState<NewsArticleOut | null>(null);
@@ -76,8 +78,8 @@ function ToursPage() {
     <Layout>
       <PageTitle
         eyebrow="· Tours"
-        title="Guided architecture tours in 90+ cities"
-        intro="A worldwide catalogue of architect-led routes: contemporary icons, modernist heritage, urbanist walks and design-focused itineraries."
+        title={t("tours.page_title")}
+        intro={t("tours.page_intro")}
         borderB={false}
         className="!pb-2 md:!pb-3"
       />
@@ -86,7 +88,7 @@ function ToursPage() {
       <Reveal as="div">
         <div className="border-b-2 border-ink bg-paper pt-2 pb-4 font-mono">
           <div className="px-6 md:px-12 mb-3">
-            <h2 className="font-bold text-sm md:text-base text-ink">Popular tours</h2>
+            <h2 className="font-bold text-sm md:text-base text-ink">{t("tours.popular")}</h2>
           </div>
 
           <div className="relative bg-paper overflow-hidden flex flex-row items-stretch border-y-2 border-ink">
@@ -95,10 +97,13 @@ function ToursPage() {
                 <LoadingState label="Loading popular tours…" />
               </div>
             ) : (
-              <div className="flex-1 flex flex-row items-stretch overflow-hidden">
+              <div className={`flex-1 flex flex-row items-stretch ${popularList.length >= 4 ? "overflow-hidden" : "overflow-x-auto"}`}>
                 {popularList.length > 0 ? (
-                  <div className="flex flex-row items-stretch marquee-track hover:[animation-play-state:paused] gap-0">
-                    {popularList.concat(popularList).map((t, idx) => (
+                  <div
+                    className={`flex flex-row items-stretch gap-0 ${popularList.length >= 4 ? "marquee-track hover:[animation-play-state:paused]" : ""}`}
+                    style={popularList.length >= 4 ? { animationDuration: `${popularList.length * 15}s` } : undefined}
+                  >
+                    {(popularList.length >= 4 ? popularList.concat(popularList) : popularList).map((t, idx) => (
                       <Link
                         key={t.id + "-" + idx}
                         to="/tour/$slug"
@@ -177,17 +182,14 @@ function ToursPage() {
                   to="/tailor-made-tours"
                   className="bg-[#FF5A50] text-white text-[11px] md:text-xs font-bold tracking-wider uppercase px-4 py-1.5 rounded-2xl border border-ink shadow-sm inline-block transition-transform duration-200 hover:scale-105 hover:brightness-95 active:scale-95 cursor-pointer"
                 >
-                  TAILOR MADE TOURS
+                  {t("tours.tailor_made_badge")}
                 </Link>
               </div>
             </div>
             {/* Bottom: Text & CTA Button */}
             <div className="p-5 pt-4 flex-1 flex flex-col justify-between items-center text-center gap-6">
               <p className="text-[12px] leading-relaxed">
-                Every project, group, and journey is unique. Share your interests, objectives, or
-                the purpose of your visit, and we'll create a bespoke architecture or design tour
-                with one of our expert local architects. Each itinerary is tailored to your goals,
-                helping you make the most of your time.
+                {t("tours.tailor_made_desc")}
               </p>
               <div className="pt-2 pb-1">
                 <Link
@@ -207,10 +209,7 @@ function ToursPage() {
             {/* Top: Text + Link */}
             <div className="p-5 flex-1 flex flex-col justify-between items-center text-center">
               <p className="text-[12px] leading-relaxed">
-                Our standard architecture tours feature carefully designed itineraries with fixed
-                routes and durations, offering an ideal introduction to each destination's
-                architectural highlights. Led by expert local architects, tours typically last 4 or
-                8 hours, with the option to combine itineraries into multi-day programmes.
+                {t("tours.packages_desc")}
               </p>
               <div className="mt-6">
                 <Link
@@ -228,7 +227,7 @@ function ToursPage() {
                   to="/tour-packages"
                   className="bg-[#FF5A50] text-white text-[11px] md:text-xs font-bold tracking-wider uppercase px-4 py-1.5 rounded-2xl border border-ink shadow-sm inline-block transition-transform duration-200 hover:scale-105 hover:brightness-95 active:scale-95 cursor-pointer"
                 >
-                  TOUR PACKAGES
+                  {t("tours.packages_badge")}
                 </Link>
               </div>
               <Link
@@ -263,18 +262,14 @@ function ToursPage() {
                   to="/architecture-workshops"
                   className="bg-[#FF5A50] text-white text-[11px] md:text-xs font-bold tracking-wider uppercase px-4 py-1.5 rounded-2xl border border-ink shadow-sm inline-block transition-transform duration-200 hover:scale-105 hover:brightness-95 active:scale-95 cursor-pointer"
                 >
-                  WORKSHOPS
+                  {t("tours.workshops_badge")}
                 </Link>
               </div>
             </div>
             {/* Bottom: Text */}
             <div className="p-5 pt-4 flex-1 flex flex-col justify-between items-center text-center">
               <p className="text-[12px] leading-relaxed">
-                Our architecture workshops are designed for students, professionals, and anyone
-                interested in architecture and design. Combining hands-on activities with expert
-                guidance, they explore the principles of architecture while encouraging creativity,
-                critical thinking, and a deeper understanding of the buildings, spaces, and cities
-                participants visit.
+                {t("tours.workshops_desc")}
               </p>
             </div>
           </div>
@@ -284,11 +279,7 @@ function ToursPage() {
             {/* Top: Text */}
             <div className="p-5 flex-1 flex flex-col justify-center items-center text-center">
               <p className="text-[12px] leading-relaxed">
-                Enhance your architecture, urbanism, or design trip with an exclusive talk by a
-                local architect, designer, or industry expert. Tailored to your group's interests
-                and held in unique venues, these sessions offer valuable insights that enrich your
-                experience. Simultaneous interpretation and translation can also be arranged when
-                required.
+                {t("tours.talks_desc")}
               </p>
             </div>
             {/* Bottom: Badge + Image */}
@@ -298,7 +289,7 @@ function ToursPage() {
                   to="/architecture-talks"
                   className="bg-[#FF5A50] text-white text-[11px] md:text-xs font-bold tracking-wider uppercase px-4 py-1.5 rounded-2xl border border-ink shadow-sm inline-block transition-transform duration-200 hover:scale-105 hover:brightness-95 active:scale-95 cursor-pointer"
                 >
-                  ARCHITECTURE TALKS
+                  {t("tours.talks_badge")}
                 </Link>
               </div>
               <Link
@@ -317,7 +308,7 @@ function ToursPage() {
       </Reveal>
 
       {/* Latest Tour News Section */}
-      <SectionHeader title="Latest tour news" />
+      <SectionHeader title={t("tours.latest_news")} />
       {newsQuery.isLoading ? (
         <LoadingState />
       ) : newsQuery.isError ? (

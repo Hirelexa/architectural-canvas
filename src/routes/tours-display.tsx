@@ -13,7 +13,7 @@ export const Route = createFileRoute("/tours-display")({
       {
         name: "description",
         content:
-          "Browse our complete catalogue of architect-led guided tours across 90+ cities worldwide.",
+          "Browse our complete catalogue of architect-led guided tours across cities worldwide.",
       },
     ],
   }),

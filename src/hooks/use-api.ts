@@ -1,6 +1,7 @@
 import { queryOptions, useMutation, useQuery } from "@tanstack/react-query";
 import * as api from "@/lib/api/client";
 import type { InquiryCreate } from "@/lib/api/types";
+import { useLanguage } from "@/lib/i18n";
 
 export const queryKeys = {
   destinations: {
@@ -22,29 +23,31 @@ export const queryKeys = {
   pageGallery: (slug: string) => ["page-gallery", slug] as const,
 };
 
-export function destinationQueryOptions(slug: string) {
+export function destinationQueryOptions(slug: string, language: string = "ENG") {
   return queryOptions({
-    queryKey: queryKeys.destinations.detail(slug),
+    queryKey: [...queryKeys.destinations.detail(slug), language],
     queryFn: () => api.getDestination(slug),
   });
 }
 
-export function tourQueryOptions(slug: string) {
+export function tourQueryOptions(slug: string, language: string = "ENG") {
   return queryOptions({
-    queryKey: queryKeys.tours.detail(slug),
+    queryKey: [...queryKeys.tours.detail(slug), language],
     queryFn: () => api.getTour(slug),
   });
 }
 
 export function useDestinations(params?: api.DestinationsParams) {
+  const { language } = useLanguage();
   return useQuery({
-    queryKey: queryKeys.destinations.list(params),
+    queryKey: [...queryKeys.destinations.list(params), language],
     queryFn: () => api.getDestinations(params),
   });
 }
 
 export function useDestination(slug: string) {
-  return useQuery(destinationQueryOptions(slug));
+  const { language } = useLanguage();
+  return useQuery(destinationQueryOptions(slug, language));
 }
 
 export function useDestinationRegions() {
@@ -55,27 +58,31 @@ export function useDestinationRegions() {
 }
 
 export function useTours(params?: api.ToursParams, options?: { enabled?: boolean }) {
+  const { language } = useLanguage();
   return useQuery({
-    queryKey: queryKeys.tours.list(params),
+    queryKey: [...queryKeys.tours.list(params), language],
     queryFn: () => api.getTours(params),
     enabled: options?.enabled,
   });
 }
 
 export function useTour(slug: string) {
-  return useQuery(tourQueryOptions(slug));
+  const { language } = useLanguage();
+  return useQuery(tourQueryOptions(slug, language));
 }
 
 export function useTourPackages() {
+  const { language } = useLanguage();
   return useQuery({
-    queryKey: queryKeys.tours.packages(),
+    queryKey: [...queryKeys.tours.packages(), language],
     queryFn: () => api.getTourPackages(),
   });
 }
 
 export function useReviews(params?: api.ReviewsParams) {
+  const { language } = useLanguage();
   return useQuery({
-    queryKey: queryKeys.reviews(params),
+    queryKey: [...queryKeys.reviews(params), language],
     queryFn: () => api.getReviews(params),
   });
 }
@@ -88,15 +95,17 @@ export function useTestimonials(params?: api.TestimonialsParams) {
 }
 
 export function useBlogPosts(params?: api.BlogPostsParams) {
+  const { language } = useLanguage();
   return useQuery({
-    queryKey: queryKeys.blogPosts(params),
+    queryKey: [...queryKeys.blogPosts(params), language],
     queryFn: () => api.getBlogPosts(params),
   });
 }
 
 export function useNews(params?: api.NewsParams) {
+  const { language } = useLanguage();
   return useQuery({
-    queryKey: queryKeys.news(params),
+    queryKey: [...queryKeys.news(params), language],
     queryFn: () => api.getNews(params),
   });
 }

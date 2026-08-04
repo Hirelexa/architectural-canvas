@@ -12,6 +12,7 @@ import type {
   StatsResponse,
   TestimonialsResponse,
   TourDetail,
+  TourListItem,
   TourListResponse,
   TourPackagesResponse,
   PageGalleryOut,
@@ -62,7 +63,26 @@ async function apiFetch<T>(
   init?: RequestInit,
   baseUrl: string = API_BASE_URL,
 ): Promise<T> {
-  const res = await fetch(`${baseUrl}${path}`, {
+  let preferredLang: string | null = null;
+  if (typeof window !== "undefined" && window.localStorage) {
+    preferredLang = window.localStorage.getItem("app_lang") || window.localStorage.getItem("preferred_language") || window.localStorage.getItem("lang") || window.localStorage.getItem("language");
+  }
+
+  let finalPath = path;
+  if (preferredLang) {
+    try {
+      const url = new URL(path, "http://localhost");
+      if (!url.searchParams.has("lang")) {
+        url.searchParams.set("lang", preferredLang);
+        finalPath = url.pathname + url.search + url.hash;
+      }
+    } catch {
+      const connector = path.includes("?") ? "&" : "?";
+      finalPath = `${path}${connector}lang=${encodeURIComponent(preferredLang)}`;
+    }
+  }
+
+  const res = await fetch(`${baseUrl}${finalPath}`, {
     headers: { "Content-Type": "application/json", ...init?.headers },
     ...init,
   });
@@ -87,43 +107,22 @@ export interface DestinationsParams {
   destination_type?: string;
 }
 
-// Destinations are the union of tours_service's seeded catalogue and
-// destinations authored in we_travel_service (A-T-T's Inventory tab). Each
-// source is fetched independently so one being unavailable doesn't blank
-// out the other.
-async function fetchDestinationsFrom(
-  baseUrl: string,
-  params?: DestinationsParams,
-): Promise<DestinationListResponse> {
-  try {
-    return await apiFetch<DestinationListResponse>(
-      `/destinations${buildQuery(params)}`,
-      undefined,
-      baseUrl,
-    );
-  } catch {
-    return { data: [], meta: { total: 0, page: null, limit: null } };
-  }
-}
-
+// Fetch destinations from the database-backed we_travel_service
 export async function getDestinations(
   params?: DestinationsParams,
 ): Promise<DestinationListResponse> {
-  return fetchDestinationsFrom(WE_TRAVEL_API_BASE_URL, params);
+  return apiFetch<DestinationListResponse>(`/destinations${buildQuery(params)}`, undefined, WE_TRAVEL_API_BASE_URL);
 }
 
 export async function getDestination(slug: string): Promise<DestinationOut> {
-  return apiFetch<DestinationOut>(
-    `/destinations/${encodeURIComponent(slug)}`,
-    undefined,
-    WE_TRAVEL_API_BASE_URL,
-  );
+  return apiFetch<DestinationOut>(`/destinations/${encodeURIComponent(slug)}`, undefined, WE_TRAVEL_API_BASE_URL);
 }
 
 export async function getDestinationRegions(): Promise<RegionsResponse> {
-  return apiFetch<RegionsResponse>(`/destinations/regions`, undefined, WE_TRAVEL_API_BASE_URL)
-    .catch(() => apiFetch<RegionsResponse>(`/destinations/regions`, undefined, API_BASE_URL))
-    .catch((): RegionsResponse => ({ data: [] }));
+  const data: RegionCount[] = (
+    await apiFetch<RegionsResponse>(`/destinations/regions`, undefined, WE_TRAVEL_API_BASE_URL).catch((): RegionsResponse => ({ data: [] }))
+  ).data;
+  return { data };
 }
 
 export interface ToursParams {
@@ -133,7 +132,7 @@ export interface ToursParams {
   page?: number;
 }
 
-export function getTours(params?: ToursParams) {
+export async function getTours(params?: ToursParams): Promise<TourListResponse> {
   return apiFetch<TourListResponse>(
     `/tours${buildQuery({ ...params, site: "tour" })}`,
     undefined,
@@ -141,7 +140,7 @@ export function getTours(params?: ToursParams) {
   );
 }
 
-export function getTour(slug: string) {
+export async function getTour(slug: string): Promise<TourDetail> {
   return apiFetch<TourDetail>(
     `/tours/${encodeURIComponent(slug)}?site=tour`,
     undefined,
