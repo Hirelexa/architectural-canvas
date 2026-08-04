@@ -1,12 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
 import { Layout } from "@/components/site/Layout";
 import { PageTitle, StatCounter, LoadingState, ErrorState } from "@/components/site/ui";
 import { Reveal } from "@/components/site/Reveal";
 import { LightboxTrigger } from "@/components/site/Lightbox";
 import { useStats } from "@/hooks/use-api";
 import hero from "@/assets/hero-architecture.jpg";
-import { NewsletterForm } from "@/components/site/NewsletterForm";
 import { useLanguage } from "../lib/i18n";
 
 export const Route = createFileRoute("/about")({
@@ -24,7 +22,6 @@ export const Route = createFileRoute("/about")({
 });
 
 function Page() {
-  const [isOpen, setIsOpen] = useState(false);
   const { data, isLoading, isError } = useStats();
   const { t } = useLanguage();
   const stats = data
@@ -109,37 +106,7 @@ function Page() {
         </p>
       </Reveal>
 
-      <Reveal as="section" className="border-b-2 border-ink bg-paper text-ink">
-        <button
-          onClick={() => setIsOpen(!isOpen)}
-          className="w-full px-6 md:px-12 py-6 flex items-center justify-between text-left focus:outline-none hover:bg-neutral-100/50 transition-colors"
-        >
-          <div className="flex flex-col">
-            <span className="uppercase font-mono text-[10px] tracking-wider text-ink/40">
-              {t("about.keep_updated")}
-            </span>
-            <span className="uppercase font-bold text-lg md:text-xl text-ink">
-              {t("about.newsletter_title")}
-            </span>
-          </div>
-          <span
-            className={`text-sm transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`}
-          >
-            ▼
-          </span>
-        </button>
 
-        <div
-          className={`overflow-hidden transition-all duration-300 ${isOpen ? "max-h-[1400px] border-t-2 border-ink bg-neutral-100/30 p-8 md:p-12" : "max-h-0"}`}
-        >
-          <div className="max-w-xl mx-auto">
-            <p className="text-xs md:text-sm text-graphite text-center mb-8">
-              {t("about.newsletter_desc")}
-            </p>
-            <NewsletterForm />
-          </div>
-        </div>
-      </Reveal>
     </Layout>
   );
 }

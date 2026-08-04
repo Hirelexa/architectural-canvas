@@ -24,7 +24,6 @@ const FEATURED_SLUGS = ["copenhagen-2", "tokyo-2", "milan-2", "buenos-aires", "o
 function Index() {
   const featuredQuery = useDestinations({
     slugs: FEATURED_SLUGS.join(","),
-    destination_type: "tours",
   });
   const reviewsQuery = useReviews({ limit: 2 });
   const blogQuery = useBlogPosts({ limit: 2 });
