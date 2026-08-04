@@ -161,7 +161,7 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "events.request_category": "Request this category",
 
     // Static Tours Sub-Pages
-    "tours.popular": "Popular Tours",
+    "tours.popular": "Recommended Tours",
 
     // Talks Page
     "talks.title": "ARCHITECTURE TALKS",

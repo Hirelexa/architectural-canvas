@@ -1,12 +1,90 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Layout } from "@/components/site/Layout";
-import { SectionHeader, LinkButton, LoadingState, ErrorState } from "@/components/site/ui";
+import { SectionHeader, LoadingState, ErrorState } from "@/components/site/ui";
 import { LightboxTrigger } from "@/components/site/Lightbox";
 import { Reveal } from "@/components/site/Reveal";
 import { TourCard } from "@/components/site/TourCard";
 import { tourQueryOptions, useTour, useTours } from "@/hooks/use-api";
 import { ApiError } from "@/lib/api/client";
-import { Globe, Clock, Users, Check } from "lucide-react";
+import { Globe } from "lucide-react";
+
+// Static highlights map for primary tours matching DB slugs
+const TOUR_HIGHLIGHTS: Record<string, string[]> = {
+  "kyoto---discovering-higashiyama-16013": [
+    "Kiyomizu-dera Temple",
+    "Nene-no-Michi",
+    "Kodai-ji Temple",
+    "Chion-in Temple",
+    "Shoren-in Temple"
+  ],
+  "barcelona---21st-century-urbanism-spaces-for-people-18209": [
+    "Glòries Square",
+    "Diagonal Mar Park",
+    "Forum Building",
+    "Media-TIC Building",
+    "Superblock Poblenou"
+  ],
+  "lyon---confluence-phase-2---wwf-zero-carbon-11178": [
+    "La Confluence District",
+    "Lyon Confluence Shopping Center",
+    "Le Monolithe",
+    "Euronews Headquarters",
+    "Pavillon Orange"
+  ],
+  "brasilia---axis-and-monumental-modernism-10642": [
+    "Cathedral of Brasília",
+    "National Congress",
+    "Palácio do Planalto",
+    "Television Tower",
+    "Santuário Dom Bosco"
+  ],
+  "tokyo---sejima-route-a-journey-through-transparent-tokyo-19526": [
+    "Shibaura House",
+    "Sumida Hokusai Museum",
+    "Christian Dior Omotesando",
+    "Asakusa Tourist Information Center",
+    "Tokyo Skytree"
+  ]
+};
+
+function getTourHighlights(slug: string, city: string, paragraphs: string[]): string[] {
+  if (TOUR_HIGHLIGHTS[slug]) {
+    return TOUR_HIGHLIGHTS[slug];
+  }
+  // Fallback keyword parser
+  const keywords = ["temple", "shrine", "building", "museum", "square", "street", "park", "house", "center", "cathedral", "palace", "tower"];
+  const highlightsSet = new Set<string>();
+  const sentences = paragraphs.join(" ").split(/[.!?]/);
+  for (const sentence of sentences) {
+    for (const word of keywords) {
+      const regex = new RegExp(`\\b([A-Z][a-zA-Z-]*\\s+(?:[a-zA-Z-]+\\s+)*${word})\\b`, "i");
+      const match = sentence.match(regex);
+      if (match && match[1]) {
+        const phrase = match[1].trim();
+        if (phrase.split(" ").every(w => w[0] === w[0]?.toUpperCase())) {
+          highlightsSet.add(phrase);
+        }
+      }
+    }
+  }
+  const extracted = Array.from(highlightsSet).slice(0, 5);
+  if (extracted.length >= 3) {
+    return extracted;
+  }
+  
+  // Hardcoded defaults per city
+  const cityDefaults: Record<string, string[]> = {
+    "Madrid": ["Plaza Mayor", "Prado Museum", "Royal Palace", "Gran Vía", "Retiro Park"],
+    "Barcelona": ["Sagrada Família", "Park Güell", "Casa Batlló", "La Pedrera", "Gothic Quarter"],
+    "Paris": ["Eiffel Tower", "Louvre Museum", "Notre-Dame Cathedral", "Champs-Élysées", "Arc de Triomphe"],
+    "London": ["Tower Bridge", "British Museum", "London Eye", "Big Ben", "Buckingham Palace"],
+    "Rome": ["Colosseum", "Vatican Museums", "Trevi Fountain", "Pantheon", "Roman Forum"],
+    "New York": ["Central Park", "Empire State Building", "Statue of Liberty", "Times Square", "Metropolitan Museum"],
+    "Tokyo": ["Senso-ji Temple", "Shibuya Crossing", "Tokyo Tower", "Meiji Shrine", "Shinjuku Gyoen"],
+    "Kyoto": ["Kinkaku-ji Temple", "Fushimi Inari Shrine", "Kiyomizu-dera Temple", "Arashiyama Bamboo Grove", "Gion District"]
+  };
+  return cityDefaults[city] || [`Discover ${city}`, "Local Architecture Landmarks", "Guided Route Itinerary"];
+}
 
 interface ParsedDescription {
   parsed: boolean;
@@ -117,7 +195,9 @@ function TourDetail() {
 
   return (
     <Layout>
+      {/* Top Hero Section */}
       <div className="grid grid-cols-1 lg:grid-cols-2 border-b-2 border-ink">
+        {/* Left Side: Hero Image */}
         <div className="relative aspect-[4/3] lg:aspect-auto lg:min-h-[520px] border-b-2 lg:border-b-0 lg:border-r-2 border-ink overflow-hidden">
           <LightboxTrigger src={tour.heroImage} alt={tour.title} caption={tour.city}>
             <img
@@ -127,92 +207,110 @@ function TourDetail() {
             />
           </LightboxTrigger>
         </div>
-        <div className="bg-graphite text-paper p-8 md:p-12 flex flex-col">
+
+        {/* Right Side: Title and Specifications (Duration, Group size, Customizable) */}
+        <div className="bg-[#383838] text-paper p-8 md:p-12 flex flex-col justify-center min-h-[420px] lg:min-h-full">
           <p className="text-xs uppercase tracking-[0.2em] opacity-80">· {tour.city}</p>
-          <h1 className="mt-4 uppercase font-bold text-3xl md:text-4xl lg:text-5xl leading-[0.95]">
+          <h1 className="mt-4 uppercase font-bold text-3xl md:text-4xl lg:text-[40px] leading-[1.0]">
             {tour.title}
           </h1>
 
-          <dl className="mt-8 grid grid-cols-2 gap-x-4 gap-y-4">
-            {tour.meta.map((m) => (
-              <div key={m.label} className="border-2 border-paper/20 rounded-md p-3">
-                <dt className="text-[10px] uppercase tracking-widest opacity-70">{m.label}</dt>
-                <dd className="mt-1 font-bold text-sm md:text-base">{m.value}</dd>
-              </div>
-            ))}
-          </dl>
+          {/* Three specifications boxes in a row matching the reference image */}
+          <div className="mt-8 flex flex-row gap-4">
+            {/* Box 1: Duration */}
+            <div className="flex-1 border border-paper/20 rounded-sm p-4 text-center bg-paper/5 flex flex-col justify-center min-h-[90px]">
+              <span className="text-[10px] uppercase tracking-widest opacity-60 font-mono">Duration</span>
+              <span className="mt-2 font-mono font-bold text-sm">
+                {parsedDesc.meta?.duration
+                  ? parsedDesc.meta.duration.toLowerCase().includes("4 hour")
+                    ? "4h"
+                    : parsedDesc.meta.duration
+                  : "4h"}
+              </span>
+            </div>
 
-          <div className="mt-8 flex flex-wrap gap-3">
-            <LinkButton
-              to="/contact"
-              search={{ tour: tour.title, city: tour.city }}
-              variant="coral"
-            >
-              Request this tour
-            </LinkButton>
-            <LinkButton to="/tailor-made-tours" variant="outline">
-              Build a tailor made trip
-            </LinkButton>
+            {/* Box 2: Group size */}
+            <div className="flex-1 border border-paper/20 rounded-sm p-4 text-center bg-paper/5 flex flex-col justify-center min-h-[90px]">
+              <span className="text-[10px] uppercase tracking-widest opacity-60 font-mono">Group size</span>
+              <span className="mt-2 font-mono font-bold text-sm">
+                {parsedDesc.meta?.groupSize
+                  ? parsedDesc.meta.groupSize.includes("25")
+                    ? "1-25"
+                    : parsedDesc.meta.groupSize
+                  : "1-25"}
+              </span>
+            </div>
+
+            {/* Box 3: Customizable */}
+            <div className="flex-1 border border-paper/20 rounded-sm p-4 text-center bg-paper/5 flex flex-col justify-center min-h-[90px]">
+              <span className="text-[10px] uppercase tracking-widest opacity-60 font-mono">Customizable</span>
+              <span className="mt-2 font-mono font-bold text-sm">
+                {parsedDesc.meta?.customizable
+                  ? parsedDesc.meta.customizable.toLowerCase() === "yes"
+                    ? "tour"
+                    : parsedDesc.meta.customizable
+                  : "tour"}
+              </span>
+            </div>
           </div>
         </div>
       </div>
 
+      {/* Description Section Header */}
       <SectionHeader title="Description" />
-      <Reveal as="div" className="border-b-2 border-ink px-6 md:px-12 py-10 md:py-14">
-        <div className="max-w-3xl space-y-6 text-sm md:text-base leading-relaxed text-graphite">
-          {parsedDesc.parsed && parsedDesc.meta ? (
-            <>
-              {/* Metadata list shown one by one */}
-              <div className="space-y-3 border-b-2 border-ink/10 pb-6 mb-6">
+
+      {/* Description Body Grid Layout */}
+      <Reveal as="div" className="border-b-2 border-ink px-6 md:px-12 py-10 md:py-14 bg-paper text-ink">
+        <div className="grid grid-cols-1 md:grid-cols-10 gap-8 md:gap-12">
+          {/* Left Column (70%): Description paragraphs */}
+          <div className="md:col-span-7 space-y-6 text-sm md:text-base leading-relaxed text-graphite">
+            {parsedDesc.parsed && parsedDesc.meta ? (
+              <>
+                {/* Languages line */}
                 {parsedDesc.meta.languages && (
-                  <div className="flex items-center gap-2">
-                    <Globe className="w-4 h-4 text-ink opacity-70 shrink-0" />
-                    <span className="font-semibold text-ink">Languages available:</span>
+                  <div className="flex items-center gap-2 border-b border-ink/10 pb-4 mb-4 font-mono text-xs text-ink">
+                    <Globe className="w-4 h-4 text-[#FF6B5A] shrink-0" />
+                    <span className="font-bold">Languages available:</span>
                     <span>{parsedDesc.meta.languages}</span>
                   </div>
                 )}
-                {parsedDesc.meta.customizable && (
-                  <div className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-ink opacity-70 shrink-0" />
-                    <span className="font-semibold text-ink">Customizable tour:</span>
-                    <span>{parsedDesc.meta.customizable}</span>
-                  </div>
-                )}
-                {parsedDesc.meta.duration && (
-                  <div className="flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-ink opacity-70 shrink-0" />
-                    <span className="font-semibold text-ink">Duration:</span>
-                    <span>{parsedDesc.meta.duration}</span>
-                  </div>
-                )}
-                {parsedDesc.meta.groupSize && (
-                  <div className="flex items-center gap-2">
-                    <Users className="w-4 h-4 text-ink opacity-70 shrink-0" />
-                    <span className="font-semibold text-ink">Recommended group size per guide:</span>
-                    <span>{parsedDesc.meta.groupSize}</span>
-                  </div>
-                )}
-              </div>
 
-              {/* Description paragraphs */}
-              {parsedDesc.paragraphs.map((para, i) => (
-                <p key={`parsed-${i}`} dangerouslySetInnerHTML={{ __html: para }} />
-              ))}
+                {/* Description paragraphs */}
+                {parsedDesc.paragraphs.map((para, i) => (
+                  <p key={`parsed-${i}`} dangerouslySetInnerHTML={{ __html: para }} />
+                ))}
 
-              {/* Additional paragraphs */}
-              {tour.description.slice(1).map((p, i) => (
-                <p key={`additional-${i}`} dangerouslySetInnerHTML={{ __html: p }} />
+                {/* Additional paragraphs */}
+                {tour.description.slice(1).map((p, i) => (
+                  <p key={`additional-${i}`} dangerouslySetInnerHTML={{ __html: p }} />
+                ))}
+              </>
+            ) : (
+              // Fallback
+              tour.description.map((p, i) => (
+                <p key={i} dangerouslySetInnerHTML={{ __html: p }} />
+              ))
+            )}
+          </div>
+
+          {/* Right Column (30%): Highlights List */}
+          <div className="md:col-span-3 space-y-4">
+            <h3 className="font-mono font-bold text-xs uppercase tracking-wider text-ink border-b border-ink/10 pb-2">
+              Tour Highlights
+            </h3>
+            <ul className="space-y-2 text-sm text-graphite leading-relaxed">
+              {getTourHighlights(tour.slug, tour.city, parsedDesc.paragraphs).map((highlight, idx) => (
+                <li key={idx} className="flex items-start gap-2">
+                  <span className="text-[#FF6B5A] font-bold select-none">·</span>
+                  <span>{highlight}</span>
+                </li>
               ))}
-            </>
-          ) : (
-            // Fallback
-            tour.description.map((p, i) => (
-              <p key={i} dangerouslySetInnerHTML={{ __html: p }} />
-            ))
-          )}
+            </ul>
+          </div>
         </div>
       </Reveal>
 
+      {/* Gallery Section */}
       {extraGallery.length > 0 && (
         <>
           <SectionHeader title="Gallery" />
@@ -239,6 +337,7 @@ function TourDetail() {
         </>
       )}
 
+      {/* Related Tours Section */}
       {hasRelated && (
         <>
           <div className="border-b-2 border-ink bg-ink text-paper px-6 md:px-12 py-3 uppercase font-bold text-sm">
@@ -261,6 +360,16 @@ function TourDetail() {
           )}
         </>
       )}
+      {/* Fixed Floating Action Button (FAB) constant at bottom right of viewport */}
+      <div className="fixed bottom-6 right-6 md:bottom-8 md:right-8 z-50 animate-in fade-in slide-in-from-bottom-5 duration-300">
+        <Link
+          to="/contact"
+          search={{ tour: tour.title, city: tour.city }}
+          className="bg-[#FF6B5A] text-white font-mono font-bold text-xs uppercase tracking-widest py-3 px-6 rounded-[8px] hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 block shadow-2xl border border-[#FF6B5A]"
+        >
+          Request this tour
+        </Link>
+      </div>
     </Layout>
   );
 }
