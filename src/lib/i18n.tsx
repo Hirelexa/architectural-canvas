@@ -24,7 +24,7 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "tours.workshops_desc": "Our architecture workshops are designed for students, professionals, and anyone interested in architecture and design. Combining hands-on activities with expert guidance, they explore the principles of architecture while encouraging creativity, critical thinking, and a deeper understanding of the buildings, spaces, and cities participants visit.",
     "tours.talks_badge": "ARCHITECTURE TALKS",
     "tours.talks_desc": "Enhance your architecture, urbanism, or design trip with an exclusive talk by a local architect, designer, or industry expert. Tailored to your group's interests and held in unique venues, these sessions offer valuable insights that enrich your experience. Simultaneous interpretation and translation can also be arranged when required.",
-    "tours.page_title": "Guided architecture tours in 90+ cities",
+    "tours.page_title": "Guided architecture tours in cities",
     "tours.page_intro": "A worldwide catalogue of architect-led routes: contemporary icons, modernist heritage, urbanist walks and design-focused itineraries.",
     "tours.latest_news": "Latest tour news",
     "blog.title": "BLOG ·",

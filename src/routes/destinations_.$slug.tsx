@@ -176,7 +176,7 @@ function DestinationDetail() {
           to="/destinations"
           className="underline underline-offset-4 hover:text-coral normal-case font-normal text-xs"
         >
-          View all 90+ cities →
+          View all cities →
         </Link>
       </div>
       {othersQuery.isLoading ? (

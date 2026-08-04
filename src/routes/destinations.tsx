@@ -10,11 +10,11 @@ import { useLanguage } from "../lib/i18n";
 export const Route = createFileRoute("/destinations")({
   head: () => ({
     meta: [
-      { title: "Destinations — Architecture Tours in 90+ Cities · Artchitectours" },
+      { title: "Destinations — Architecture Tours in Cities · Artchitectours" },
       {
         name: "description",
         content:
-          "Explore architecture destinations across Europe, Asia and the Americas. Guided tours by architects in 90+ cities.",
+          "Explore architecture destinations across Europe, Asia and the Americas. Guided tours by architects in cities.",
       },
     ],
   }),

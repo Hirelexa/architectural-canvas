@@ -79,13 +79,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "Worldwide architecture travel agency. Guided tours by architects across 90+ cities. Plan your year of architecture tours.",
+          "Worldwide architecture travel agency. Guided tours by architects across cities. Plan your year of architecture tours.",
       },
       { name: "author", content: "Artchitectours" },
       { property: "og:title", content: "Artchitectours — Architecture Travel Agency" },
       {
         property: "og:description",
-        content: "Guided architecture tours by architects across 90+ cities worldwide.",
+        content: "Guided architecture tours by architects across cities worldwide.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
