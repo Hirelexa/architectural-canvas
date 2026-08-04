@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { X } from "lucide-react";
+import { X, Search } from "lucide-react";
 import { Layout } from "@/components/site/Layout";
 import { useLanguage } from "@/lib/i18n";
 import {
@@ -12,7 +12,7 @@ import {
 } from "@/components/site/ui";
 import { Reveal } from "@/components/site/Reveal";
 import { LightboxTrigger } from "@/components/site/Lightbox";
-import { useNews, useTours } from "@/hooks/use-api";
+import { useNews, useTours, useBlogPosts } from "@/hooks/use-api";
 import heroArchitecture from "@/assets/hero-architecture.jpg";
 import serviceTrips from "@/assets/service-trips.jpg";
 import blogJpg from "@/assets/blog.jpg";
@@ -55,6 +55,71 @@ function formatTitleLines(city: string, title: string): string[] {
   ];
 }
 
+function BlogRow({ posts }: { posts: any[] }) {
+  const { t } = useLanguage();
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+
+  return (
+    <div
+      onMouseLeave={() => setHoveredIndex(null)}
+      className="flex flex-col md:flex-row border-b-2 border-r-2 border-ink bg-paper w-full overflow-hidden h-[420px] md:h-[460px]"
+    >
+      {posts.map((p, i) => {
+        let flexClass = "flex-1";
+        if (hoveredIndex !== null) {
+          flexClass = hoveredIndex === i ? "flex-[2]" : "flex-1";
+        }
+
+        return (
+          <div
+            key={p.id}
+            onMouseEnter={() => setHoveredIndex(i)}
+            className={`transition-[flex] duration-500 ease-in-out border-t-2 border-l-2 border-ink flex flex-col h-full min-w-0 ${flexClass}`}
+          >
+            <article className="h-full flex flex-col justify-between">
+              {/* Image section taking 70% height */}
+              <div className="relative h-[70%] border-b-2 border-ink overflow-hidden shrink-0">
+                <LightboxTrigger
+                  src={p.image}
+                  alt={p.title}
+                  caption={p.tag}
+                  href={p.url}
+                  linkLabel={`${t("blog.read_article")} ↗`}
+                >
+                  <img
+                    src={p.image}
+                    alt={p.title}
+                    loading="lazy"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover/lightbox:scale-105"
+                  />
+                </LightboxTrigger>
+                <div className="pointer-events-none absolute top-3 left-3">
+                  <CoralBadge>{p.tag}</CoralBadge>
+                </div>
+              </div>
+
+              {/* Text section taking 30% height */}
+              <a
+                href={p.url}
+                target="_blank"
+                rel="noreferrer"
+                className="h-[30%] flex flex-col justify-between p-4 transition-colors hover:bg-neutral-500/10"
+              >
+                <h2 className="uppercase font-bold text-xs md:text-sm leading-snug line-clamp-2">
+                  {p.title}
+                </h2>
+                <p className="mt-2 text-[11px] uppercase tracking-widest text-graphite">
+                  {t("blog.read_article")} →
+                </p>
+              </a>
+            </article>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 function ToursPage() {
   const { t } = useLanguage();
   const newsQuery = useNews({ limit: 3 });
@@ -62,29 +127,55 @@ function ToursPage() {
   const [selectedNews, setSelectedNews] = useState<NewsArticleOut | null>(null);
 
   const toursQuery = useTours({ limit: 100 });
+  const blogQuery = useBlogPosts({ limit: 3 });
+  const blogPosts = blogQuery.data?.data ?? [];
+  const [searchTerm, setSearchTerm] = useState("");
 
   const popularList = useMemo(() => {
     const apiTours = toursQuery.data?.data ?? [];
-    return apiTours.map((t) => ({
+    const filtered = apiTours.filter((t) => {
+      if (!searchTerm) return true;
+      const term = searchTerm.toLowerCase();
+      return (
+        t.title.toLowerCase().includes(term) ||
+        t.city.toLowerCase().includes(term) ||
+        (t.description && t.description.toLowerCase().includes(term))
+      );
+    });
+    return filtered.map((t) => ({
       id: t.slug || t.title,
       title: t.title,
       lines: formatTitleLines(t.city, t.title),
       image: t.heroImage || heroArchitecture,
       slug: t.slug,
     }));
-  }, [toursQuery.data]);
+  }, [toursQuery.data, searchTerm]);
 
   return (
     <Layout>
-      <PageTitle
-        eyebrow="· Tours"
-        title={t("tours.page_title")}
-        intro={t("tours.page_intro")}
-        borderB={false}
-        className="!pb-2 md:!pb-3"
-      />
+      <div className="relative border-b-2 border-ink bg-paper">
+        <PageTitle
+          eyebrow="· Tours"
+          title={t("tours.page_title")}
+          intro={t("tours.page_intro")}
+          borderB={false}
+          className="!pb-2 md:!pb-3"
+        />
+        <div className="px-6 md:px-12 pb-6 flex justify-end">
+          <div className="relative w-full max-w-xs md:max-w-sm">
+            <input
+              type="text"
+              placeholder="Search a tour"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full bg-paper text-ink border-2 border-ink rounded-full px-5 py-2 pr-10 font-mono text-sm focus:outline-none focus:ring-0 placeholder:text-ink/40"
+            />
+            <Search className="absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-ink" />
+          </div>
+        </div>
+      </div>
 
-      {/* Popular Tours Section matching Client Screenshot */}
+      {/* Recommended Tours Section matching Client Screenshot */}
       <Reveal as="div">
         <div className="border-b-2 border-ink bg-paper pt-2 pb-4 font-mono">
           <div className="px-6 md:px-12 mb-3">
@@ -94,7 +185,7 @@ function ToursPage() {
           <div className="relative bg-paper overflow-hidden flex flex-row items-stretch border-y-2 border-ink">
             {toursQuery.isLoading ? (
               <div className="p-12 w-full flex justify-center">
-                <LoadingState label="Loading popular tours…" />
+                <LoadingState label="Loading Recommended tours…" />
               </div>
             ) : (
               <div className={`flex-1 flex flex-row items-stretch ${popularList.length >= 4 ? "overflow-hidden" : "overflow-x-auto"}`}>
@@ -136,7 +227,7 @@ function ToursPage() {
                   </div>
                 ) : (
                   <div className="w-full py-12 text-center text-graphite/65 uppercase tracking-wider font-mono text-xs">
-                    No popular tours found
+                    No Recommended tours found
                   </div>
                 )}
               </div>
@@ -157,6 +248,38 @@ function ToursPage() {
               View all tours →
             </Link>
           </div>
+        </div>
+      </Reveal>
+
+      {/* Recommended Blog Posts Section */}
+      <Reveal as="div">
+        <div className="border-b-2 border-ink bg-paper pt-2 pb-4 font-mono">
+          <div className="px-6 md:px-12 mb-3">
+            <h2 className="font-bold text-sm md:text-base text-ink">Recommended Blog Posts</h2>
+          </div>
+
+          {blogQuery.isLoading ? (
+            <div className="p-12 w-full flex justify-center bg-paper border-t-2 border-ink">
+              <LoadingState label="Loading blog posts…" />
+            </div>
+          ) : blogQuery.isError ? (
+            <div className="p-12 w-full flex justify-center bg-paper border-t-2 border-ink">
+              <ErrorState label="Unable to load blog posts" />
+            </div>
+          ) : (
+            <div className="flex flex-col">
+              <BlogRow posts={blogPosts} />
+              
+              <div className="px-6 md:px-12 mt-4 flex items-center justify-end text-xs md:text-sm font-bold uppercase tracking-wider">
+                <Link
+                  to="/blog"
+                  className="hover:text-coral transition-colors flex items-center gap-1"
+                >
+                  View all blog posts →
+                </Link>
+              </div>
+            </div>
+          )}
         </div>
       </Reveal>
 

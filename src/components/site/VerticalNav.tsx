@@ -1,5 +1,7 @@
+import { useState, useRef } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useLanguage } from "../../lib/i18n";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const TABS = [
   { label: "CONTACT", key: "nav.contact", to: "/contact" },
@@ -39,19 +41,39 @@ function getTabStyle(label: string) {
   };
 }
 
-export function VerticalNav() {
+interface VerticalNavProps {
+  isOpen: boolean;
+  onToggle: () => void;
+}
+
+export function VerticalNav({ isOpen, onToggle }: VerticalNavProps) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { t } = useLanguage();
+  const [isToursHovered, setIsToursHovered] = useState(false);
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  const handleMouseEnter = () => {
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    setIsToursHovered(true);
+  };
+
+  const handleMouseLeave = () => {
+    timeoutRef.current = setTimeout(() => {
+      setIsToursHovered(false);
+    }, 200);
+  };
 
   return (
     <aside className="hidden md:flex shrink-0 self-stretch border-r-2 border-ink bg-ink text-paper min-h-[520px]">
-      <div className="flex flex-row h-full">
-        {TABS.map((tab) => {
+      <div className="flex flex-row h-full relative">
+        {isOpen && TABS.map((tab) => {
           return (
             <Link
               key={tab.to}
               to={tab.to}
-              className="group relative w-[54px] h-full border-r border-paper/10 last:border-r-0 flex items-start justify-center"
+              onMouseEnter={tab.label === "TOURS" ? handleMouseEnter : undefined}
+              onMouseLeave={tab.label === "TOURS" ? handleMouseLeave : undefined}
+              className="group relative w-[54px] h-full border-r border-paper/10 flex items-start justify-center"
             >
               <span
                 className="sticky top-[26px] inline-flex items-center justify-center whitespace-nowrap uppercase font-mono font-extrabold text-[18px] tracking-[0.08em] border-2 border-ink rounded-[11px] transition-colors bg-[#737373] text-paper group-hover:bg-[#FF6B5A] group-hover:text-white"
@@ -69,6 +91,65 @@ export function VerticalNav() {
             </Link>
           );
         })}
+
+        {/* Coral sub-menu links stacked under columns - Visible on hover and sticky when sidebar is open */}
+        {isOpen && isToursHovered && (
+          <div className="absolute inset-y-0 left-0 right-[27px] z-20 pointer-events-none">
+            <div
+              onMouseEnter={handleMouseEnter}
+              onMouseLeave={handleMouseLeave}
+              className="sticky top-[260px] w-full pointer-events-auto select-none"
+            >
+              {/* TAILOR MADE TOURS - Aligns to Column 4 right edge */}
+              <Link
+                to="/tailor-made-tours"
+                className="absolute top-0 right-[81px] bg-[#FF6B5A] text-white font-mono font-bold text-[9px] uppercase tracking-wider py-1.5 px-3 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border border-[#FF6B5A] shadow-md"
+              >
+                TAILOR MADE TOURS
+              </Link>
+
+              {/* TOUR PACKAGES - Aligns to Column 4 right edge */}
+              <Link
+                to="/tour-packages"
+                className="absolute top-[45px] right-[81px] bg-[#FF6B5A] text-white font-mono font-bold text-[9px] uppercase tracking-wider py-1.5 px-3 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border border-[#FF6B5A] shadow-md"
+              >
+                TOUR PACKAGES
+              </Link>
+
+              {/* WORKSHOPS - Aligns to Column 4 right edge */}
+              <Link
+                to="/architecture-workshops"
+                className="absolute top-[90px] right-[81px] bg-[#FF6B5A] text-white font-mono font-bold text-[9px] uppercase tracking-wider py-1.5 px-3 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border border-[#FF6B5A] shadow-md"
+              >
+                WORKSHOPS
+              </Link>
+
+              {/* ARCHITECTURE TALKS - Aligns to Column 4 right edge */}
+              <Link
+                to="/architecture-talks"
+                className="absolute top-[135px] right-[81px] bg-[#FF6B5A] text-white font-mono font-bold text-[9px] uppercase tracking-wider py-1.5 px-3 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border border-[#FF6B5A] shadow-md"
+              >
+                ARCHITECTURE TALKS
+              </Link>
+            </div>
+          </div>
+        )}
+
+        {/* 6th Column for the arrow button (half width: 27px) */}
+        <div
+          onClick={onToggle}
+          className="w-[27px] h-full flex items-start justify-center relative cursor-pointer group hover:bg-white/5 transition-colors"
+          role="button"
+          aria-label={isOpen ? "Collapse sidebar" : "Expand sidebar"}
+        >
+          <div className="sticky top-[280px] flex items-center justify-center w-[27px] h-12 text-white group-hover:text-coral transition-colors">
+            {isOpen ? (
+              <ChevronLeft className="h-5 w-5" />
+            ) : (
+              <ChevronRight className="h-5 w-5" />
+            )}
+          </div>
+        </div>
       </div>
     </aside>
   );

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { ReactNode, useState } from "react";
 import { MarqueeHeader } from "./MarqueeHeader";
 import { VerticalNav, MobileNav } from "./VerticalNav";
 import { Footer } from "./Footer";
@@ -15,6 +15,7 @@ interface LayoutProps {
 export function Layout({ children, marquee }: LayoutProps) {
   const { t } = useLanguage();
   const displayMarquee = marquee ?? t("default_marquee");
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
   return (
     <LightboxProvider>
@@ -24,7 +25,7 @@ export function Layout({ children, marquee }: LayoutProps) {
         <MarqueeHeader text={displayMarquee} />
         <MobileNav />
         <div className="flex flex-1 w-full">
-          <VerticalNav />
+          <VerticalNav isOpen={isSidebarOpen} onToggle={() => setIsSidebarOpen(!isSidebarOpen)} />
           <main className="flex-1 min-w-0">{children}</main>
         </div>
         <Footer />
