@@ -6,6 +6,64 @@ import { Reveal } from "@/components/site/Reveal";
 import { TourCard } from "@/components/site/TourCard";
 import { tourQueryOptions, useTour, useTours } from "@/hooks/use-api";
 import { ApiError } from "@/lib/api/client";
+import { Globe, Clock, Users, Check } from "lucide-react";
+
+interface ParsedDescription {
+  parsed: boolean;
+  meta: {
+    languages: string | null;
+    customizable: string | null;
+    groupSize: string | null;
+    duration: string | null;
+  } | null;
+  paragraphs: string[];
+}
+
+function parseTourDescription(rawText: string): ParsedDescription {
+  if (!rawText) return { parsed: false, meta: null, paragraphs: [] };
+
+  const langRegex = /Languages\s+available:\s*([^\n\r]+?)(?=\s*(?:Customizable|Max\.|recommended|Duration:|DESCRIPTION -|$))/i;
+  const customRegex = /Customizable\s+tour:\s*([^\n\r]+?)(?=\s*(?:Languages|Max\.|recommended|Duration:|DESCRIPTION -|$))/i;
+  const groupRegex = /(?:Max\.\s+)?recommended\s+group\s+size\s+per\s+guide:\s*([^\n\r]+?)(?=\s*(?:Languages|Customizable|Duration:|DESCRIPTION -|$))/i;
+  const durationRegex = /Duration:\s*([^\n\r]+?)(?=\s*(?:Languages|Customizable|Max\.|recommended|DESCRIPTION -|$))/i;
+  const descRegex = /DESCRIPTION\s*-\s*([\s\S]+)$/i;
+
+  const langMatch = rawText.match(langRegex);
+  const customMatch = rawText.match(customRegex);
+  const groupMatch = rawText.match(groupRegex);
+  const durationMatch = rawText.match(durationRegex);
+  const descMatch = rawText.match(descRegex);
+
+  let mainText = rawText;
+  let parsed = false;
+
+  if (descMatch) {
+    mainText = descMatch[1].trim();
+    parsed = true;
+  }
+
+  const meta = {
+    languages: langMatch ? langMatch[1].trim() : null,
+    customizable: customMatch ? customMatch[1].trim() : null,
+    groupSize: groupMatch ? groupMatch[1].trim() : null,
+    duration: durationMatch ? durationMatch[1].trim() : null,
+  };
+
+  if (langMatch || customMatch || groupMatch || durationMatch) {
+    parsed = true;
+  }
+
+  const paragraphs = mainText
+    .split(/\r?\n/)
+    .map(p => p.trim())
+    .filter(p => p.length > 0);
+
+  return {
+    parsed,
+    meta,
+    paragraphs
+  };
+}
 
 export const Route = createFileRoute("/tour/$slug")({
   loader: async ({ params, context }) => {
@@ -54,6 +112,9 @@ function TourDetail() {
 
   if (!tour) return null;
 
+  const rawDesc = tour.description[0] || "";
+  const parsedDesc = parseTourDescription(rawDesc);
+
   return (
     <Layout>
       <div className="grid grid-cols-1 lg:grid-cols-2 border-b-2 border-ink">
@@ -98,10 +159,57 @@ function TourDetail() {
 
       <SectionHeader title="Description" />
       <Reveal as="div" className="border-b-2 border-ink px-6 md:px-12 py-10 md:py-14">
-        <div className="max-w-3xl space-y-4 text-sm md:text-base leading-relaxed text-graphite">
-          {tour.description.map((p, i) => (
-            <p key={i} dangerouslySetInnerHTML={{ __html: p }} />
-          ))}
+        <div className="max-w-3xl space-y-6 text-sm md:text-base leading-relaxed text-graphite">
+          {parsedDesc.parsed && parsedDesc.meta ? (
+            <>
+              {/* Metadata list shown one by one */}
+              <div className="space-y-3 border-b-2 border-ink/10 pb-6 mb-6">
+                {parsedDesc.meta.languages && (
+                  <div className="flex items-center gap-2">
+                    <Globe className="w-4 h-4 text-ink opacity-70 shrink-0" />
+                    <span className="font-semibold text-ink">Languages available:</span>
+                    <span>{parsedDesc.meta.languages}</span>
+                  </div>
+                )}
+                {parsedDesc.meta.customizable && (
+                  <div className="flex items-center gap-2">
+                    <Check className="w-4 h-4 text-ink opacity-70 shrink-0" />
+                    <span className="font-semibold text-ink">Customizable tour:</span>
+                    <span>{parsedDesc.meta.customizable}</span>
+                  </div>
+                )}
+                {parsedDesc.meta.duration && (
+                  <div className="flex items-center gap-2">
+                    <Clock className="w-4 h-4 text-ink opacity-70 shrink-0" />
+                    <span className="font-semibold text-ink">Duration:</span>
+                    <span>{parsedDesc.meta.duration}</span>
+                  </div>
+                )}
+                {parsedDesc.meta.groupSize && (
+                  <div className="flex items-center gap-2">
+                    <Users className="w-4 h-4 text-ink opacity-70 shrink-0" />
+                    <span className="font-semibold text-ink">Recommended group size per guide:</span>
+                    <span>{parsedDesc.meta.groupSize}</span>
+                  </div>
+                )}
+              </div>
+
+              {/* Description paragraphs */}
+              {parsedDesc.paragraphs.map((para, i) => (
+                <p key={`parsed-${i}`} dangerouslySetInnerHTML={{ __html: para }} />
+              ))}
+
+              {/* Additional paragraphs */}
+              {tour.description.slice(1).map((p, i) => (
+                <p key={`additional-${i}`} dangerouslySetInnerHTML={{ __html: p }} />
+              ))}
+            </>
+          ) : (
+            // Fallback
+            tour.description.map((p, i) => (
+              <p key={i} dangerouslySetInnerHTML={{ __html: p }} />
+            ))
+          )}
         </div>
       </Reveal>
 
