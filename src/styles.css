@@ -178,3 +178,11 @@
   border: 2px solid var(--ink);
   background: var(--paper);
 }
+
+@utility scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

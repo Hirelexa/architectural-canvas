@@ -100,7 +100,7 @@ function TourDetail() {
       <Reveal as="div" className="border-b-2 border-ink px-6 md:px-12 py-10 md:py-14">
         <div className="max-w-3xl space-y-4 text-sm md:text-base leading-relaxed text-graphite">
           {tour.description.map((p, i) => (
-            <p key={i}>{p}</p>
+            <p key={i} dangerouslySetInnerHTML={{ __html: p }} />
           ))}
         </div>
       </Reveal>

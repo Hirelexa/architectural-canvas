@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Layout } from "@/components/site/Layout";
 import { LinkButton, LoadingState, ErrorState, SectionHeader } from "@/components/site/ui";
@@ -59,12 +60,23 @@ function DestinationDetail() {
   const toursQuery = useTours({ city: dest?.name }, { enabled: !!dest });
   const tours = toursQuery.data?.data ?? [];
 
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
   if (!dest) return null;
+
+  // Strip HTML tags for safe preview rendering calculations
+  const plainText = dest.description.replace(/<[^>]*>/g, " ");
+  const truncateLength = Math.floor(plainText.length * 0.75);
+  let endIdx = plainText.indexOf(" ", truncateLength);
+  if (endIdx === -1) endIdx = plainText.length;
+  
+  const displayDescription = plainText.slice(0, endIdx);
+  const isTruncated = endIdx < plainText.length;
 
   return (
     <Layout>
-      <div className="grid grid-cols-1 lg:grid-cols-2 border-b-2 border-ink">
-        <div className="relative aspect-[4/3] lg:aspect-auto lg:min-h-[520px] border-b-2 lg:border-b-0 lg:border-r-2 border-ink overflow-hidden">
+      <div className="grid grid-cols-1 lg:grid-cols-2 border-b-2 border-ink lg:h-[75vh] lg:min-h-[520px]">
+        <div className="relative aspect-[4/3] lg:aspect-auto lg:h-full border-b-2 lg:border-b-0 lg:border-r-2 border-ink overflow-hidden">
           <LightboxTrigger
             src={dest.image}
             alt={dest.name}
@@ -77,12 +89,26 @@ function DestinationDetail() {
             />
           </LightboxTrigger>
         </div>
-        <div className="bg-graphite text-paper p-8 md:p-12 flex flex-col">
+        <div className="bg-graphite text-paper p-8 md:p-12 flex flex-col lg:h-full lg:overflow-y-auto scrollbar-hide justify-center">
           <p className="text-xs uppercase tracking-[0.2em] opacity-80">· {dest.country}</p>
           <h1 className="mt-4 uppercase font-bold text-4xl md:text-5xl lg:text-6xl leading-[0.95]">
             {dest.name}
           </h1>
-          <p className="mt-6 text-sm md:text-base leading-relaxed max-w-xl">{dest.description}</p>
+          <p className="mt-6 text-sm md:text-base leading-relaxed max-w-xl">
+            {displayDescription}
+            {isTruncated && (
+              <>
+                ...{" "}
+                <button
+                  type="button"
+                  onClick={() => setIsModalOpen(true)}
+                  className="text-coral hover:underline font-bold focus:outline-none ml-1"
+                >
+                  Read More
+                </button>
+              </>
+            )}
+          </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <LinkButton to="/contact" search={{ city: dest.name }} variant="coral">
               Request this tour
@@ -93,6 +119,36 @@ function DestinationDetail() {
           </div>
         </div>
       </div>
+
+      {isModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/70 backdrop-blur-sm">
+          <div className="bg-paper border-2 border-ink w-full max-w-2xl max-h-[85vh] flex flex-col rounded-md shadow-2xl overflow-hidden">
+            <div className="border-b-2 border-ink px-6 py-4 flex items-center justify-between bg-ink text-paper">
+              <h2 className="uppercase font-bold text-lg tracking-wider">{dest.name} — Destination Profile</h2>
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(false)}
+                className="text-paper hover:text-coral font-bold text-2xl leading-none focus:outline-none transition-colors"
+              >
+                &times;
+              </button>
+            </div>
+            <div 
+              className="p-6 overflow-y-auto text-sm md:text-base leading-relaxed text-graphite space-y-4"
+              dangerouslySetInnerHTML={{ __html: dest.description }}
+            />
+            <div className="border-t-2 border-ink px-6 py-4 bg-paper/50 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(false)}
+                className="border-2 border-ink px-4 py-2 uppercase font-bold text-sm bg-ink text-paper transition-all hover:bg-paper hover:text-ink hover:scale-105 active:scale-95"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <SectionHeader title={`Guided Tours in ${dest.name}`} />
       {toursQuery.isLoading ? (
