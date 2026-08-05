@@ -158,7 +158,7 @@ function DestinationDetail() {
             Request this tour
           </LinkButton>
           <LinkButton to="/tailor-made-tours" variant="outline">
-            Build a tailor made trip
+            Build a tailor made tour
           </LinkButton>
         </div>
       </div>
