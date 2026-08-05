@@ -316,11 +316,15 @@ function TourDetail() {
             <div className="flex-1 border border-paper/20 rounded-sm p-4 text-center bg-paper/5 flex flex-col justify-center min-h-[90px]">
               <span className="text-[10px] uppercase tracking-widest opacity-60 font-mono">Duration</span>
               <span className="mt-2 font-mono font-bold text-sm">
-                {parsedDesc.meta?.duration
-                  ? parsedDesc.meta.duration.toLowerCase().includes("4 hour")
-                    ? "4h"
-                    : parsedDesc.meta.duration
-                  : "4h"}
+                {tour.duration
+                  ? tour.duration
+                  : tour.duration_days && tour.duration_days > 1
+                    ? `${tour.duration_days} Day${tour.duration_days !== 1 ? "s" : ""}`
+                    : parsedDesc.meta?.duration
+                      ? parsedDesc.meta.duration.toLowerCase().includes("4 hour")
+                        ? "4h"
+                        : parsedDesc.meta.duration
+                      : "4h"}
               </span>
             </div>
 
@@ -328,11 +332,13 @@ function TourDetail() {
             <div className="flex-1 border border-paper/20 rounded-sm p-4 text-center bg-paper/5 flex flex-col justify-center min-h-[90px]">
               <span className="text-[10px] uppercase tracking-widest opacity-60 font-mono">Group size</span>
               <span className="mt-2 font-mono font-bold text-sm">
-                {parsedDesc.meta?.groupSize
-                  ? parsedDesc.meta.groupSize.includes("25")
-                    ? "1-25"
-                    : parsedDesc.meta.groupSize
-                  : "1-25"}
+                {tour.min_pax || tour.max_pax
+                  ? tour.min_pax && tour.max_pax
+                    ? `${tour.min_pax}–${tour.max_pax}`
+                    : `${tour.min_pax || tour.max_pax}`
+                  : parsedDesc.meta?.groupSize
+                    ? parsedDesc.meta.groupSize
+                    : "1–25"}
               </span>
             </div>
 
@@ -340,11 +346,13 @@ function TourDetail() {
             <div className="flex-1 border border-paper/20 rounded-sm p-4 text-center bg-paper/5 flex flex-col justify-center min-h-[90px]">
               <span className="text-[10px] uppercase tracking-widest opacity-60 font-mono">Customizable</span>
               <span className="mt-2 font-mono font-bold text-sm">
-                {parsedDesc.meta?.customizable
-                  ? parsedDesc.meta.customizable.toLowerCase() === "yes"
-                    ? "tour"
-                    : parsedDesc.meta.customizable
-                  : "tour"}
+                {tour.customizable !== undefined && tour.customizable !== null
+                  ? tour.customizable ? "Yes" : "No"
+                  : parsedDesc.meta?.customizable
+                    ? parsedDesc.meta.customizable.toLowerCase() === "yes" || parsedDesc.meta.customizable.toLowerCase() === "tour"
+                      ? "Yes"
+                      : parsedDesc.meta.customizable
+                    : "Yes"}
               </span>
             </div>
           </div>

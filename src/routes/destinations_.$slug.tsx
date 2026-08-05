@@ -84,6 +84,26 @@ function DestinationDetail() {
 
   if (!dest) return null;
 
+  const renderDescription = (text: string) => {
+    if (!text) return null;
+    const hasHtml = /<[a-z][\s\S]*>/i.test(text);
+    if (hasHtml) {
+      return <div dangerouslySetInnerHTML={{ __html: text }} />;
+    }
+    return text
+      .split(/\r?\n/)
+      .map((para, i) => {
+        const trimmed = para.trim();
+        if (!trimmed) return null;
+        return (
+          <p key={i} className="mb-4 last:mb-0 font-normal leading-relaxed text-graphite/90">
+            {trimmed}
+          </p>
+        );
+      })
+      .filter(Boolean);
+  };
+
   return (
     <Layout>
       {/* Top Row: Split view with Image on Left (60%) and Title/Country on Right (40%) */}
@@ -120,9 +140,10 @@ function DestinationDetail() {
       <div className="bg-paper text-ink p-8 md:p-12 border-b-2 border-ink font-mono">
         <div
           ref={textRef}
-          className="prose prose-neutral max-w-none text-ink font-mono text-sm md:text-base leading-relaxed line-clamp-6"
-          dangerouslySetInnerHTML={{ __html: dest.description }}
-        />
+          className="prose prose-neutral max-w-none text-graphite/90 font-mono text-sm md:text-base leading-relaxed line-clamp-6"
+        >
+          {renderDescription(dest.description)}
+        </div>
         {isOverflowing && (
           <button
             type="button"
@@ -156,10 +177,9 @@ function DestinationDetail() {
                 &times;
               </button>
             </div>
-            <div 
-              className="p-6 overflow-y-auto text-sm md:text-base leading-relaxed text-graphite space-y-4 font-mono"
-              dangerouslySetInnerHTML={{ __html: dest.description }}
-            />
+            <div className="p-6 overflow-y-auto text-sm md:text-base leading-relaxed text-graphite/90 font-mono">
+              {renderDescription(dest.description)}
+            </div>
             <div className="border-t-2 border-ink px-6 py-4 bg-paper/50 flex justify-end">
               <button
                 type="button"

@@ -42,6 +42,11 @@ export interface TourListItem {
   gallery: string[];
   meta: TourMetaOut[];
   relatedSlugs: string[];
+  duration_days?: number | null;
+  duration?: string | null;
+  min_pax?: number | null;
+  max_pax?: number | null;
+  customizable?: boolean | null;
 }
 
 export interface TourDetail extends TourListItem {
