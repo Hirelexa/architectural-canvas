@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Layout } from "@/components/site/Layout";
-import { PageTitle } from "@/components/site/ui";
 import { NewsletterForm } from "@/components/site/NewsletterForm";
 import { useLanguage } from "../lib/i18n";
 
@@ -23,13 +22,20 @@ function Page() {
 
   return (
     <Layout>
-      <PageTitle
-        eyebrow={t("newsletter.eyebrow")}
-        title={t("newsletter.title")}
-        intro={t("newsletter.intro")}
-      />
+      {/* Custom Mockup Title Section */}
+      <div className="px-6 md:px-12 pt-10 pb-6 font-mono">
+        <span className="text-xs uppercase text-graphite/60 tracking-wider">
+          · {t("newsletter.eyebrow", "Newsletter")}
+        </span>
+        <h1 className="text-3xl md:text-5xl font-extrabold text-ink mt-2 tracking-widest uppercase">
+          {t("newsletter.title", "Subscribe to our newsletter")}
+        </h1>
+        <p className="text-xs md:text-sm text-graphite/70 mt-2 font-mono max-w-3xl leading-relaxed">
+          {t("newsletter.intro", "Stay up to date with our latest tours, upcoming trips, blog posts, exclusive discounts, and more!")}
+        </p>
+      </div>
 
-      <div className="max-w-2xl mx-auto px-6 py-12 md:py-16">
+      <div className="max-w-2xl mx-auto px-6 py-6 md:py-8">
         <NewsletterForm />
       </div>
     </Layout>

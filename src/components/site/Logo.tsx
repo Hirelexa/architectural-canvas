@@ -11,7 +11,7 @@ interface LogoProps {
 export function Logo({ className, markOnly = false }: LogoProps) {
   return (
     <svg
-      viewBox={markOnly ? "0 0 190 300" : "0 0 600 300"}
+      viewBox={markOnly ? "0 115 190 173" : "0 115 600 173"}
       className={className}
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
