@@ -50,16 +50,30 @@ export function VerticalNav({ isOpen, onToggle }: VerticalNavProps) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { t } = useLanguage();
   const [isToursHovered, setIsToursHovered] = useState(false);
-  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const [isContactHovered, setIsContactHovered] = useState(false);
+  
+  const toursTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const contactTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  const handleMouseEnter = () => {
-    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+  const handleToursMouseEnter = () => {
+    if (toursTimeoutRef.current) clearTimeout(toursTimeoutRef.current);
     setIsToursHovered(true);
   };
 
-  const handleMouseLeave = () => {
-    timeoutRef.current = setTimeout(() => {
+  const handleToursMouseLeave = () => {
+    toursTimeoutRef.current = setTimeout(() => {
       setIsToursHovered(false);
+    }, 200);
+  };
+
+  const handleContactMouseEnter = () => {
+    if (contactTimeoutRef.current) clearTimeout(contactTimeoutRef.current);
+    setIsContactHovered(true);
+  };
+
+  const handleContactMouseLeave = () => {
+    contactTimeoutRef.current = setTimeout(() => {
+      setIsContactHovered(false);
     }, 200);
   };
 
@@ -67,12 +81,24 @@ export function VerticalNav({ isOpen, onToggle }: VerticalNavProps) {
     <aside className="hidden md:flex shrink-0 self-stretch border-r-2 border-ink bg-ink text-paper min-h-[520px]">
       <div className="flex flex-row h-full relative">
         {isOpen && TABS.map((tab) => {
+          const onMouseEnter = tab.label === "TOURS"
+            ? handleToursMouseEnter
+            : tab.label === "CONTACT"
+              ? handleContactMouseEnter
+              : undefined;
+
+          const onMouseLeave = tab.label === "TOURS"
+            ? handleToursMouseLeave
+            : tab.label === "CONTACT"
+              ? handleContactMouseLeave
+              : undefined;
+
           return (
             <Link
               key={tab.to}
               to={tab.to}
-              onMouseEnter={tab.label === "TOURS" ? handleMouseEnter : undefined}
-              onMouseLeave={tab.label === "TOURS" ? handleMouseLeave : undefined}
+              onMouseEnter={onMouseEnter}
+              onMouseLeave={onMouseLeave}
               className="group relative w-[54px] h-full border-r border-paper/10 flex items-start justify-center"
             >
               <span
@@ -92,12 +118,30 @@ export function VerticalNav({ isOpen, onToggle }: VerticalNavProps) {
           );
         })}
 
+        {/* Newsletter sub-menu (Contact hover) - Sticky scroll aligned */}
+        {isOpen && isContactHovered && (
+          <div className="absolute inset-y-0 left-0 right-[27px] z-20 pointer-events-none">
+            <div
+              onMouseEnter={handleContactMouseEnter}
+              onMouseLeave={handleContactMouseLeave}
+              className="sticky top-[260px] w-full pointer-events-auto select-none"
+            >
+              <Link
+                to="/newsletter"
+                className="absolute top-0 left-[27px] right-[135px] bg-[#FF6B5A] text-white font-mono font-bold text-[9px] uppercase tracking-wider py-1.5 px-3 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border border-[#FF6B5A] shadow-md text-center flex items-center justify-center"
+              >
+                NEWSLETTER ·
+              </Link>
+            </div>
+          </div>
+        )}
+
         {/* Coral sub-menu links stacked under columns - Visible on hover and sticky when sidebar is open */}
         {isOpen && isToursHovered && (
           <div className="absolute inset-y-0 left-0 right-[27px] z-20 pointer-events-none">
             <div
-              onMouseEnter={handleMouseEnter}
-              onMouseLeave={handleMouseLeave}
+              onMouseEnter={handleToursMouseEnter}
+              onMouseLeave={handleToursMouseLeave}
               className="sticky top-[260px] w-full pointer-events-auto select-none"
             >
               {/* TAILOR MADE TOURS - Aligns to Column 4 right edge */}
