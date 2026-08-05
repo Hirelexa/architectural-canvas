@@ -73,7 +73,7 @@ export function LightboxProvider({ children }: { children: ReactNode }) {
             <img
               src={payload.src}
               alt={payload.alt}
-              className="max-h-[75vh] w-auto max-w-full object-contain border-2 border-paper/20 rounded-md"
+              className="max-h-[75vh] w-full max-w-full object-contain"
             />
             <div className="mt-4 flex items-center gap-4 flex-wrap justify-center">
               {payload.caption && (

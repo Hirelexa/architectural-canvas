@@ -12,25 +12,25 @@ const TABS = [
 ] as const;
 
 function getTabStyle(label: string) {
-  let padTop = 12; // visual top (CSS paddingTop)
-  let padBottom = 12; // visual bottom (CSS paddingBottom)
-  let padLeft = 6; // visual left (CSS paddingLeft)
-  let padRight = 6; // visual right (CSS paddingRight)
+  let padTop = 8; // visual top (CSS paddingTop)
+  let padBottom = 8; // visual bottom (CSS paddingBottom)
+  let padLeft = 4.5; // visual left (CSS paddingLeft)
+  let padRight = 4.5; // visual right (CSS paddingRight)
 
   if (label === "CONTACT") {
-    padTop = 14;
-    padBottom = 14;
-    padLeft = 7;
-    padRight = 7;
+    padTop = 10;
+    padBottom = 10;
+    padLeft = 5.5;
+    padRight = 5.5;
   } else if (label === "TOURS") {
-    padTop = 12;
-    padBottom = 12;
-    padLeft = 6;
-    padRight = 6;
+    padTop = 8;
+    padBottom = 8;
+    padLeft = 4.5;
+    padRight = 4.5;
   } else if (label === "DESTINATIONS") {
-    padTop = 14; // 12 + 2px
-    padLeft = 6;
-    padRight = 6;
+    padTop = 10;
+    padLeft = 4.5;
+    padRight = 4.5;
   }
 
   return {
@@ -51,9 +51,11 @@ export function VerticalNav({ isOpen, onToggle }: VerticalNavProps) {
   const { t } = useLanguage();
   const [isToursHovered, setIsToursHovered] = useState(false);
   const [isContactHovered, setIsContactHovered] = useState(false);
+  const [isAboutHovered, setIsAboutHovered] = useState(false);
   
   const toursTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const contactTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const aboutTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const handleToursMouseEnter = () => {
     if (toursTimeoutRef.current) clearTimeout(toursTimeoutRef.current);
@@ -77,6 +79,17 @@ export function VerticalNav({ isOpen, onToggle }: VerticalNavProps) {
     }, 200);
   };
 
+  const handleAboutMouseEnter = () => {
+    if (aboutTimeoutRef.current) clearTimeout(aboutTimeoutRef.current);
+    setIsAboutHovered(true);
+  };
+
+  const handleAboutMouseLeave = () => {
+    aboutTimeoutRef.current = setTimeout(() => {
+      setIsAboutHovered(false);
+    }, 200);
+  };
+
   return (
     <aside className="hidden md:flex shrink-0 self-stretch border-r-2 border-ink bg-ink text-paper min-h-[520px]">
       <div className="flex flex-row h-full relative">
@@ -85,13 +98,17 @@ export function VerticalNav({ isOpen, onToggle }: VerticalNavProps) {
             ? handleToursMouseEnter
             : tab.label === "CONTACT"
               ? handleContactMouseEnter
-              : undefined;
+              : tab.label === "ABOUT US"
+                ? handleAboutMouseEnter
+                : undefined;
 
           const onMouseLeave = tab.label === "TOURS"
             ? handleToursMouseLeave
             : tab.label === "CONTACT"
               ? handleContactMouseLeave
-              : undefined;
+              : tab.label === "ABOUT US"
+                ? handleAboutMouseLeave
+                : undefined;
 
           return (
             <Link
@@ -99,10 +116,10 @@ export function VerticalNav({ isOpen, onToggle }: VerticalNavProps) {
               to={tab.to}
               onMouseEnter={onMouseEnter}
               onMouseLeave={onMouseLeave}
-              className="group relative w-[54px] h-full border-r border-paper/10 flex items-start justify-center"
+              className="group relative w-[44px] h-full border-r border-paper/10 flex items-start justify-center"
             >
               <span
-                className="sticky top-[26px] inline-flex items-center justify-center whitespace-nowrap uppercase font-mono font-extrabold text-[18px] tracking-[0.08em] border-2 border-ink rounded-[11px] transition-colors bg-[#737373] text-paper group-hover:bg-[#FF6B5A] group-hover:text-white"
+                className="sticky top-[20px] inline-flex items-center justify-center whitespace-nowrap uppercase font-mono font-extrabold text-[13px] tracking-[0.08em] border-2 border-ink rounded-[8px] transition-colors bg-[#737373] text-paper group-hover:bg-[#FF6B5A] group-hover:text-white"
                 style={{
                   writingMode: "vertical-rl",
                   transform: "rotate(180deg)",
@@ -111,7 +128,7 @@ export function VerticalNav({ isOpen, onToggle }: VerticalNavProps) {
               >
                 <span>
                   {t(tab.key)}
-                  <span className="inline-block translate-y-[5px] text-[18px] font-bold">·</span>
+                  <span className="inline-block translate-y-[3px] text-[13px] font-bold">·</span>
                 </span>
               </span>
             </Link>
@@ -128,9 +145,27 @@ export function VerticalNav({ isOpen, onToggle }: VerticalNavProps) {
             >
               <Link
                 to="/newsletter"
-                className="absolute top-0 left-[27px] right-[135px] bg-[#FF6B5A] text-white font-mono font-bold text-[9px] uppercase tracking-wider py-1.5 px-3 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border border-[#FF6B5A] shadow-md text-center flex items-center justify-center"
+                className="absolute top-0 left-[22px] right-[115px] bg-[#FF6B5A] text-white font-mono font-bold text-[9px] uppercase tracking-wider py-1.5 px-3 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border border-[#FF6B5A] shadow-md text-center flex items-center justify-center"
               >
                 NEWSLETTER ·
+              </Link>
+            </div>
+          </div>
+        )}
+
+        {/* Reviews sub-menu (About hover) - Sticky scroll aligned */}
+        {isOpen && isAboutHovered && (
+          <div className="absolute inset-y-0 left-0 right-[27px] z-20 pointer-events-none">
+            <div
+              onMouseEnter={handleAboutMouseEnter}
+              onMouseLeave={handleAboutMouseLeave}
+              className="sticky top-[260px] w-full pointer-events-auto select-none"
+            >
+              <Link
+                to="/reviews"
+                className="absolute top-0 left-[66px] right-[71px] bg-[#FF6B5A] text-white font-mono font-bold text-[9px] uppercase tracking-wider py-1.5 px-3 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border border-[#FF6B5A] shadow-md text-center flex items-center justify-center"
+              >
+                REVIEWS ·
               </Link>
             </div>
           </div>
@@ -147,7 +182,7 @@ export function VerticalNav({ isOpen, onToggle }: VerticalNavProps) {
               {/* TAILOR MADE TOURS - Aligns to Column 4 right edge */}
               <Link
                 to="/tailor-made-tours"
-                className="absolute top-0 right-[81px] bg-[#FF6B5A] text-white font-mono font-bold text-[9px] uppercase tracking-wider py-1.5 px-3 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border border-[#FF6B5A] shadow-md"
+                className="absolute top-0 right-[71px] bg-[#FF6B5A] text-white font-mono font-bold text-[9px] uppercase tracking-wider py-1.5 px-3 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border border-[#FF6B5A] shadow-md"
               >
                 TAILOR MADE TOURS
               </Link>
@@ -155,7 +190,7 @@ export function VerticalNav({ isOpen, onToggle }: VerticalNavProps) {
               {/* TOUR PACKAGES - Aligns to Column 4 right edge */}
               <Link
                 to="/tour-packages"
-                className="absolute top-[45px] right-[81px] bg-[#FF6B5A] text-white font-mono font-bold text-[9px] uppercase tracking-wider py-1.5 px-3 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border border-[#FF6B5A] shadow-md"
+                className="absolute top-[45px] right-[71px] bg-[#FF6B5A] text-white font-mono font-bold text-[9px] uppercase tracking-wider py-1.5 px-3 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border border-[#FF6B5A] shadow-md"
               >
                 TOUR PACKAGES
               </Link>
@@ -163,7 +198,7 @@ export function VerticalNav({ isOpen, onToggle }: VerticalNavProps) {
               {/* WORKSHOPS - Aligns to Column 4 right edge */}
               <Link
                 to="/architecture-workshops"
-                className="absolute top-[90px] right-[81px] bg-[#FF6B5A] text-white font-mono font-bold text-[9px] uppercase tracking-wider py-1.5 px-3 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border border-[#FF6B5A] shadow-md"
+                className="absolute top-[90px] right-[71px] bg-[#FF6B5A] text-white font-mono font-bold text-[9px] uppercase tracking-wider py-1.5 px-3 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border border-[#FF6B5A] shadow-md"
               >
                 WORKSHOPS
               </Link>
@@ -171,7 +206,7 @@ export function VerticalNav({ isOpen, onToggle }: VerticalNavProps) {
               {/* ARCHITECTURE TALKS - Aligns to Column 4 right edge */}
               <Link
                 to="/architecture-talks"
-                className="absolute top-[135px] right-[81px] bg-[#FF6B5A] text-white font-mono font-bold text-[9px] uppercase tracking-wider py-1.5 px-3 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border border-[#FF6B5A] shadow-md"
+                className="absolute top-[135px] right-[71px] bg-[#FF6B5A] text-white font-mono font-bold text-[9px] uppercase tracking-wider py-1.5 px-3 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border border-[#FF6B5A] shadow-md"
               >
                 ARCHITECTURE TALKS
               </Link>

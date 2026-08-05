@@ -10,12 +10,10 @@ export function NewsletterForm() {
     lastName: "",
     email: "",
     phone: "",
-    destination: "",
-    groupSize: "",
-    inquiryType: "",
-    message: "",
-    subscribeNewsletter: "true",
+    interests: "",
     language: "English",
+    country: "",
+    favorite_destinations: "",
   });
 
   const [loading, setLoading] = useState(false);
@@ -31,13 +29,14 @@ export function NewsletterForm() {
       firstName: form.firstName.trim(),
       lastName: form.lastName.trim(),
       email: form.email.trim(),
-      phone: form.phone.trim(),
-      destination: form.destination.trim(),
-      groupSize: form.groupSize ? Number(form.groupSize) : undefined,
-      inquiryType: form.inquiryType || "Newsletter Subscription",
-      message: form.message.trim() || "Newsletter subscription request.",
+      phone: form.phone.trim() || undefined,
+      interests: form.interests.trim() || undefined,
       language: form.language,
-      subscribeNewsletter: form.subscribeNewsletter === "true",
+      country: form.country.trim() || undefined,
+      favorite_destinations: form.favorite_destinations.trim() || undefined,
+      inquiryType: "Newsletter Subscription",
+      message: "Newsletter subscription request.",
+      subscribeNewsletter: true,
     };
 
     try {
@@ -51,13 +50,13 @@ export function NewsletterForm() {
   };
 
   return (
-    <div className="max-w-2xl mx-auto">
+    <div className="max-w-2xl mx-auto font-mono">
       {success ? (
         <Reveal className="text-center p-8 md:p-12 border-2 border-ink bg-paper animate-in fade-in duration-300">
           <span className="text-5xl mb-4 block">✉️</span>
-          <h2 className="text-2xl font-bold uppercase text-ink">{t("form.status.news_success")}</h2>
+          <h2 className="text-2xl font-bold uppercase text-ink">{t("form.status.news_success", "Subscription Success")}</h2>
           <p className="mt-4 text-graphite leading-relaxed">
-            {t("form.status.news_success_details")}
+            {t("form.status.news_success_details", "Thank you for subscribing to our newsletter! We will keep you updated.")}
           </p>
         </Reveal>
       ) : (
@@ -68,209 +67,143 @@ export function NewsletterForm() {
             </div>
           )}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-ink mb-2">
-                {t("form.label.firstName")} *
+          {/* Table-like Grid Block */}
+          <div className="border-2 border-ink bg-paper flex flex-col -space-y-[2px]">
+            {/* Header black bar */}
+            <div className="h-10 bg-ink w-full" />
+
+            {/* Row 1: Name, Last name */}
+            <div className="flex -space-x-[2px] w-full">
+              <div className="flex-1 border-2 border-ink p-4 flex flex-col min-w-0">
+                <label className="block text-[10px] font-bold uppercase tracking-wider text-graphite/60 mb-1">
+                  Name *
+                </label>
+                <input
+                  type="text"
+                  required
+                  disabled={loading}
+                  value={form.firstName}
+                  onChange={(e) => setForm((p) => ({ ...p, firstName: e.target.value }))}
+                  className="w-full bg-transparent text-ink font-mono text-sm outline-none border-none p-0 focus:ring-0"
+                />
+              </div>
+              <div className="flex-1 border-2 border-ink p-4 flex flex-col min-w-0">
+                <label className="block text-[10px] font-bold uppercase tracking-wider text-graphite/60 mb-1">
+                  Last name *
+                </label>
+                <input
+                  type="text"
+                  required
+                  disabled={loading}
+                  value={form.lastName}
+                  onChange={(e) => setForm((p) => ({ ...p, lastName: e.target.value }))}
+                  className="w-full bg-transparent text-ink font-mono text-sm outline-none border-none p-0 focus:ring-0"
+                />
+              </div>
+            </div>
+
+            {/* Row 2: Email, Phone */}
+            <div className="flex -space-x-[2px] w-full">
+              <div className="flex-1 border-2 border-ink p-4 flex flex-col min-w-0">
+                <label className="block text-[10px] font-bold uppercase tracking-wider text-graphite/60 mb-1">
+                  Email *
+                </label>
+                <input
+                  type="email"
+                  required
+                  disabled={loading}
+                  value={form.email}
+                  onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
+                  className="w-full bg-transparent text-ink font-mono text-sm outline-none border-none p-0 focus:ring-0"
+                />
+              </div>
+              <div className="flex-1 border-2 border-ink p-4 flex flex-col min-w-0">
+                <label className="block text-[10px] font-bold uppercase tracking-wider text-graphite/60 mb-1">
+                  Phone
+                </label>
+                <input
+                  type="tel"
+                  disabled={loading}
+                  value={form.phone}
+                  onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
+                  className="w-full bg-transparent text-ink font-mono text-sm outline-none border-none p-0 focus:ring-0"
+                />
+              </div>
+            </div>
+
+            {/* Row 3: Interests */}
+            <div className="border-2 border-ink p-4 flex flex-col w-full">
+              <label className="block text-[10px] font-bold uppercase tracking-wider text-graphite/60 mb-1">
+                Interests
               </label>
+              <span className="text-[9px] text-graphite/50 italic mb-2 block -mt-1">
+                Tours, trips, events, blog posts, etc.
+              </span>
               <input
-                suppressHydrationWarning
                 type="text"
-                required
                 disabled={loading}
-                value={form.firstName}
-                onChange={(e) => setForm((p) => ({ ...p, firstName: e.target.value }))}
-                className="w-full px-4 py-3 border-2 border-ink bg-paper text-ink font-mono text-sm outline-none focus:bg-neutral-50 transition-colors"
+                value={form.interests}
+                onChange={(e) => setForm((p) => ({ ...p, interests: e.target.value }))}
+                className="w-full bg-transparent text-ink font-mono text-sm outline-none border-none p-0 focus:ring-0"
               />
             </div>
 
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-ink mb-2">
-                {t("form.label.lastName")} *
+            {/* Row 4: Language, Your country */}
+            <div className="flex -space-x-[2px] w-full">
+              <div className="flex-1 border-2 border-ink p-4 flex flex-col min-w-0">
+                <label className="block text-[10px] font-bold uppercase tracking-wider text-graphite/60 mb-1">
+                  Language *
+                </label>
+                <select
+                  disabled={loading}
+                  value={form.language}
+                  onChange={(e) => setForm((p) => ({ ...p, language: e.target.value }))}
+                  className="w-full bg-transparent text-ink font-mono text-sm outline-none border-none p-0 focus:ring-0 cursor-pointer"
+                >
+                  <option value="English">English</option>
+                  <option value="Spanish">Spanish</option>
+                  <option value="French">French</option>
+                  <option value="Catalan">Catalan</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div className="flex-1 border-2 border-ink p-4 flex flex-col min-w-0">
+                <label className="block text-[10px] font-bold uppercase tracking-wider text-graphite/60 mb-1">
+                  Your country
+                </label>
+                <input
+                  type="text"
+                  disabled={loading}
+                  value={form.country}
+                  onChange={(e) => setForm((p) => ({ ...p, country: e.target.value }))}
+                  className="w-full bg-transparent text-ink font-mono text-sm outline-none border-none p-0 focus:ring-0"
+                />
+              </div>
+            </div>
+
+            {/* Row 5: Favorite destinations */}
+            <div className="border-2 border-ink p-4 flex flex-col w-full">
+              <label className="block text-[10px] font-bold uppercase tracking-wider text-graphite/60 mb-1">
+                Favorite destinations
               </label>
               <input
-                suppressHydrationWarning
                 type="text"
-                required
                 disabled={loading}
-                value={form.lastName}
-                onChange={(e) => setForm((p) => ({ ...p, lastName: e.target.value }))}
-                className="w-full px-4 py-3 border-2 border-ink bg-paper text-ink font-mono text-sm outline-none focus:bg-neutral-50 transition-colors"
+                value={form.favorite_destinations}
+                onChange={(e) => setForm((p) => ({ ...p, favorite_destinations: e.target.value }))}
+                className="w-full bg-transparent text-ink font-mono text-sm outline-none border-none p-0 focus:ring-0"
               />
             </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-ink mb-2">
-              {t("form.label.email")} *
-            </label>
-            <input
-              suppressHydrationWarning
-              type="email"
-              required
-              disabled={loading}
-              value={form.email}
-              onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
-              className="w-full px-4 py-3 border-2 border-ink bg-paper text-ink font-mono text-sm outline-none focus:bg-neutral-50 transition-colors"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-ink mb-2">
-              {t("form.label.phone")}
-            </label>
-            <input
-              suppressHydrationWarning
-              type="tel"
-              disabled={loading}
-              value={form.phone}
-              onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
-              className="w-full px-4 py-3 border-2 border-ink bg-paper text-ink font-mono text-sm outline-none focus:bg-neutral-50 transition-colors"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-ink mb-2">
-              {t("form.label.destination")} *
-            </label>
-            <input
-              suppressHydrationWarning
-              type="text"
-              required
-              disabled={loading}
-              value={form.destination}
-              onChange={(e) => setForm((p) => ({ ...p, destination: e.target.value }))}
-              placeholder={t("form.placeholder.destination_eg")}
-              className="w-full px-4 py-3 border-2 border-ink bg-paper text-ink font-mono text-sm outline-none focus:bg-neutral-50 transition-colors"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-ink mb-2">
-              {t("form.label.groupSize")} *
-            </label>
-            <input
-              suppressHydrationWarning
-              type="number"
-              required
-              min={1}
-              disabled={loading}
-              value={form.groupSize}
-              onChange={(e) => setForm((p) => ({ ...p, groupSize: e.target.value }))}
-              className="w-full px-4 py-3 border-2 border-ink bg-paper text-ink font-mono text-sm outline-none focus:bg-neutral-50 transition-colors"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-ink mb-2">
-              {t("form.label.inquiryType")} *
-            </label>
-            <select
-              suppressHydrationWarning
-              required
-              disabled={loading}
-              value={form.inquiryType}
-              onChange={(e) => setForm((p) => ({ ...p, inquiryType: e.target.value }))}
-              className="w-full px-4 py-3 border-2 border-ink bg-paper text-ink font-mono text-sm outline-none cursor-pointer text-ink font-mono"
-            >
-              <option value="" className="bg-paper text-ink font-mono">
-                {t("form.placeholder.inquiry_choose")}
-              </option>
-              <option value="Newsletter Subscription" className="bg-paper text-ink font-mono">
-                {t("form.label.inquiry_news")}
-              </option>
-              <option value="Tour Package" className="bg-paper text-ink font-mono">
-                {t("form.label.inquiry_package")}
-              </option>
-              <option value="Tailor Made Tour" className="bg-paper text-ink font-mono">
-                {t("form.label.inquiry_tailor")}
-              </option>
-              <option value="Architecture Workshop" className="bg-paper text-ink font-mono">
-                {t("form.label.inquiry_workshop")}
-              </option>
-              <option value="Architecture Talk" className="bg-paper text-ink font-mono">
-                {t("form.label.inquiry_talk")}
-              </option>
-              <option value="Other" className="bg-paper text-ink font-mono">
-                {t("form.label.inquiry_other")}
-              </option>
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-ink mb-2">
-              {t("form.label.message")}
-            </label>
-            <textarea
-              suppressHydrationWarning
-              disabled={loading}
-              value={form.message}
-              onChange={(e) => setForm((p) => ({ ...p, message: e.target.value }))}
-              className="w-full px-4 py-3 border-2 border-ink bg-paper text-ink font-mono text-sm outline-none h-32 resize-none focus:bg-neutral-50 transition-colors"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-ink mb-2">
-                {t("form.label.newsletter")} *
-              </label>
-              <select
-                suppressHydrationWarning
-                required
-                disabled={loading}
-                value={form.subscribeNewsletter}
-                onChange={(e) => setForm((p) => ({ ...p, subscribeNewsletter: e.target.value }))}
-                className="w-full px-4 py-3 border-2 border-ink bg-paper text-ink font-mono text-sm outline-none cursor-pointer text-ink font-mono"
-              >
-                <option value="true" className="bg-paper text-ink font-mono">
-                  {t("form.label.subscribe_newsletter")}
-                </option>
-                <option value="false" className="bg-paper text-ink font-mono">
-                  {t("form.label.no")}
-                </option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-ink mb-2">
-                {t("form.label.language")} *
-              </label>
-              <select
-                suppressHydrationWarning
-                required
-                disabled={loading}
-                value={form.language}
-                onChange={(e) => setForm((p) => ({ ...p, language: e.target.value }))}
-                className="w-full px-4 py-3 border-2 border-ink bg-paper text-ink font-mono text-sm outline-none cursor-pointer text-ink font-mono"
-              >
-                <option value="English" className="bg-paper text-ink font-mono">
-                  English
-                </option>
-                <option value="Spanish" className="bg-paper text-ink font-mono">
-                  Spanish
-                </option>
-                <option value="French" className="bg-paper text-ink font-mono">
-                  French
-                </option>
-                <option value="Catalan" className="bg-paper text-ink font-mono">
-                  Catalan
-                </option>
-                <option value="Other" className="bg-paper text-ink font-mono">
-                  {t("form.label.inquiry_other")}
-                </option>
-              </select>
-            </div>
-          </div>
-
+          {/* Submit Button */}
           <div className="pt-4 flex justify-end">
             <button
-              suppressHydrationWarning
               type="submit"
               disabled={loading}
-              className="inline-flex items-center justify-center rounded-2xl bg-coral text-white font-bold uppercase tracking-wider text-xs md:text-sm px-6 py-3.5 shadow-[3px_3px_0_0_rgba(0,0,0,0.15)] border-2 border-ink hover:scale-[1.03] active:scale-[0.97] transition-all disabled:opacity-50 disabled:pointer-events-none"
+              className="inline-flex items-center justify-center bg-coral text-white font-mono font-bold text-xs uppercase tracking-wider py-2 px-6 rounded-[8px] hover:scale-105 transition-all shadow-md border-2 border-ink cursor-pointer"
             >
-              {loading ? t("form.status.submitting") : t("form.label.send_subscription")}
+              {loading ? t("form.status.submitting", "Submitting…") : t("form.label.send_subscription", "Send Subscription")}
             </button>
           </div>
         </form>

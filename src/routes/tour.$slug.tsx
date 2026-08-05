@@ -1,4 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { useState, useRef, useEffect } from "react";
 import { Layout } from "@/components/site/Layout";
 import { SectionHeader, LoadingState, ErrorState } from "@/components/site/ui";
 import { LightboxTrigger } from "@/components/site/Lightbox";
@@ -188,6 +189,46 @@ function TourDetail() {
   const related = hasRelated ? (relatedQuery.data?.data ?? []) : [];
   const extraGallery = tour?.gallery.slice(1) ?? [];
 
+  // Carousel state definitions
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const carouselImages = tour
+    ? Array.from(new Set([tour.heroImage, ...(tour.gallery ?? [])])).filter(Boolean)
+    : [];
+
+  useEffect(() => {
+    if (carouselImages.length <= 1) return;
+    const interval = setInterval(() => {
+      setCurrentImageIndex((prev) => (prev + 1) % carouselImages.length);
+    }, 4000);
+    return () => clearInterval(interval);
+  }, [carouselImages.length]);
+
+  const [isRequestVisible, setIsRequestVisible] = useState(true);
+  const galleryEndRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!tour) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsRequestVisible(false);
+        } else {
+          const isAbove = entry.boundingClientRect.top < 0;
+          setIsRequestVisible(!isAbove);
+        }
+      },
+      { threshold: 0 }
+    );
+
+    if (galleryEndRef.current) {
+      observer.observe(galleryEndRef.current);
+    }
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [tour]);
+
   if (!tour) return null;
 
   const rawDesc = tour.description[0] || "";
@@ -197,15 +238,69 @@ function TourDetail() {
     <Layout>
       {/* Top Hero Section */}
       <div className="grid grid-cols-1 lg:grid-cols-2 border-b-2 border-ink">
-        {/* Left Side: Hero Image */}
-        <div className="relative aspect-[4/3] lg:aspect-auto lg:min-h-[520px] border-b-2 lg:border-b-0 lg:border-r-2 border-ink overflow-hidden">
-          <LightboxTrigger src={tour.heroImage} alt={tour.title} caption={tour.city}>
-            <img
-              src={tour.heroImage}
-              alt={tour.title}
-              className="absolute inset-0 h-full w-full object-cover"
-            />
+        {/* Left Side: Hero Image Carousel */}
+        <div className="relative aspect-[4/3] lg:aspect-auto lg:min-h-[520px] border-b-2 lg:border-b-0 lg:border-r-2 border-ink overflow-hidden group/carousel">
+          <LightboxTrigger src={carouselImages[currentImageIndex]} alt={tour.title} caption={tour.city}>
+            <div className="absolute inset-0 w-full h-full">
+              {carouselImages.map((img, idx) => (
+                <img
+                  key={img}
+                  src={img}
+                  alt={`${tour.title} — slide ${idx + 1}`}
+                  className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-in-out ${
+                    idx === currentImageIndex ? "opacity-100 z-10" : "opacity-0 z-0"
+                  }`}
+                />
+              ))}
+            </div>
           </LightboxTrigger>
+
+          {/* Left Arrow Button */}
+          {carouselImages.length > 1 && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setCurrentImageIndex((prev) => (prev === 0 ? carouselImages.length - 1 : prev - 1));
+              }}
+              className="absolute left-4 top-1/2 -translate-y-1/2 z-20 bg-ink/30 hover:bg-ink/60 text-white font-bold p-2 text-sm transition-colors cursor-pointer rounded-full opacity-0 group-hover/carousel:opacity-100 select-none flex items-center justify-center w-8 h-8"
+              aria-label="Previous slide"
+            >
+              ←
+            </button>
+          )}
+
+          {/* Right Arrow Button */}
+          {carouselImages.length > 1 && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setCurrentImageIndex((prev) => (prev + 1) % carouselImages.length);
+              }}
+              className="absolute right-4 top-1/2 -translate-y-1/2 z-20 bg-ink/30 hover:bg-ink/60 text-white font-bold p-2 text-sm transition-colors cursor-pointer rounded-full opacity-0 group-hover/carousel:opacity-100 select-none flex items-center justify-center w-8 h-8"
+              aria-label="Next slide"
+            >
+              →
+            </button>
+          )}
+
+          {/* Bottom Dots Navigation */}
+          {carouselImages.length > 1 && (
+            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex gap-2">
+              {carouselImages.map((_, idx) => (
+                <button
+                  key={idx}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setCurrentImageIndex(idx);
+                  }}
+                  className={`w-2 h-2 rounded-full cursor-pointer transition-all ${
+                    idx === currentImageIndex ? "bg-white scale-125" : "bg-white/45 hover:bg-white/75"
+                  }`}
+                  aria-label={`Go to slide ${idx + 1}`}
+                />
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Right Side: Title and Specifications (Duration, Group size, Customizable) */}
@@ -338,6 +433,7 @@ function TourDetail() {
       )}
 
       {/* Related Tours Section */}
+      <div ref={galleryEndRef} className="h-[1px]" />
       {hasRelated && (
         <>
           <div className="border-b-2 border-ink bg-ink text-paper px-6 md:px-12 py-3 uppercase font-bold text-sm">
@@ -361,15 +457,17 @@ function TourDetail() {
         </>
       )}
       {/* Fixed Floating Action Button (FAB) constant at bottom right of viewport */}
-      <div className="fixed bottom-6 right-6 md:bottom-8 md:right-8 z-50 animate-in fade-in slide-in-from-bottom-5 duration-300">
-        <Link
-          to="/contact"
-          search={{ tour: tour.title, city: tour.city }}
-          className="bg-[#FF6B5A] text-white font-mono font-bold text-xs uppercase tracking-widest py-3 px-6 rounded-[8px] hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 block shadow-2xl border border-[#FF6B5A]"
-        >
-          Request this tour
-        </Link>
-      </div>
+      {isRequestVisible && (
+        <div className="fixed bottom-6 right-6 md:bottom-8 md:right-8 z-50 animate-in fade-in slide-in-from-bottom-5 duration-300">
+          <Link
+            to="/contact"
+            search={{ tour: tour.title, city: tour.city }}
+            className="bg-[#FF6B5A] text-white font-mono font-bold text-xs uppercase tracking-widest py-3 px-6 rounded-[8px] hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 block shadow-2xl border border-[#FF6B5A]"
+          >
+            Request this tour
+          </Link>
+        </div>
+      )}
     </Layout>
   );
 }
