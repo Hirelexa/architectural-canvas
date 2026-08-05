@@ -3,7 +3,7 @@ import { MarqueeHeader } from "./MarqueeHeader";
 import { VerticalNav, MobileNav } from "./VerticalNav";
 import { Footer } from "./Footer";
 import { LightboxProvider } from "./Lightbox";
-import { BackToTop, ScrollProgress } from "./BackToTop";
+import { ScrollProgress } from "./BackToTop";
 import { LanguageSelector } from "./LanguageSelector";
 import { useLanguage } from "../../lib/i18n";
 
@@ -29,7 +29,6 @@ export function Layout({ children, marquee }: LayoutProps) {
           <main className="flex-1 min-w-0">{children}</main>
         </div>
         <Footer />
-        <BackToTop />
       </div>
     </LightboxProvider>
   );
