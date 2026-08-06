@@ -19,7 +19,14 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const FEATURED_SLUGS = ["copenhagen-2", "tokyo-2", "milan-2", "buenos-aires", "oslo-2", "barcelona-4"];
+const FEATURED_SLUGS = [
+  "copenhagen-2",
+  "tokyo-2",
+  "milan-2",
+  "buenos-aires",
+  "oslo-2",
+  "barcelona-4",
+];
 
 function Index() {
   const featuredQuery = useDestinations({
@@ -211,7 +218,10 @@ function Index() {
                   {[0, 1, 2].map((rowIndex) => {
                     const d = getOriginalCell(rowIndex);
                     return (
-                      <div key={rowIndex} className="relative aspect-[4/3] border-2 border-ink -m-[1px] bg-paper">
+                      <div
+                        key={rowIndex}
+                        className="relative aspect-[4/3] border-2 border-ink -m-[1px] bg-paper"
+                      >
                         {d && (
                           <div
                             onClick={() => handleToggleActive(colIndex, d.slug)}

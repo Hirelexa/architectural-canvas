@@ -188,42 +188,50 @@ function ToursPage() {
                 <LoadingState label="Loading Recommended tours…" />
               </div>
             ) : (
-              <div className={`flex-1 flex flex-row items-stretch ${popularList.length >= 4 ? "overflow-hidden" : "overflow-x-auto"}`}>
+              <div
+                className={`flex-1 flex flex-row items-stretch ${popularList.length >= 4 ? "overflow-hidden" : "overflow-x-auto"}`}
+              >
                 {popularList.length > 0 ? (
                   <div
                     className={`flex flex-row items-stretch gap-0 ${popularList.length >= 4 ? "marquee-track hover:[animation-play-state:paused]" : ""}`}
-                    style={popularList.length >= 4 ? { animationDuration: `${popularList.length * 15}s` } : undefined}
+                    style={
+                      popularList.length >= 4
+                        ? { animationDuration: `${popularList.length * 15}s` }
+                        : undefined
+                    }
                   >
-                    {(popularList.length >= 4 ? popularList.concat(popularList) : popularList).map((t, idx) => (
-                      <Link
-                        key={t.id + "-" + idx}
-                        to="/tour/$slug"
-                        params={{ slug: t.slug }}
-                        className="group relative w-[280px] md:w-[360px] shrink-0 aspect-[4/3] border-r-2 border-ink overflow-hidden bg-ink flex items-center justify-center p-3"
-                      >
-                        <img
-                          src={t.image}
-                          alt={t.title}
-                          className="absolute inset-0 h-full w-full object-cover opacity-90 transition-transform duration-500 group-hover:scale-105 group-hover:opacity-100"
-                          onError={(e) => {
-                            e.currentTarget.src = heroArchitecture;
-                          }}
-                        />
-                        {/* Flat Compact Organic Stacked Pill Badge (#FF6B5A) */}
-                        <div className="relative z-10 text-center flex flex-col items-center justify-center max-w-[92%] select-none">
-                          {t.lines.map((line, lineIdx) => (
-                            <span
-                              key={lineIdx}
-                              className={`bg-[#FF6B5A] text-white text-xs md:text-sm font-bold leading-[1.3] px-[14px] md:px-[16px] py-[6px] rounded-[16px] inline-block w-fit mx-auto ${
-                                lineIdx > 0 ? "-mt-[5px]" : ""
-                              }`}
-                            >
-                              {line}
-                            </span>
-                          ))}
-                        </div>
-                      </Link>
-                    ))}
+                    {(popularList.length >= 4 ? popularList.concat(popularList) : popularList).map(
+                      (t, idx) => (
+                        <Link
+                          key={t.id + "-" + idx}
+                          to="/tour/$slug"
+                          params={{ slug: t.slug }}
+                          className="group relative w-[280px] md:w-[360px] shrink-0 aspect-[4/3] border-r-2 border-ink overflow-hidden bg-ink flex items-center justify-center p-3"
+                        >
+                          <img
+                            src={t.image}
+                            alt={t.title}
+                            className="absolute inset-0 h-full w-full object-cover opacity-90 transition-transform duration-500 group-hover:scale-105 group-hover:opacity-100"
+                            onError={(e) => {
+                              e.currentTarget.src = heroArchitecture;
+                            }}
+                          />
+                          {/* Flat Compact Organic Stacked Pill Badge (#FF6B5A) */}
+                          <div className="relative z-10 text-center flex flex-col items-center justify-center max-w-[92%] select-none">
+                            {t.lines.map((line, lineIdx) => (
+                              <span
+                                key={lineIdx}
+                                className={`bg-[#FF6B5A] text-white text-xs md:text-sm font-bold leading-[1.3] px-[14px] md:px-[16px] py-[6px] rounded-[16px] inline-block w-fit mx-auto ${
+                                  lineIdx > 0 ? "-mt-[5px]" : ""
+                                }`}
+                              >
+                                {line}
+                              </span>
+                            ))}
+                          </div>
+                        </Link>
+                      ),
+                    )}
                   </div>
                 ) : (
                   <div className="w-full py-12 text-center text-graphite/65 uppercase tracking-wider font-mono text-xs">
@@ -269,7 +277,7 @@ function ToursPage() {
           ) : (
             <div className="flex flex-col">
               <BlogRow posts={blogPosts} />
-              
+
               <div className="px-6 md:px-12 mt-4 flex items-center justify-end text-xs md:text-sm font-bold uppercase tracking-wider">
                 <Link
                   to="/blog"
@@ -311,9 +319,7 @@ function ToursPage() {
             </div>
             {/* Bottom: Text & CTA Button */}
             <div className="p-5 pt-4 flex-1 flex flex-col justify-between items-center text-center gap-6">
-              <p className="text-[12px] leading-relaxed">
-                {t("tours.tailor_made_desc")}
-              </p>
+              <p className="text-[12px] leading-relaxed">{t("tours.tailor_made_desc")}</p>
               <div className="pt-2 pb-1">
                 <Link
                   to="/contact"
@@ -331,9 +337,7 @@ function ToursPage() {
           <div className="border-b-2 lg:border-b-0 border-r-0 lg:border-r-2 border-ink bg-paper text-ink flex flex-col justify-between">
             {/* Top: Text + Link */}
             <div className="p-5 flex-1 flex flex-col justify-between items-center text-center">
-              <p className="text-[12px] leading-relaxed">
-                {t("tours.packages_desc")}
-              </p>
+              <p className="text-[12px] leading-relaxed">{t("tours.packages_desc")}</p>
               <div className="mt-6">
                 <Link
                   to="/destinations"
@@ -391,9 +395,7 @@ function ToursPage() {
             </div>
             {/* Bottom: Text */}
             <div className="p-5 pt-4 flex-1 flex flex-col justify-between items-center text-center">
-              <p className="text-[12px] leading-relaxed">
-                {t("tours.workshops_desc")}
-              </p>
+              <p className="text-[12px] leading-relaxed">{t("tours.workshops_desc")}</p>
             </div>
           </div>
 
@@ -401,9 +403,7 @@ function ToursPage() {
           <div className="flex flex-col justify-between bg-paper text-ink">
             {/* Top: Text */}
             <div className="p-5 flex-1 flex flex-col justify-center items-center text-center">
-              <p className="text-[12px] leading-relaxed">
-                {t("tours.talks_desc")}
-              </p>
+              <p className="text-[12px] leading-relaxed">{t("tours.talks_desc")}</p>
             </div>
             {/* Bottom: Badge + Image */}
             <div className="p-3 pt-0 flex flex-col items-center justify-center">

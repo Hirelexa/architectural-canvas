@@ -52,7 +52,7 @@ export function VerticalNav({ isOpen, onToggle }: VerticalNavProps) {
   const [isToursHovered, setIsToursHovered] = useState(false);
   const [isContactHovered, setIsContactHovered] = useState(false);
   const [isAboutHovered, setIsAboutHovered] = useState(false);
-  
+
   const toursTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const contactTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const aboutTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -93,47 +93,50 @@ export function VerticalNav({ isOpen, onToggle }: VerticalNavProps) {
   return (
     <aside className="hidden md:flex shrink-0 self-stretch border-r-2 border-ink bg-ink text-paper min-h-[520px]">
       <div className="flex flex-row h-full relative">
-        {isOpen && TABS.map((tab) => {
-          const onMouseEnter = tab.label === "TOURS"
-            ? handleToursMouseEnter
-            : tab.label === "CONTACT"
-              ? handleContactMouseEnter
-              : tab.label === "ABOUT US"
-                ? handleAboutMouseEnter
-                : undefined;
+        {isOpen &&
+          TABS.map((tab) => {
+            const onMouseEnter =
+              tab.label === "TOURS"
+                ? handleToursMouseEnter
+                : tab.label === "CONTACT"
+                  ? handleContactMouseEnter
+                  : tab.label === "ABOUT US"
+                    ? handleAboutMouseEnter
+                    : undefined;
 
-          const onMouseLeave = tab.label === "TOURS"
-            ? handleToursMouseLeave
-            : tab.label === "CONTACT"
-              ? handleContactMouseLeave
-              : tab.label === "ABOUT US"
-                ? handleAboutMouseLeave
-                : undefined;
+            const onMouseLeave =
+              tab.label === "TOURS"
+                ? handleToursMouseLeave
+                : tab.label === "CONTACT"
+                  ? handleContactMouseLeave
+                  : tab.label === "ABOUT US"
+                    ? handleAboutMouseLeave
+                    : undefined;
 
-          return (
-            <Link
-              key={tab.to}
-              to={tab.to}
-              onMouseEnter={onMouseEnter}
-              onMouseLeave={onMouseLeave}
-              className="group relative w-[44px] h-full border-r border-paper/10 flex items-start justify-center"
-            >
-              <span
-                className="sticky top-[20px] inline-flex items-center justify-center whitespace-nowrap uppercase font-mono font-extrabold text-[13px] tracking-[0.08em] border-2 border-ink rounded-[8px] transition-colors bg-[#737373] text-paper group-hover:bg-[#FF6B5A] group-hover:text-white"
-                style={{
-                  writingMode: "vertical-rl",
-                  transform: "rotate(180deg)",
-                  ...getTabStyle(tab.label),
-                }}
+            return (
+              <Link
+                key={tab.to}
+                to={tab.to}
+                onMouseEnter={onMouseEnter}
+                onMouseLeave={onMouseLeave}
+                className="group relative w-[44px] h-full border-r border-paper/10 flex items-start justify-center"
               >
-                <span>
-                  {t(tab.key)}
-                  <span className="inline-block translate-y-[3px] text-[13px] font-bold">·</span>
+                <span
+                  className="sticky top-[20px] inline-flex items-center justify-center whitespace-nowrap uppercase font-mono font-extrabold text-[13px] tracking-[0.08em] border-2 border-ink rounded-[8px] transition-colors bg-[#737373] text-paper group-hover:bg-[#FF6B5A] group-hover:text-white"
+                  style={{
+                    writingMode: "vertical-rl",
+                    transform: "rotate(180deg)",
+                    ...getTabStyle(tab.label),
+                  }}
+                >
+                  <span>
+                    {t(tab.key)}
+                    <span className="inline-block translate-y-[3px] text-[13px] font-bold">·</span>
+                  </span>
                 </span>
-              </span>
-            </Link>
-          );
-        })}
+              </Link>
+            );
+          })}
 
         {/* Newsletter sub-menu (Contact hover) - Sticky scroll aligned */}
         {isOpen && isContactHovered && (
@@ -222,11 +225,7 @@ export function VerticalNav({ isOpen, onToggle }: VerticalNavProps) {
           aria-label={isOpen ? "Collapse sidebar" : "Expand sidebar"}
         >
           <div className="sticky top-[280px] flex items-center justify-center w-[27px] h-12 text-white group-hover:text-coral transition-colors">
-            {isOpen ? (
-              <ChevronLeft className="h-5 w-5" />
-            ) : (
-              <ChevronRight className="h-5 w-5" />
-            )}
+            {isOpen ? <ChevronLeft className="h-5 w-5" /> : <ChevronRight className="h-5 w-5" />}
           </div>
         </div>
       </div>

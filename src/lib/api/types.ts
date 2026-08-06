@@ -13,6 +13,7 @@ export interface DestinationOut {
   description: string;
   sourceUrl?: string | null;
   is_featured?: boolean | null;
+  destination_type?: string | null;
 }
 
 export interface DestinationListResponse {

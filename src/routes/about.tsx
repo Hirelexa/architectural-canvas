@@ -105,8 +105,6 @@ function Page() {
           {t("about.mission_desc")}
         </p>
       </Reveal>
-
-
     </Layout>
   );
 }

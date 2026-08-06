@@ -86,7 +86,9 @@ function Page() {
                 key={testimonial.id}
                 className="border-2 border-ink -m-[1px] p-8 md:p-10 min-h-[200px] flex flex-col justify-between"
               >
-                <p className="text-sm md:text-base leading-relaxed italic text-ink">"{testimonial.quote}"</p>
+                <p className="text-sm md:text-base leading-relaxed italic text-ink">
+                  "{testimonial.quote}"
+                </p>
                 <p className="mt-5 text-xs uppercase tracking-widest text-graphite">
                   {testimonial.authorName}
                 </p>
