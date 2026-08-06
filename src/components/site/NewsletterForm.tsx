@@ -29,7 +29,7 @@ export function NewsletterForm() {
       firstName: form.firstName.trim(),
       lastName: form.lastName.trim(),
       email: form.email.trim(),
-      phone: form.phone.trim() || undefined,
+      phone: form.phone.trim(),
       interests: form.interests.trim() || undefined,
       language: form.language,
       country: form.country.trim() || undefined,

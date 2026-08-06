@@ -139,7 +139,7 @@ function ToursPage() {
       return (
         t.title.toLowerCase().includes(term) ||
         t.city.toLowerCase().includes(term) ||
-        (t.description && t.description.toLowerCase().includes(term))
+        ((t as any).description && String((t as any).description).toLowerCase().includes(term))
       );
     });
     return filtered.map((t) => ({

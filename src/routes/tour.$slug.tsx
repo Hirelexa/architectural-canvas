@@ -181,8 +181,8 @@ function cleanTourDescription(title: string, description: string, cityName: stri
       if (match) {
         const prefix = match[1].trim();
         // Check word overlap with title
-        const titleWords = title.toLowerCase().match(/\b[a-z0-9]+\b/g) || [];
-        const prefixWords = prefix.toLowerCase().match(/\b[a-z0-9]+\b/g) || [];
+        const titleWords: string[] = title.toLowerCase().match(/\b[a-z0-9]+\b/g) || [];
+        const prefixWords: string[] = prefix.toLowerCase().match(/\b[a-z0-9]+\b/g) || [];
         if (prefixWords.length > 0) {
           let matchCount = 0;
           for (const w of prefixWords) {
