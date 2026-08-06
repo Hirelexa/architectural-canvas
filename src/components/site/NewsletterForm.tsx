@@ -54,9 +54,14 @@ export function NewsletterForm() {
       {success ? (
         <Reveal className="text-center p-8 md:p-12 border-2 border-ink bg-paper animate-in fade-in duration-300">
           <span className="text-5xl mb-4 block">✉️</span>
-          <h2 className="text-2xl font-bold uppercase text-ink">{t("form.status.news_success", "Subscription Success")}</h2>
+          <h2 className="text-2xl font-bold uppercase text-ink">
+            {t("form.status.news_success", "Subscription Success")}
+          </h2>
           <p className="mt-4 text-graphite leading-relaxed">
-            {t("form.status.news_success_details", "Thank you for subscribing to our newsletter! We will keep you updated.")}
+            {t(
+              "form.status.news_success_details",
+              "Thank you for subscribing to our newsletter! We will keep you updated.",
+            )}
           </p>
         </Reveal>
       ) : (
@@ -203,7 +208,9 @@ export function NewsletterForm() {
               disabled={loading}
               className="inline-flex items-center justify-center bg-coral text-white font-mono font-bold text-xs uppercase tracking-wider py-2 px-6 rounded-[8px] hover:scale-105 transition-all shadow-md border-2 border-ink cursor-pointer"
             >
-              {loading ? t("form.status.submitting", "Submitting…") : t("form.label.send_subscription", "Send Subscription")}
+              {loading
+                ? t("form.status.submitting", "Submitting…")
+                : t("form.label.send_subscription", "Send Subscription")}
             </button>
           </div>
         </form>

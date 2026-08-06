@@ -5,7 +5,6 @@ import { LightboxTrigger } from "@/components/site/Lightbox";
 import { DestinationCard } from "@/components/site/DestinationCard";
 import { TourCard } from "@/components/site/TourCard";
 import { Reveal } from "@/components/site/Reveal";
-import { useState, useRef, useEffect } from "react";
 import {
   destinationQueryOptions,
   useDestination,
@@ -13,6 +12,110 @@ import {
   useTours,
 } from "@/hooks/use-api";
 import { ApiError } from "@/lib/api/client";
+
+function parseDestinationDescription(name: string, description: string) {
+  if (!description) return { tagline: "", body: "" };
+
+  let cleanedDesc = description.trim();
+  const escapedName = name.replace(/[/\-\\^$*+?.()|[\]{}]/g, "\\$&");
+
+  const toursInPrefixPattern = new RegExp(`^TOURS\\s+IN\\s+${escapedName}\\s+`, "i");
+  const uppercasePrefixPattern = new RegExp(`^${name.toUpperCase()}\\s+`);
+
+  if (toursInPrefixPattern.test(cleanedDesc)) {
+    cleanedDesc = cleanedDesc.replace(toursInPrefixPattern, "").trim();
+  } else if (uppercasePrefixPattern.test(cleanedDesc)) {
+    cleanedDesc = cleanedDesc.replace(uppercasePrefixPattern, "").trim();
+  }
+
+  const bodyStartRegex = new RegExp(
+    `(?:(?:The\\s+city\\s+of\\s+)|(?:With\\s+[^\\.]+?\\s+))?${escapedName}`,
+    "i",
+  );
+  const match = cleanedDesc.match(bodyStartRegex);
+
+  if (match && match.index !== undefined) {
+    let tagline = cleanedDesc.substring(0, match.index);
+    // Strip trailing connectors like "the city of ", "city of ", "tours in "
+    tagline = tagline.replace(/\b(?:the\s+)?city\s+of\s*$/i, "");
+    tagline = tagline.replace(/\b(?:the\s+)?tours\s+in\s*$/i, "");
+    tagline = tagline.trim();
+
+    let body = cleanedDesc.substring(match.index).trim();
+
+    // Clean up trailing "TOURS IN <CITY_NAME>" (case-insensitive) if present
+    const toursInPattern = new RegExp(`TOURS\\s+IN\\s+${escapedName}$`, "i");
+    body = body.replace(toursInPattern, "").trim();
+
+    return { tagline, body };
+  }
+
+  return { tagline: "", body: cleanedDesc };
+}
+
+function splitBodyIntoParagraphs(body: string, cityName: string): string[] {
+  if (!body) return [];
+
+  // If the body already contains newlines, it was formatted correctly, so just return it split by newline
+  if (body.includes("\n")) {
+    return body
+      .split(/\r?\n/)
+      .map((p) => p.trim())
+      .filter(Boolean);
+  }
+
+  // Find transitional paragraph offsets
+  let p2Index = -1;
+  const afterMatches = [...body.matchAll(/\bAfter\b/g)];
+  for (const match of afterMatches) {
+    const idx = match.index;
+    if (idx !== undefined && idx > 0) {
+      const preceding = body.substring(0, idx).trim();
+      if (preceding.endsWith(".") || preceding.endsWith("!") || preceding.endsWith("?")) {
+        p2Index = idx;
+        break;
+      }
+    }
+  }
+
+  let p3Index = -1;
+  const chooseMatches = [...body.matchAll(/\bChoose\s+from\b/gi)];
+  for (const match of chooseMatches) {
+    const idx = match.index;
+    if (idx !== undefined && idx > 0) {
+      p3Index = idx;
+      break;
+    }
+  }
+
+  const paragraphs: string[] = [];
+
+  if (p2Index !== -1 && p3Index !== -1 && p3Index > p2Index) {
+    paragraphs.push(body.substring(0, p2Index).trim());
+    paragraphs.push(body.substring(p2Index, p3Index).trim());
+    paragraphs.push(body.substring(p3Index).trim());
+  } else if (p3Index !== -1) {
+    paragraphs.push(body.substring(0, p3Index).trim());
+    paragraphs.push(body.substring(p3Index).trim());
+  } else if (p2Index !== -1) {
+    paragraphs.push(body.substring(0, p2Index).trim());
+    paragraphs.push(body.substring(p2Index).trim());
+  } else {
+    // Fallback: split by sentences if it's one giant paragraph
+    const sentences = body.split(/(?<=[.!?])\s+/);
+    if (sentences.length > 4) {
+      const firstThird = Math.ceil(sentences.length / 3);
+      const secondThird = Math.ceil((sentences.length * 2) / 3);
+      paragraphs.push(sentences.slice(0, firstThird).join(" "));
+      paragraphs.push(sentences.slice(firstThird, secondThird).join(" "));
+      paragraphs.push(sentences.slice(secondThird).join(" "));
+    } else {
+      paragraphs.push(body);
+    }
+  }
+
+  return paragraphs;
+}
 
 export const Route = createFileRoute("/destinations_/$slug")({
   loader: async ({ params, context }) => {
@@ -24,15 +127,42 @@ export const Route = createFileRoute("/destinations_/$slug")({
       throw err;
     }
   },
-  head: ({ loaderData }) => ({
-    meta: loaderData
-      ? [
-          { title: `${loaderData.dest.name} — Architecture Tour · Artchitectours` },
-          { name: "description", content: loaderData.dest.description.slice(0, 155) },
-          { property: "og:image", content: loaderData.dest.image },
-        ]
-      : [{ title: "Destination not found" }, { name: "robots", content: "noindex" }],
-  }),
+  head: ({ loaderData }) => {
+    if (!loaderData || !loaderData.dest) {
+      return {
+        meta: [{ title: "Destination not found" }, { name: "robots", content: "noindex" }],
+      };
+    }
+    const { dest } = loaderData;
+    const { body } = parseDestinationDescription(dest.name, dest.description);
+
+    // Strip HTML tags from description for meta content
+    const cleanDescription = (body || "")
+      .replace(/<[^>]*>/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    const truncatedDesc =
+      cleanDescription.slice(0, 155) + (cleanDescription.length > 155 ? "..." : "");
+    const pageTitle = `${dest.name} — Architecture Tour · Artchitectours`;
+    const pageUrl = `https://architectural-canvas-three.vercel.app/destinations/${dest.slug}`;
+
+    return {
+      meta: [
+        { title: pageTitle },
+        { name: "description", content: truncatedDesc },
+        { property: "og:title", content: pageTitle },
+        { property: "og:description", content: truncatedDesc },
+        { property: "og:image", content: dest.image },
+        { property: "og:url", content: pageUrl },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: pageTitle },
+        { name: "twitter:description", content: truncatedDesc },
+        { name: "twitter:image", content: dest.image },
+      ],
+      links: [{ rel: "canonical", href: pageUrl }],
+    };
+  },
   component: DestinationDetail,
   errorComponent: ({ error }) => (
     <Layout>
@@ -60,29 +190,9 @@ function DestinationDetail() {
   const toursQuery = useTours({ city: dest?.name }, { enabled: !!dest });
   const tours = toursQuery.data?.data ?? [];
 
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isOverflowing, setIsOverflowing] = useState(false);
-  const textRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!dest) return;
-    const checkOverflow = () => {
-      if (textRef.current) {
-        const element = textRef.current;
-        setIsOverflowing(element.scrollHeight > element.clientHeight);
-      }
-    };
-
-    // Delay check slightly to ensure rendering has completed
-    const timer = setTimeout(checkOverflow, 50);
-    window.addEventListener("resize", checkOverflow);
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener("resize", checkOverflow);
-    };
-  }, [dest]);
-
   if (!dest) return null;
+
+  const { tagline, body } = parseDestinationDescription(dest.name, dest.description);
 
   const renderDescription = (text: string) => {
     if (!text) return null;
@@ -90,8 +200,8 @@ function DestinationDetail() {
     if (hasHtml) {
       return <div dangerouslySetInnerHTML={{ __html: text }} />;
     }
-    return text
-      .split(/\r?\n/)
+    const paragraphs = splitBodyIntoParagraphs(text, dest.name);
+    return paragraphs
       .map((para, i) => {
         const trimmed = para.trim();
         if (!trimmed) return null;
@@ -128,6 +238,11 @@ function DestinationDetail() {
           <h1 className="mt-4 uppercase font-bold text-4xl md:text-5xl lg:text-6xl leading-[0.95] tracking-wider">
             {dest.name}
           </h1>
+          {tagline && (
+            <p className="mt-4 text-sm md:text-base font-normal tracking-wide opacity-90 border-t border-paper/20 pt-3">
+              {tagline}
+            </p>
+          )}
         </div>
       </div>
 
@@ -136,23 +251,11 @@ function DestinationDetail() {
         <span>· Description</span>
       </div>
 
-      {/* Description Content with 6-line clamp */}
+      {/* Description Content */}
       <div className="bg-paper text-ink p-8 md:p-12 border-b-2 border-ink font-mono">
-        <div
-          ref={textRef}
-          className="prose prose-neutral max-w-none text-graphite/90 font-mono text-sm md:text-base leading-relaxed line-clamp-6"
-        >
-          {renderDescription(dest.description)}
+        <div className="prose prose-neutral max-w-none text-graphite/90 font-mono text-sm md:text-base leading-relaxed">
+          {renderDescription(body)}
         </div>
-        {isOverflowing && (
-          <button
-            type="button"
-            onClick={() => setIsModalOpen(true)}
-            className="mt-4 text-coral hover:underline font-bold focus:outline-none text-sm cursor-pointer block"
-          >
-            Read More →
-          </button>
-        )}
         <div className="mt-8 flex flex-wrap gap-3">
           <LinkButton to="/contact" search={{ city: dest.name }} variant="coral">
             Request this tour
@@ -162,36 +265,6 @@ function DestinationDetail() {
           </LinkButton>
         </div>
       </div>
-
-      {/* Full Description Dialog Box */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/70 backdrop-blur-sm">
-          <div className="bg-paper border-2 border-ink w-full max-w-2xl max-h-[85vh] flex flex-col rounded-md shadow-2xl overflow-hidden">
-            <div className="border-b-2 border-ink px-6 py-4 flex items-center justify-between bg-ink text-paper">
-              <h2 className="uppercase font-bold text-lg tracking-wider font-mono">{dest.name} — Description</h2>
-              <button
-                type="button"
-                onClick={() => setIsModalOpen(false)}
-                className="text-paper hover:text-coral font-bold text-2xl leading-none focus:outline-none transition-colors cursor-pointer"
-              >
-                &times;
-              </button>
-            </div>
-            <div className="p-6 overflow-y-auto text-sm md:text-base leading-relaxed text-graphite/90 font-mono">
-              {renderDescription(dest.description)}
-            </div>
-            <div className="border-t-2 border-ink px-6 py-4 bg-paper/50 flex justify-end">
-              <button
-                type="button"
-                onClick={() => setIsModalOpen(false)}
-                className="border-2 border-ink px-4 py-2 uppercase font-bold text-sm bg-ink text-paper transition-all hover:bg-paper hover:text-ink hover:scale-105 active:scale-95 cursor-pointer font-mono"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       <SectionHeader title={`Guided Tours in ${dest.name}`} />
       {toursQuery.isLoading ? (

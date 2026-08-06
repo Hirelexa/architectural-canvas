@@ -102,10 +102,7 @@ function Page() {
 
   return (
     <Layout>
-      <PageTitle
-        title={t("blog.title")}
-        intro={t("blog.intro")}
-      />
+      <PageTitle title={t("blog.title")} intro={t("blog.intro")} />
       {isLoading ? (
         <LoadingState />
       ) : isError ? (

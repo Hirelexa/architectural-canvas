@@ -34,14 +34,20 @@ function Page() {
           Tour Packages
         </h1>
         <p className="font-mono text-xs md:text-sm leading-relaxed text-graphite max-w-4xl">
-          We offer a selection of carefully designed architecture tour itineraries with standard durations of 4 or 8 hours. Each tour can be tailored to your group's size, interests, and schedule, ensuring a personalized experience. For longer stays, our itineraries can also be combined to create multi-day architecture journeys.
+          We offer a selection of carefully designed architecture tour itineraries with standard
+          durations of 4 or 8 hours. Each tour can be tailored to your group's size, interests, and
+          schedule, ensuring a personalized experience. For longer stays, our itineraries can also
+          be combined to create multi-day architecture journeys.
         </p>
       </Reveal>
 
       {/* Itineraries Header Banner */}
       <div className="bg-ink text-paper px-6 py-3 flex items-center justify-between uppercase font-bold text-sm tracking-wider border-b-2 border-ink">
         <span>Itineraries</span>
-        <Link to="/tours-display" className="hover:text-coral transition-colors flex items-center gap-1.5">
+        <Link
+          to="/tours-display"
+          className="hover:text-coral transition-colors flex items-center gap-1.5"
+        >
           See All <span className="text-base">→</span>
         </Link>
       </div>
@@ -55,7 +61,11 @@ function Page() {
           params={{ slug: "barcelona---21st-century-urbanism-spaces-for-people-18209" }}
           className="relative aspect-[4/3] w-full overflow-hidden bg-paper group cursor-pointer block"
         >
-          <img src={barcelonaImg} alt="Barcelona Tour" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+          <img
+            src={barcelonaImg}
+            alt="Barcelona Tour"
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          />
           <div className="absolute inset-0 flex items-center justify-center bg-black/10 group-hover:bg-black/20 transition-colors p-4">
             <span className="bg-coral text-white font-mono text-[9px] md:text-xs font-bold px-3 py-2 uppercase tracking-wider text-center max-w-[90%] leading-snug rounded shadow-md whitespace-pre-line">
               {"Barcelona\n21st Century\nUrbanism: Spaces\nfor People"}
@@ -70,7 +80,11 @@ function Page() {
           params={{ slug: "lyon---confluence-phase-2---wwf-zero-carbon-11178" }}
           className="relative aspect-[4/3] w-full overflow-hidden bg-paper group cursor-pointer block"
         >
-          <img src={lyonImg} alt="Lyon Tour" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+          <img
+            src={lyonImg}
+            alt="Lyon Tour"
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          />
           <div className="absolute inset-0 flex items-center justify-center bg-black/10 group-hover:bg-black/20 transition-colors p-4">
             <span className="bg-coral text-white font-mono text-[9px] md:text-xs font-bold px-3 py-2 uppercase tracking-wider text-center max-w-[90%] leading-snug rounded shadow-md whitespace-pre-line">
               {"Lyon\nConfluence Phase\n2 - WWF Zero\nCarbon"}
@@ -89,7 +103,11 @@ function Page() {
           params={{ slug: "brasilia---axis-and-monumental-modernism-10642" }}
           className="relative aspect-[4/3] w-full overflow-hidden bg-paper group cursor-pointer block"
         >
-          <img src={brasiliaImg} alt="Brasilia Tour" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+          <img
+            src={brasiliaImg}
+            alt="Brasilia Tour"
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          />
           <div className="absolute inset-0 flex items-center justify-center bg-black/10 group-hover:bg-black/20 transition-colors p-4">
             <span className="bg-coral text-white font-mono text-[9px] md:text-xs font-bold px-3 py-2 uppercase tracking-wider text-center max-w-[90%] leading-snug rounded shadow-md whitespace-pre-line">
               {"Brasilia\nAxis and\nMonumental\nModernism"}
@@ -104,7 +122,11 @@ function Page() {
           params={{ slug: "tokyo---sejima-route-a-journey-through-transparent-tokyo-19526" }}
           className="relative aspect-[4/3] w-full overflow-hidden bg-paper group cursor-pointer block"
         >
-          <img src={tokyoImg} alt="Tokyo Tour" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+          <img
+            src={tokyoImg}
+            alt="Tokyo Tour"
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          />
           <div className="absolute inset-0 flex items-center justify-center bg-black/10 group-hover:bg-black/20 transition-colors p-4">
             <span className="bg-coral text-white font-mono text-[9px] md:text-xs font-bold px-3 py-2 uppercase tracking-wider text-center max-w-[90%] leading-snug rounded shadow-md whitespace-pre-line">
               {"Tokyo\nContemporary\nArchitecture"}
@@ -119,7 +141,11 @@ function Page() {
           params={{ slug: "barcelona---21st-century-urbanism-spaces-for-people-18209" }}
           className="relative aspect-[4/3] w-full overflow-hidden bg-paper group cursor-pointer block"
         >
-          <img src={barcelonaImg} alt="Barcelona Tour" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+          <img
+            src={barcelonaImg}
+            alt="Barcelona Tour"
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          />
           <div className="absolute inset-0 flex items-center justify-center bg-black/10 group-hover:bg-black/20 transition-colors p-4">
             <span className="bg-coral text-white font-mono text-[9px] md:text-xs font-bold px-3 py-2 uppercase tracking-wider text-center max-w-[90%] leading-snug rounded shadow-md whitespace-pre-line">
               {"Barcelona\n21st Century\nUrbanism: Spaces\nfor People"}
@@ -134,7 +160,11 @@ function Page() {
           params={{ slug: "lyon---confluence-phase-2---wwf-zero-carbon-11178" }}
           className="relative aspect-[4/3] w-full overflow-hidden bg-paper group cursor-pointer block"
         >
-          <img src={lyonImg} alt="Lyon Tour" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+          <img
+            src={lyonImg}
+            alt="Lyon Tour"
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          />
           <div className="absolute inset-0 flex items-center justify-center bg-black/10 group-hover:bg-black/20 transition-colors p-4">
             <span className="bg-coral text-white font-mono text-[9px] md:text-xs font-bold px-3 py-2 uppercase tracking-wider text-center max-w-[90%] leading-snug rounded shadow-md whitespace-pre-line">
               {"Lyon\nConfluence Phase\n2 - WWF Zero\nCarbon"}

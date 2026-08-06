@@ -25,20 +25,20 @@ const DEFAULT_REVIEWS = [
     id: "d1",
     context: "Tour Seville",
     body: "Good morning! The tour was wonderful and so informative. Rafael is a wealth of information and made the tour so enjoyable. I am so glad I found this tour company and arranged it. I also wanted to thank you for all of your support leading up to the tour. I know I had a lot of questions.\n\nThank you for everything.",
-    authorName: "Traveller"
+    authorName: "Traveller",
   },
   {
     id: "d2",
     context: "Tour Shanghai",
     body: "The tour yesterday was great!\nToni, I really enjoyed it! Apologies for the rush, but it was a busy agenda here in Shanghai!\nThank you both!\n\nBest.",
-    authorName: "Traveller"
+    authorName: "Traveller",
   },
   {
     id: "d3",
     context: "Tour Lyon",
     body: "The tour was fantastic and we all enjoyed.\nNot only it was well planned, David presented with materials and his talk was excellent.\nThank you so much.\n\nKind regards.",
-    authorName: "Traveller"
-  }
+    authorName: "Traveller",
+  },
 ];
 
 function StarRating() {
@@ -95,12 +95,17 @@ function Page() {
     <Layout>
       {/* Title Header */}
       <div className="px-6 md:px-12 pt-10 pb-6 font-mono">
-        <span className="text-xs uppercase text-graphite/60 tracking-wider">· {t("reviews.eyebrow", "Reviews")}</span>
+        <span className="text-xs uppercase text-graphite/60 tracking-wider">
+          · {t("reviews.eyebrow", "Reviews")}
+        </span>
         <h1 className="text-3xl md:text-5xl font-extrabold text-ink mt-2 tracking-widest uppercase">
           {t("reviews.title", "What our travellers say")}
         </h1>
         <p className="text-xs md:text-sm text-graphite/70 mt-2 font-mono max-w-2xl leading-relaxed">
-          {t("reviews.intro", "A selection of recent reviews from our architecture tours around the world")}
+          {t(
+            "reviews.intro",
+            "A selection of recent reviews from our architecture tours around the world",
+          )}
         </p>
       </div>
 
@@ -183,16 +188,21 @@ function Page() {
                 <span className="text-5xl md:text-6xl font-extrabold text-white tracking-tighter mt-1">
                   4.9
                 </span>
-                
+
                 {/* Google Maps Pin */}
                 <div className="mt-2">
-                  <img src={googleMapImg} alt="Google Maps" className="w-[45px] h-auto object-contain mt-2 drop-shadow-md" />
+                  <img
+                    src={googleMapImg}
+                    alt="Google Maps"
+                    className="w-[45px] h-auto object-contain mt-2 drop-shadow-md"
+                  />
                 </div>
               </div>
 
               {/* Right Column - Google Info Text */}
               <div className="md:col-span-4 text-xs md:text-sm text-paper/85 leading-relaxed">
-                Verified customer feedback available on our Google Maps profile. Check our verified reviews to see what others say about Artchitectours.
+                Verified customer feedback available on our Google Maps profile. Check our verified
+                reviews to see what others say about Artchitectours.
               </div>
             </div>
           </div>

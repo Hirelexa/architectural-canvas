@@ -72,7 +72,6 @@ function Page() {
         </div>
       </Reveal>
 
-
       {/* Testimonials */}
       {isLoading ? (
         <LoadingState />
@@ -86,7 +85,9 @@ function Page() {
             className="border-b-2 border-ink p-8 md:p-10 bg-graphite text-paper"
           >
             <p className="text-sm md:text-base leading-relaxed italic">"{testimonial.quote}"</p>
-            <p className="mt-5 text-xs uppercase tracking-widest opacity-80">{testimonial.authorName}</p>
+            <p className="mt-5 text-xs uppercase tracking-widest opacity-80">
+              {testimonial.authorName}
+            </p>
           </Reveal>
         ))
       )}
