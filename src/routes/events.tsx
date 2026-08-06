@@ -30,7 +30,7 @@ function Page() {
         "We are an events agency formed by architects, specialized in construction, architecture, urbanism and design.",
         "Trust in us and in our architects team to design, support, promote, quote, prepare and make possible your recurring architecture congress or conference for your company's members, association, organism, work mates...",
         "Discuss the previously fixed issues to the best price, in the best location, with the best logistic team possible and in harmony with the architecture events agency focused in your profile, it is possible with an alliance with us.",
-        "From medium and small studios until big international associations have trusted in Artchitectours for their annual congresses organization in Nantes, London, Barcelona, Seville, San Petersburg, Moscow, etc., with guaranteed success."
+        "From medium and small studios until big international associations have trusted in Artchitectours for their annual congresses organization in Nantes, London, Barcelona, Seville, San Petersburg, Moscow, etc., with guaranteed success.",
       ],
     },
     {
@@ -38,7 +38,7 @@ function Page() {
       content: [
         "A successful convention is about more than bringing people together—it requires the right venue, seamless logistics, engaging speakers, and memorable experiences.",
         "At Artchitectours, we specialise in conventions for the architecture, design, and construction industry. From venues, accommodation, and transportation to catering, speakers, workshops, technical visits, and on-site coordination, we manage every detail so you can focus on your attendees.",
-        "If your company, association, or organisation is planning a convention, get in touch with us. We'll deliver a tailored event with outstanding quality and excellent value."
+        "If your company, association, or organisation is planning a convention, get in touch with us. We'll deliver a tailored event with outstanding quality and excellent value.",
       ],
     },
     {
@@ -47,7 +47,7 @@ function Page() {
         "Bring out the best of your Company Seminar or teaching organism, even if it is your objective, the research and learning, professional actualization or a space to reflect.",
         "By working together teachers and disciples, the last ones get trained in research or in the practice of any discipline.",
         "In Artchitectours we help you with your Seminar's organization, taking part of your company's responsibility away. Our experience in events, conventions and architecture seminars will help your company to reach the suitable interaction between specialists and participants, favoring a stronger deepening in the desired field.",
-        "Our contact with specialists from the architectonic, urbanistic and design sector as well as our experience working together can be a good contribution in case of need of a specialist to develop the seminar."
+        "Our contact with specialists from the architectonic, urbanistic and design sector as well as our experience working together can be a good contribution in case of need of a specialist to develop the seminar.",
       ],
     },
     {
@@ -59,7 +59,7 @@ function Page() {
         "Guided Itineraries inside the Fair are a win win formula in which the visitor has easy access to information, making the visitor reach all the corners of the fair. The visitor has also got distinguished access to key expositors depending on the tour's subject, they have access to special offers and discounts. On the other side the expositor assures the visit of potential groups of buyers to their stand, and also to stand out the rivals.",
         "Organization of competitions related with the Fair. Competitions for students or for professionals from the creation, design, documents and materials, promotion, follow-up, present the awards...",
         "Event's promotion supporting with the design, the social network, sending Newsletters...",
-        "After work events. It is about forming group and creating synergies for after the Fair, wine tasting, musical dinners, TED talks, group Runnings, etc. Any exhibitor travelling will like to participate in the group activities to discover the city and its residents."
+        "After work events. It is about forming group and creating synergies for after the Fair, wine tasting, musical dinners, TED talks, group Runnings, etc. Any exhibitor travelling will like to participate in the group activities to discover the city and its residents.",
       ],
     },
   ];
@@ -68,9 +68,7 @@ function Page() {
     <Layout>
       {/* Top Title Section */}
       <Reveal as="div" className="w-full px-6 md:px-12 py-6 md:py-8 border-b-2 border-ink">
-        <h1 className="font-bold text-2xl md:text-3xl uppercase tracking-wider">
-          Events
-        </h1>
+        <h1 className="font-bold text-2xl md:text-3xl uppercase tracking-wider">Events</h1>
       </Reveal>
 
       {/* Main Content: 3-column Grid Layout (4-4-2 ratio) */}
@@ -80,20 +78,18 @@ function Page() {
           <div className="md:col-span-4 px-6 md:px-12 py-6 md:py-8 font-mono text-xs md:text-sm leading-relaxed text-graphite space-y-6 flex flex-col justify-center">
             <p>
               At Artchitectours, we organise{" "}
-              <span className="font-bold text-ink">professional events</span> for
-              the architecture and construction industry, including{" "}
+              <span className="font-bold text-ink">professional events</span> for the architecture
+              and construction industry, including{" "}
               <span className="font-bold text-ink">
-                congresses, conventions, trade fairs, seminars, and
-                presentations tailored to our clients' needs.
+                congresses, conventions, trade fairs, seminars, and presentations tailored to our
+                clients' needs.
               </span>
             </p>
             <p>
-              We provide end-to-end{" "}
-              <span className="font-bold text-ink">event management</span>,
-              taking care of every detail—from sourcing the most suitable
-              speakers and developing the programme to arranging venues,
-              accommodation, transportation, gala dinners, hostesses, gifts,
-              and all event logistics and administration—ensuring a seamless
+              We provide end-to-end <span className="font-bold text-ink">event management</span>,
+              taking care of every detail—from sourcing the most suitable speakers and developing
+              the programme to arranging venues, accommodation, transportation, gala dinners,
+              hostesses, gifts, and all event logistics and administration—ensuring a seamless
               experience from start to finish.
             </p>
           </div>

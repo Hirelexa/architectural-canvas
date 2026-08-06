@@ -31,7 +31,10 @@ function Page() {
           {t("newsletter.title", "Subscribe to our newsletter")}
         </h1>
         <p className="text-xs md:text-sm text-graphite/70 mt-2 font-mono max-w-3xl leading-relaxed">
-          {t("newsletter.intro", "Stay up to date with our latest tours, upcoming trips, blog posts, exclusive discounts, and more!")}
+          {t(
+            "newsletter.intro",
+            "Stay up to date with our latest tours, upcoming trips, blog posts, exclusive discounts, and more!",
+          )}
         </p>
       </div>
 

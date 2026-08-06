@@ -16,36 +16,36 @@ const TOUR_HIGHLIGHTS: Record<string, string[]> = {
     "Nene-no-Michi",
     "Kodai-ji Temple",
     "Chion-in Temple",
-    "Shoren-in Temple"
+    "Shoren-in Temple",
   ],
   "barcelona---21st-century-urbanism-spaces-for-people-18209": [
     "Glòries Square",
     "Diagonal Mar Park",
     "Forum Building",
     "Media-TIC Building",
-    "Superblock Poblenou"
+    "Superblock Poblenou",
   ],
   "lyon---confluence-phase-2---wwf-zero-carbon-11178": [
     "La Confluence District",
     "Lyon Confluence Shopping Center",
     "Le Monolithe",
     "Euronews Headquarters",
-    "Pavillon Orange"
+    "Pavillon Orange",
   ],
   "brasilia---axis-and-monumental-modernism-10642": [
     "Cathedral of Brasília",
     "National Congress",
     "Palácio do Planalto",
     "Television Tower",
-    "Santuário Dom Bosco"
+    "Santuário Dom Bosco",
   ],
   "tokyo---sejima-route-a-journey-through-transparent-tokyo-19526": [
     "Shibaura House",
     "Sumida Hokusai Museum",
     "Christian Dior Omotesando",
     "Asakusa Tourist Information Center",
-    "Tokyo Skytree"
-  ]
+    "Tokyo Skytree",
+  ],
 };
 
 function getTourHighlights(slug: string, city: string, paragraphs: string[]): string[] {
@@ -53,7 +53,20 @@ function getTourHighlights(slug: string, city: string, paragraphs: string[]): st
     return TOUR_HIGHLIGHTS[slug];
   }
   // Fallback keyword parser
-  const keywords = ["temple", "shrine", "building", "museum", "square", "street", "park", "house", "center", "cathedral", "palace", "tower"];
+  const keywords = [
+    "temple",
+    "shrine",
+    "building",
+    "museum",
+    "square",
+    "street",
+    "park",
+    "house",
+    "center",
+    "cathedral",
+    "palace",
+    "tower",
+  ];
   const highlightsSet = new Set<string>();
   const sentences = paragraphs.join(" ").split(/[.!?]/);
   for (const sentence of sentences) {
@@ -62,7 +75,7 @@ function getTourHighlights(slug: string, city: string, paragraphs: string[]): st
       const match = sentence.match(regex);
       if (match && match[1]) {
         const phrase = match[1].trim();
-        if (phrase.split(" ").every(w => w[0] === w[0]?.toUpperCase())) {
+        if (phrase.split(" ").every((w) => w[0] === w[0]?.toUpperCase())) {
           highlightsSet.add(phrase);
         }
       }
@@ -72,21 +85,44 @@ function getTourHighlights(slug: string, city: string, paragraphs: string[]): st
   if (extracted.length >= 3) {
     return extracted;
   }
-  
+
   // Hardcoded defaults per city
   const cityDefaults: Record<string, string[]> = {
-    "Madrid": ["Plaza Mayor", "Prado Museum", "Royal Palace", "Gran Vía", "Retiro Park"],
-    "Barcelona": ["Sagrada Família", "Park Güell", "Casa Batlló", "La Pedrera", "Gothic Quarter"],
-    "Paris": ["Eiffel Tower", "Louvre Museum", "Notre-Dame Cathedral", "Champs-Élysées", "Arc de Triomphe"],
-    "London": ["Tower Bridge", "British Museum", "London Eye", "Big Ben", "Buckingham Palace"],
-    "Rome": ["Colosseum", "Vatican Museums", "Trevi Fountain", "Pantheon", "Roman Forum"],
-    "New York": ["Central Park", "Empire State Building", "Statue of Liberty", "Times Square", "Metropolitan Museum"],
-    "Tokyo": ["Senso-ji Temple", "Shibuya Crossing", "Tokyo Tower", "Meiji Shrine", "Shinjuku Gyoen"],
-    "Kyoto": ["Kinkaku-ji Temple", "Fushimi Inari Shrine", "Kiyomizu-dera Temple", "Arashiyama Bamboo Grove", "Gion District"]
+    Madrid: ["Plaza Mayor", "Prado Museum", "Royal Palace", "Gran Vía", "Retiro Park"],
+    Barcelona: ["Sagrada Família", "Park Güell", "Casa Batlló", "La Pedrera", "Gothic Quarter"],
+    Paris: [
+      "Eiffel Tower",
+      "Louvre Museum",
+      "Notre-Dame Cathedral",
+      "Champs-Élysées",
+      "Arc de Triomphe",
+    ],
+    London: ["Tower Bridge", "British Museum", "London Eye", "Big Ben", "Buckingham Palace"],
+    Rome: ["Colosseum", "Vatican Museums", "Trevi Fountain", "Pantheon", "Roman Forum"],
+    "New York": [
+      "Central Park",
+      "Empire State Building",
+      "Statue of Liberty",
+      "Times Square",
+      "Metropolitan Museum",
+    ],
+    Tokyo: ["Senso-ji Temple", "Shibuya Crossing", "Tokyo Tower", "Meiji Shrine", "Shinjuku Gyoen"],
+    Kyoto: [
+      "Kinkaku-ji Temple",
+      "Fushimi Inari Shrine",
+      "Kiyomizu-dera Temple",
+      "Arashiyama Bamboo Grove",
+      "Gion District",
+    ],
   };
-  return cityDefaults[city] || [`Discover ${city}`, "Local Architecture Landmarks", "Guided Route Itinerary"];
+  return (
+    cityDefaults[city] || [
+      `Discover ${city}`,
+      "Local Architecture Landmarks",
+      "Guided Route Itinerary",
+    ]
+  );
 }
-
 interface ParsedDescription {
   parsed: boolean;
   meta: {
@@ -98,13 +134,159 @@ interface ParsedDescription {
   paragraphs: string[];
 }
 
-function parseTourDescription(rawText: string): ParsedDescription {
+function cleanTourDescription(title: string, description: string, cityName: string): string {
+  if (!description) return "";
+
+  let body = description.trim();
+
+  // 1. Strip title prefix if present
+  // Normalize title to lowercase alphanumeric
+  const cleanTitle = title.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+  // We'll search if the description starts with the title (allowing minor variations)
+  // Let's build a normalized prefix of the description
+  let descNorm = "";
+  let descIndex = 0;
+  while (descIndex < body.length && descNorm.length < cleanTitle.length) {
+    const char = body[descIndex].toLowerCase();
+    if (/[a-z0-9]/.test(char)) {
+      descNorm += char;
+    }
+    descIndex++;
+  }
+
+  // If they match, we can slice the description from descIndex onwards
+  if (descNorm === cleanTitle) {
+    body = body.substring(descIndex).trim();
+  } else {
+    // Fallback A: check if it starts with "City - " or "City : " followed by some text up to a capitalized word
+    const cityPrefixPattern = new RegExp(`^${cityName}\\s*[-:]\\s*`, "i");
+    if (cityPrefixPattern.test(body)) {
+      // Strip the city prefix
+      const withoutCity = body.replace(cityPrefixPattern, "").trim();
+      // Find the first capitalized word that starts a sentence (i.e. after some lowercase words)
+      const match = withoutCity.match(/\s+([A-Z][a-z]+)\b/);
+      if (match && match.index !== undefined) {
+        body = withoutCity.substring(match.index).trim();
+      }
+    } else {
+      // Fallback B: Check if there is a repeating city name in the prefix (tagline with city name in it)
+      // e.g. "Towers in transformation: Vancouver's contemporary skyline Vancouver's..."
+      const escapedCity = cityName.replace(/[/\-\\^$*+?.()|[\]{}]/g, "\\$&");
+      const repeatCityRegex = new RegExp(
+        `^(.*?\\b${escapedCity}['’]s?\\b.*?)\\s+(\\b${escapedCity}['’]s?\\b)`,
+        "i",
+      );
+      const match = body.match(repeatCityRegex);
+      if (match) {
+        const prefix = match[1].trim();
+        // Check word overlap with title
+        const titleWords: string[] = title.toLowerCase().match(/\b[a-z0-9]+\b/g) || [];
+        const prefixWords: string[] = prefix.toLowerCase().match(/\b[a-z0-9]+\b/g) || [];
+        if (prefixWords.length > 0) {
+          let matchCount = 0;
+          for (const w of prefixWords) {
+            if (
+              titleWords.includes(w) ||
+              titleWords.some((tw) => tw.includes(w) || w.includes(tw))
+            ) {
+              matchCount++;
+            }
+          }
+          const ratio = matchCount / prefixWords.length;
+          if (ratio >= 0.7) {
+            body = body.substring(match[1].length).trim();
+          }
+        }
+      }
+    }
+  }
+
+  // 2. Strip trailing "Other tours in <City>" or "Other tours" (case-insensitive)
+  const escapedCity = cityName.replace(/[/\-\\^$*+?.()|[\]{}]/g, "\\$&");
+  const otherToursPattern = new RegExp(
+    `(?:Other\\s+tours\\s+in\\s+${escapedCity}|Other\\s+tours\\s+in\\s+\\w+|Other\\s+tours)\\s*\\.?$`,
+    "i",
+  );
+  body = body.replace(otherToursPattern, "").trim();
+
+  return body;
+}
+
+function splitTourBodyIntoParagraphs(body: string): string[] {
+  if (!body) return [];
+
+  let initialParagraphs: string[] = [];
+
+  // If the body already contains newlines, keep them
+  if (body.includes("\n")) {
+    initialParagraphs = body
+      .split(/\r?\n/)
+      .map((p) => p.trim())
+      .filter(Boolean);
+  } else {
+    // Split into sentences using a regex that matches period/exclamation/question mark followed by space
+    const sentences = body
+      .split(/(?<=[.!?])\s+(?=[A-Z])/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    if (sentences.length <= 2) {
+      initialParagraphs.push(body);
+    } else if (sentences.length === 3) {
+      initialParagraphs.push(sentences[0]);
+      initialParagraphs.push(sentences[1]);
+      initialParagraphs.push(sentences[2]);
+    } else if (sentences.length === 4) {
+      initialParagraphs.push(sentences[0]);
+      initialParagraphs.push(sentences[1] + " " + sentences[2]);
+      initialParagraphs.push(sentences[3]);
+    } else if (sentences.length >= 5 && sentences.length <= 7) {
+      initialParagraphs.push(sentences.slice(0, 2).join(" "));
+      initialParagraphs.push(sentences.slice(2, sentences.length - 1).join(" "));
+      initialParagraphs.push(sentences[sentences.length - 1]);
+    } else {
+      initialParagraphs.push(sentences.slice(0, 3).join(" "));
+      initialParagraphs.push(sentences.slice(3, sentences.length - 1).join(" "));
+      initialParagraphs.push(sentences[sentences.length - 1]);
+    }
+  }
+
+  // Now, split any paragraph that contains photo credits (marked by camera emojis or HTML entities)
+  const finalParagraphs: string[] = [];
+  for (const para of initialParagraphs) {
+    if (
+      para.includes("📷") ||
+      para.includes("📸") ||
+      /&#x1f4f[78];/i.test(para) ||
+      /&#12824[78];/.test(para)
+    ) {
+      const splitParts = para.split(/(?=[📷📸]|&#x1f4f[78];|&#12824[78];)/i);
+      for (const part of splitParts) {
+        const trimmed = part.trim();
+        if (trimmed) {
+          finalParagraphs.push(trimmed);
+        }
+      }
+    } else {
+      finalParagraphs.push(para);
+    }
+  }
+
+  return finalParagraphs;
+}
+
+function parseTourDescription(rawText: string, title: string, cityName: string): ParsedDescription {
   if (!rawText) return { parsed: false, meta: null, paragraphs: [] };
 
-  const langRegex = /Languages\s+available:\s*([^\n\r]+?)(?=\s*(?:Customizable|Max\.|recommended|Duration:|DESCRIPTION -|$))/i;
-  const customRegex = /Customizable\s+tour:\s*([^\n\r]+?)(?=\s*(?:Languages|Max\.|recommended|Duration:|DESCRIPTION -|$))/i;
-  const groupRegex = /(?:Max\.\s+)?recommended\s+group\s+size\s+per\s+guide:\s*([^\n\r]+?)(?=\s*(?:Languages|Customizable|Duration:|DESCRIPTION -|$))/i;
-  const durationRegex = /Duration:\s*([^\n\r]+?)(?=\s*(?:Languages|Customizable|Max\.|recommended|DESCRIPTION -|$))/i;
+  const langRegex =
+    /Languages\s+available:\s*([^\n\r]+?)(?=\s*(?:Customizable|Max\.|recommended|Duration:|DESCRIPTION -|$))/i;
+  const customRegex =
+    /Customizable\s+tour:\s*([^\n\r]+?)(?=\s*(?:Languages|Max\.|recommended|Duration:|DESCRIPTION -|$))/i;
+  const groupRegex =
+    /(?:Max\.\s+)?recommended\s+group\s+size\s+per\s+guide:\s*([^\n\r]+?)(?=\s*(?:Languages|Customizable|Duration:|DESCRIPTION -|$))/i;
+  const durationRegex =
+    /Duration:\s*([^\n\r]+?)(?=\s*(?:Languages|Customizable|Max\.|recommended|DESCRIPTION -|$))/i;
   const descRegex = /DESCRIPTION\s*-\s*([\s\S]+)$/i;
 
   const langMatch = rawText.match(langRegex);
@@ -132,15 +314,13 @@ function parseTourDescription(rawText: string): ParsedDescription {
     parsed = true;
   }
 
-  const paragraphs = mainText
-    .split(/\r?\n/)
-    .map(p => p.trim())
-    .filter(p => p.length > 0);
+  const cleanedBody = cleanTourDescription(title, mainText, cityName);
+  const paragraphs = splitTourBodyIntoParagraphs(cleanedBody);
 
   return {
     parsed,
     meta,
-    paragraphs
+    paragraphs,
   };
 }
 
@@ -154,15 +334,38 @@ export const Route = createFileRoute("/tour/$slug")({
       throw err;
     }
   },
-  head: ({ loaderData }) => ({
-    meta: loaderData
-      ? [
-          { title: `${loaderData.tour.title} — Artchitectours` },
-          { name: "description", content: loaderData.tour.description[0]?.slice(0, 155) },
-          { property: "og:image", content: loaderData.tour.heroImage },
-        ]
-      : [{ title: "Tour not found" }, { name: "robots", content: "noindex" }],
-  }),
+  head: ({ loaderData }) => {
+    if (!loaderData || !loaderData.tour) {
+      return {
+        meta: [{ title: "Tour not found" }, { name: "robots", content: "noindex" }],
+      };
+    }
+    const { tour } = loaderData;
+    const rawDesc = tour.description[0] || "";
+    const parsedDesc = parseTourDescription(rawDesc, tour.title, tour.city);
+    const firstParagraph = parsedDesc.paragraphs[0] || "";
+    const cleanDescription = firstParagraph
+      .replace(/<[^>]*>/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    const truncatedDesc =
+      cleanDescription.slice(0, 155) + (cleanDescription.length > 155 ? "..." : "");
+
+    return {
+      meta: [
+        { title: `${tour.title} — Artchitectours` },
+        { name: "description", content: truncatedDesc },
+        { property: "og:title", content: `${tour.title} — Artchitectours` },
+        { property: "og:description", content: truncatedDesc },
+        { property: "og:image", content: tour.heroImage },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: `${tour.title} — Artchitectours` },
+        { name: "twitter:description", content: truncatedDesc },
+        { name: "twitter:image", content: tour.heroImage },
+      ],
+    };
+  },
   component: TourDetail,
   errorComponent: ({ error }) => (
     <Layout>
@@ -217,7 +420,7 @@ function TourDetail() {
           setIsRequestVisible(!isAbove);
         }
       },
-      { threshold: 0 }
+      { threshold: 0 },
     );
 
     if (galleryEndRef.current) {
@@ -232,7 +435,7 @@ function TourDetail() {
   if (!tour) return null;
 
   const rawDesc = tour.description[0] || "";
-  const parsedDesc = parseTourDescription(rawDesc);
+  const parsedDesc = parseTourDescription(rawDesc, tour.title, tour.city);
 
   return (
     <Layout>
@@ -240,7 +443,11 @@ function TourDetail() {
       <div className="grid grid-cols-1 lg:grid-cols-2 border-b-2 border-ink">
         {/* Left Side: Hero Image Carousel */}
         <div className="relative aspect-[4/3] lg:aspect-auto lg:min-h-[520px] border-b-2 lg:border-b-0 lg:border-r-2 border-ink overflow-hidden group/carousel">
-          <LightboxTrigger src={carouselImages[currentImageIndex]} alt={tour.title} caption={tour.city}>
+          <LightboxTrigger
+            src={carouselImages[currentImageIndex]}
+            alt={tour.title}
+            caption={tour.city}
+          >
             <div className="absolute inset-0 w-full h-full">
               {carouselImages.map((img, idx) => (
                 <img
@@ -294,7 +501,9 @@ function TourDetail() {
                     setCurrentImageIndex(idx);
                   }}
                   className={`w-2 h-2 rounded-full cursor-pointer transition-all ${
-                    idx === currentImageIndex ? "bg-white scale-125" : "bg-white/45 hover:bg-white/75"
+                    idx === currentImageIndex
+                      ? "bg-white scale-125"
+                      : "bg-white/45 hover:bg-white/75"
                   }`}
                   aria-label={`Go to slide ${idx + 1}`}
                 />
@@ -314,7 +523,9 @@ function TourDetail() {
           <div className="mt-8 flex flex-row gap-4">
             {/* Box 1: Duration */}
             <div className="flex-1 border border-paper/20 rounded-sm p-4 text-center bg-paper/5 flex flex-col justify-center min-h-[90px]">
-              <span className="text-[10px] uppercase tracking-widest opacity-60 font-mono">Duration</span>
+              <span className="text-[10px] uppercase tracking-widest opacity-60 font-mono">
+                Duration
+              </span>
               <span className="mt-2 font-mono font-bold text-sm">
                 {tour.duration
                   ? tour.duration
@@ -330,7 +541,9 @@ function TourDetail() {
 
             {/* Box 2: Group size */}
             <div className="flex-1 border border-paper/20 rounded-sm p-4 text-center bg-paper/5 flex flex-col justify-center min-h-[90px]">
-              <span className="text-[10px] uppercase tracking-widest opacity-60 font-mono">Group size</span>
+              <span className="text-[10px] uppercase tracking-widest opacity-60 font-mono">
+                Group size
+              </span>
               <span className="mt-2 font-mono font-bold text-sm">
                 {tour.min_pax || tour.max_pax
                   ? tour.min_pax && tour.max_pax
@@ -344,12 +557,17 @@ function TourDetail() {
 
             {/* Box 3: Customizable */}
             <div className="flex-1 border border-paper/20 rounded-sm p-4 text-center bg-paper/5 flex flex-col justify-center min-h-[90px]">
-              <span className="text-[10px] uppercase tracking-widest opacity-60 font-mono">Customizable</span>
+              <span className="text-[10px] uppercase tracking-widest opacity-60 font-mono">
+                Customizable
+              </span>
               <span className="mt-2 font-mono font-bold text-sm">
                 {tour.customizable !== undefined && tour.customizable !== null
-                  ? tour.customizable ? "Yes" : "No"
+                  ? tour.customizable
+                    ? "Yes"
+                    : "No"
                   : parsedDesc.meta?.customizable
-                    ? parsedDesc.meta.customizable.toLowerCase() === "yes" || parsedDesc.meta.customizable.toLowerCase() === "tour"
+                    ? parsedDesc.meta.customizable.toLowerCase() === "yes" ||
+                      parsedDesc.meta.customizable.toLowerCase() === "tour"
                       ? "Yes"
                       : parsedDesc.meta.customizable
                     : "Yes"}
@@ -363,14 +581,17 @@ function TourDetail() {
       <SectionHeader title="Description" />
 
       {/* Description Body Grid Layout */}
-      <Reveal as="div" className="border-b-2 border-ink px-6 md:px-12 py-10 md:py-14 bg-paper text-ink">
+      <Reveal
+        as="div"
+        className="border-b-2 border-ink px-6 md:px-12 py-10 md:py-14 bg-paper text-ink"
+      >
         <div className="grid grid-cols-1 md:grid-cols-10 gap-8 md:gap-12">
           {/* Left Column (70%): Description paragraphs */}
           <div className="md:col-span-7 space-y-6 text-sm md:text-base leading-relaxed text-graphite">
-            {parsedDesc.parsed && parsedDesc.meta ? (
+            {parsedDesc.paragraphs.length > 0 ? (
               <>
                 {/* Languages line */}
-                {parsedDesc.meta.languages && (
+                {parsedDesc.meta?.languages && (
                   <div className="flex items-center gap-2 border-b border-ink/10 pb-4 mb-4 font-mono text-xs text-ink">
                     <Globe className="w-4 h-4 text-[#FF6B5A] shrink-0" />
                     <span className="font-bold">Languages available:</span>
@@ -390,9 +611,7 @@ function TourDetail() {
               </>
             ) : (
               // Fallback
-              tour.description.map((p, i) => (
-                <p key={i} dangerouslySetInnerHTML={{ __html: p }} />
-              ))
+              tour.description.map((p, i) => <p key={i} dangerouslySetInnerHTML={{ __html: p }} />)
             )}
           </div>
 
@@ -402,12 +621,14 @@ function TourDetail() {
               Tour Highlights
             </h3>
             <ul className="space-y-2 text-sm text-graphite leading-relaxed">
-              {getTourHighlights(tour.slug, tour.city, parsedDesc.paragraphs).map((highlight, idx) => (
-                <li key={idx} className="flex items-start gap-2">
-                  <span className="text-[#FF6B5A] font-bold select-none">·</span>
-                  <span>{highlight}</span>
-                </li>
-              ))}
+              {getTourHighlights(tour.slug, tour.city, parsedDesc.paragraphs).map(
+                (highlight, idx) => (
+                  <li key={idx} className="flex items-start gap-2">
+                    <span className="text-[#FF6B5A] font-bold select-none">·</span>
+                    <span>{highlight}</span>
+                  </li>
+                ),
+              )}
             </ul>
           </div>
         </div>
@@ -466,7 +687,7 @@ function TourDetail() {
       )}
       {/* Fixed Floating Action Button (FAB) constant at bottom right of viewport */}
       {isRequestVisible && (
-        <div className="fixed bottom-6 right-6 md:bottom-8 md:right-8 z-50 animate-in fade-in slide-in-from-bottom-5 duration-300">
+        <div className="fixed bottom-[66px] right-6 md:bottom-[84px] md:right-8 z-50 animate-in fade-in slide-in-from-bottom-5 duration-300">
           <Link
             to="/contact"
             search={{ tour: tour.title, city: tour.city }}

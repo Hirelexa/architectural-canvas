@@ -41,13 +41,38 @@ function DestinationsPage() {
   const regionsQuery = useDestinationRegions();
   const { t } = useLanguage();
 
-  const destinations = useMemo(() => destinationsQuery.data?.data ?? [], [destinationsQuery.data]);
+  const destinations = useMemo(() => {
+    const list = destinationsQuery.data?.data ?? [];
+    return list.filter((d) => {
+      // If destination_type is returned in the API, use it
+      if (d.destination_type !== undefined && d.destination_type !== null) {
+        return d.destination_type === "tours";
+      }
+      // Otherwise, fallback to manually excluding the 9 'both' destinations
+      const bothSlugs = [
+        "japan",
+        "copenhague-dinamarca",
+        "dubai",
+        "tbilisi-and-baku",
+        "london-2",
+        "denmark-sweden",
+        "glasgow-and-edinburgh",
+        "china",
+        "india",
+      ];
+      return !bothSlugs.includes(d.slug);
+    });
+  }, [destinationsQuery.data]);
 
   const regionCounts = useMemo(() => {
     const counts: Record<string, number> = {};
-    for (const r of regionsQuery.data?.data ?? []) counts[r.region] = r.count;
+    for (const d of destinations) {
+      if (d.continent) {
+        counts[d.continent] = (counts[d.continent] || 0) + 1;
+      }
+    }
     return counts;
-  }, [regionsQuery.data]);
+  }, [destinations]);
 
   const orderedRegions = REGION_ORDER.filter((r) => regionCounts[r]);
 

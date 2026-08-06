@@ -2,9 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Layout } from "@/components/site/Layout";
 import { PageTitle, StatCounter, LoadingState, ErrorState } from "@/components/site/ui";
 import { Reveal } from "@/components/site/Reveal";
-import { LightboxTrigger } from "@/components/site/Lightbox";
 import { useStats } from "@/hooks/use-api";
-import hero from "@/assets/hero-architecture.jpg";
 import { useLanguage } from "../lib/i18n";
 
 export const Route = createFileRoute("/about")({
@@ -37,16 +35,6 @@ function Page() {
   return (
     <Layout>
       <PageTitle eyebrow={t("about.eyebrow")} title={t("about.title")} intro={t("about.intro")} />
-
-      <div className="relative h-[42vh] min-h-[320px] border-b-2 border-ink overflow-hidden">
-        <LightboxTrigger src={hero} alt="Contemporary architecture">
-          <img
-            src={hero}
-            alt="Contemporary architecture"
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-        </LightboxTrigger>
-      </div>
 
       {isLoading ? (
         <LoadingState />
@@ -105,8 +93,6 @@ function Page() {
           {t("about.mission_desc")}
         </p>
       </Reveal>
-
-
     </Layout>
   );
 }

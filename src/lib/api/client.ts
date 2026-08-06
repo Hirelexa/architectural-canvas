@@ -65,7 +65,11 @@ async function apiFetch<T>(
 ): Promise<T> {
   let preferredLang: string | null = null;
   if (typeof window !== "undefined" && window.localStorage) {
-    preferredLang = window.localStorage.getItem("app_lang") || window.localStorage.getItem("preferred_language") || window.localStorage.getItem("lang") || window.localStorage.getItem("language");
+    preferredLang =
+      window.localStorage.getItem("app_lang") ||
+      window.localStorage.getItem("preferred_language") ||
+      window.localStorage.getItem("lang") ||
+      window.localStorage.getItem("language");
   }
 
   let finalPath = path;
@@ -111,16 +115,28 @@ export interface DestinationsParams {
 export async function getDestinations(
   params?: DestinationsParams,
 ): Promise<DestinationListResponse> {
-  return apiFetch<DestinationListResponse>(`/destinations${buildQuery(params)}`, undefined, WE_TRAVEL_API_BASE_URL);
+  return apiFetch<DestinationListResponse>(
+    `/destinations${buildQuery(params)}`,
+    undefined,
+    WE_TRAVEL_API_BASE_URL,
+  );
 }
 
 export async function getDestination(slug: string): Promise<DestinationOut> {
-  return apiFetch<DestinationOut>(`/destinations/${encodeURIComponent(slug)}`, undefined, WE_TRAVEL_API_BASE_URL);
+  return apiFetch<DestinationOut>(
+    `/destinations/${encodeURIComponent(slug)}`,
+    undefined,
+    WE_TRAVEL_API_BASE_URL,
+  );
 }
 
 export async function getDestinationRegions(): Promise<RegionsResponse> {
   const data: RegionCount[] = (
-    await apiFetch<RegionsResponse>(`/destinations/regions`, undefined, WE_TRAVEL_API_BASE_URL).catch((): RegionsResponse => ({ data: [] }))
+    await apiFetch<RegionsResponse>(
+      `/destinations/regions`,
+      undefined,
+      WE_TRAVEL_API_BASE_URL,
+    ).catch((): RegionsResponse => ({ data: [] }))
   ).data;
   return { data };
 }
@@ -218,6 +234,9 @@ export interface TripInquiryCreate {
   message: string;
   language: string;
   subscribeNewsletter: boolean;
+  interests?: string;
+  country?: string;
+  favorite_destinations?: string;
 }
 
 export const TRIP_API_BASE_URL =
