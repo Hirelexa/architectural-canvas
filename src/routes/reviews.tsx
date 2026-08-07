@@ -5,6 +5,8 @@ import { useReviews } from "@/hooks/use-api";
 import { useLanguage } from "../lib/i18n";
 import { useState } from "react";
 import googleMapImg from "@/assets/google_map.png";
+import { Reveal } from "@/components/site/Reveal";
+import { ContactForm } from "@/components/site/ContactForm";
 
 export const Route = createFileRoute("/reviews")({
   head: () => ({
@@ -63,7 +65,7 @@ function ReviewCard({ r }: { r: any }) {
             {r.context || "Tour"}
           </span>
         </div>
-        <p className="text-xs md:text-[13px] text-ink leading-relaxed text-center whitespace-pre-line">
+        <p className="text-xs md:text-[13px] text-ink leading-relaxed text-justify whitespace-pre-line">
           {r.body}
         </p>
       </div>
@@ -93,15 +95,15 @@ function Page() {
 
   return (
     <Layout>
-      {/* Title Header */}
-      <div className="px-6 md:px-12 pt-10 pb-6 font-mono">
+      {/* Title Header (Centered) */}
+      <div className="max-w-5xl mx-auto w-full px-6 md:px-12 pt-10 pb-6 font-mono">
         <span className="text-xs uppercase text-graphite/60 tracking-wider">
           · {t("reviews.eyebrow", "Reviews")}
         </span>
         <h1 className="text-3xl md:text-5xl font-extrabold text-ink mt-2 tracking-widest uppercase">
           {t("reviews.title", "What our travellers say")}
         </h1>
-        <p className="text-xs md:text-sm text-graphite/70 mt-2 font-mono max-w-2xl leading-relaxed">
+        <p className="text-xs md:text-sm text-graphite/70 mt-2 font-mono max-w-2xl leading-relaxed text-justify">
           {t(
             "reviews.intro",
             "A selection of recent reviews from our architecture tours around the world",
@@ -115,8 +117,8 @@ function Page() {
         <ErrorState />
       ) : (
         <>
-          {/* Slider Section */}
-          <div className="flex items-center justify-between gap-2 md:gap-4 px-2 md:px-12 py-8 select-none">
+          {/* Slider Section (Centered) */}
+          <div className="max-w-5xl mx-auto w-full flex items-center justify-between gap-2 md:gap-4 px-2 md:px-12 py-8 select-none">
             {/* Left Arrow */}
             <button
               onClick={handlePrev}
@@ -154,7 +156,7 @@ function Page() {
 
           {/* Bottom Banner */}
           <div className="bg-ink text-paper py-12 px-6 md:px-12 border-t-2 border-ink font-mono mt-8">
-            <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+            <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
               {/* Left Column - Guarantee */}
               <div className="md:col-span-5 flex flex-col gap-4">
                 <h2 className="text-sm md:text-base font-extrabold tracking-wider text-white uppercase">
@@ -200,12 +202,22 @@ function Page() {
               </div>
 
               {/* Right Column - Google Info Text */}
-              <div className="md:col-span-4 text-xs md:text-sm text-paper/85 leading-relaxed">
+              <div className="md:col-span-4 text-xs md:text-sm text-paper/85 leading-relaxed text-justify">
                 Verified customer feedback available on our Google Maps profile. Check our verified
                 reviews to see what others say about Artchitectours.
               </div>
             </div>
           </div>
+
+          {/* Contact Form Section (Centered) */}
+          <Reveal as="section" className="border-t-2 border-ink bg-paper py-10 md:py-16 px-6 md:px-12">
+            <div className="max-w-3xl mx-auto w-full">
+              <h2 className="text-xl md:text-3xl font-bold text-center uppercase tracking-widest text-ink mb-10">
+                Request information
+              </h2>
+              <ContactForm formType="contact" />
+            </div>
+          </Reveal>
         </>
       )}
     </Layout>

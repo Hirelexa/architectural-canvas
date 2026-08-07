@@ -60,7 +60,7 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     tours: "Tours",
 
     // Destinations Page
-    "destinations.title": "Architecture cities, curated by architects",
+    "destinations.title": "Architecture cities,curated by architects",
     "destinations.intro":
       "A living index of cities where our architect-guides run tours: canonical modernist landmarks, contemporary icons and hidden urbanist gems across 90+ destinations worldwide.",
     "destinations.search_placeholder": "Search cities...",

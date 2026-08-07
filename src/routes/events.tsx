@@ -68,14 +68,16 @@ function Page() {
     <Layout>
       {/* Top Title Section */}
       <Reveal as="div" className="w-full px-6 md:px-12 py-6 md:py-8 border-b-2 border-ink">
-        <h1 className="font-bold text-2xl md:text-3xl uppercase tracking-wider">Events</h1>
+        <div className="max-w-5xl mx-auto w-full">
+          <h1 className="font-bold text-2xl md:text-3xl uppercase tracking-wider">Events</h1>
+        </div>
       </Reveal>
 
       {/* Main Content: 3-column Grid Layout (4-4-2 ratio) */}
-      <Reveal as="section" className="border-b-2 border-ink bg-paper text-ink">
-        <div className="w-full grid grid-cols-1 md:grid-cols-10 min-h-[440px]">
+      <Reveal as="section" className="border-b-2 border-ink bg-paper text-ink px-6 md:px-12">
+        <div className="max-w-5xl mx-auto w-full grid grid-cols-1 md:grid-cols-10 min-h-[440px]">
           {/* Column 1: Left Description Column (40% width) */}
-          <div className="md:col-span-4 px-6 md:px-12 py-6 md:py-8 font-mono text-xs md:text-sm leading-relaxed text-graphite space-y-6 flex flex-col justify-center">
+          <div className="md:col-span-4 pr-6 md:pr-12 py-6 md:py-8 font-mono text-xs md:text-sm leading-relaxed text-graphite space-y-6 flex flex-col justify-center text-justify">
             <p>
               At Artchitectours, we organise{" "}
               <span className="font-bold text-ink">professional events</span> for the architecture
@@ -97,7 +99,7 @@ function Page() {
           {/* Column 2: Center Active Details Card Column (40% width) */}
           <div className="md:col-span-4 px-6 md:px-8 py-6 md:py-8 flex items-center justify-center bg-paper">
             {activeNode !== null ? (
-              <div className="w-full bg-[#383838] text-white p-6 font-mono text-xs border-2 border-ink shadow-2xl z-20 leading-relaxed space-y-4 rounded-sm animate-in fade-in duration-200">
+              <div className="w-full bg-[#383838] text-white p-6 font-mono text-xs border-2 border-ink shadow-2xl z-20 leading-relaxed space-y-4 rounded-sm animate-in fade-in duration-200 text-justify">
                 {timelineNodes[activeNode].content.map((para, pIdx) => (
                   <p key={pIdx}>{para}</p>
                 ))}
@@ -142,8 +144,8 @@ function Page() {
       </Reveal>
 
       {/* Embedded Contact Form Section */}
-      <Reveal as="section" className="bg-paper text-ink py-6 md:py-8">
-        <div className="w-full px-6 md:px-12">
+      <Reveal as="section" className="bg-paper text-ink py-6 md:py-8 px-6 md:px-12">
+        <div className="max-w-3xl mx-auto w-full">
           <ContactForm
             title="Request your architecture event"
             formType="event"

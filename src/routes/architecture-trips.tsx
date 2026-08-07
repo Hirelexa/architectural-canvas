@@ -3,7 +3,7 @@ import { Layout } from "@/components/site/Layout";
 import { PageTitle, LinkButton, CoralBadge } from "@/components/site/ui";
 import { Reveal } from "@/components/site/Reveal";
 import { LightboxTrigger } from "@/components/site/Lightbox";
-import serviceTrips from "@/assets/service-trips.jpg";
+import serviceTrips from "@/assets/about6.jpeg";
 import { useLanguage } from "../lib/i18n";
 
 export const Route = createFileRoute("/architecture-trips")({
