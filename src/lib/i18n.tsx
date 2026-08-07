@@ -5,7 +5,7 @@ export type Language = "ENG" | "ESP" | "FRA" | "PORT" | "CAT";
 interface LanguageContextProps {
   language: Language;
   setLanguage: (lang: Language) => void;
-  t: (key: string) => string;
+  t: (key: string, defaultValue?: string) => string;
 }
 
 const TRANSLATIONS: Record<Language, Record<string, string>> = {
@@ -1208,8 +1208,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     localStorage.setItem("app_lang", lang);
   };
 
-  const t = (key: string): string => {
-    return TRANSLATIONS[language]?.[key] ?? TRANSLATIONS["ENG"]?.[key] ?? key;
+  const t = (key: string, defaultValue?: string): string => {
+    return TRANSLATIONS[language]?.[key] ?? TRANSLATIONS["ENG"]?.[key] ?? defaultValue ?? key;
   };
 
   return (

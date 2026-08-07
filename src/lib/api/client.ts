@@ -234,6 +234,9 @@ export interface TripInquiryCreate {
   message: string;
   language: string;
   subscribeNewsletter: boolean;
+  interests?: string;
+  country?: string;
+  favorite_destinations?: string;
 }
 
 export const TRIP_API_BASE_URL =

@@ -181,8 +181,8 @@ function cleanTourDescription(title: string, description: string, cityName: stri
       if (match) {
         const prefix = match[1].trim();
         // Check word overlap with title
-        const titleWords = title.toLowerCase().match(/\b[a-z0-9]+\b/g) || [];
-        const prefixWords = prefix.toLowerCase().match(/\b[a-z0-9]+\b/g) || [];
+        const titleWords: string[] = title.toLowerCase().match(/\b[a-z0-9]+\b/g) || [];
+        const prefixWords: string[] = prefix.toLowerCase().match(/\b[a-z0-9]+\b/g) || [];
         if (prefixWords.length > 0) {
           let matchCount = 0;
           for (const w of prefixWords) {
@@ -687,7 +687,7 @@ function TourDetail() {
       )}
       {/* Fixed Floating Action Button (FAB) constant at bottom right of viewport */}
       {isRequestVisible && (
-        <div className="fixed bottom-6 right-6 md:bottom-8 md:right-8 z-50 animate-in fade-in slide-in-from-bottom-5 duration-300">
+        <div className="fixed bottom-[66px] right-6 md:bottom-[84px] md:right-8 z-50 animate-in fade-in slide-in-from-bottom-5 duration-300">
           <Link
             to="/contact"
             search={{ tour: tour.title, city: tour.city }}
