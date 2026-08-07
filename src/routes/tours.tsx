@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { X, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { Layout } from "@/components/site/Layout";
 import { useLanguage } from "@/lib/i18n";
 import {
@@ -12,12 +12,11 @@ import {
 } from "@/components/site/ui";
 import { Reveal } from "@/components/site/Reveal";
 import { LightboxTrigger } from "@/components/site/Lightbox";
-import { useNews, useTours, useBlogPosts } from "@/hooks/use-api";
-import heroArchitecture from "@/assets/hero-architecture.jpg";
-import serviceTrips from "@/assets/service-trips.jpg";
-import blogJpg from "@/assets/blog.jpg";
-import reviewGroup from "@/assets/review-group.jpg";
-import type { NewsArticleOut } from "@/lib/api/types";
+import { useTours, useBlogPosts } from "@/hooks/use-api";
+import heroArchitecture from "@/assets/about18.jpeg";
+import serviceTrips from "@/assets/about6.jpeg";
+import blogJpg from "@/assets/about14.jpeg";
+import reviewGroup from "@/assets/about8.jpeg";
 
 export const Route = createFileRoute("/tours")({
   head: () => ({
@@ -122,9 +121,6 @@ function BlogRow({ posts }: { posts: any[] }) {
 
 function ToursPage() {
   const { t } = useLanguage();
-  const newsQuery = useNews({ limit: 3 });
-  const news = newsQuery.data?.data ?? [];
-  const [selectedNews, setSelectedNews] = useState<NewsArticleOut | null>(null);
 
   const toursQuery = useTours({ limit: 100 });
   const blogQuery = useBlogPosts({ limit: 3 });
@@ -153,15 +149,21 @@ function ToursPage() {
 
   return (
     <Layout>
-      <div className="relative border-b-2 border-ink bg-paper">
-        <PageTitle
-          eyebrow="· Tours"
-          title={t("tours.page_title")}
-          intro={t("tours.page_intro")}
-          borderB={false}
-          className="!pb-2 md:!pb-3"
-        />
-        <div className="px-6 md:px-12 pb-6 flex justify-end">
+      <div className="relative border-b-2 border-ink bg-paper px-6 md:px-10 pt-10 pb-6 md:pb-3">
+        <div className="w-full">
+          <p className="uppercase tracking-[0.2em] text-xs text-graphite mb-4">
+            · Tours
+          </p>
+          <h1 className="uppercase font-bold tracking-tight text-3xl md:text-5xl lg:text-6xl leading-[1.05] text-ink">
+            {t("tours.page_title")}
+          </h1>
+          {t("tours.page_intro") && (
+            <p className="mt-6 text-sm md:text-base text-graphite leading-relaxed text-justify w-full">
+              {t("tours.page_intro")}
+            </p>
+          )}
+        </div>
+        <div className="pb-6 flex justify-end mt-4">
           <div className="relative w-full max-w-xs md:max-w-sm">
             <input
               type="text"
@@ -178,7 +180,7 @@ function ToursPage() {
       {/* Recommended Tours Section matching Client Screenshot */}
       <Reveal as="div">
         <div className="border-b-2 border-ink bg-paper pt-2 pb-4 font-mono">
-          <div className="px-6 md:px-12 mb-3">
+          <div className="px-6 md:px-10 mb-3">
             <h2 className="font-bold text-sm md:text-base text-ink">{t("tours.popular")}</h2>
           </div>
 
@@ -242,7 +244,7 @@ function ToursPage() {
             )}
           </div>
 
-          <div className="px-6 md:px-12 mt-4 flex items-center justify-between text-xs md:text-sm font-bold uppercase tracking-wider">
+          <div className="px-6 md:px-10 mt-4 flex items-center justify-between text-xs md:text-sm font-bold uppercase tracking-wider">
             <Link
               to="/destinations"
               className="hover:text-coral transition-colors flex items-center gap-1"
@@ -262,7 +264,7 @@ function ToursPage() {
       {/* Recommended Blog Posts Section */}
       <Reveal as="div">
         <div className="border-b-2 border-ink bg-paper pt-2 pb-4 font-mono">
-          <div className="px-6 md:px-12 mb-3">
+          <div className="px-6 md:px-10 mb-3">
             <h2 className="font-bold text-sm md:text-base text-ink">Recommended Blog Posts</h2>
           </div>
 
@@ -278,7 +280,7 @@ function ToursPage() {
             <div className="flex flex-col">
               <BlogRow posts={blogPosts} />
 
-              <div className="px-6 md:px-12 mt-4 flex items-center justify-end text-xs md:text-sm font-bold uppercase tracking-wider">
+              <div className="px-6 md:px-10 mt-4 flex items-center justify-end text-xs md:text-sm font-bold uppercase tracking-wider">
                 <Link
                   to="/blog"
                   className="hover:text-coral transition-colors flex items-center gap-1"
@@ -430,128 +432,11 @@ function ToursPage() {
         </div>
       </Reveal>
 
-      {/* Latest Tour News Section */}
-      <SectionHeader title={t("tours.latest_news")} />
-      {newsQuery.isLoading ? (
-        <LoadingState />
-      ) : newsQuery.isError ? (
-        <ErrorState />
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-3 border-b-2 border-r-2 border-ink">
-          {news.map((n, i) => (
-            <Reveal key={n.id} delay={(i % 3) * 80} className="h-full">
-              <article
-                className="border-t-2 border-l-2 border-ink bg-paper h-full flex flex-col justify-between cursor-pointer group/news"
-                onClick={() => setSelectedNews(n)}
-              >
-                <div className="relative aspect-[16/10] border-b-2 border-ink overflow-hidden shrink-0">
-                  <img
-                    src={n.image}
-                    alt={n.title}
-                    loading="lazy"
-                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover/news:scale-105"
-                  />
-                </div>
-                <div className="flex-1 flex flex-col justify-between p-6 transition-colors hover:bg-neutral-500/10">
-                  <div>
-                    <h3 className="uppercase font-bold text-base leading-snug">{n.title}</h3>
-                    <p className="mt-3 text-sm text-graphite leading-relaxed line-clamp-5">
-                      {n.body}
-                    </p>
-                  </div>
-                  <p className="mt-6 text-xs uppercase tracking-widest text-graphite group-hover/news:text-coral transition-colors">
-                    Read more →
-                  </p>
-                </div>
-              </article>
-            </Reveal>
-          ))}
-        </div>
-      )}
-
       <div className="p-8 md:p-12 flex items-center justify-center">
         <Link to="/contact" className="transition-transform hover:scale-105 active:scale-95">
           <CoralBadge>Book your architecture tour</CoralBadge>
         </Link>
       </div>
-
-      {selectedNews && (
-        <>
-          {/* Overlay */}
-          <div
-            onClick={() => setSelectedNews(null)}
-            className="fixed inset-0 bg-ink/75 backdrop-blur-sm z-50 transition-opacity"
-          />
-          {/* Centered Modal */}
-          <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90vw] max-w-3xl max-h-[85vh] overflow-y-auto bg-paper border-2 border-ink z-50 p-6 md:p-10 flex flex-col shadow-2xl animate-in fade-in zoom-in duration-300 text-ink event-category-modal">
-            <style
-              dangerouslySetInnerHTML={{
-                __html: `
-              .event-category-modal::-webkit-scrollbar {
-                display: none;
-              }
-              .event-category-modal {
-                -ms-overflow-style: none;
-                scrollbar-width: none;
-              }
-            `,
-              }}
-            />
-            <button
-              onClick={() => setSelectedNews(null)}
-              className="absolute top-4 right-4 text-ink hover:text-coral transition-colors"
-              aria-label="Close dialog"
-            >
-              <X className="h-6 w-6" />
-            </button>
-
-            <div className="border-b-2 border-ink pb-4">
-              <CoralBadge>LATEST NEWS</CoralBadge>
-              <h2 className="mt-3 uppercase font-bold text-2xl md:text-3xl tracking-tight">
-                {selectedNews.title}
-              </h2>
-            </div>
-
-            <div className="mt-6 text-sm md:text-base leading-relaxed text-graphite whitespace-pre-wrap">
-              {selectedNews.body}
-            </div>
-
-            {selectedNews.image && (
-              <div className="mt-8">
-                <h3 className="font-mono text-xs uppercase tracking-wider text-ink/40 border-b border-ink/10 pb-2 mb-4">
-                  Reference Image
-                </h3>
-                <div className="max-w-md border-2 border-ink bg-neutral-100 overflow-hidden aspect-[16/10]">
-                  <img
-                    src={selectedNews.image}
-                    alt={selectedNews.title}
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-              </div>
-            )}
-
-            <div className="mt-8 flex justify-end gap-3 border-t border-ink/10 pt-6">
-              <button
-                onClick={() => setSelectedNews(null)}
-                className="border-2 border-ink text-ink font-bold uppercase text-xs px-4 py-2 hover:bg-ink hover:text-paper transition-colors"
-              >
-                Close
-              </button>
-              {selectedNews.url && (
-                <a
-                  href={selectedNews.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="border-2 border-ink bg-coral text-white font-bold uppercase text-xs px-4 py-2 hover:brightness-95 hover:scale-[1.02] transition-all flex items-center justify-center"
-                >
-                  View Original Source ↗
-                </a>
-              )}
-            </div>
-          </div>
-        </>
-      )}
     </Layout>
   );
 }

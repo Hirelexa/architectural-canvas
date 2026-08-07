@@ -1,11 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Link } from "@tanstack/react-router";
-import heroImg from "@/assets/hero-homepage.jpg";
-import serviceTours from "@/assets/service-tours.jpg";
-import serviceTrips from "@/assets/service-trips.jpg";
-import reviewGroup from "@/assets/review-group.jpg";
-import instagramImg from "@/assets/instagram.jpg";
-import blogImg from "@/assets/blog.jpg";
+import serviceTours from "@/assets/about5.jpeg";
+import serviceTrips from "@/assets/about6.jpeg";
+import serviceTrips2 from "@/assets/about7.jpeg";
+import reviewGroup from "@/assets/about8.jpeg";
+import instagramImg from "@/assets/about13.jpeg";
+import blogImg from "@/assets/about14.jpeg";
+
+import video1 from "@/assets/Video 1.mp4";
+import video2 from "@/assets/Video 2.mp4";
+import video3 from "@/assets/Video 3.MOV";
 import { Layout } from "@/components/site/Layout";
 import { CoralBadge } from "@/components/site/ui";
 import { Reveal } from "@/components/site/Reveal";
@@ -61,17 +65,12 @@ function Index() {
             {/* Card 1 */}
             <div className="relative border-b border-ink md:border-b-0 md:border-r-2 border-ink h-full overflow-hidden bg-neutral-900 group">
               <video
-                className="absolute inset-0 h-full w-full object-cover opacity-80"
+                className="absolute inset-0 h-full w-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-700"
                 autoPlay
                 loop
                 muted
                 playsInline
-                src="" /* to be replaced with client video source */
-              />
-              <img
-                src={serviceTours}
-                alt="Architecture tour card placeholder"
-                className="absolute inset-0 h-full w-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-700"
+                src={video1}
               />
               <div className="absolute inset-0 bg-ink/10" />
             </div>
@@ -79,17 +78,12 @@ function Index() {
             {/* Card 2 */}
             <div className="relative border-b border-ink md:border-b-0 md:border-r-2 border-ink h-full overflow-hidden bg-neutral-900 group">
               <video
-                className="absolute inset-0 h-full w-full object-cover opacity-80"
+                className="absolute inset-0 h-full w-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-700"
                 autoPlay
                 loop
                 muted
                 playsInline
-                src="" /* to be replaced with client video source */
-              />
-              <img
-                src={heroImg}
-                alt="Contemporary architecture card placeholder"
-                className="absolute inset-0 h-full w-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-700"
+                src={video2}
               />
               <div className="absolute inset-0 bg-ink/10" />
             </div>
@@ -97,17 +91,12 @@ function Index() {
             {/* Card 3 */}
             <div className="relative h-full overflow-hidden bg-neutral-900 group">
               <video
-                className="absolute inset-0 h-full w-full object-cover opacity-80"
+                className="absolute inset-0 h-full w-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-700"
                 autoPlay
                 loop
                 muted
                 playsInline
-                src="" /* to be replaced with client video source */
-              />
-              <img
-                src={serviceTrips}
-                alt="Architecture workshops card placeholder"
-                className="absolute inset-0 h-full w-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-700"
+                src={video3}
               />
               <div className="absolute inset-0 bg-ink/10" />
             </div>
@@ -300,7 +289,7 @@ function Index() {
             {/* Row 3 */}
             <div className="group relative border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden h-full w-full">
               <img
-                src={serviceTrips}
+                src={serviceTrips2}
                 alt="Architecture trip participants"
                 loading="lazy"
                 className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"

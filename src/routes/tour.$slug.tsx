@@ -1,5 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useState, useRef, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Layout } from "@/components/site/Layout";
 import { SectionHeader, LoadingState, ErrorState } from "@/components/site/ui";
 import { LightboxTrigger } from "@/components/site/Lightbox";
@@ -390,7 +390,6 @@ function TourDetail() {
   const hasRelated = Boolean(tour?.relatedSlugs.length);
   const relatedQuery = useTours({ slugs: tour?.relatedSlugs.join(",") }, { enabled: hasRelated });
   const related = hasRelated ? (relatedQuery.data?.data ?? []) : [];
-  const extraGallery = tour?.gallery.slice(1) ?? [];
 
   // Carousel state definitions
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -405,32 +404,6 @@ function TourDetail() {
     }, 4000);
     return () => clearInterval(interval);
   }, [carouselImages.length]);
-
-  const [isRequestVisible, setIsRequestVisible] = useState(true);
-  const galleryEndRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!tour) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsRequestVisible(false);
-        } else {
-          const isAbove = entry.boundingClientRect.top < 0;
-          setIsRequestVisible(!isAbove);
-        }
-      },
-      { threshold: 0 },
-    );
-
-    if (galleryEndRef.current) {
-      observer.observe(galleryEndRef.current);
-    }
-
-    return () => {
-      observer.disconnect();
-    };
-  }, [tour]);
 
   if (!tour) return null;
 
@@ -587,7 +560,7 @@ function TourDetail() {
       >
         <div className="grid grid-cols-1 md:grid-cols-10 gap-8 md:gap-12">
           {/* Left Column (70%): Description paragraphs */}
-          <div className="md:col-span-7 space-y-6 text-sm md:text-base leading-relaxed text-graphite">
+          <div className="md:col-span-7 space-y-6 text-sm md:text-base leading-relaxed text-graphite text-justify">
             {parsedDesc.paragraphs.length > 0 ? (
               <>
                 {/* Languages line */}
@@ -634,35 +607,7 @@ function TourDetail() {
         </div>
       </Reveal>
 
-      {/* Gallery Section */}
-      {extraGallery.length > 0 && (
-        <>
-          <SectionHeader title="Gallery" />
-          <div className="grid grid-cols-2 md:grid-cols-3">
-            {extraGallery.map((img, i) => (
-              <Reveal key={img} delay={(i % 3) * 80}>
-                <div className="group relative aspect-[4/3] border-2 border-ink -m-[1px] overflow-hidden">
-                  <LightboxTrigger
-                    src={img}
-                    alt={`${tour.title} — photo ${i + 2}`}
-                    caption={tour.city}
-                  >
-                    <img
-                      src={img}
-                      alt={`${tour.title} — photo ${i + 2}`}
-                      loading="lazy"
-                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                  </LightboxTrigger>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </>
-      )}
-
       {/* Related Tours Section */}
-      <div ref={galleryEndRef} className="h-[1px]" />
       {hasRelated && (
         <>
           <div className="border-b-2 border-ink bg-ink text-paper px-6 md:px-12 py-3 uppercase font-bold text-sm">
@@ -685,18 +630,15 @@ function TourDetail() {
           )}
         </>
       )}
-      {/* Fixed Floating Action Button (FAB) constant at bottom right of viewport */}
-      {isRequestVisible && (
-        <div className="fixed bottom-[66px] right-6 md:bottom-[84px] md:right-8 z-50 animate-in fade-in slide-in-from-bottom-5 duration-300">
-          <Link
-            to="/contact"
-            search={{ tour: tour.title, city: tour.city }}
-            className="bg-[#FF6B5A] text-white font-mono font-bold text-xs uppercase tracking-widest py-3 px-6 rounded-[8px] hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 block shadow-2xl border border-[#FF6B5A]"
-          >
-            Request this tour
-          </Link>
-        </div>
-      )}
+      <div className="fixed bottom-[66px] right-6 md:bottom-[84px] md:right-8 z-50 animate-in fade-in slide-in-from-bottom-5 duration-300">
+        <Link
+          to="/contact"
+          search={{ tour: tour.title, city: tour.city }}
+          className="bg-[#FF6B5A] text-white font-mono font-extrabold text-sm md:text-base uppercase tracking-widest py-4 px-8 rounded-[8px] hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 block shadow-2xl border border-[#FF6B5A]"
+        >
+          Request this tour
+        </Link>
+      </div>
     </Layout>
   );
 }
