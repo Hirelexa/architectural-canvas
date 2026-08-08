@@ -6,8 +6,8 @@ import { Reveal } from "@/components/site/Reveal";
 import { useLanguage } from "../lib/i18n";
 import { usePageGallery } from "@/hooks/use-api";
 
-import tailorMadeToursImg from "@/assets/tailor-made-tours.jpg";
-import reviewGroupImg from "@/assets/review-group.jpg";
+import tailorMadeToursImg from "@/assets/about17.jpeg";
+import reviewGroupImg from "@/assets/about8.jpeg";
 import singaporeImg from "@/assets/destinations/singapore.jpg";
 
 export const Route = createFileRoute("/tailor-made-tours")({
@@ -36,19 +36,26 @@ function Page() {
 
   return (
     <Layout>
-      <PageTitle title="Architecture Tailor Made Tours" />
+      {/* Page Title (Left Aligned with px-10) */}
+      <div className="relative border-b-2 border-ink bg-paper px-6 md:px-10 pt-10 pb-6 md:pb-8">
+        <div className="w-full">
+          <h1 className="uppercase font-bold tracking-tight text-3xl md:text-5xl lg:text-6xl leading-[1.05] text-ink">
+            Architecture Tailor Made Tours
+          </h1>
+        </div>
+      </div>
 
       {/* Section 1: Explain Us (Light Background) */}
-      <Reveal as="section" className="border-b-2 border-ink bg-paper text-ink">
-        <div className="w-full px-6 md:px-12 py-6 md:py-8 grid grid-cols-1 md:grid-cols-5 gap-8 md:gap-12 items-center">
-          <div className="md:col-span-1 border-2 border-ink bg-paper aspect-[4/3] w-full max-w-[240px] overflow-hidden shadow-sm mx-auto">
+      <Reveal as="section" className="border-b-2 border-ink bg-paper text-ink px-6 md:px-10 py-6 md:py-0 md:h-[calc((100vh-120px)/2)] min-h-[350px] flex items-center">
+        <div className="max-w-5xl mx-auto w-full grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center h-full py-6 md:py-10">
+          <div className="border-2 border-ink bg-paper h-[220px] sm:h-[280px] md:h-[90%] aspect-[4/3] mx-auto overflow-hidden shadow-sm md:col-span-4">
             <img
               src={img1}
               alt="Tailor Made Architecture Tours"
               className="w-full h-full object-cover"
             />
           </div>
-          <div className="md:col-span-4 font-mono text-xs md:text-sm leading-relaxed text-graphite space-y-6">
+          <div className="font-mono text-xs md:text-sm leading-relaxed text-graphite space-y-6 text-justify flex flex-col justify-center md:col-span-8">
             <p>{t("tailor.p1")}</p>
             <p>{t("tailor.p2")}</p>
           </div>
@@ -56,13 +63,13 @@ function Page() {
       </Reveal>
 
       {/* Section 2: Our Tours & Agency (Dark Background) */}
-      <Reveal as="section" className="border-b-2 border-ink bg-[#383838] text-white">
-        <div className="w-full px-6 md:px-12 py-6 md:py-8 grid grid-cols-1 md:grid-cols-5 gap-8 md:gap-12 items-center">
-          <div className="md:col-span-4 font-mono text-xs md:text-sm leading-relaxed text-paper/85 space-y-6 order-2 md:order-1">
+      <Reveal as="section" className="border-b-2 border-ink bg-[#383838] text-white px-6 md:px-10 py-6 md:py-0 md:h-[calc((100vh-120px)/2)] min-h-[350px] flex items-center">
+        <div className="max-w-5xl mx-auto w-full grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center h-full py-6 md:py-10">
+          <div className="font-mono text-xs md:text-sm leading-relaxed text-paper/85 space-y-6 order-2 md:order-1 text-justify flex flex-col justify-center md:col-span-8">
             <p>{t("tailor.p3")}</p>
             <p>{t("tailor.p4")}</p>
           </div>
-          <div className="md:col-span-1 border-2 border-ink bg-paper aspect-[4/3] w-full max-w-[240px] overflow-hidden shadow-sm order-1 md:order-2 mx-auto">
+          <div className="border-2 border-ink bg-paper h-[220px] sm:h-[280px] md:h-[90%] aspect-[4/3] mx-auto overflow-hidden shadow-sm order-1 md:order-2 md:col-span-4">
             <img
               src={img2}
               alt="Custom Planning Group Photo"
@@ -73,17 +80,17 @@ function Page() {
       </Reveal>
 
       {/* Section 3: Architecture Competitions (Light Background) */}
-      <Reveal as="section" className="border-b-2 border-ink bg-paper text-ink">
-        <div className="w-full px-6 md:px-12 py-6 md:py-8 grid grid-cols-1 md:grid-cols-5 gap-8 md:gap-12 items-center">
-          <div className="md:col-span-1 border-2 border-ink bg-paper aspect-[4/3] w-full max-w-[240px] overflow-hidden shadow-sm mx-auto">
+      <Reveal as="section" className="border-b-2 border-ink bg-paper text-ink px-6 md:px-10 py-6 md:py-0 md:h-[calc((100vh-120px)/2)] min-h-[350px] flex items-center">
+        <div className="max-w-5xl mx-auto w-full grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center h-full py-6 md:py-10">
+          <div className="border-2 border-ink bg-paper h-[220px] sm:h-[280px] md:h-[90%] aspect-[4/3] mx-auto overflow-hidden shadow-sm md:col-span-4">
             <img
               src={img3}
               alt="Support to Architecture Competitions"
               className="w-full h-full object-cover"
             />
           </div>
-          <div className="md:col-span-4 font-mono text-xs md:text-sm leading-relaxed text-graphite">
-            <h2 className="font-mono font-bold text-sm md:text-base uppercase tracking-wider text-ink mb-4">
+          <div className="font-mono text-xs md:text-sm leading-relaxed text-graphite text-justify flex flex-col justify-center md:col-span-8">
+            <h2 className="font-mono font-bold text-sm md:text-base uppercase tracking-wider text-ink mb-4 text-left">
               {t("tailor.competition_title")}
             </h2>
             <p>{t("tailor.competition_p")}</p>
@@ -92,10 +99,10 @@ function Page() {
       </Reveal>
 
       {/* Section 4: Why Choose Us (Dark Background) */}
-      <Reveal as="section" className="border-b-2 border-ink bg-[#383838] text-white">
-        <div className="w-full px-6 md:px-12 py-6 md:py-8 grid grid-cols-1 md:grid-cols-5 gap-8 md:gap-12 items-center">
-          <div className="md:col-span-4 font-mono text-xs md:text-sm leading-relaxed text-paper/85 order-2 md:order-1">
-            <h2 className="font-mono font-bold text-sm md:text-base uppercase tracking-wider text-white mb-6">
+      <Reveal as="section" className="border-b-2 border-ink bg-[#383838] text-white px-6 md:px-10 py-6 md:py-0 md:h-[calc((100vh-120px)/2)] min-h-[350px] flex items-center">
+        <div className="max-w-5xl mx-auto w-full grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center h-full py-6 md:py-10">
+          <div className="font-mono text-xs md:text-sm leading-relaxed text-paper/85 order-2 md:order-1 flex flex-col justify-center md:col-span-8">
+            <h2 className="font-mono font-bold text-sm md:text-base uppercase tracking-wider text-white mb-6 text-left">
               Why choose a tailor made tour?
             </h2>
             <ul className="space-y-4">
@@ -117,7 +124,7 @@ function Page() {
               </li>
             </ul>
           </div>
-          <div className="md:col-span-1 border-2 border-ink bg-paper aspect-[4/3] w-full max-w-[240px] overflow-hidden shadow-sm order-1 md:order-2 mx-auto">
+          <div className="border-2 border-ink bg-paper h-[220px] sm:h-[280px] md:h-[90%] aspect-[4/3] mx-auto overflow-hidden shadow-sm order-1 md:order-2 md:col-span-4">
             <img
               src={img4}
               alt="Singapore Architecture Group Photo"
@@ -128,8 +135,8 @@ function Page() {
       </Reveal>
 
       {/* Section 5: The Contact Form (Light Background) */}
-      <Reveal as="section" className="bg-paper text-ink py-6 md:py-8">
-        <div className="w-full px-6 md:px-12">
+      <Reveal as="section" className="bg-paper text-ink py-6 md:py-8 px-6 md:px-10">
+        <div className="max-w-3xl mx-auto w-full">
           <ContactForm
             title={t("tailor.form_title")}
             formType="tailor-made"

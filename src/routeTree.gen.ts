@@ -17,6 +17,7 @@ import { Route as ReviewsRouteImport } from './routes/reviews'
 import { Route as NewsletterRouteImport } from './routes/newsletter'
 import { Route as EventsRouteImport } from './routes/events'
 import { Route as DestinationsRouteImport } from './routes/destinations'
+import { Route as CsrRouteImport } from './routes/csr'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as BlogRouteImport } from './routes/blog'
 import { Route as ArchitectureWorkshopsRouteImport } from './routes/architecture-workshops'
@@ -65,6 +66,11 @@ const EventsRoute = EventsRouteImport.update({
 const DestinationsRoute = DestinationsRouteImport.update({
   id: '/destinations',
   path: '/destinations',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CsrRoute = CsrRouteImport.update({
+  id: '/csr',
+  path: '/csr',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -121,6 +127,7 @@ export interface FileRoutesByFullPath {
   '/architecture-workshops': typeof ArchitectureWorkshopsRoute
   '/blog': typeof BlogRoute
   '/contact': typeof ContactRoute
+  '/csr': typeof CsrRoute
   '/destinations': typeof DestinationsRoute
   '/events': typeof EventsRoute
   '/newsletter': typeof NewsletterRoute
@@ -140,6 +147,7 @@ export interface FileRoutesByTo {
   '/architecture-workshops': typeof ArchitectureWorkshopsRoute
   '/blog': typeof BlogRoute
   '/contact': typeof ContactRoute
+  '/csr': typeof CsrRoute
   '/destinations': typeof DestinationsRoute
   '/events': typeof EventsRoute
   '/newsletter': typeof NewsletterRoute
@@ -160,6 +168,7 @@ export interface FileRoutesById {
   '/architecture-workshops': typeof ArchitectureWorkshopsRoute
   '/blog': typeof BlogRoute
   '/contact': typeof ContactRoute
+  '/csr': typeof CsrRoute
   '/destinations': typeof DestinationsRoute
   '/events': typeof EventsRoute
   '/newsletter': typeof NewsletterRoute
@@ -181,6 +190,7 @@ export interface FileRouteTypes {
     | '/architecture-workshops'
     | '/blog'
     | '/contact'
+    | '/csr'
     | '/destinations'
     | '/events'
     | '/newsletter'
@@ -200,6 +210,7 @@ export interface FileRouteTypes {
     | '/architecture-workshops'
     | '/blog'
     | '/contact'
+    | '/csr'
     | '/destinations'
     | '/events'
     | '/newsletter'
@@ -219,6 +230,7 @@ export interface FileRouteTypes {
     | '/architecture-workshops'
     | '/blog'
     | '/contact'
+    | '/csr'
     | '/destinations'
     | '/events'
     | '/newsletter'
@@ -239,6 +251,7 @@ export interface RootRouteChildren {
   ArchitectureWorkshopsRoute: typeof ArchitectureWorkshopsRoute
   BlogRoute: typeof BlogRoute
   ContactRoute: typeof ContactRoute
+  CsrRoute: typeof CsrRoute
   DestinationsRoute: typeof DestinationsRoute
   EventsRoute: typeof EventsRoute
   NewsletterRoute: typeof NewsletterRoute
@@ -307,6 +320,13 @@ declare module '@tanstack/react-router' {
       path: '/destinations'
       fullPath: '/destinations'
       preLoaderRoute: typeof DestinationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/csr': {
+      id: '/csr'
+      path: '/csr'
+      fullPath: '/csr'
+      preLoaderRoute: typeof CsrRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -383,6 +403,7 @@ const rootRouteChildren: RootRouteChildren = {
   ArchitectureWorkshopsRoute: ArchitectureWorkshopsRoute,
   BlogRoute: BlogRoute,
   ContactRoute: ContactRoute,
+  CsrRoute: CsrRoute,
   DestinationsRoute: DestinationsRoute,
   EventsRoute: EventsRoute,
   NewsletterRoute: NewsletterRoute,

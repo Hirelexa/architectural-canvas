@@ -93,15 +93,17 @@ export function PageTitle({
     <div
       className={`${borderB ? "border-b-2 border-ink" : ""} px-6 md:px-12 py-10 md:py-16 bg-paper ${className}`}
     >
-      {eyebrow && (
-        <p className="uppercase tracking-[0.2em] text-xs text-graphite mb-4">{eyebrow}</p>
-      )}
-      <h1 className="uppercase font-bold tracking-tight text-3xl md:text-5xl lg:text-6xl leading-[1.05] text-ink">
-        {title}
-      </h1>
-      {intro && (
-        <p className="mt-6 max-w-3xl text-sm md:text-base text-graphite leading-relaxed">{intro}</p>
-      )}
+      <div className="max-w-5xl mx-auto w-full">
+        {eyebrow && (
+          <p className="uppercase tracking-[0.2em] text-xs text-graphite mb-4">{eyebrow}</p>
+        )}
+        <h1 className="uppercase font-bold tracking-tight text-3xl md:text-5xl lg:text-6xl leading-[1.05] text-ink">
+          {title}
+        </h1>
+        {intro && (
+          <p className="mt-6 max-w-3xl text-sm md:text-base text-graphite leading-relaxed">{intro}</p>
+        )}
+      </div>
     </div>
   );
 }

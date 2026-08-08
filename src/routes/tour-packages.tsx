@@ -30,30 +30,35 @@ function Page() {
     <Layout>
       {/* Page Title & Description */}
       <Reveal as="div" className="w-full px-6 md:px-12 py-6 md:py-8 border-b-2 border-ink">
-        <h1 className="font-bold text-2xl md:text-3xl uppercase tracking-wider mb-6">
-          Tour Packages
-        </h1>
-        <p className="font-mono text-xs md:text-sm leading-relaxed text-graphite max-w-4xl">
-          We offer a selection of carefully designed architecture tour itineraries with standard
-          durations of 4 or 8 hours. Each tour can be tailored to your group's size, interests, and
-          schedule, ensuring a personalized experience. For longer stays, our itineraries can also
-          be combined to create multi-day architecture journeys.
-        </p>
+        <div className="max-w-5xl mx-auto w-full">
+          <h1 className="font-bold text-2xl md:text-3xl uppercase tracking-wider mb-6">
+            Tour Packages
+          </h1>
+          <p className="font-mono text-xs md:text-sm leading-relaxed text-graphite max-w-4xl text-justify">
+            We offer a selection of carefully designed architecture tour itineraries with standard
+            durations of 4 or 8 hours. Each tour can be tailored to your group's size, interests, and
+            schedule, ensuring a personalized experience. For longer stays, our itineraries can also
+            be combined to create multi-day architecture journeys.
+          </p>
+        </div>
       </Reveal>
 
       {/* Itineraries Header Banner */}
-      <div className="bg-ink text-paper px-6 py-3 flex items-center justify-between uppercase font-bold text-sm tracking-wider border-b-2 border-ink">
-        <span>Itineraries</span>
-        <Link
-          to="/tours-display"
-          className="hover:text-coral transition-colors flex items-center gap-1.5"
-        >
-          See All <span className="text-base">→</span>
-        </Link>
+      <div className="bg-ink text-paper px-6 py-3 border-b-2 border-ink">
+        <div className="max-w-5xl mx-auto w-full flex items-center justify-between uppercase font-bold text-sm tracking-wider">
+          <span>Itineraries</span>
+          <Link
+            to="/tours-display"
+            className="hover:text-coral transition-colors flex items-center gap-1.5"
+          >
+            See All <span className="text-base">→</span>
+          </Link>
+        </div>
       </div>
 
       {/* Checkerboard Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-4 bg-ink gap-[2px] border-b-2 border-ink">
+      <div className="bg-paper border-b-2 border-ink px-6 md:px-12 py-8">
+        <div className="max-w-5xl mx-auto w-full grid grid-cols-2 md:grid-cols-4 bg-ink gap-[2px] border-2 border-ink">
         {/* Row 1 */}
         {/* Barcelona */}
         <Link
@@ -172,12 +177,12 @@ function Page() {
           </div>
         </Link>
         {/* Empty */}
-        <div className="aspect-[4/3] w-full bg-[#f4f4f4]" />
+        </div>
       </div>
 
       {/* Contact Form Section */}
-      <Reveal as="section" className="bg-paper text-ink py-6 md:py-8">
-        <div className="w-full px-6 md:px-12">
+      <Reveal as="section" className="bg-paper text-ink py-6 md:py-8 px-6 md:px-12">
+        <div className="max-w-3xl mx-auto w-full">
           <ContactForm
             title="Request your tour"
             formType="tour-package"

@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Layout } from "@/components/site/Layout";
-import { LinkButton, LoadingState, ErrorState, SectionHeader } from "@/components/site/ui";
+import { LoadingState, ErrorState, SectionHeader } from "@/components/site/ui";
 import { LightboxTrigger } from "@/components/site/Lightbox";
 import { DestinationCard } from "@/components/site/DestinationCard";
 import { TourCard } from "@/components/site/TourCard";
@@ -253,16 +253,17 @@ function DestinationDetail() {
 
       {/* Description Content */}
       <div className="bg-paper text-ink p-8 md:p-12 border-b-2 border-ink font-mono">
-        <div className="prose prose-neutral max-w-none text-graphite/90 font-mono text-sm md:text-base leading-relaxed">
+        <div className="prose prose-neutral max-w-none text-graphite/90 font-mono text-sm md:text-base leading-relaxed text-justify">
           {renderDescription(body)}
         </div>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <LinkButton to="/contact" search={{ city: dest.name }} variant="coral">
-            Request this tour
-          </LinkButton>
-          <LinkButton to="/tailor-made-tours" variant="outline">
-            Build a tailor made tour
-          </LinkButton>
+        <div className="mt-8">
+          <Link
+            to="/contact"
+            search={{ city: dest.name }}
+            className="inline-flex items-center gap-1 font-mono text-sm uppercase tracking-wider text-coral hover:underline"
+          >
+            More info →
+          </Link>
         </div>
       </div>
 

@@ -110,13 +110,24 @@ function DestinationsPage() {
 
   return (
     <Layout>
-      <PageTitle
-        eyebrow={t("destinations.title") ? "· Destinations" : "· Destinations"}
-        title={t("destinations.title")}
-        intro={t("destinations.intro")}
-      />
+      {/* Page Title (Left Aligned with Filters) */}
+      <div className="border-b-2 border-ink px-6 md:px-10 py-10 md:py-16 bg-paper">
+        <div className="w-full">
+          <p className="uppercase tracking-[0.2em] text-xs text-graphite mb-4">
+            · DESTINATIONS
+          </p>
+          <h1 className="uppercase font-bold tracking-tight text-3xl md:text-5xl lg:text-6xl leading-[1.05] text-ink">
+            {t("destinations.title")}
+          </h1>
+          {t("destinations.intro") && (
+            <p className="mt-6 text-sm md:text-base text-graphite leading-relaxed text-justify w-full">
+              {t("destinations.intro")}
+            </p>
+          )}
+        </div>
+      </div>
 
-      <div className="border-b-2 border-ink px-6 md:px-12 py-5 flex flex-wrap gap-2">
+      <div className="border-b-2 border-ink px-6 md:px-10 py-5 flex flex-wrap gap-2">
         <button
           suppressHydrationWarning
           type="button"
@@ -145,7 +156,7 @@ function DestinationsPage() {
         ))}
       </div>
 
-      <div className="border-b-2 border-ink px-6 md:px-12 py-5 flex flex-col md:flex-row gap-3 md:items-center">
+      <div className="border-b-2 border-ink px-6 md:px-10 py-5 flex flex-col md:flex-row gap-3 md:items-center">
         <input
           suppressHydrationWarning
           value={q}
@@ -186,7 +197,7 @@ function DestinationsPage() {
         <ErrorState />
       ) : (
         <>
-          <div className="border-b-2 border-ink px-6 md:px-12 py-3 text-xs uppercase tracking-widest text-graphite">
+          <div className="border-b-2 border-ink px-6 md:px-10 py-3 text-xs uppercase tracking-widest text-graphite">
             {filtered.length} {filtered.length === 1 ? t("city") : t("cities")} {t("found")}
           </div>
 
@@ -199,7 +210,7 @@ function DestinationsPage() {
               ))}
             </div>
           ) : (
-            <div className="px-6 md:px-12 py-20 text-center">
+            <div className="px-6 md:px-10 py-20 text-center">
               <p className="text-lg font-bold uppercase tracking-wider">
                 {t("destinations.no_matches")}
               </p>

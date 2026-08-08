@@ -10,10 +10,13 @@ export function NewsletterForm() {
     lastName: "",
     email: "",
     phone: "",
+    destination: "",
+    groupSize: "",
     interests: "",
     language: "English",
     country: "",
     favorite_destinations: "",
+    message: "",
   });
 
   const [loading, setLoading] = useState(false);
@@ -30,12 +33,14 @@ export function NewsletterForm() {
       lastName: form.lastName.trim(),
       email: form.email.trim(),
       phone: form.phone.trim(),
+      destination: form.destination.trim() || undefined,
+      groupSize: form.groupSize ? Number(form.groupSize) : undefined,
       interests: form.interests.trim() || undefined,
       language: form.language,
       country: form.country.trim() || undefined,
       favorite_destinations: form.favorite_destinations.trim() || undefined,
       inquiryType: "Newsletter Subscription",
-      message: "Newsletter subscription request.",
+      message: form.message.trim() || "Newsletter subscription request.",
       subscribeNewsletter: true,
     };
 
@@ -136,7 +141,37 @@ export function NewsletterForm() {
               </div>
             </div>
 
-            {/* Row 3: Interests */}
+            {/* Row 3: Destination, Group size */}
+            <div className="flex -space-x-[2px] w-full">
+              <div className="flex-1 border-2 border-ink p-4 flex flex-col min-w-0">
+                <label className="block text-[10px] font-bold uppercase tracking-wider text-graphite/60 mb-1">
+                  Destination *
+                </label>
+                <input
+                  type="text"
+                  required
+                  disabled={loading}
+                  value={form.destination}
+                  onChange={(e) => setForm((p) => ({ ...p, destination: e.target.value }))}
+                  className="w-full bg-transparent text-ink font-mono text-sm outline-none border-none p-0 focus:ring-0"
+                />
+              </div>
+              <div className="flex-1 border-2 border-ink p-4 flex flex-col min-w-0">
+                <label className="block text-[10px] font-bold uppercase tracking-wider text-graphite/60 mb-1">
+                  Group size *
+                </label>
+                <input
+                  type="number"
+                  required
+                  disabled={loading}
+                  value={form.groupSize}
+                  onChange={(e) => setForm((p) => ({ ...p, groupSize: e.target.value }))}
+                  className="w-full bg-transparent text-ink font-mono text-sm outline-none border-none p-0 focus:ring-0"
+                />
+              </div>
+            </div>
+
+            {/* Row 4: Interests */}
             <div className="border-2 border-ink p-4 flex flex-col w-full">
               <label className="block text-[10px] font-bold uppercase tracking-wider text-graphite/60 mb-1">
                 Interests
@@ -186,7 +221,7 @@ export function NewsletterForm() {
               </div>
             </div>
 
-            {/* Row 5: Favorite destinations */}
+            {/* Row 6: Favorite destinations */}
             <div className="border-2 border-ink p-4 flex flex-col w-full">
               <label className="block text-[10px] font-bold uppercase tracking-wider text-graphite/60 mb-1">
                 Favorite destinations
@@ -197,6 +232,20 @@ export function NewsletterForm() {
                 value={form.favorite_destinations}
                 onChange={(e) => setForm((p) => ({ ...p, favorite_destinations: e.target.value }))}
                 className="w-full bg-transparent text-ink font-mono text-sm outline-none border-none p-0 focus:ring-0"
+              />
+            </div>
+
+            {/* Row 7: Message */}
+            <div className="border-2 border-ink p-4 flex flex-col w-full">
+              <label className="block text-[10px] font-bold uppercase tracking-wider text-graphite/60 mb-1">
+                Message
+              </label>
+              <textarea
+                disabled={loading}
+                value={form.message}
+                onChange={(e) => setForm((p) => ({ ...p, message: e.target.value }))}
+                rows={4}
+                className="w-full bg-transparent text-ink font-mono text-sm outline-none border-none p-0 focus:ring-0 resize-none"
               />
             </div>
           </div>
