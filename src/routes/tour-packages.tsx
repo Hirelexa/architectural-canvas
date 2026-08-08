@@ -3,6 +3,7 @@ import { Layout } from "@/components/site/Layout";
 import { ContactForm } from "@/components/site/ContactForm";
 import { Reveal } from "@/components/site/Reveal";
 import { useLanguage } from "../lib/i18n";
+import { useCmsPage, getCmsSection } from "@/hooks/use-api";
 
 import barcelonaImg from "@/assets/destinations/barcelona.jpg";
 import lyonImg from "@/assets/destinations/lyon.jpg";
@@ -25,6 +26,12 @@ export const Route = createFileRoute("/tour-packages")({
 
 function Page() {
   const { t } = useLanguage();
+  const cmsPageQuery = useCmsPage("tour-packages");
+  const introCms = getCmsSection(cmsPageQuery.data, "intro");
+  const heading = introCms?.title || "Tour Packages";
+  const intro =
+    introCms?.body ||
+    "We offer a selection of carefully designed architecture tour itineraries with standard durations of 4 or 8 hours. Each tour can be tailored to your group's size, interests, and schedule, ensuring a personalized experience. For longer stays, our itineraries can also be combined to create multi-day architecture journeys.";
 
   return (
     <Layout>
@@ -32,13 +39,10 @@ function Page() {
       <Reveal as="div" className="w-full px-6 md:px-12 py-6 md:py-8 border-b-2 border-ink">
         <div className="max-w-5xl mx-auto w-full">
           <h1 className="font-bold text-2xl md:text-3xl uppercase tracking-wider mb-6">
-            Tour Packages
+            {heading}
           </h1>
           <p className="font-mono text-xs md:text-sm leading-relaxed text-graphite max-w-4xl text-justify">
-            We offer a selection of carefully designed architecture tour itineraries with standard
-            durations of 4 or 8 hours. Each tour can be tailored to your group's size, interests, and
-            schedule, ensuring a personalized experience. For longer stays, our itineraries can also
-            be combined to create multi-day architecture journeys.
+            {intro}
           </p>
         </div>
       </Reveal>

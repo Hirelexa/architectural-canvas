@@ -16,6 +16,8 @@ import type {
   TourListResponse,
   TourPackagesResponse,
   PageGalleryOut,
+  CmsPageOut,
+  CmsFormOut,
 } from "./types";
 
 export const BACKEND_URL = import.meta.env.VITE_BACKEND_URL ?? "";
@@ -221,6 +223,14 @@ export function createInquiry(payload: InquiryCreate) {
 
 export function getPageGallery(pageSlug: string) {
   return apiFetch<PageGalleryOut>(`/page-galleries/${pageSlug}`);
+}
+
+export function getCmsPage(pageSlug: string) {
+  return apiFetch<CmsPageOut>(`/cms/pages/${pageSlug}`);
+}
+
+export function getCmsForm(formKey: string) {
+  return apiFetch<CmsFormOut>(`/cms/forms/${formKey}`);
 }
 
 export interface TripInquiryCreate {
