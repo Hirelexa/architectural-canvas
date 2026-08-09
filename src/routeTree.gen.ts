@@ -14,7 +14,9 @@ import { Route as ToursRouteImport } from './routes/tours'
 import { Route as TourPackagesRouteImport } from './routes/tour-packages'
 import { Route as TailorMadeToursRouteImport } from './routes/tailor-made-tours'
 import { Route as ReviewsRouteImport } from './routes/reviews'
+import { Route as RegisterRouteImport } from './routes/register'
 import { Route as NewsletterRouteImport } from './routes/newsletter'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as EventsRouteImport } from './routes/events'
 import { Route as DestinationsRouteImport } from './routes/destinations'
 import { Route as CsrRouteImport } from './routes/csr'
@@ -53,9 +55,19 @@ const ReviewsRoute = ReviewsRouteImport.update({
   path: '/reviews',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RegisterRoute = RegisterRouteImport.update({
+  id: '/register',
+  path: '/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NewsletterRoute = NewsletterRouteImport.update({
   id: '/newsletter',
   path: '/newsletter',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EventsRoute = EventsRouteImport.update({
@@ -130,7 +142,9 @@ export interface FileRoutesByFullPath {
   '/csr': typeof CsrRoute
   '/destinations': typeof DestinationsRoute
   '/events': typeof EventsRoute
+  '/login': typeof LoginRoute
   '/newsletter': typeof NewsletterRoute
+  '/register': typeof RegisterRoute
   '/reviews': typeof ReviewsRoute
   '/tailor-made-tours': typeof TailorMadeToursRoute
   '/tour-packages': typeof TourPackagesRoute
@@ -150,7 +164,9 @@ export interface FileRoutesByTo {
   '/csr': typeof CsrRoute
   '/destinations': typeof DestinationsRoute
   '/events': typeof EventsRoute
+  '/login': typeof LoginRoute
   '/newsletter': typeof NewsletterRoute
+  '/register': typeof RegisterRoute
   '/reviews': typeof ReviewsRoute
   '/tailor-made-tours': typeof TailorMadeToursRoute
   '/tour-packages': typeof TourPackagesRoute
@@ -171,7 +187,9 @@ export interface FileRoutesById {
   '/csr': typeof CsrRoute
   '/destinations': typeof DestinationsRoute
   '/events': typeof EventsRoute
+  '/login': typeof LoginRoute
   '/newsletter': typeof NewsletterRoute
+  '/register': typeof RegisterRoute
   '/reviews': typeof ReviewsRoute
   '/tailor-made-tours': typeof TailorMadeToursRoute
   '/tour-packages': typeof TourPackagesRoute
@@ -193,7 +211,9 @@ export interface FileRouteTypes {
     | '/csr'
     | '/destinations'
     | '/events'
+    | '/login'
     | '/newsletter'
+    | '/register'
     | '/reviews'
     | '/tailor-made-tours'
     | '/tour-packages'
@@ -213,7 +233,9 @@ export interface FileRouteTypes {
     | '/csr'
     | '/destinations'
     | '/events'
+    | '/login'
     | '/newsletter'
+    | '/register'
     | '/reviews'
     | '/tailor-made-tours'
     | '/tour-packages'
@@ -233,7 +255,9 @@ export interface FileRouteTypes {
     | '/csr'
     | '/destinations'
     | '/events'
+    | '/login'
     | '/newsletter'
+    | '/register'
     | '/reviews'
     | '/tailor-made-tours'
     | '/tour-packages'
@@ -254,7 +278,9 @@ export interface RootRouteChildren {
   CsrRoute: typeof CsrRoute
   DestinationsRoute: typeof DestinationsRoute
   EventsRoute: typeof EventsRoute
+  LoginRoute: typeof LoginRoute
   NewsletterRoute: typeof NewsletterRoute
+  RegisterRoute: typeof RegisterRoute
   ReviewsRoute: typeof ReviewsRoute
   TailorMadeToursRoute: typeof TailorMadeToursRoute
   TourPackagesRoute: typeof TourPackagesRoute
@@ -301,11 +327,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReviewsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/register': {
+      id: '/register'
+      path: '/register'
+      fullPath: '/register'
+      preLoaderRoute: typeof RegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/newsletter': {
       id: '/newsletter'
       path: '/newsletter'
       fullPath: '/newsletter'
       preLoaderRoute: typeof NewsletterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/events': {
@@ -406,7 +446,9 @@ const rootRouteChildren: RootRouteChildren = {
   CsrRoute: CsrRoute,
   DestinationsRoute: DestinationsRoute,
   EventsRoute: EventsRoute,
+  LoginRoute: LoginRoute,
   NewsletterRoute: NewsletterRoute,
+  RegisterRoute: RegisterRoute,
   ReviewsRoute: ReviewsRoute,
   TailorMadeToursRoute: TailorMadeToursRoute,
   TourPackagesRoute: TourPackagesRoute,

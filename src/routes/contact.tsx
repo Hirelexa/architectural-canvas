@@ -3,6 +3,16 @@ import { Layout } from "@/components/site/Layout";
 import { PageTitle } from "@/components/site/ui";
 import { ContactForm } from "@/components/site/ContactForm";
 import { useLanguage } from "../lib/i18n";
+import { useCmsPage, getCmsSection } from "@/hooks/use-api";
+
+const DEFAULT_PHONES = [
+  { label: "Spain", href: "tel:+34935196690", display: "+34 935 196 690" },
+  { label: "U.S.", href: "tel:+16467412375", display: "+1 646 741 23 75" },
+  { label: "U.K.", href: "tel:+442033182153", display: "+44 20 33 18 21 53" },
+  { label: "France", href: "tel:+33184886993", display: "+33 184 886 993" },
+  { label: "Brazil", href: "tel:+55113958474", display: "+55 113 958 8474" },
+  { label: "Mexico", href: "tel:+525541614970", display: "+52 554 161 4970" },
+];
 
 type ContactSearch = {
   city?: string;
@@ -32,6 +42,25 @@ export const Route = createFileRoute("/contact")({
 function Page() {
   const { city, tour } = Route.useSearch();
   const { t } = useLanguage();
+  const cmsPageQuery = useCmsPage("contact");
+  const exclusiveBox = getCmsSection(cmsPageQuery.data, "exclusive_box");
+  const exclusiveHeading = exclusiveBox?.title || "EXCLUSIVE AND PRIVATE ARCHITECTURE TOURS";
+  const exclusiveParagraphs = exclusiveBox?.body
+    ? exclusiveBox.body.split("\n\n")
+    : [
+        "Our tours with architects are private and customized for each client. We do not offer programmed tours.",
+        "The proposed itineraries are ideas for routes in each city; we will personalize everything according to your preferences and interests.",
+        "We kindly ask for advance notice, as we're unable to accommodate last-minute requests. This allows us to plan carefully and deliver the best possible experience.",
+        "Contact us to request a quote for your individual tour or for your group.",
+      ];
+
+  const contactInfo = getCmsSection(cmsPageQuery.data, "contact_info");
+  const emailAddress = contactInfo?.title || "info@artchitectours.com";
+  const skypeHandle = contactInfo?.subtitle || "Artchitectourstravel";
+  const businessHours = contactInfo?.body || t("contact.business_hours_details");
+  const phones = contactInfo?.items?.length
+    ? contactInfo.items.map((i) => ({ label: i.title || "", href: i.link_url || "#", display: i.body || "" }))
+    : DEFAULT_PHONES;
 
   return (
     <Layout>
@@ -124,21 +153,11 @@ function Page() {
           {/* Exclusive and Private Tours Info Box */}
           <div className="bg-neutral-100 text-ink border-2 border-ink p-6 mb-8 space-y-4">
             <h3 className="font-bold text-sm uppercase tracking-wider text-ink">
-              EXCLUSIVE AND PRIVATE ARCHITECTURE TOURS
+              {exclusiveHeading}
             </h3>
-            <p className="text-sm leading-relaxed text-graphite text-justify">
-              Our tours with architects are private and customized for each client.{" "}
-              <strong>We do not offer programmed tours.</strong>
-            </p>
-            <p className="text-sm leading-relaxed text-graphite text-justify">
-              The proposed itineraries are ideas for routes in each city; we will personalize everything according to your preferences and interests.
-            </p>
-            <p className="text-sm leading-relaxed text-graphite font-bold text-justify">
-              We kindly ask for advance notice, as we’re unable to accommodate last-minute requests. This allows us to plan carefully and deliver the best possible experience.
-            </p>
-            <p className="text-sm leading-relaxed text-graphite text-justify">
-              <span className="text-coral font-bold">Contact us</span> to request a quote for your individual tour or for your group.
-            </p>
+            {exclusiveParagraphs.map((p, i) => (
+              <p key={i} className="text-sm leading-relaxed text-graphite text-justify">{p}</p>
+            ))}
           </div>
 
           <div className="flex flex-col items-center text-center w-full">
@@ -149,10 +168,10 @@ function Page() {
                   {t("contact.mail")}
                 </p>
                 <a
-                  href="mailto:info@artchitectours.com"
+                  href={`mailto:${emailAddress}`}
                   className="block mt-1 underline hover:text-coral transition-colors"
                 >
-                  info@artchitectours.com
+                  {emailAddress}
                 </a>
                 <p className="mt-1 text-xs opacity-70">{t("contact.mail_response")}</p>
               </li>
@@ -160,74 +179,28 @@ function Page() {
                 <p className="uppercase text-[10px] tracking-widest opacity-70">
                   {t("contact.skype")}
                 </p>
-                <p className="mt-1">Artchitectourstravel</p>
+                <p className="mt-1">{skypeHandle}</p>
               </li>
               <li>
                 <p className="uppercase text-[10px] tracking-widest opacity-70">
                   {t("contact.call_center")}
                 </p>
                 <ul className="mt-1 space-y-1">
-                  <li>
-                    Spain:{" "}
-                    <a
-                      href="tel:+34935196690"
-                      className="underline transition-colors hover:text-coral"
-                    >
-                      +34 935 196 690
-                    </a>
-                  </li>
-                  <li>
-                    U.S.:{" "}
-                    <a
-                      href="tel:+16467412375"
-                      className="underline transition-colors hover:text-coral"
-                    >
-                      +1 646 741 23 75
-                    </a>
-                  </li>
-                  <li>
-                    U.K.:{" "}
-                    <a
-                      href="tel:+442033182153"
-                      className="underline transition-colors hover:text-coral"
-                    >
-                      +44 20 33 18 21 53
-                    </a>
-                  </li>
-                  <li>
-                    France:{" "}
-                    <a
-                      href="tel:+33184886993"
-                      className="underline transition-colors hover:text-coral"
-                    >
-                      +33 184 886 993
-                    </a>
-                  </li>
-                  <li>
-                    Brazil:{" "}
-                    <a
-                      href="tel:+55113958474"
-                      className="underline transition-colors hover:text-coral"
-                    >
-                      +55 113 958 8474
-                    </a>
-                  </li>
-                  <li>
-                    Mexico:{" "}
-                    <a
-                      href="tel:+525541614970"
-                      className="underline transition-colors hover:text-coral"
-                    >
-                      +52 554 161 4970
-                    </a>
-                  </li>
+                  {phones.map((p) => (
+                    <li key={p.label}>
+                      {p.label}:{" "}
+                      <a href={p.href} className="underline transition-colors hover:text-coral">
+                        {p.display}
+                      </a>
+                    </li>
+                  ))}
                 </ul>
               </li>
               <li>
                 <p className="uppercase text-[10px] tracking-widest opacity-70">
                   {t("contact.business_hours")}
                 </p>
-                <p className="mt-1">{t("contact.business_hours_details")}</p>
+                <p className="mt-1">{businessHours}</p>
               </li>
             </ul>
           </div>

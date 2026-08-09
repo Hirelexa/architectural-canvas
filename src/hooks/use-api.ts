@@ -1,6 +1,6 @@
 import { queryOptions, useMutation, useQuery } from "@tanstack/react-query";
 import * as api from "@/lib/api/client";
-import type { InquiryCreate } from "@/lib/api/types";
+import type { InquiryCreate, CmsPageOut } from "@/lib/api/types";
 import { useLanguage } from "@/lib/i18n";
 
 export const queryKeys = {
@@ -21,6 +21,8 @@ export const queryKeys = {
   eventsInfo: (lang?: string) => ["events-info", lang ?? ""] as const,
   stats: () => ["stats"] as const,
   pageGallery: (slug: string) => ["page-gallery", slug] as const,
+  cmsPage: (slug: string) => ["cms-page", slug] as const,
+  cmsForm: (formKey: string) => ["cms-form", formKey] as const,
 };
 
 export function destinationQueryOptions(slug: string, language: string = "ENG") {
@@ -134,5 +136,25 @@ export function usePageGallery(pageSlug: string) {
   return useQuery({
     queryKey: queryKeys.pageGallery(pageSlug),
     queryFn: () => api.getPageGallery(pageSlug),
+  });
+}
+
+export function useCmsPage(pageSlug: string) {
+  return useQuery({
+    queryKey: queryKeys.cmsPage(pageSlug),
+    queryFn: () => api.getCmsPage(pageSlug),
+    retry: false,
+  });
+}
+
+export function getCmsSection(page: CmsPageOut | undefined, sectionKey: string) {
+  return page?.sections.find((sec) => sec.section_key === sectionKey);
+}
+
+export function useCmsForm(formKey: string) {
+  return useQuery({
+    queryKey: queryKeys.cmsForm(formKey),
+    queryFn: () => api.getCmsForm(formKey),
+    retry: false,
   });
 }

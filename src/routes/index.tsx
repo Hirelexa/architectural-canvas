@@ -14,7 +14,7 @@ import { Layout } from "@/components/site/Layout";
 import { CoralBadge } from "@/components/site/ui";
 import { Reveal } from "@/components/site/Reveal";
 import { LightboxTrigger } from "@/components/site/Lightbox";
-import { useDestinations, useReviews, useBlogPosts } from "@/hooks/use-api";
+import { useDestinations, useReviews, useBlogPosts, useCmsPage, getCmsSection } from "@/hooks/use-api";
 import type { DestinationOut } from "@/lib/api/types";
 import { useMemo, useState } from "react";
 import { useLanguage } from "../lib/i18n";
@@ -32,12 +32,19 @@ const FEATURED_SLUGS = [
   "barcelona-4",
 ];
 
+const HERO_TITLE_FALLBACK = "Discover\nCities Through\nArchitecture";
+const HERO_SUBTITLE_FALLBACK = "Private architecture tours, events, talks and workshops led by local architects";
+
 function Index() {
   const featuredQuery = useDestinations({
     slugs: FEATURED_SLUGS.join(","),
   });
   const reviewsQuery = useReviews({ limit: 2 });
   const blogQuery = useBlogPosts({ limit: 2 });
+  const cmsPageQuery = useCmsPage("home");
+  const heroSection = getCmsSection(cmsPageQuery.data, "hero");
+  const heroTitle = heroSection?.title || HERO_TITLE_FALLBACK;
+  const heroSubtitle = heroSection?.subtitle || HERO_SUBTITLE_FALLBACK;
   const { t } = useLanguage();
 
   const bySlug = useMemo(
@@ -105,14 +112,15 @@ function Index() {
           {/* Overlaid Center Text */}
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-ink/30 px-6 text-center pointer-events-none z-10">
             <h1 className="uppercase font-extrabold tracking-tight text-white text-4xl sm:text-6xl md:text-7xl lg:text-8xl leading-[0.95] max-w-5xl">
-              Discover
-              <br />
-              Cities Through
-              <br />
-              Architecture
+              {heroTitle.split("\n").map((line: string, i: number) => (
+                <span key={i}>
+                  {line}
+                  {i < heroTitle.split("\n").length - 1 && <br />}
+                </span>
+              ))}
             </h1>
             <p className="mt-6 text-[10px] sm:text-xs md:text-sm font-bold uppercase tracking-[0.2em] text-white/95 max-w-3xl leading-relaxed">
-              Private architecture tours, events, talks and workshops led by local architects
+              {heroSubtitle}
             </p>
           </div>
         </div>

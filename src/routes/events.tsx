@@ -4,6 +4,7 @@ import { Layout } from "@/components/site/Layout";
 import { ContactForm } from "@/components/site/ContactForm";
 import { Reveal } from "@/components/site/Reveal";
 import { useLanguage } from "../lib/i18n";
+import { useCmsPage, getCmsSection } from "@/hooks/use-api";
 
 export const Route = createFileRoute("/events")({
   head: () => ({
@@ -22,8 +23,17 @@ export const Route = createFileRoute("/events")({
 function Page() {
   const { t } = useLanguage();
   const [activeNode, setActiveNode] = useState<number | null>(1); // Conventions (Index 1) is active by default
+  const cmsPageQuery = useCmsPage("events");
+  const timelineCms = getCmsSection(cmsPageQuery.data, "timeline");
+  const introCms = getCmsSection(cmsPageQuery.data, "intro");
+  const introParagraphs = introCms?.body
+    ? introCms.body.split("\n\n")
+    : [
+        "At Artchitectours, we organise professional events for the architecture and construction industry, including congresses, conventions, trade fairs, seminars, and presentations tailored to our clients' needs.",
+        "We provide end-to-end event management, taking care of every detail—from sourcing the most suitable speakers and developing the programme to arranging venues, accommodation, transportation, gala dinners, hostesses, gifts, and all event logistics and administration—ensuring a seamless experience from start to finish.",
+      ];
 
-  const timelineNodes = [
+  const defaultTimelineNodes = [
     {
       label: "Congresses",
       content: [
@@ -64,6 +74,10 @@ function Page() {
     },
   ];
 
+  const timelineNodes = timelineCms?.items.length
+    ? timelineCms.items.map((i) => ({ label: i.title || "", content: (i.body || "").split("\n\n") }))
+    : defaultTimelineNodes;
+
   return (
     <Layout>
       {/* Top Title Section */}
@@ -78,22 +92,7 @@ function Page() {
         <div className="max-w-5xl mx-auto w-full grid grid-cols-1 md:grid-cols-10 min-h-[440px]">
           {/* Column 1: Left Description Column (40% width) */}
           <div className="md:col-span-4 pr-6 md:pr-12 py-6 md:py-8 font-mono text-xs md:text-sm leading-relaxed text-graphite space-y-6 flex flex-col justify-center text-justify">
-            <p>
-              At Artchitectours, we organise{" "}
-              <span className="font-bold text-ink">professional events</span> for the architecture
-              and construction industry, including{" "}
-              <span className="font-bold text-ink">
-                congresses, conventions, trade fairs, seminars, and presentations tailored to our
-                clients' needs.
-              </span>
-            </p>
-            <p>
-              We provide end-to-end <span className="font-bold text-ink">event management</span>,
-              taking care of every detail—from sourcing the most suitable speakers and developing
-              the programme to arranging venues, accommodation, transportation, gala dinners,
-              hostesses, gifts, and all event logistics and administration—ensuring a seamless
-              experience from start to finish.
-            </p>
+            {introParagraphs.map((p, i) => <p key={i}>{p}</p>)}
           </div>
 
           {/* Column 2: Center Active Details Card Column (40% width) */}
