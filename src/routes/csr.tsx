@@ -3,27 +3,7 @@ import { useState } from "react";
 import { Layout } from "@/components/site/Layout";
 import { LoadingState, ErrorState } from "@/components/site/ui";
 import { Reveal } from "@/components/site/Reveal";
-import { useLanguage } from "../lib/i18n";
 import { useCmsPage, getCmsSection } from "@/hooks/use-api";
-
-const DEFAULT_CSR_PRINCIPLES = [
-  { t: "Sustainable Travel", body: "We prioritize eco-friendly travel options and support local businesses to minimize our carbon footprint." },
-  { t: "Community Connection", body: "Our tours are designed to respect local cultures and foster genuine engagement with the communities we visit." },
-  { t: "Education & Awareness", body: "We raise awareness about architectural conservation and sustainable design through our travel programs." },
-  { t: "Local Partnerships", body: "A portion of our profits is allocated to local organizations focused on conservation, education and community development." },
-  { t: "Employee Development", body: "We invest in training our own team, so socially responsible practice runs through every trip we design." },
-];
-
-import about1 from "@/assets/about1.jpeg";
-import about2 from "@/assets/about2.jpeg";
-import about3 from "@/assets/about3.jpeg";
-import about4 from "@/assets/about4.jpeg";
-import about5 from "@/assets/about5.jpeg";
-import about6 from "@/assets/about6.jpeg";
-import about7 from "@/assets/about7.jpeg";
-import about8 from "@/assets/about8.jpeg";
-import about9 from "@/assets/about9.jpeg";
-import unicefImg from "@/assets/unicef.jpg";
 
 export const Route = createFileRoute("/csr")({
   head: () => ({
@@ -40,236 +20,304 @@ export const Route = createFileRoute("/csr")({
 });
 
 function CSRPage() {
-  const { t } = useLanguage();
   const [activeCsrTab, setActiveCsrTab] = useState<"unicef" | "co2">("unicef");
   const cmsPageQuery = useCmsPage("csr");
+
+  const isLoading = cmsPageQuery.isLoading;
+  const isError = cmsPageQuery.isError;
+
+  if (isLoading) return <Layout><LoadingState /></Layout>;
+  if (isError) return <Layout><ErrorState /></Layout>;
+
+  // CMS Section Values
   const introCms = getCmsSection(cmsPageQuery.data, "intro");
-  const heading = introCms?.title || "Corporate Social Responsibility";
-  const intro =
-    introCms?.body ||
-    "At Artchitectours, we recognize the profound impact of travel and architecture on local communities and the environment. Our commitment to CSR reflects our dedication to ethical and sustainable practices.";
+  const heading = introCms?.title || "";
+  const intro = introCms?.body || "";
+
   const principlesCms = getCmsSection(cmsPageQuery.data, "principles");
   const principles = principlesCms?.items.length
     ? principlesCms.items.map((i) => ({ t: i.title || "", body: i.body || "" }))
-    : DEFAULT_CSR_PRINCIPLES;
+    : [];
+
+  const unicefMain = getCmsSection(cmsPageQuery.data, "unicef_main");
+  const unicefImage = unicefMain?.image_url || "";
+  const unicefLeft = unicefMain?.title || "";
+  const unicefRight = unicefMain?.subtitle || "";
+  const unicefCaption = unicefMain?.body || "";
+
+  const unicefPhotos = getCmsSection(cmsPageQuery.data, "unicef_photos");
+  const unicefPhoto1 = unicefPhotos?.image_url || "";
+  const unicefPhoto2 = unicefPhotos?.title || ""; // bottom photo 2 is saved under title in config
+
+  const unicefStat1 = getCmsSection(cmsPageQuery.data, "unicef_stat1");
+  const stat1Val = unicefStat1?.title || "";
+  const stat1Lbl = unicefStat1?.subtitle || "";
+
+  const unicefStat2 = getCmsSection(cmsPageQuery.data, "unicef_stat2");
+  const stat2Val = unicefStat2?.title || "";
+  const stat2Lbl = unicefStat2?.subtitle || "";
+
+  const co2Main = getCmsSection(cmsPageQuery.data, "co2_main");
+  const co2Image = co2Main?.image_url || "";
+  const co2Body = co2Main?.body || "";
+
+  const co2Table = getCmsSection(cmsPageQuery.data, "co2_table");
+  const co2Rows = co2Table?.items.length
+    ? co2Table.items.map((i) => ({ trip: i.title || "", days: i.subtitle || "", offset: i.body || "" }))
+    : [];
+
+  const co2ProjectsCms = getCmsSection(cmsPageQuery.data, "co2_projects");
+  const co2Projects = co2ProjectsCms?.items.length
+    ? co2ProjectsCms.items.map((i) => i.image_url).filter(Boolean)
+    : [];
+
+  // Toggle tab check based on which sections actually have data
+  const hasUnicef = unicefImage || unicefLeft || unicefRight || stat1Val || stat2Val || unicefPhoto1 || unicefPhoto2;
+  const hasCo2 = co2Image || co2Body || co2Rows.length > 0 || co2Projects.length > 0;
 
   return (
     <Layout>
-      {/* Page Title (Left Aligned with px-10 matching destinations/tours) */}
+      {/* Page Title (Left Aligned matching destinations/tours) */}
       <div className="relative border-b-2 border-ink bg-paper px-6 md:px-10 pt-10 pb-6 md:pb-8">
         <div className="w-full">
           <p className="uppercase tracking-[0.2em] text-xs text-graphite mb-4">
             · CSR
           </p>
-          <h1 className="uppercase font-bold tracking-tight text-3xl md:text-5xl lg:text-6xl leading-[1.05] text-ink">
-            {heading}
-          </h1>
-          <p className="mt-6 text-sm md:text-base text-graphite leading-relaxed text-justify w-full uppercase">
-            {intro}
-          </p>
+          {heading && (
+            <h1 className="uppercase font-bold tracking-tight text-3xl md:text-5xl lg:text-6xl leading-[1.05] text-ink">
+              {heading}
+            </h1>
+          )}
+          {intro && (
+            <p className="mt-6 text-sm md:text-base text-graphite leading-relaxed text-justify w-full whitespace-pre-line">
+              {intro}
+            </p>
+          )}
         </div>
       </div>
 
       {/* Tab Switcher & Content */}
-      <Reveal as="section" className="px-6 md:px-10 py-10 md:py-16 font-mono bg-paper border-b-2 border-ink">
-        <div className="max-w-5xl mx-auto w-full">
-          {/* CSR Tab Switches */}
-          <div className="grid grid-cols-1 md:grid-cols-2 border-2 border-ink -m-[1px] bg-paper">
-            {/* UNICEF TAB */}
-            <button
-              onClick={() => setActiveCsrTab("unicef")}
-              className={`p-4 md:p-6 text-left border-b-2 md:border-b-0 md:border-r-2 border-ink transition-colors cursor-pointer flex justify-between items-center ${
-                activeCsrTab === "unicef" ? "bg-[#cde4f5] text-ink" : "bg-paper text-ink hover:bg-neutral-500/5"
-              }`}
-            >
-              <div>
-                <h3 className="text-sm md:text-base font-extrabold uppercase tracking-wider">
-                  UNICEF · Pymes Amigas
-                </h3>
-                <span className="text-[10px] md:text-xs text-graphite/70 uppercase tracking-widest mt-1 block">
-                  Partner since 2021
+      {(hasUnicef || hasCo2) && (
+        <Reveal as="section" className="px-6 md:px-10 py-10 md:py-16 font-mono bg-paper border-b-2 border-ink">
+          <div className="max-w-5xl mx-auto w-full">
+            {/* CSR Tab Switches */}
+            <div className="grid grid-cols-1 md:grid-cols-2 border-2 border-ink -m-[1px] bg-paper">
+              {/* UNICEF TAB */}
+              <button
+                onClick={() => setActiveCsrTab("unicef")}
+                className={`p-4 md:p-6 text-left border-b-2 md:border-b-0 md:border-r-2 border-ink transition-colors cursor-pointer flex justify-between items-center ${
+                  activeCsrTab === "unicef" ? "bg-[#cde4f5] text-ink" : "bg-paper text-ink hover:bg-neutral-500/5"
+                }`}
+              >
+                <div>
+                  <h3 className="text-sm md:text-base font-extrabold uppercase tracking-wider">
+                    UNICEF · Pymes Amigas
+                  </h3>
+                  <span className="text-[10px] md:text-xs text-graphite/70 uppercase tracking-widest mt-1 block">
+                    Partner since 2021
+                  </span>
+                </div>
+                <span className="text-lg md:text-xl font-bold">
+                  {activeCsrTab === "unicef" ? "×" : "+"}
                 </span>
-              </div>
-              <span className="text-lg md:text-xl font-bold">
-                {activeCsrTab === "unicef" ? "×" : "+"}
-              </span>
-            </button>
+              </button>
 
-            {/* CO2 FOOTPRINT TAB */}
-            <button
-              onClick={() => setActiveCsrTab("co2")}
-              className={`p-4 md:p-6 text-left transition-colors cursor-pointer flex justify-between items-center ${
-                activeCsrTab === "co2" ? "bg-[#cde4f5] text-ink" : "bg-paper text-ink hover:bg-neutral-500/5"
-              }`}
-            >
-              <div>
-                <h3 className="text-sm md:text-base font-extrabold uppercase tracking-wider">
-                  CO₂ Footprint
-                </h3>
-                <span className="text-[10px] md:text-xs text-graphite/70 uppercase tracking-widest mt-1 block">
-                  Carbon offsetting
+              {/* CO2 FOOTPRINT TAB */}
+              <button
+                onClick={() => setActiveCsrTab("co2")}
+                className={`p-4 md:p-6 text-left transition-colors cursor-pointer flex justify-between items-center ${
+                  activeCsrTab === "co2" ? "bg-[#cde4f5] text-ink" : "bg-paper text-ink hover:bg-neutral-500/5"
+                }`}
+              >
+                <div>
+                  <h3 className="text-sm md:text-base font-extrabold uppercase tracking-wider">
+                    CO₂ Footprint
+                  </h3>
+                  <span className="text-[10px] md:text-xs text-graphite/70 uppercase tracking-widest mt-1 block">
+                    Carbon offsetting
+                  </span>
+                </div>
+                <span className="text-lg md:text-xl font-bold">
+                  {activeCsrTab === "co2" ? "×" : "+"}
                 </span>
-              </div>
-              <span className="text-lg md:text-xl font-bold">
-                {activeCsrTab === "co2" ? "×" : "+"}
-              </span>
-            </button>
-          </div>
+              </button>
+            </div>
 
-          {/* Tab Content Block */}
-          <div className="border-x-2 border-b-2 border-ink bg-paper p-6 md:p-8">
-            {activeCsrTab === "unicef" ? (
-              /* UNICEF TAB CONTENT */
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                {/* Left Column: Vertical Image */}
-                <div className="lg:col-span-4 relative border-2 border-ink rounded bg-paper overflow-hidden aspect-[3/4] w-full max-w-sm mx-auto lg:mx-0">
-                  <img
-                    src={about8}
-                    alt="UNICEF Partner Program"
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-
-                {/* Right Column: Text content & stats & horiz images */}
-                <div className="lg:col-span-8 flex flex-col gap-6">
-                  {/* Paragraphs - Side by Side */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 text-xs md:text-sm text-graphite leading-relaxed text-justify">
-                    <p>
-                      Since 2021, Artchitectours has been part of UNICEF's <strong className="text-ink font-bold">Pymes Amigas</strong> program — an initiative designed for small and medium-sized enterprises, professional associations and other private-sector groups committed to childhood and sustainable development. We contribute an annual donation to UNICEF Spain's <strong className="text-ink font-bold">"Multiplica por la Infancia"</strong> scheme, which pools many small collaborations to multiply their impact.
-                    </p>
-                    <p>
-                      <strong className="text-ink font-bold">Multiplica</strong> entities donate to <strong className="text-ink font-bold">Escuelas para África</strong> (Schools for Africa), an initiative founded in 2004 with the Nelson Mandela Foundation and the Peter Krämer Foundation to build child-friendly schools — safe spaces that pair education with access to water, healthcare, food and sanitation.
-                    </p>
-                  </div>
-
-                  {/* Stats Row */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 border-2 border-ink -m-[1px] bg-paper">
-                    <div className="p-4 md:p-6 border-b-2 sm:border-b-0 sm:border-r-2 border-ink flex flex-col">
-                      <span className="text-2xl md:text-4xl font-extrabold text-ink tracking-tight">
-                        28.5M
-                      </span>
-                      <span className="text-[9px] md:text-[10px] text-graphite/80 uppercase tracking-wider mt-2 font-mono leading-snug">
-                        Children reached since 2005
-                      </span>
+            {/* Tab Content Block */}
+            <div className="border-x-2 border-b-2 border-ink bg-paper p-6 md:p-8">
+              {activeCsrTab === "unicef" ? (
+                /* UNICEF TAB CONTENT */
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                  {/* Left Column: Vertical Image */}
+                  {unicefImage && (
+                    <div className="lg:col-span-4 relative border-2 border-ink rounded bg-paper overflow-hidden aspect-[3/4] w-full max-w-sm mx-auto lg:mx-0 bg-neutral-900">
+                      <img
+                        src={unicefImage}
+                        alt="UNICEF Partner Program"
+                        className="w-full h-full object-cover"
+                      />
                     </div>
-                    <div className="p-4 md:p-6 flex flex-col">
-                      <span className="text-2xl md:text-4xl font-extrabold text-ink tracking-tight">
-                        13
-                      </span>
-                      <span className="text-[9px] md:text-[10px] text-graphite/80 uppercase tracking-wider mt-2 font-mono leading-snug">
-                        African countries, with a focus on children with disabilities
-                      </span>
-                    </div>
-                  </div>
+                  )}
 
-                  {/* Two Images Side-by-Side */}
-                  <div className="flex flex-col gap-2">
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="aspect-[4/3] border-2 border-ink bg-paper overflow-hidden">
-                        <img
-                          src={about5}
-                          alt="UNICEF partnership signing handshake"
-                          className="w-full h-full object-cover"
-                        />
+                  {/* Right Column: Text content & stats & horiz images */}
+                  <div className={`${unicefImage ? "lg:col-span-8" : "lg:col-span-12"} flex flex-col gap-6`}>
+                    {/* Paragraphs - Side by Side */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 text-xs md:text-sm text-graphite leading-relaxed text-justify">
+                      {unicefLeft && (
+                        <p className="whitespace-pre-line">{unicefLeft}</p>
+                      )}
+                      {unicefRight && (
+                        <p className="whitespace-pre-line">{unicefRight}</p>
+                      )}
+                    </div>
+
+                    {/* Stats Row */}
+                    {(stat1Val || stat2Val) && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 border-2 border-ink -m-[1px] bg-paper">
+                        {stat1Val && (
+                          <div className="p-4 md:p-6 border-b-2 sm:border-b-0 sm:border-r-2 border-ink flex flex-col">
+                            <span className="text-2xl md:text-4xl font-extrabold text-ink tracking-tight">
+                              {stat1Val}
+                            </span>
+                            {stat1Lbl && (
+                              <span className="text-[9px] md:text-[10px] text-graphite/80 uppercase tracking-wider mt-2 font-mono leading-snug">
+                                {stat1Lbl}
+                              </span>
+                            )}
+                          </div>
+                        )}
+                        {stat2Val && (
+                          <div className="p-4 md:p-6 flex flex-col">
+                            <span className="text-2xl md:text-4xl font-extrabold text-ink tracking-tight">
+                              {stat2Val}
+                            </span>
+                            {stat2Lbl && (
+                              <span className="text-[9px] md:text-[10px] text-graphite/80 uppercase tracking-wider mt-2 font-mono leading-snug">
+                                {stat2Lbl}
+                              </span>
+                            )}
+                          </div>
+                        )}
                       </div>
-                      <div className="aspect-[4/3] border-2 border-ink bg-paper overflow-hidden">
-                        <img
-                          src={about6}
-                          alt="UNICEF partnership signing review"
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                    </div>
-                    <span className="text-[9px] md:text-[10px] text-graphite/70 italic mt-1 block">
-                      The CEO of Artchitectours, Mr. Jordi Puig, with the Member of the Board of Trustees of UNICEF Spanish Committee, Mrs. Anna Folch.
-                    </span>
-                  </div>
-                </div>
-              </div>
-            ) : (
-              /* CO2 FOOTPRINT TAB CONTENT */
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                {/* Left Column: Valley Landscape */}
-                <div className="lg:col-span-5 border-2 border-ink rounded bg-paper overflow-hidden aspect-[4/3] w-full">
-                  <img
-                    src={about9}
-                    alt="Green forestry carbon offsetting"
-                    className="w-full h-full object-cover"
-                  />
-                </div>
+                    )}
 
-                {/* Right Column: Paragraph, Table, Thumbnails */}
-                <div className="lg:col-span-7 flex flex-col gap-6">
-                  {/* Paragraph */}
-                  <div className="text-xs md:text-sm text-graphite leading-relaxed text-justify">
-                    <p>
-                      Our commitment to the environment is a priority that guides all our actions. Through our partnership with <strong className="text-ink font-bold">Sustainable Travel International (STI)</strong> — an organization that has connected travelers and businesses with verified carbon-offset projects since 2002 — we offset 100% of the CO₂ emissions generated by our trips, investing in audited international projects that protect vulnerable ecosystems and promote renewable energy.
-                    </p>
-                  </div>
-
-                  {/* Offset table */}
-                  <div className="border-2 border-ink -m-[1px] bg-paper overflow-x-auto">
-                    <table className="w-full border-collapse font-mono text-xs md:text-sm text-left">
-                      <thead>
-                        <tr className="bg-ink text-paper border-b-2 border-ink">
-                          <th className="p-2 md:p-3 uppercase tracking-wider">Trip</th>
-                          <th className="p-2 md:p-3 uppercase tracking-wider text-center">Days</th>
-                          <th className="p-2 md:p-3 uppercase tracking-wider text-right">CO₂ Offset</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr className="border-b border-ink/20">
-                          <td className="p-2 md:p-3 font-semibold text-ink">Finland · Alvar Aalto</td>
-                          <td className="p-2 md:p-3 text-center text-graphite">8</td>
-                          <td className="p-2 md:p-3 text-right text-coral font-bold">15.625 t</td>
-                        </tr>
-                        <tr className="border-b border-ink/20">
-                          <td className="p-2 md:p-3 font-semibold text-ink">Barcelona · Legacy Architecture</td>
-                          <td className="p-2 md:p-3 text-center text-graphite">7</td>
-                          <td className="p-2 md:p-3 text-right text-coral font-bold">26.25 t</td>
-                        </tr>
-                        <tr className="border-b border-ink/20">
-                          <td className="p-2 md:p-3 font-semibold text-ink">Japan</td>
-                          <td className="p-2 md:p-3 text-center text-graphite">15</td>
-                          <td className="p-2 md:p-3 text-right text-coral font-bold">588 t</td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-
-                  {/* Thumbnail Row */}
-                  <div className="flex flex-col gap-2 border-t border-ink/20 pt-4">
-                    <span className="text-[10px] md:text-xs text-graphite font-bold uppercase tracking-wider">
-                      Projects we help support
-                    </span>
-                    <div className="grid grid-cols-7 gap-1 md:gap-2">
-                      {[about1, about2, about3, about4, about7, about8, about5].map((img, idx) => (
-                        <div key={idx} className="aspect-square border border-ink bg-paper overflow-hidden">
-                          <img
-                            src={img}
-                            alt={`Support project thumbnail ${idx + 1}`}
-                            className="w-full h-full object-cover"
-                          />
+                    {/* Two Images Side-by-Side */}
+                    {(unicefPhoto1 || unicefPhoto2) && (
+                      <div className="flex flex-col gap-2">
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="aspect-[4/3] border-2 border-ink overflow-hidden bg-neutral-900">
+                            {unicefPhoto1 && (
+                              <img
+                                src={unicefPhoto1}
+                                alt="UNICEF bottom photo 1"
+                                className="w-full h-full object-cover"
+                              />
+                            )}
+                          </div>
+                          <div className="aspect-[4/3] border-2 border-ink overflow-hidden bg-neutral-900">
+                            {unicefPhoto2 && (
+                              <img
+                                src={unicefPhoto2}
+                                alt="UNICEF bottom photo 2"
+                                className="w-full h-full object-cover"
+                              />
+                            )}
+                          </div>
                         </div>
-                      ))}
-                    </div>
+                        {unicefCaption && (
+                          <span className="text-[9px] md:text-[10px] text-graphite/70 italic mt-1 block">
+                            {unicefCaption}
+                          </span>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
+              ) : (
+                /* CO2 FOOTPRINT TAB CONTENT */
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                  {/* Left Column: Landscape */}
+                  {co2Image && (
+                    <div className="lg:col-span-5 border-2 border-ink rounded bg-paper overflow-hidden aspect-[4/3] w-full bg-neutral-900">
+                      <img
+                        src={co2Image}
+                        alt="CO2 carbon offsetting"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  )}
+
+                  {/* Right Column: Paragraph, Table, Thumbnails */}
+                  <div className={`${co2Image ? "lg:col-span-7" : "lg:col-span-12"} flex flex-col gap-6`}>
+                    {/* Paragraph */}
+                    {co2Body && (
+                      <div className="text-xs md:text-sm text-graphite leading-relaxed text-justify whitespace-pre-line">
+                        {co2Body}
+                      </div>
+                    )}
+
+                    {/* Offset table */}
+                    {co2Rows.length > 0 && (
+                      <div className="border-2 border-ink -m-[1px] bg-paper overflow-x-auto">
+                        <table className="w-full border-collapse font-mono text-xs md:text-sm text-left">
+                          <thead>
+                            <tr className="bg-ink text-paper border-b-2 border-ink">
+                              <th className="p-2 md:p-3 uppercase tracking-wider">Trip</th>
+                              <th className="p-2 md:p-3 uppercase tracking-wider text-center">Days</th>
+                              <th className="p-2 md:p-3 uppercase tracking-wider text-right">CO₂ Offset</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {co2Rows.map((row, idx) => (
+                              <tr key={idx} className="border-b border-ink/20 last:border-b-0">
+                                <td className="p-2 md:p-3 font-semibold text-ink">{row.trip}</td>
+                                <td className="p-2 md:p-3 text-center text-graphite">{row.days}</td>
+                                <td className="p-2 md:p-3 text-right text-coral font-bold">{row.offset}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+
+                    {/* Thumbnail Row */}
+                    {co2Projects.length > 0 && (
+                      <div className="flex flex-col gap-2 border-t border-ink/20 pt-4">
+                        <span className="text-[10px] md:text-xs text-graphite font-bold uppercase tracking-wider">
+                          Projects we help support
+                        </span>
+                        <div className="grid grid-cols-7 gap-1 md:gap-2">
+                          {co2Projects.map((img, idx) => (
+                            <div key={idx} className="aspect-square border border-ink overflow-hidden bg-neutral-900">
+                              <img
+                                src={img}
+                                alt={`Support project thumbnail ${idx + 1}`}
+                                className="w-full h-full object-cover"
+                              />
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* CSR Principles (Footer Grid) */}
+            {principles.length > 0 && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 border-2 border-ink -m-[1px] bg-paper mt-8 text-[11px] leading-relaxed">
+                {principles.map((p, i) => (
+                  <div key={i} className="p-4 md:p-5 border-b-2 sm:border-b-0 lg:border-b-0 sm:border-r-2 last:border-r-0 lg:last:border-r-0 border-ink flex flex-col gap-2">
+                    <span className="font-extrabold uppercase text-ink tracking-wider">{p.t}</span>
+                    <p className="text-graphite text-justify">{p.body}</p>
+                  </div>
+                ))}
               </div>
             )}
           </div>
-
-          {/* CSR Principles (Footer Grid of 5 columns) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 border-2 border-ink -m-[1px] bg-paper mt-8 text-[11px] leading-relaxed">
-            {principles.map((p, i) => (
-              <div key={i} className="p-4 md:p-5 border-b-2 sm:border-b-0 lg:border-b-0 sm:border-r-2 last:border-r-0 lg:last:border-r-0 border-ink flex flex-col gap-2">
-                <span className="font-extrabold uppercase text-ink tracking-wider">{p.t}</span>
-                <p className="text-graphite text-justify">{p.body}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </Reveal>
+        </Reveal>
+      )}
     </Layout>
   );
 }
