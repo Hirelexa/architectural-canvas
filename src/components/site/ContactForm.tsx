@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { CTAButton } from "./ui";
-import { useCreateInquiry } from "@/hooks/use-api";
+import { useCreateInquiry, useCmsForm } from "@/hooks/use-api";
 import { ApiError, createTripInquiry } from "@/lib/api/client";
 import type { FormType, InquiryCreate } from "@/lib/api/types";
 import { useLanguage } from "../../lib/i18n";
@@ -17,6 +17,10 @@ interface Field {
   placeholder?: string;
   /** Backend InquiryCreate key this field maps to, if it differs from `name`. */
   apiField?: string;
+  /** Use `label` verbatim instead of the `form.label.<name>` i18n key — set for
+   * fields sourced from the admin-configurable CMS form builder, which have no
+   * i18n translations. */
+  literalLabel?: boolean;
 }
 
 interface ContactFormProps {
@@ -51,8 +55,28 @@ export function ContactForm({
   const { mutate } = useCreateInquiry();
   const { t } = useLanguage();
 
+  // Admin-configurable field list (Content > Forms in the admin portal). When
+  // present, it fully replaces the hardcoded `fields` prop — add/edit/delete/
+  // reorder in admin reflects here immediately, with no code change needed.
+  const cmsFormQuery = useCmsForm(formType);
+  const cmsFields: Field[] | null = cmsFormQuery.data?.fields.length
+    ? cmsFormQuery.data.fields.map((f) => ({
+        name: f.name,
+        label: f.label,
+        literalLabel: true,
+        required: f.required,
+        type: ["text", "email", "tel", "number"].includes(f.field_type) ? f.field_type : undefined,
+        textarea: f.field_type === "textarea",
+        select: f.field_type === "select" || f.field_type === "checkbox",
+        options:
+          f.field_type === "checkbox"
+            ? [{ value: "true", label: "Yes" }, { value: "false", label: "No" }]
+            : f.options?.map((o) => ({ value: o, label: o })),
+      }))
+    : null;
+
   // Inject preferred language selector dropdown dynamically if not present
-  const resolvedFields = [...fields];
+  const resolvedFields = [...(cmsFields ?? fields)];
   if (!resolvedFields.some((f) => f.name === "language")) {
     const msgIdx = resolvedFields.findIndex((f) => f.textarea);
     const langField: Field = {
@@ -228,7 +252,7 @@ export function ContactForm({
               className={`group flex flex-col border-2 border-ink -m-[1px] p-4 transition-colors focus-within:bg-neutral-500/10 ${f.full ? "md:col-span-2" : ""}`}
             >
               <span className="text-[10px] uppercase tracking-[0.2em] text-graphite mb-2 transition-colors group-focus-within:text-coral">
-                {t("form.label." + f.name)}
+                {f.literalLabel ? f.label : t("form.label." + f.name)}
                 {f.required ? " *" : ""}
               </span>
               {f.textarea ? (

@@ -4,6 +4,15 @@ import { Layout } from "@/components/site/Layout";
 import { LoadingState, ErrorState } from "@/components/site/ui";
 import { Reveal } from "@/components/site/Reveal";
 import { useLanguage } from "../lib/i18n";
+import { useCmsPage, getCmsSection } from "@/hooks/use-api";
+
+const DEFAULT_CSR_PRINCIPLES = [
+  { t: "Sustainable Travel", body: "We prioritize eco-friendly travel options and support local businesses to minimize our carbon footprint." },
+  { t: "Community Connection", body: "Our tours are designed to respect local cultures and foster genuine engagement with the communities we visit." },
+  { t: "Education & Awareness", body: "We raise awareness about architectural conservation and sustainable design through our travel programs." },
+  { t: "Local Partnerships", body: "A portion of our profits is allocated to local organizations focused on conservation, education and community development." },
+  { t: "Employee Development", body: "We invest in training our own team, so socially responsible practice runs through every trip we design." },
+];
 
 import about1 from "@/assets/about1.jpeg";
 import about2 from "@/assets/about2.jpeg";
@@ -33,6 +42,16 @@ export const Route = createFileRoute("/csr")({
 function CSRPage() {
   const { t } = useLanguage();
   const [activeCsrTab, setActiveCsrTab] = useState<"unicef" | "co2">("unicef");
+  const cmsPageQuery = useCmsPage("csr");
+  const introCms = getCmsSection(cmsPageQuery.data, "intro");
+  const heading = introCms?.title || "Corporate Social Responsibility";
+  const intro =
+    introCms?.body ||
+    "At Artchitectours, we recognize the profound impact of travel and architecture on local communities and the environment. Our commitment to CSR reflects our dedication to ethical and sustainable practices.";
+  const principlesCms = getCmsSection(cmsPageQuery.data, "principles");
+  const principles = principlesCms?.items.length
+    ? principlesCms.items.map((i) => ({ t: i.title || "", body: i.body || "" }))
+    : DEFAULT_CSR_PRINCIPLES;
 
   return (
     <Layout>
@@ -43,10 +62,10 @@ function CSRPage() {
             · CSR
           </p>
           <h1 className="uppercase font-bold tracking-tight text-3xl md:text-5xl lg:text-6xl leading-[1.05] text-ink">
-            Corporate Social Responsibility
+            {heading}
           </h1>
           <p className="mt-6 text-sm md:text-base text-graphite leading-relaxed text-justify w-full uppercase">
-            At Artchitectours, we recognize the profound impact of travel and architecture on local communities and the environment. Our commitment to CSR reflects our dedication to ethical and sustainable practices.
+            {intro}
           </p>
         </div>
       </div>
@@ -242,51 +261,12 @@ function CSRPage() {
 
           {/* CSR Principles (Footer Grid of 5 columns) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 border-2 border-ink -m-[1px] bg-paper mt-8 text-[11px] leading-relaxed">
-            {/* Col 1 */}
-            <div className="p-4 md:p-5 border-b-2 sm:border-b-0 lg:border-b-0 sm:border-r-2 border-ink flex flex-col gap-2">
-              <span className="font-extrabold uppercase text-ink tracking-wider">
-                Sustainable Travel
-              </span>
-              <p className="text-graphite text-justify">
-                We prioritize eco-friendly travel options and support local businesses to minimize our carbon footprint.
-              </p>
-            </div>
-            {/* Col 2 */}
-            <div className="p-4 md:p-5 border-b-2 lg:border-b-0 sm:border-b-0 lg:border-r-2 border-ink flex flex-col gap-2">
-              <span className="font-extrabold uppercase text-ink tracking-wider">
-                Community Connection
-              </span>
-              <p className="text-graphite text-justify">
-                Our tours are designed to respect local cultures and foster genuine engagement with the communities we visit.
-              </p>
-            </div>
-            {/* Col 3 */}
-            <div className="p-4 md:p-5 border-b-2 lg:border-b-0 lg:border-r-2 border-ink flex flex-col gap-2">
-              <span className="font-extrabold uppercase text-ink tracking-wider">
-                Education & Awareness
-              </span>
-              <p className="text-graphite text-justify">
-                We raise awareness about architectural conservation and sustainable design through our travel programs.
-              </p>
-            </div>
-            {/* Col 4 */}
-            <div className="p-4 md:p-5 border-b-2 sm:border-b-0 lg:border-r-2 border-ink flex flex-col gap-2">
-              <span className="font-extrabold uppercase text-ink tracking-wider">
-                Local Partnerships
-              </span>
-              <p className="text-graphite text-justify">
-                A portion of our profits is allocated to local organizations focused on conservation, education and community development.
-              </p>
-            </div>
-            {/* Col 5 */}
-            <div className="p-4 md:p-5 flex flex-col gap-2">
-              <span className="font-extrabold uppercase text-ink tracking-wider">
-                Employee Development
-              </span>
-              <p className="text-graphite text-justify">
-                We invest in training our own team, so socially responsible practice runs through every trip we design.
-              </p>
-            </div>
+            {principles.map((p, i) => (
+              <div key={i} className="p-4 md:p-5 border-b-2 sm:border-b-0 lg:border-b-0 sm:border-r-2 last:border-r-0 lg:last:border-r-0 border-ink flex flex-col gap-2">
+                <span className="font-extrabold uppercase text-ink tracking-wider">{p.t}</span>
+                <p className="text-graphite text-justify">{p.body}</p>
+              </div>
+            ))}
           </div>
         </div>
       </Reveal>

@@ -198,3 +198,48 @@ export interface PageGalleryOut {
 export interface PageGalleryListResponse {
   data: PageGalleryOut[];
 }
+
+export interface CmsSectionItemOut {
+  id: number;
+  title: string | null;
+  subtitle: string | null;
+  body: string | null;
+  image_url: string | null;
+  link_url: string | null;
+  sort_order: number;
+}
+
+export interface CmsSectionOut {
+  id: number;
+  section_key: string;
+  title: string | null;
+  subtitle: string | null;
+  body: string | null;
+  image_url: string | null;
+  items: CmsSectionItemOut[];
+}
+
+export interface CmsPageOut {
+  id: number;
+  slug: string;
+  title: string | null;
+  is_published: boolean;
+  sections: CmsSectionOut[];
+}
+
+export interface CmsFormFieldOut {
+  id: number;
+  name: string;
+  label: string;
+  field_type: string;
+  required: boolean;
+  options: string[] | null;
+  sort_order: number;
+}
+
+export interface CmsFormOut {
+  id: number;
+  form_key: string;
+  title: string | null;
+  fields: CmsFormFieldOut[];
+}
