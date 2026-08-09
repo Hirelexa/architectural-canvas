@@ -43,41 +43,38 @@ function Page() {
   const { city, tour } = Route.useSearch();
   const { t } = useLanguage();
   const cmsPageQuery = useCmsPage("contact");
+
+  const heroSection = getCmsSection(cmsPageQuery.data, "hero");
+  const heroTitle = heroSection?.title || "";
+  const heroIntro = heroSection?.body || "";
+
   const exclusiveBox = getCmsSection(cmsPageQuery.data, "exclusive_box");
-  const exclusiveHeading = exclusiveBox?.title || "EXCLUSIVE AND PRIVATE ARCHITECTURE TOURS";
+  const exclusiveHeading = exclusiveBox?.title || "";
   const exclusiveParagraphs = exclusiveBox?.body
     ? exclusiveBox.body.split("\n\n")
-    : [
-        "Our tours with architects are private and customized for each client. We do not offer programmed tours.",
-        "The proposed itineraries are ideas for routes in each city; we will personalize everything according to your preferences and interests.",
-        "We kindly ask for advance notice, as we're unable to accommodate last-minute requests. This allows us to plan carefully and deliver the best possible experience.",
-        "Contact us to request a quote for your individual tour or for your group.",
-      ];
+    : [];
 
   const contactInfo = getCmsSection(cmsPageQuery.data, "contact_info");
-  const emailAddress = contactInfo?.title || "info@artchitectours.com";
-  const skypeHandle = contactInfo?.subtitle || "Artchitectourstravel";
-  const businessHours = contactInfo?.body || t("contact.business_hours_details");
+  const emailAddress = contactInfo?.title || "";
+  const skypeHandle = contactInfo?.subtitle || "";
+  const businessHours = contactInfo?.body || "";
   const phones = contactInfo?.items?.length
     ? contactInfo.items.map((i) => ({ label: i.title || "", href: i.link_url || "#", display: i.body || "" }))
-    : DEFAULT_PHONES;
+    : [];
 
   return (
     <Layout>
       {/* Page Title (Left Aligned with px-10) */}
       <div className="relative border-b-2 border-ink bg-paper px-6 md:px-10 pt-10 pb-6 md:pb-8">
         <div className="w-full">
-          {t("contact.eyebrow") && (
-            <p className="uppercase tracking-[0.2em] text-xs text-graphite mb-4">
-              {t("contact.eyebrow")}
-            </p>
+          {heroTitle && (
+            <h1 className="uppercase font-bold tracking-tight text-3xl md:text-5xl lg:text-6xl leading-[1.05] text-ink">
+              {heroTitle}
+            </h1>
           )}
-          <h1 className="uppercase font-bold tracking-tight text-3xl md:text-5xl lg:text-6xl leading-[1.05] text-ink">
-            {t("contact.title")}
-          </h1>
-          {t("contact.intro") && (
-            <p className="mt-6 text-sm md:text-base text-graphite leading-relaxed text-justify w-full">
-              {t("contact.intro")}
+          {heroIntro && (
+            <p className="mt-6 text-sm md:text-base text-graphite leading-relaxed text-justify w-full whitespace-pre-line">
+              {heroIntro}
             </p>
           )}
         </div>
