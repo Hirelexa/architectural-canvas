@@ -4,7 +4,7 @@ import { PageTitle, LoadingState, ErrorState } from "@/components/site/ui";
 import { ContactForm } from "@/components/site/ContactForm";
 import { Reveal } from "@/components/site/Reveal";
 import { useLanguage } from "../lib/i18n";
-import { usePageGallery, useTestimonials } from "@/hooks/use-api";
+import { useTestimonials, useCmsPage, getCmsSection } from "@/hooks/use-api";
 
 import architectureTalksImg from "@/assets/about15.jpeg";
 import reviewGroupImg from "@/assets/about8.jpeg";
@@ -25,14 +25,40 @@ export const Route = createFileRoute("/architecture-talks")({
 
 function Page() {
   const { t } = useLanguage();
-  const { data: galleryData } = usePageGallery("architecture-talks");
-  const images = galleryData?.images ?? [];
+  const cmsPageQuery = useCmsPage("talks");
+  const pageData = cmsPageQuery.data;
 
-  const { data: testimonialData, isLoading, isError } = useTestimonials({ tag: "talks" });
-  const testimonials = testimonialData?.data ?? [];
+  const heroSection = getCmsSection(pageData, "hero");
+  const section1 = getCmsSection(pageData, "section1");
+  const section2 = getCmsSection(pageData, "section2");
+  const testimonial1 = getCmsSection(pageData, "testimonial1");
+  const testimonial2 = getCmsSection(pageData, "testimonial2");
 
-  const img1 = images[0] || architectureTalksImg;
-  const img2 = images[1] || reviewGroupImg;
+  const { data: testimonialData, isLoading: isTestimonialsLoading, isError: isTestimonialsError } = useTestimonials({ tag: "talks" });
+  const dbTestimonials = testimonialData?.data ?? [];
+
+  const headline = heroSection?.title || t("talks.title");
+
+  const img1 = section1?.image_url || architectureTalksImg;
+  const s1Paragraphs = section1?.body
+    ? section1.body.split(/\n\s*\n/)
+    : [t("talks.p1"), t("talks.p2")];
+
+  const img2 = section2?.image_url || reviewGroupImg;
+  const s2Paragraphs = section2?.body
+    ? section2.body.split(/\n\s*\n/)
+    : [t("talks.p3"), t("talks.p4"), t("talks.p5")];
+
+  const hasCmsTestimonials = !!(testimonial1?.body || testimonial2?.body);
+  const testimonials = hasCmsTestimonials
+    ? [
+        ...(testimonial1?.body ? [{ id: "t1", quote: testimonial1.body, authorName: testimonial1.title || "" }] : []),
+        ...(testimonial2?.body ? [{ id: "t2", quote: testimonial2.body, authorName: testimonial2.title || "" }] : []),
+      ]
+    : dbTestimonials;
+
+  const isLoading = isTestimonialsLoading || cmsPageQuery.isLoading;
+  const isError = isTestimonialsError || cmsPageQuery.isError;
 
   return (
     <Layout>
@@ -40,7 +66,7 @@ function Page() {
       <div className="relative border-b-2 border-ink bg-paper px-6 md:px-10 pt-10 pb-6 md:pb-8">
         <div className="w-full">
           <h1 className="uppercase font-bold tracking-tight text-3xl md:text-5xl lg:text-6xl leading-[1.05] text-ink">
-            {t("talks.title")}
+            {headline}
           </h1>
         </div>
       </div>
@@ -56,8 +82,9 @@ function Page() {
             />
           </div>
           <div className="font-mono text-xs md:text-sm leading-relaxed text-graphite space-y-6 text-justify flex flex-col justify-center md:col-span-8">
-            <p>{t("talks.p1")}</p>
-            <p>{t("talks.p2")}</p>
+            {s1Paragraphs.map((p, idx) => (
+              <p key={idx}>{p}</p>
+            ))}
           </div>
         </div>
       </Reveal>
@@ -66,9 +93,9 @@ function Page() {
       <Reveal as="section" className="border-b-2 border-ink bg-[#383838] text-white px-6 md:px-10 py-6 md:py-0 md:h-[calc((100vh-120px)/2)] min-h-[350px] flex items-center">
         <div className="max-w-5xl mx-auto w-full grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center h-full py-6 md:py-10">
           <div className="font-mono text-xs md:text-sm leading-relaxed text-paper/85 space-y-6 order-2 md:order-1 text-justify flex flex-col justify-center md:col-span-8">
-            <p>{t("talks.p3")}</p>
-            <p>{t("talks.p4")}</p>
-            <p>{t("talks.p5")}</p>
+            {s2Paragraphs.map((p, idx) => (
+              <p key={idx}>{p}</p>
+            ))}
           </div>
           <div className="border-2 border-ink bg-paper h-[220px] sm:h-[280px] md:h-[90%] aspect-[4/3] mx-auto overflow-hidden shadow-sm order-1 md:order-2 md:col-span-4">
             <img

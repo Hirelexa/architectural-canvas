@@ -17,6 +17,11 @@ function parseDestinationDescription(name: string, description: string) {
   if (!description) return { tagline: "", body: "" };
 
   let cleanedDesc = description.trim();
+  const hasHtml = /<[a-z/][\s\S]*>/i.test(cleanedDesc);
+  if (hasHtml) {
+    return { tagline: "", body: cleanedDesc };
+  }
+
   const escapedName = name.replace(/[/\-\\^$*+?.()|[\]{}]/g, "\\$&");
 
   const toursInPrefixPattern = new RegExp(`^TOURS\\s+IN\\s+${escapedName}\\s+`, "i");
@@ -196,7 +201,7 @@ function DestinationDetail() {
 
   const renderDescription = (text: string) => {
     if (!text) return null;
-    const hasHtml = /<[a-z][\s\S]*>/i.test(text);
+    const hasHtml = /<[a-z/][\s\S]*>/i.test(text);
     if (hasHtml) {
       return <div dangerouslySetInnerHTML={{ __html: text }} />;
     }
@@ -253,7 +258,17 @@ function DestinationDetail() {
 
       {/* Description Content */}
       <div className="bg-paper text-ink p-8 md:p-12 border-b-2 border-ink font-mono">
-        <div className="prose prose-neutral max-w-none text-graphite/90 font-mono text-sm md:text-base leading-relaxed text-justify">
+        <style dangerouslySetInnerHTML={{ __html: `
+          .dest-description-content, .dest-description-content *:not(a) {
+            color: var(--graphite) !important;
+            background-color: transparent !important;
+            text-align: justify !important;
+          }
+          .dest-description-content a {
+            color: var(--coral) !important;
+          }
+        `}} />
+        <div className="dest-description-content prose prose-neutral max-w-none text-graphite/90 font-mono text-sm md:text-base leading-relaxed text-justify">
           {renderDescription(body)}
         </div>
         <div className="mt-8">

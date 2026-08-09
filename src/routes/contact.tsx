@@ -43,6 +43,9 @@ function Page() {
   const { city, tour } = Route.useSearch();
   const { t } = useLanguage();
   const cmsPageQuery = useCmsPage("contact");
+  const heroSection = getCmsSection(cmsPageQuery.data, "hero");
+  const heroTitle = heroSection?.title || t("contact.title");
+  const heroIntro = heroSection?.body || t("contact.intro");
   const exclusiveBox = getCmsSection(cmsPageQuery.data, "exclusive_box");
   const exclusiveHeading = exclusiveBox?.title || "EXCLUSIVE AND PRIVATE ARCHITECTURE TOURS";
   const exclusiveParagraphs = exclusiveBox?.body
@@ -59,7 +62,11 @@ function Page() {
   const skypeHandle = contactInfo?.subtitle || "Artchitectourstravel";
   const businessHours = contactInfo?.body || t("contact.business_hours_details");
   const phones = contactInfo?.items?.length
-    ? contactInfo.items.map((i) => ({ label: i.title || "", href: i.link_url || "#", display: i.body || "" }))
+    ? contactInfo.items.map((i) => {
+        const href = i.link_url || "#";
+        const display = i.body || href.replace(/^tel:/i, "");
+        return { label: i.title || "", href, display };
+      })
     : DEFAULT_PHONES;
 
   return (
@@ -73,11 +80,16 @@ function Page() {
             </p>
           )}
           <h1 className="uppercase font-bold tracking-tight text-3xl md:text-5xl lg:text-6xl leading-[1.05] text-ink">
-            {t("contact.title")}
+            {heroTitle.split("\n").map((line: string, i: number) => (
+              <span key={i}>
+                {line}
+                {i < heroTitle.split("\n").length - 1 && <br />}
+              </span>
+            ))}
           </h1>
-          {t("contact.intro") && (
+          {heroIntro && (
             <p className="mt-6 text-sm md:text-base text-graphite leading-relaxed text-justify w-full">
-              {t("contact.intro")}
+              {heroIntro}
             </p>
           )}
         </div>

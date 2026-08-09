@@ -53,6 +53,14 @@ function CSRPage() {
     ? principlesCms.items.map((i) => ({ t: i.title || "", body: i.body || "" }))
     : DEFAULT_CSR_PRINCIPLES;
 
+  const unicefMain = getCmsSection(cmsPageQuery.data, "unicef_main");
+  const unicefPhotos = getCmsSection(cmsPageQuery.data, "unicef_photos");
+  const unicefStat1 = getCmsSection(cmsPageQuery.data, "unicef_stat1");
+  const unicefStat2 = getCmsSection(cmsPageQuery.data, "unicef_stat2");
+  const co2Main = getCmsSection(cmsPageQuery.data, "co2_main");
+  const co2Table = getCmsSection(cmsPageQuery.data, "co2_table");
+  const co2Projects = getCmsSection(cmsPageQuery.data, "co2_projects");
+
   return (
     <Layout>
       {/* Page Title (Left Aligned with px-10 matching destinations/tours) */}
@@ -124,7 +132,7 @@ function CSRPage() {
                 {/* Left Column: Vertical Image */}
                 <div className="lg:col-span-4 relative border-2 border-ink rounded bg-paper overflow-hidden aspect-[3/4] w-full max-w-sm mx-auto lg:mx-0">
                   <img
-                    src={about8}
+                    src={unicefMain?.image_url || about8}
                     alt="UNICEF Partner Program"
                     className="w-full h-full object-cover"
                   />
@@ -135,10 +143,10 @@ function CSRPage() {
                   {/* Paragraphs - Side by Side */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 text-xs md:text-sm text-graphite leading-relaxed text-justify">
                     <p>
-                      Since 2021, Artchitectours has been part of UNICEF's <strong className="text-ink font-bold">Pymes Amigas</strong> program — an initiative designed for small and medium-sized enterprises, professional associations and other private-sector groups committed to childhood and sustainable development. We contribute an annual donation to UNICEF Spain's <strong className="text-ink font-bold">"Multiplica por la Infancia"</strong> scheme, which pools many small collaborations to multiply their impact.
+                      {unicefMain?.title || "Since 2021, Artchitectours has been part of UNICEF's Pymes Amigas program — an initiative designed for small and medium-sized enterprises, professional associations and other private-sector groups committed to childhood and sustainable development. We contribute an annual donation to UNICEF Spain's \"Multiplica por la Infancia\" scheme, which pools many small collaborations to multiply their impact."}
                     </p>
                     <p>
-                      <strong className="text-ink font-bold">Multiplica</strong> entities donate to <strong className="text-ink font-bold">Escuelas para África</strong> (Schools for Africa), an initiative founded in 2004 with the Nelson Mandela Foundation and the Peter Krämer Foundation to build child-friendly schools — safe spaces that pair education with access to water, healthcare, food and sanitation.
+                      {unicefMain?.subtitle || "Multiplica entities donate to Escuelas para África (Schools for Africa), an initiative founded in 2004 with the Nelson Mandela Foundation and the Peter Krämer Foundation to build child-friendly schools — safe spaces that pair education with access to water, healthcare, food and sanitation."}
                     </p>
                   </div>
 
@@ -146,18 +154,18 @@ function CSRPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 border-2 border-ink -m-[1px] bg-paper">
                     <div className="p-4 md:p-6 border-b-2 sm:border-b-0 sm:border-r-2 border-ink flex flex-col">
                       <span className="text-2xl md:text-4xl font-extrabold text-ink tracking-tight">
-                        28.5M
+                        {unicefStat1?.title || "28.5M"}
                       </span>
                       <span className="text-[9px] md:text-[10px] text-graphite/80 uppercase tracking-wider mt-2 font-mono leading-snug">
-                        Children reached since 2005
+                        {unicefStat1?.subtitle || "Children reached since 2005"}
                       </span>
                     </div>
                     <div className="p-4 md:p-6 flex flex-col">
                       <span className="text-2xl md:text-4xl font-extrabold text-ink tracking-tight">
-                        13
+                        {unicefStat2?.title || "13"}
                       </span>
                       <span className="text-[9px] md:text-[10px] text-graphite/80 uppercase tracking-wider mt-2 font-mono leading-snug">
-                        African countries, with a focus on children with disabilities
+                        {unicefStat2?.subtitle || "African countries, with a focus on children with disabilities"}
                       </span>
                     </div>
                   </div>
@@ -167,21 +175,21 @@ function CSRPage() {
                     <div className="grid grid-cols-2 gap-4">
                       <div className="aspect-[4/3] border-2 border-ink bg-paper overflow-hidden">
                         <img
-                          src={about5}
+                          src={unicefPhotos?.image_url || about5}
                           alt="UNICEF partnership signing handshake"
                           className="w-full h-full object-cover"
                         />
                       </div>
                       <div className="aspect-[4/3] border-2 border-ink bg-paper overflow-hidden">
                         <img
-                          src={about6}
+                          src={unicefPhotos?.title || about6}
                           alt="UNICEF partnership signing review"
                           className="w-full h-full object-cover"
                         />
                       </div>
                     </div>
                     <span className="text-[9px] md:text-[10px] text-graphite/70 italic mt-1 block">
-                      The CEO of Artchitectours, Mr. Jordi Puig, with the Member of the Board of Trustees of UNICEF Spanish Committee, Mrs. Anna Folch.
+                      {unicefMain?.body || "The CEO of Artchitectours, Mr. Jordi Puig, with the Member of the Board of Trustees of UNICEF Spanish Committee, Mrs. Anna Folch."}
                     </span>
                   </div>
                 </div>
@@ -192,7 +200,7 @@ function CSRPage() {
                 {/* Left Column: Valley Landscape */}
                 <div className="lg:col-span-5 border-2 border-ink rounded bg-paper overflow-hidden aspect-[4/3] w-full">
                   <img
-                    src={about9}
+                    src={co2Main?.image_url || about9}
                     alt="Green forestry carbon offsetting"
                     className="w-full h-full object-cover"
                   />
@@ -203,7 +211,7 @@ function CSRPage() {
                   {/* Paragraph */}
                   <div className="text-xs md:text-sm text-graphite leading-relaxed text-justify">
                     <p>
-                      Our commitment to the environment is a priority that guides all our actions. Through our partnership with <strong className="text-ink font-bold">Sustainable Travel International (STI)</strong> — an organization that has connected travelers and businesses with verified carbon-offset projects since 2002 — we offset 100% of the CO₂ emissions generated by our trips, investing in audited international projects that protect vulnerable ecosystems and promote renewable energy.
+                      {co2Main?.body || "Our commitment to the environment is a priority that guides all our actions. Through our partnership with Sustainable Travel International (STI) — an organization that has connected travelers and businesses with verified carbon-offset projects since 2002 — we offset 100% of the CO₂ emissions generated by our trips, investing in audited international projects that protect vulnerable ecosystems and promote renewable energy."}
                     </p>
                   </div>
 
@@ -218,21 +226,27 @@ function CSRPage() {
                         </tr>
                       </thead>
                       <tbody>
-                        <tr className="border-b border-ink/20">
-                          <td className="p-2 md:p-3 font-semibold text-ink">Finland · Alvar Aalto</td>
-                          <td className="p-2 md:p-3 text-center text-graphite">8</td>
-                          <td className="p-2 md:p-3 text-right text-coral font-bold">15.625 t</td>
-                        </tr>
-                        <tr className="border-b border-ink/20">
-                          <td className="p-2 md:p-3 font-semibold text-ink">Barcelona · Legacy Architecture</td>
-                          <td className="p-2 md:p-3 text-center text-graphite">7</td>
-                          <td className="p-2 md:p-3 text-right text-coral font-bold">26.25 t</td>
-                        </tr>
-                        <tr className="border-b border-ink/20">
-                          <td className="p-2 md:p-3 font-semibold text-ink">Japan</td>
-                          <td className="p-2 md:p-3 text-center text-graphite">15</td>
-                          <td className="p-2 md:p-3 text-right text-coral font-bold">588 t</td>
-                        </tr>
+                        {(() => {
+                          const defaultRows = [
+                            { trip: "Finland · Alvar Aalto", days: "8", offset: "15.625 t" },
+                            { trip: "Barcelona · Legacy Architecture", days: "7", offset: "26.25 t" },
+                            { trip: "Japan", days: "15", offset: "588 t" },
+                          ];
+                          const rows = co2Table?.items.length
+                            ? co2Table.items.map((i) => ({
+                                trip: i.title || "",
+                                days: i.subtitle || "",
+                                offset: i.body || "",
+                              }))
+                            : defaultRows;
+                          return rows.map((r, idx) => (
+                            <tr key={idx} className="border-b border-ink/20">
+                              <td className="p-2 md:p-3 font-semibold text-ink">{r.trip}</td>
+                              <td className="p-2 md:p-3 text-center text-graphite">{r.days}</td>
+                              <td className="p-2 md:p-3 text-right text-coral font-bold">{r.offset}</td>
+                            </tr>
+                          ));
+                        })()}
                       </tbody>
                     </table>
                   </div>
@@ -243,15 +257,21 @@ function CSRPage() {
                       Projects we help support
                     </span>
                     <div className="grid grid-cols-7 gap-1 md:gap-2">
-                      {[about1, about2, about3, about4, about7, about8, about5].map((img, idx) => (
-                        <div key={idx} className="aspect-square border border-ink bg-paper overflow-hidden">
-                          <img
-                            src={img}
-                            alt={`Support project thumbnail ${idx + 1}`}
-                            className="w-full h-full object-cover"
-                          />
-                        </div>
-                      ))}
+                      {(() => {
+                        const defaultProjects = [about1, about2, about3, about4, about7, about8, about5];
+                        const projects = co2Projects?.items.length
+                          ? co2Projects.items.map((i) => i.image_url).filter(Boolean)
+                          : defaultProjects;
+                        return projects.map((img, idx) => (
+                          <div key={idx} className="aspect-square border border-ink bg-paper overflow-hidden">
+                            <img
+                              src={img}
+                              alt={`Support project thumbnail ${idx + 1}`}
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                        ));
+                      })()}
                     </div>
                   </div>
                 </div>

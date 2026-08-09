@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Layout } from "@/components/site/Layout";
 import { PageTitle, StatCounter, LoadingState, ErrorState } from "@/components/site/ui";
 import { Reveal } from "@/components/site/Reveal";
-import { useStats } from "@/hooks/use-api";
+import { useStats, useCmsPage, getCmsSection } from "@/hooks/use-api";
 import { useLanguage } from "../lib/i18n";
 
 import about1 from "@/assets/about1.jpeg";
@@ -25,34 +25,84 @@ export const Route = createFileRoute("/about")({
 });
 
 function Page() {
-  const { data, isLoading, isError } = useStats();
+  const { data: statsData, isLoading: isStatsLoading, isError: isStatsError } = useStats();
   const { t } = useLanguage();
-  const stats = data
+
+  const cmsPageQuery = useCmsPage("about");
+  const pageData = cmsPageQuery.data;
+
+  const heroSection = getCmsSection(pageData, "hero");
+  const explainSection = getCmsSection(pageData, "explain");
+  const missionSection = getCmsSection(pageData, "mission");
+  const gallerySection = getCmsSection(pageData, "gallery");
+
+  const stats = statsData
     ? [
-        { v: String(data.collaborators), l: t("stats.collaborators") },
-        { v: String(data.cities), l: t("stats.cities") },
-        { v: String(data.countries), l: t("stats.countries") },
-        { v: data.personsPerYear.toLocaleString("en-US"), l: t("stats.persons_per_year") },
-        { v: String(data.clients), l: t("stats.clients") },
+        { v: String(statsData.collaborators), l: t("stats.collaborators") },
+        { v: String(statsData.cities), l: t("stats.cities") },
+        { v: String(statsData.countries), l: t("stats.countries") },
+        { v: statsData.personsPerYear.toLocaleString("en-US"), l: t("stats.persons_per_year") },
+        { v: String(statsData.clients), l: t("stats.clients") },
       ]
     : [];
+
+  const eyebrow = heroSection?.subtitle ?? t("about.eyebrow");
+  const title = heroSection?.title ?? t("about.title");
+  const intro = heroSection?.body ?? t("about.intro");
+
+  const heading = explainSection?.title ?? t("about.heading");
+
+  const explainParagraphs = explainSection?.body
+    ? explainSection.body.split(/\n\s*\n/)
+    : [
+        t("about.p1"),
+        t("about.p2"),
+        t("about.p3"),
+        t("about.p4"),
+        t("about.p5_part1") + " **event, journey or guided visit** " + t("about.p5_part2"),
+        t("about.p6_part1") + " [info@artchitectours.com](mailto:info@artchitectours.com) " + t("about.p6_part2"),
+      ];
+
+  const missionTitle = missionSection?.title || "· OUR MISSION";
+  const missionItems = missionSection?.items?.length
+    ? missionSection.items.map((item) => item.title)
+    : [
+        "Continuous itinerary improvement",
+        "Specialized guides",
+        "Tailor-Made experiences",
+        "Expert local knowledge",
+      ];
+
+  const getGalleryImage = (index: number, fallback: string) => {
+    const img = gallerySection?.items?.[index]?.image_url;
+    return img || fallback;
+  };
+
+  function renderParagraphContent(text: string) {
+    let html = text.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+    html = html.replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2" class="text-coral hover:underline">$1</a>');
+    return <span dangerouslySetInnerHTML={{ __html: html }} />;
+  }
+
+  const isLoading = isStatsLoading || cmsPageQuery.isLoading;
+  const isError = isStatsError || cmsPageQuery.isError;
 
   return (
     <Layout>
       {/* Page Title (Left Aligned with px-10) */}
       <div className="relative border-b-2 border-ink bg-paper px-6 md:px-10 pt-10 pb-6 md:pb-8">
         <div className="w-full">
-          {t("about.eyebrow") && (
+          {eyebrow && (
             <p className="uppercase tracking-[0.2em] text-xs text-graphite mb-4">
-              {t("about.eyebrow")}
+              {eyebrow}
             </p>
           )}
           <h1 className="uppercase font-bold tracking-tight text-3xl md:text-5xl lg:text-6xl leading-[1.05] text-ink">
-            {t("about.title")}
+            {title}
           </h1>
-          {t("about.intro") && (
+          {intro && (
             <p className="mt-6 text-sm md:text-base text-graphite leading-relaxed text-justify w-full">
-              {t("about.intro")}
+              {intro}
             </p>
           )}
         </div>
@@ -86,27 +136,16 @@ function Page() {
       {/* Explain Us Section */}
       <Reveal as="section" className="border-b-2 border-ink px-6 md:px-10 py-10 md:py-14 bg-paper">
         <div className="max-w-4xl mx-auto">
-          <h2 className="text-xl md:text-3xl text-center font-normal leading-normal text-ink mb-10">
-            {t("about.heading")}
-          </h2>
+          {heading && (
+            <h2 className="text-xl md:text-3xl text-center font-normal leading-normal text-ink mb-10">
+              {heading}
+            </h2>
+          )}
 
           <div className="space-y-6 text-sm md:text-base leading-relaxed text-graphite">
-            <p>{t("about.p1")}</p>
-            <p>{t("about.p2")}</p>
-            <p>{t("about.p3")}</p>
-            <p>{t("about.p4")}</p>
-            <p>
-              {t("about.p5_part1")}
-              <strong>event, journey or guided visit</strong>
-              {t("about.p5_part2")}
-            </p>
-            <p>
-              {t("about.p6_part1")}
-              <a href="mailto:info@artchitectours.com" className="text-coral hover:underline">
-                info@artchitectours.com
-              </a>
-              {t("about.p6_part2")}
-            </p>
+            {explainParagraphs.map((p, idx) => (
+              <p key={idx}>{renderParagraphContent(p)}</p>
+            ))}
           </div>
         </div>
       </Reveal>
@@ -114,13 +153,12 @@ function Page() {
       {/* Our Mission Section (Grey Background, Middle Alignment) */}
       <Reveal as="section" className="border-b-2 border-ink bg-graphite text-paper p-8 md:p-12 text-center flex flex-col items-center justify-center">
         <h2 className="uppercase font-bold text-lg md:text-xl tracking-wider mb-6">
-          · OUR MISSION
+          {missionTitle}
         </h2>
         <div className="space-y-3 font-mono text-sm md:text-base text-paper/90">
-          <p>· Continuous itinerary improvement</p>
-          <p>· Specialized guides</p>
-          <p>· Tailor-Made experiences</p>
-          <p>· Expert local knowledge</p>
+          {missionItems.map((item, idx) => (
+            <p key={idx}>· {item}</p>
+          ))}
         </div>
       </Reveal>
 
@@ -128,16 +166,16 @@ function Page() {
       <Reveal as="section" className="border-b-2 border-ink bg-ink">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-[2px]">
           <div className="aspect-[4/3] w-full overflow-hidden bg-paper">
-            <img src={about1} alt="About Us 1" className="w-full h-full object-cover" />
+            <img src={getGalleryImage(0, about1)} alt="About Us 1" className="w-full h-full object-cover" />
           </div>
           <div className="aspect-[4/3] w-full overflow-hidden bg-paper">
-            <img src={about2} alt="About Us 2" className="w-full h-full object-cover" />
+            <img src={getGalleryImage(1, about2)} alt="About Us 2" className="w-full h-full object-cover" />
           </div>
           <div className="aspect-[4/3] w-full overflow-hidden bg-paper">
-            <img src={about3} alt="About Us 3" className="w-full h-full object-cover" />
+            <img src={getGalleryImage(2, about3)} alt="About Us 3" className="w-full h-full object-cover" />
           </div>
           <div className="aspect-[4/3] w-full overflow-hidden bg-paper">
-            <img src={about4} alt="About Us 4" className="w-full h-full object-cover" />
+            <img src={getGalleryImage(3, about4)} alt="About Us 4" className="w-full h-full object-cover" />
           </div>
         </div>
       </Reveal>

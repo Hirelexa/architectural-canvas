@@ -4,7 +4,7 @@ import { PageTitle } from "@/components/site/ui";
 import { ContactForm } from "@/components/site/ContactForm";
 import { Reveal } from "@/components/site/Reveal";
 import { useLanguage } from "../lib/i18n";
-import { usePageGallery } from "@/hooks/use-api";
+import { useCmsPage, getCmsSection } from "@/hooks/use-api";
 
 import tailorMadeToursImg from "@/assets/about17.jpeg";
 import reviewGroupImg from "@/assets/about8.jpeg";
@@ -26,13 +26,50 @@ export const Route = createFileRoute("/tailor-made-tours")({
 
 function Page() {
   const { t } = useLanguage();
-  const { data: galleryData } = usePageGallery("tailor-made-tours");
-  const images = galleryData?.images ?? [];
+  const cmsPageQuery = useCmsPage("tailor-made");
+  const pageData = cmsPageQuery.data;
 
-  const img1 = images[0] || tailorMadeToursImg;
-  const img2 = images[1] || reviewGroupImg;
-  const img3 = images[2] || tailorMadeToursImg;
-  const img4 = images[3] || singaporeImg;
+  const heroSection = getCmsSection(pageData, "hero");
+  const section1 = getCmsSection(pageData, "section1");
+  const section2 = getCmsSection(pageData, "section2");
+  const section3 = getCmsSection(pageData, "section3");
+  const section4 = getCmsSection(pageData, "section4");
+
+  const headline = heroSection?.title || "Architecture Tailor Made Tours";
+
+  const img1 = section1?.image_url || tailorMadeToursImg;
+  const s1Paragraphs = section1?.body
+    ? section1.body.split(/\n\s*\n/)
+    : [t("tailor.p1"), t("tailor.p2")];
+
+  const img2 = section2?.image_url || reviewGroupImg;
+  const s2Paragraphs = section2?.body
+    ? section2.body.split(/\n\s*\n/)
+    : [t("tailor.p3"), t("tailor.p4")];
+
+  const img3 = section3?.image_url || tailorMadeToursImg;
+  const s3Title = section3?.title || t("tailor.competition_title");
+  const s3Body = section3?.body || t("tailor.competition_p");
+
+  const img4 = section4?.image_url || singaporeImg;
+  const s4Title = section4?.title || "Why choose a tailor made tour?";
+  const s4Items = section4?.items?.length
+    ? section4.items.map((item) => item.title)
+    : [
+        "Around your interests",
+        "Exclusive architecture access",
+        "Local architect guide",
+        "Flexible duration",
+      ];
+
+  const emojis = ["🗺️", "🏛️", "🙋‍♂️", "⏱️"];
+  const getEmoji = (idx: number, text: string) => {
+    const emojiRegex = /^\p{Emoji}/u;
+    if (emojiRegex.test(text)) {
+      return "";
+    }
+    return emojis[idx % emojis.length] + " ";
+  };
 
   return (
     <Layout>
@@ -40,7 +77,7 @@ function Page() {
       <div className="relative border-b-2 border-ink bg-paper px-6 md:px-10 pt-10 pb-6 md:pb-8">
         <div className="w-full">
           <h1 className="uppercase font-bold tracking-tight text-3xl md:text-5xl lg:text-6xl leading-[1.05] text-ink">
-            Architecture Tailor Made Tours
+            {headline}
           </h1>
         </div>
       </div>
@@ -56,8 +93,9 @@ function Page() {
             />
           </div>
           <div className="font-mono text-xs md:text-sm leading-relaxed text-graphite space-y-6 text-justify flex flex-col justify-center md:col-span-8">
-            <p>{t("tailor.p1")}</p>
-            <p>{t("tailor.p2")}</p>
+            {s1Paragraphs.map((p, idx) => (
+              <p key={idx}>{p}</p>
+            ))}
           </div>
         </div>
       </Reveal>
@@ -66,8 +104,9 @@ function Page() {
       <Reveal as="section" className="border-b-2 border-ink bg-[#383838] text-white px-6 md:px-10 py-6 md:py-0 md:h-[calc((100vh-120px)/2)] min-h-[350px] flex items-center">
         <div className="max-w-5xl mx-auto w-full grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center h-full py-6 md:py-10">
           <div className="font-mono text-xs md:text-sm leading-relaxed text-paper/85 space-y-6 order-2 md:order-1 text-justify flex flex-col justify-center md:col-span-8">
-            <p>{t("tailor.p3")}</p>
-            <p>{t("tailor.p4")}</p>
+            {s2Paragraphs.map((p, idx) => (
+              <p key={idx}>{p}</p>
+            ))}
           </div>
           <div className="border-2 border-ink bg-paper h-[220px] sm:h-[280px] md:h-[90%] aspect-[4/3] mx-auto overflow-hidden shadow-sm order-1 md:order-2 md:col-span-4">
             <img
@@ -91,9 +130,9 @@ function Page() {
           </div>
           <div className="font-mono text-xs md:text-sm leading-relaxed text-graphite text-justify flex flex-col justify-center md:col-span-8">
             <h2 className="font-mono font-bold text-sm md:text-base uppercase tracking-wider text-ink mb-4 text-left">
-              {t("tailor.competition_title")}
+              {s3Title}
             </h2>
-            <p>{t("tailor.competition_p")}</p>
+            <p>{s3Body}</p>
           </div>
         </div>
       </Reveal>
@@ -103,31 +142,21 @@ function Page() {
         <div className="max-w-5xl mx-auto w-full grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center h-full py-6 md:py-10">
           <div className="font-mono text-xs md:text-sm leading-relaxed text-paper/85 order-2 md:order-1 flex flex-col justify-center md:col-span-8">
             <h2 className="font-mono font-bold text-sm md:text-base uppercase tracking-wider text-white mb-6 text-left">
-              Why choose a tailor made tour?
+              {s4Title}
             </h2>
             <ul className="space-y-4">
-              <li className="flex items-center gap-3">
-                <span className="text-lg">🗺️</span>
-                <span>Around your interests</span>
-              </li>
-              <li className="flex items-center gap-3">
-                <span className="text-lg">🏛️</span>
-                <span>Exclusive architecture access</span>
-              </li>
-              <li className="flex items-center gap-3">
-                <span className="text-lg">🙋‍♂️</span>
-                <span>Local architect guide</span>
-              </li>
-              <li className="flex items-center gap-3">
-                <span className="text-lg">⏱️</span>
-                <span>Flexible duration</span>
-              </li>
+              {s4Items.map((item, idx) => (
+                <li key={idx} className="flex items-center gap-3">
+                  <span className="text-lg">{getEmoji(idx, item)}</span>
+                  <span>{item}</span>
+                </li>
+              ))}
             </ul>
           </div>
           <div className="border-2 border-ink bg-paper h-[220px] sm:h-[280px] md:h-[90%] aspect-[4/3] mx-auto overflow-hidden shadow-sm order-1 md:order-2 md:col-span-4">
             <img
               src={img4}
-              alt="Singapore Architecture Group Photo"
+              alt="Singapore Group Photo"
               className="w-full h-full object-cover"
             />
           </div>
