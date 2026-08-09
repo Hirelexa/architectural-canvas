@@ -6,6 +6,10 @@ import { Reveal } from "@/components/site/Reveal";
 import { useDestinations, useCmsPage, getCmsSection } from "@/hooks/use-api";
 import { useMemo, useState } from "react";
 import { useLanguage } from "../lib/i18n";
+import video1 from "@/assets/Video 1.mp4";
+import video2 from "@/assets/Video 2.mp4";
+import video3 from "@/assets/Video 3.MOV";
+
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -49,9 +53,9 @@ function Index() {
 
   // CMS Section Values
   const heroVideosSection = getCmsSection(cmsPageQuery.data, "hero_videos");
-  const v1 = heroVideosSection?.image_url || "";
-  const v2 = heroVideosSection?.title || "";
-  const v3 = heroVideosSection?.subtitle || "";
+  const v1 = heroVideosSection?.image_url || video1;
+  const v2 = heroVideosSection?.title || video2;
+  const v3 = heroVideosSection?.subtitle || video3;
 
   const eventsSection = getCmsSection(cmsPageQuery.data, "events");
   const eventsImage = eventsSection?.image_url || "";
