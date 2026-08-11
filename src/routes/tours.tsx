@@ -12,7 +12,7 @@ import {
 } from "@/components/site/ui";
 import { Reveal } from "@/components/site/Reveal";
 import { LightboxTrigger } from "@/components/site/Lightbox";
-import { useTours, useBlogPosts } from "@/hooks/use-api";
+import { useTours, useBlogPosts, useCmsPage, getCmsSection } from "@/hooks/use-api";
 import heroArchitecture from "@/assets/about18.jpeg";
 import serviceTrips from "@/assets/about6.jpeg";
 import blogJpg from "@/assets/about14.jpeg";
@@ -127,6 +127,24 @@ function ToursPage() {
   const blogPosts = blogQuery.data?.data ?? [];
   const [searchTerm, setSearchTerm] = useState("");
 
+  const cmsPageQuery = useCmsPage("tours");
+  const heroSection = getCmsSection(cmsPageQuery.data, "hero");
+  const tailorMadeSection = getCmsSection(cmsPageQuery.data, "tailor_made");
+  const packagesSection = getCmsSection(cmsPageQuery.data, "packages");
+  const workshopsSection = getCmsSection(cmsPageQuery.data, "workshops");
+  const talksSection = getCmsSection(cmsPageQuery.data, "talks");
+
+  const pageTitle = heroSection?.title || t("tours.page_title");
+  const pageIntro = heroSection?.body || t("tours.page_intro");
+  const tailorMadeBadge = tailorMadeSection?.title || t("tours.tailor_made_badge");
+  const tailorMadeDesc = tailorMadeSection?.body || t("tours.tailor_made_desc");
+  const packagesBadge = packagesSection?.title || t("tours.packages_badge");
+  const packagesDesc = packagesSection?.body || t("tours.packages_desc");
+  const workshopsBadge = workshopsSection?.title || t("tours.workshops_badge");
+  const workshopsDesc = workshopsSection?.body || t("tours.workshops_desc");
+  const talksBadge = talksSection?.title || t("tours.talks_badge");
+  const talksDesc = talksSection?.body || t("tours.talks_desc");
+
   const popularList = useMemo(() => {
     const apiTours = toursQuery.data?.data ?? [];
     const filtered = apiTours.filter((t) => {
@@ -155,11 +173,11 @@ function ToursPage() {
             · Tours
           </p>
           <h1 className="uppercase font-bold tracking-tight text-3xl md:text-5xl lg:text-6xl leading-[1.05] text-ink">
-            {t("tours.page_title")}
+            {pageTitle}
           </h1>
-          {t("tours.page_intro") && (
+          {pageIntro && (
             <p className="mt-6 text-sm md:text-base text-graphite leading-relaxed text-justify w-full">
-              {t("tours.page_intro")}
+              {pageIntro}
             </p>
           )}
         </div>
@@ -315,13 +333,13 @@ function ToursPage() {
                   to="/tailor-made-tours"
                   className="bg-[#FF5A50] text-white text-[11px] md:text-xs font-bold tracking-wider uppercase px-4 py-1.5 rounded-2xl border border-ink shadow-sm inline-block transition-transform duration-200 hover:scale-105 hover:brightness-95 active:scale-95 cursor-pointer"
                 >
-                  {t("tours.tailor_made_badge")}
+                  {tailorMadeBadge}
                 </Link>
               </div>
             </div>
             {/* Bottom: Text & CTA Button */}
             <div className="p-5 pt-4 flex-1 flex flex-col justify-between items-center text-center gap-6">
-              <p className="text-[12px] leading-relaxed">{t("tours.tailor_made_desc")}</p>
+              <p className="text-[12px] leading-relaxed">{tailorMadeDesc}</p>
               <div className="pt-2 pb-1">
                 <Link
                   to="/contact"
@@ -339,7 +357,7 @@ function ToursPage() {
           <div className="border-b-2 lg:border-b-0 border-r-0 lg:border-r-2 border-ink bg-paper text-ink flex flex-col justify-between">
             {/* Top: Text + Link */}
             <div className="p-5 flex-1 flex flex-col justify-between items-center text-center">
-              <p className="text-[12px] leading-relaxed">{t("tours.packages_desc")}</p>
+              <p className="text-[12px] leading-relaxed">{packagesDesc}</p>
               <div className="mt-6">
                 <Link
                   to="/destinations"
@@ -356,7 +374,7 @@ function ToursPage() {
                   to="/tour-packages"
                   className="bg-[#FF5A50] text-white text-[11px] md:text-xs font-bold tracking-wider uppercase px-4 py-1.5 rounded-2xl border border-ink shadow-sm inline-block transition-transform duration-200 hover:scale-105 hover:brightness-95 active:scale-95 cursor-pointer"
                 >
-                  {t("tours.packages_badge")}
+                  {packagesBadge}
                 </Link>
               </div>
               <Link
@@ -391,13 +409,13 @@ function ToursPage() {
                   to="/architecture-workshops"
                   className="bg-[#FF5A50] text-white text-[11px] md:text-xs font-bold tracking-wider uppercase px-4 py-1.5 rounded-2xl border border-ink shadow-sm inline-block transition-transform duration-200 hover:scale-105 hover:brightness-95 active:scale-95 cursor-pointer"
                 >
-                  {t("tours.workshops_badge")}
+                  {workshopsBadge}
                 </Link>
               </div>
             </div>
             {/* Bottom: Text */}
             <div className="p-5 pt-4 flex-1 flex flex-col justify-between items-center text-center">
-              <p className="text-[12px] leading-relaxed">{t("tours.workshops_desc")}</p>
+              <p className="text-[12px] leading-relaxed">{workshopsDesc}</p>
             </div>
           </div>
 
@@ -405,7 +423,7 @@ function ToursPage() {
           <div className="flex flex-col justify-between bg-paper text-ink">
             {/* Top: Text */}
             <div className="p-5 flex-1 flex flex-col justify-center items-center text-center">
-              <p className="text-[12px] leading-relaxed">{t("tours.talks_desc")}</p>
+              <p className="text-[12px] leading-relaxed">{talksDesc}</p>
             </div>
             {/* Bottom: Badge + Image */}
             <div className="p-3 pt-0 flex flex-col items-center justify-center">
@@ -414,7 +432,7 @@ function ToursPage() {
                   to="/architecture-talks"
                   className="bg-[#FF5A50] text-white text-[11px] md:text-xs font-bold tracking-wider uppercase px-4 py-1.5 rounded-2xl border border-ink shadow-sm inline-block transition-transform duration-200 hover:scale-105 hover:brightness-95 active:scale-95 cursor-pointer"
                 >
-                  {t("tours.talks_badge")}
+                  {talksBadge}
                 </Link>
               </div>
               <Link
