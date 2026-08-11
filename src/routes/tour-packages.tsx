@@ -3,12 +3,7 @@ import { Layout } from "@/components/site/Layout";
 import { ContactForm } from "@/components/site/ContactForm";
 import { Reveal } from "@/components/site/Reveal";
 import { useLanguage } from "../lib/i18n";
-import { useCmsPage, getCmsSection } from "@/hooks/use-api";
-
-import barcelonaImg from "@/assets/destinations/barcelona.jpg";
-import lyonImg from "@/assets/destinations/lyon.jpg";
-import brasiliaImg from "@/assets/destinations/brasilia.jpg";
-import tokyoImg from "@/assets/destinations/tokyo.jpg";
+import { useCmsPage, getCmsSection, useTours } from "@/hooks/use-api";
 
 export const Route = createFileRoute("/tour-packages")({
   head: () => ({
@@ -27,6 +22,8 @@ export const Route = createFileRoute("/tour-packages")({
 function Page() {
   const { t } = useLanguage();
   const cmsPageQuery = useCmsPage("tour-packages");
+  const toursQuery = useTours({ limit: 6 });
+  const tours = toursQuery.data?.data ?? [];
   const introCms = getCmsSection(cmsPageQuery.data, "intro");
   const heading = introCms?.title || "Tour Packages";
   const intro =
@@ -63,124 +60,52 @@ function Page() {
       {/* Checkerboard Grid */}
       <div className="bg-paper border-b-2 border-ink px-6 md:px-12 py-8">
         <div className="max-w-5xl mx-auto w-full grid grid-cols-2 md:grid-cols-4 bg-ink gap-[2px] border-2 border-ink">
-        {/* Row 1 */}
-        {/* Barcelona */}
-        <Link
-          to="/tour/$slug"
-          params={{ slug: "barcelona---21st-century-urbanism-spaces-for-people-18209" }}
-          className="relative aspect-[4/3] w-full overflow-hidden bg-paper group cursor-pointer block"
-        >
-          <img
-            src={barcelonaImg}
-            alt="Barcelona Tour"
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-          />
-          <div className="absolute inset-0 flex items-center justify-center bg-black/10 group-hover:bg-black/20 transition-colors p-4">
-            <span className="bg-coral text-white font-mono text-[9px] md:text-xs font-bold px-3 py-2 uppercase tracking-wider text-center max-w-[90%] leading-snug rounded shadow-md whitespace-pre-line">
-              {"Barcelona\n21st Century\nUrbanism: Spaces\nfor People"}
-            </span>
-          </div>
-        </Link>
-        {/* Empty */}
-        <div className="aspect-[4/3] w-full bg-[#f4f4f4]" />
-        {/* Lyon */}
-        <Link
-          to="/tour/$slug"
-          params={{ slug: "lyon---confluence-phase-2---wwf-zero-carbon-11178" }}
-          className="relative aspect-[4/3] w-full overflow-hidden bg-paper group cursor-pointer block"
-        >
-          <img
-            src={lyonImg}
-            alt="Lyon Tour"
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-          />
-          <div className="absolute inset-0 flex items-center justify-center bg-black/10 group-hover:bg-black/20 transition-colors p-4">
-            <span className="bg-coral text-white font-mono text-[9px] md:text-xs font-bold px-3 py-2 uppercase tracking-wider text-center max-w-[90%] leading-snug rounded shadow-md whitespace-pre-line">
-              {"Lyon\nConfluence Phase\n2 - WWF Zero\nCarbon"}
-            </span>
-          </div>
-        </Link>
-        {/* Empty */}
-        <div className="aspect-[4/3] w-full bg-[#f4f4f4]" />
-
-        {/* Row 2 */}
-        {/* Empty */}
-        <div className="aspect-[4/3] w-full bg-[#f4f4f4]" />
-        {/* Brasilia */}
-        <Link
-          to="/tour/$slug"
-          params={{ slug: "brasilia---axis-and-monumental-modernism-10642" }}
-          className="relative aspect-[4/3] w-full overflow-hidden bg-paper group cursor-pointer block"
-        >
-          <img
-            src={brasiliaImg}
-            alt="Brasilia Tour"
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-          />
-          <div className="absolute inset-0 flex items-center justify-center bg-black/10 group-hover:bg-black/20 transition-colors p-4">
-            <span className="bg-coral text-white font-mono text-[9px] md:text-xs font-bold px-3 py-2 uppercase tracking-wider text-center max-w-[90%] leading-snug rounded shadow-md whitespace-pre-line">
-              {"Brasilia\nAxis and\nMonumental\nModernism"}
-            </span>
-          </div>
-        </Link>
-        {/* Empty */}
-        <div className="aspect-[4/3] w-full bg-[#f4f4f4]" />
-        {/* Tokyo */}
-        <Link
-          to="/tour/$slug"
-          params={{ slug: "tokyo---sejima-route-a-journey-through-transparent-tokyo-19526" }}
-          className="relative aspect-[4/3] w-full overflow-hidden bg-paper group cursor-pointer block"
-        >
-          <img
-            src={tokyoImg}
-            alt="Tokyo Tour"
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-          />
-          <div className="absolute inset-0 flex items-center justify-center bg-black/10 group-hover:bg-black/20 transition-colors p-4">
-            <span className="bg-coral text-white font-mono text-[9px] md:text-xs font-bold px-3 py-2 uppercase tracking-wider text-center max-w-[90%] leading-snug rounded shadow-md whitespace-pre-line">
-              {"Tokyo\nContemporary\nArchitecture"}
-            </span>
-          </div>
-        </Link>
-
-        {/* Row 3 */}
-        {/* Barcelona */}
-        <Link
-          to="/tour/$slug"
-          params={{ slug: "barcelona---21st-century-urbanism-spaces-for-people-18209" }}
-          className="relative aspect-[4/3] w-full overflow-hidden bg-paper group cursor-pointer block"
-        >
-          <img
-            src={barcelonaImg}
-            alt="Barcelona Tour"
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-          />
-          <div className="absolute inset-0 flex items-center justify-center bg-black/10 group-hover:bg-black/20 transition-colors p-4">
-            <span className="bg-coral text-white font-mono text-[9px] md:text-xs font-bold px-3 py-2 uppercase tracking-wider text-center max-w-[90%] leading-snug rounded shadow-md whitespace-pre-line">
-              {"Barcelona\n21st Century\nUrbanism: Spaces\nfor People"}
-            </span>
-          </div>
-        </Link>
-        {/* Empty */}
-        <div className="aspect-[4/3] w-full bg-[#f4f4f4]" />
-        {/* Lyon */}
-        <Link
-          to="/tour/$slug"
-          params={{ slug: "lyon---confluence-phase-2---wwf-zero-carbon-11178" }}
-          className="relative aspect-[4/3] w-full overflow-hidden bg-paper group cursor-pointer block"
-        >
-          <img
-            src={lyonImg}
-            alt="Lyon Tour"
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-          />
-          <div className="absolute inset-0 flex items-center justify-center bg-black/10 group-hover:bg-black/20 transition-colors p-4">
-            <span className="bg-coral text-white font-mono text-[9px] md:text-xs font-bold px-3 py-2 uppercase tracking-wider text-center max-w-[90%] leading-snug rounded shadow-md whitespace-pre-line">
-              {"Lyon\nConfluence Phase\n2 - WWF Zero\nCarbon"}
-            </span>
-          </div>
-        </Link>
-        {/* Empty */}
+          {[
+            { type: "tour", index: 0 },
+            { type: "empty" },
+            { type: "tour", index: 1 },
+            { type: "empty" },
+            { type: "empty" },
+            { type: "tour", index: 2 },
+            { type: "empty" },
+            { type: "tour", index: 3 },
+            { type: "tour", index: 4 },
+            { type: "empty" },
+            { type: "tour", index: 5 },
+            { type: "empty" },
+          ].map((cell, idx) => {
+            if (cell.type === "tour") {
+              const tour = tours[cell.index];
+              if (!tour) {
+                return <div key={`empty-${idx}`} className="aspect-[4/3] w-full bg-[#f4f4f4]" />;
+              }
+              return (
+                <Link
+                  key={tour.slug}
+                  to="/tour/$slug"
+                  params={{ slug: tour.slug }}
+                  className="relative aspect-[4/3] w-full overflow-hidden bg-paper group cursor-pointer block"
+                >
+                  <img
+                    src={tour.heroImage}
+                    alt={tour.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    onError={(e) => {
+                      e.currentTarget.src =
+                        "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=800&auto=format&fit=crop";
+                    }}
+                  />
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/10 group-hover:bg-black/20 transition-colors p-4">
+                    <span className="bg-coral text-white font-mono text-[9px] md:text-xs font-bold px-3 py-2 uppercase tracking-wider text-center max-w-[90%] leading-snug rounded shadow-md whitespace-pre-line">
+                      {tour.title}
+                    </span>
+                  </div>
+                </Link>
+              );
+            } else {
+              return <div key={`empty-${idx}`} className="aspect-[4/3] w-full bg-[#f4f4f4]" />;
+            }
+          })}
         </div>
       </div>
 
