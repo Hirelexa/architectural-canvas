@@ -229,8 +229,8 @@ export function getCmsPage(pageSlug: string) {
   return apiFetch<CmsPageOut>(`/cms/pages/${pageSlug}`);
 }
 
-export function getCmsForm(formKey: string) {
-  return apiFetch<CmsFormOut>(`/cms/forms/${formKey}`);
+export function getCmsForm(formKey: string, lang?: string) {
+  return apiFetch<CmsFormOut>(`/cms/forms/${formKey}${lang ? `?lang=${lang}` : ""}`);
 }
 
 export interface TripInquiryCreate {

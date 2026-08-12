@@ -153,9 +153,10 @@ export function getCmsSection(page: CmsPageOut | undefined, sectionKey: string) 
 }
 
 export function useCmsForm(formKey: string) {
+  const { language } = useLanguage();
   return useQuery({
-    queryKey: queryKeys.cmsForm(formKey),
-    queryFn: () => api.getCmsForm(formKey),
+    queryKey: [...queryKeys.cmsForm(formKey), language],
+    queryFn: () => api.getCmsForm(formKey, language),
     retry: false,
   });
 }
