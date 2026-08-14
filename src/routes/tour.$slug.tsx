@@ -279,6 +279,15 @@ function splitTourBodyIntoParagraphs(body: string): string[] {
 function parseTourDescription(rawText: string, title: string, cityName: string): ParsedDescription {
   if (!rawText) return { parsed: false, meta: null, paragraphs: [] };
 
+  const hasHtml = /<[a-z/][\s\S]*>/i.test(rawText);
+  if (hasHtml) {
+    return {
+      parsed: true,
+      meta: null,
+      paragraphs: [rawText],
+    };
+  }
+
   const langRegex =
     /Languages\s+available:\s*([^\n\r]+?)(?=\s*(?:Customizable|Max\.|recommended|Duration:|DESCRIPTION -|$))/i;
   const customRegex =
@@ -560,7 +569,17 @@ function TourDetail() {
       >
         <div className="grid grid-cols-1 md:grid-cols-10 gap-8 md:gap-12">
           {/* Left Column (70%): Description paragraphs */}
-          <div className="md:col-span-7 space-y-6 text-sm md:text-base leading-relaxed text-graphite text-justify">
+          <div className="md:col-span-7 tour-description-content space-y-6 text-sm md:text-base leading-relaxed text-graphite text-justify">
+            <style dangerouslySetInnerHTML={{ __html: `
+              .tour-description-content, .tour-description-content *:not(a) {
+                color: var(--graphite) !important;
+                background-color: transparent !important;
+                text-align: justify !important;
+              }
+              .tour-description-content a {
+                color: var(--coral) !important;
+              }
+            `}} />
             {parsedDesc.paragraphs.length > 0 ? (
               <>
                 {/* Languages line */}
@@ -573,18 +592,32 @@ function TourDetail() {
                 )}
 
                 {/* Description paragraphs */}
-                {parsedDesc.paragraphs.map((para, i) => (
-                  <p key={`parsed-${i}`} dangerouslySetInnerHTML={{ __html: para }} />
-                ))}
+                {parsedDesc.paragraphs.map((para, i) => {
+                  const hasHtml = /<[a-z/][\s\S]*>/i.test(para);
+                  if (hasHtml) {
+                    return <div key={`parsed-${i}`} dangerouslySetInnerHTML={{ __html: para }} />;
+                  }
+                  return <p key={`parsed-${i}`} dangerouslySetInnerHTML={{ __html: para }} />;
+                })}
 
                 {/* Additional paragraphs */}
-                {tour.description.slice(1).map((p, i) => (
-                  <p key={`additional-${i}`} dangerouslySetInnerHTML={{ __html: p }} />
-                ))}
+                {tour.description.slice(1).map((p, i) => {
+                  const hasHtml = /<[a-z/][\s\S]*>/i.test(p);
+                  if (hasHtml) {
+                    return <div key={`additional-${i}`} dangerouslySetInnerHTML={{ __html: p }} />;
+                  }
+                  return <p key={`additional-${i}`} dangerouslySetInnerHTML={{ __html: p }} />;
+                })}
               </>
             ) : (
               // Fallback
-              tour.description.map((p, i) => <p key={i} dangerouslySetInnerHTML={{ __html: p }} />)
+              tour.description.map((p, i) => {
+                const hasHtml = /<[a-z/][\s\S]*>/i.test(p);
+                if (hasHtml) {
+                  return <div key={i} dangerouslySetInnerHTML={{ __html: p }} />;
+                }
+                return <p key={i} dangerouslySetInnerHTML={{ __html: p }} />;
+              })
             )}
           </div>
 

@@ -133,6 +133,8 @@ export function ContactForm({
         mappedInquiryType = "Architecture Workshop";
       } else if (formType === "talk") {
         mappedInquiryType = "Architecture Talk";
+      } else if (formType === "newsletter") {
+        mappedInquiryType = "Newsletter Subscription";
       }
 
       // Collect all extra fields to append to the message
@@ -148,6 +150,12 @@ export function ContactForm({
       }
       if (values.interests) {
         extraFields.push(`Interests: ${values.interests}`);
+      }
+      if (values.country) {
+        extraFields.push(`Country: ${values.country}`);
+      }
+      if (values.favorite_destinations) {
+        extraFields.push(`Favorite Destinations: ${values.favorite_destinations}`);
       }
 
       let finalMessage = values.message ?? "";
@@ -166,7 +174,7 @@ export function ContactForm({
         inquiryType: mappedInquiryType,
         message: finalMessage,
         language: values.language || "English",
-        subscribeNewsletter: values.subscribeNewsletter === "true",
+        subscribeNewsletter: formType === "newsletter" || values.subscribeNewsletter === "true",
       };
 
       createTripInquiry(tripPayload)

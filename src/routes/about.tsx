@@ -20,63 +20,84 @@ export const Route = createFileRoute("/about")({
 });
 
 function Page() {
-  const { data, isLoading: statsLoading, isError: statsError } = useStats();
-  const cmsPageQuery = useCmsPage("about");
+  const { data: statsData, isLoading: isStatsLoading, isError: isStatsError } = useStats();
   const { t } = useLanguage();
 
-  const stats = data
+  const cmsPageQuery = useCmsPage("about");
+  const pageData = cmsPageQuery.data;
+
+  const heroSection = getCmsSection(pageData, "hero");
+  const explainSection = getCmsSection(pageData, "explain");
+  const missionSection = getCmsSection(pageData, "mission");
+  const gallerySection = getCmsSection(pageData, "gallery");
+
+  const stats = statsData
     ? [
-        { v: String(data.collaborators), l: t("stats.collaborators") },
-        { v: String(data.cities), l: t("stats.cities") },
-        { v: String(data.countries), l: t("stats.countries") },
-        { v: data.personsPerYear.toLocaleString("en-US"), l: t("stats.persons_per_year") },
-        { v: String(data.clients), l: t("stats.clients") },
+        { v: String(statsData.collaborators), l: t("stats.collaborators") },
+        { v: String(statsData.cities), l: t("stats.cities") },
+        { v: String(statsData.countries), l: t("stats.countries") },
+        { v: statsData.personsPerYear.toLocaleString("en-US"), l: t("stats.persons_per_year") },
+        { v: String(statsData.clients), l: t("stats.clients") },
       ]
     : [];
 
-  const heroSection = getCmsSection(cmsPageQuery.data, "hero");
-  const heroEyebrow = heroSection?.subtitle || "";
-  const heroTitle = heroSection?.title || "";
-  const heroIntro = heroSection?.body || "";
+  const eyebrow = heroSection?.subtitle ?? t("about.eyebrow");
+  const title = heroSection?.title ?? t("about.title");
+  const intro = heroSection?.body ?? t("about.intro");
 
-  const explainSection = getCmsSection(cmsPageQuery.data, "explain");
-  const explainHeading = explainSection?.title || "";
-  const explainBody = explainSection?.body || "";
-  const explainParagraphs = explainBody
-    ? explainBody.split("\n\n").map(p => p.trim()).filter(Boolean)
-    : [];
+  const heading = explainSection?.title ?? t("about.heading");
 
-  const missionSection = getCmsSection(cmsPageQuery.data, "mission");
-  const missionHeading = missionSection?.title || "";
-  const missionBullets = missionSection?.items || [];
+  const explainParagraphs = explainSection?.body
+    ? explainSection.body.split(/\n\s*\n/)
+    : [
+        t("about.p1"),
+        t("about.p2"),
+        t("about.p3"),
+        t("about.p4"),
+        t("about.p5_part1") + " **event, journey or guided visit** " + t("about.p5_part2"),
+        t("about.p6_part1") + " [info@artchitectours.com](mailto:info@artchitectours.com) " + t("about.p6_part2"),
+      ];
 
-  const gallerySection = getCmsSection(cmsPageQuery.data, "gallery");
-  const galleryItems = gallerySection?.items || [];
+  const missionTitle = missionSection?.title || "· OUR MISSION";
+  const missionItems = missionSection?.items?.length
+    ? missionSection.items.map((item) => item.title)
+    : [
+        "Continuous itinerary improvement",
+        "Specialized guides",
+        "Tailor-Made experiences",
+        "Expert local knowledge",
+      ];
 
-  const isLoading = statsLoading || cmsPageQuery.isLoading;
-  const isError = statsError || cmsPageQuery.isError;
+  const getGalleryImage = (index: number, fallback: string) => {
+    const img = gallerySection?.items?.[index]?.image_url;
+    return img || fallback;
+  };
 
-  if (isLoading) return <Layout><LoadingState /></Layout>;
-  if (isError) return <Layout><ErrorState /></Layout>;
+  function renderParagraphContent(text: string) {
+    let html = text.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+    html = html.replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2" class="text-coral hover:underline">$1</a>');
+    return <span dangerouslySetInnerHTML={{ __html: html }} />;
+  }
+
+  const isLoading = isStatsLoading || cmsPageQuery.isLoading;
+  const isError = isStatsError || cmsPageQuery.isError;
 
   return (
     <Layout>
       {/* Page Title (Left Aligned with px-10) */}
       <div className="relative border-b-2 border-ink bg-paper px-6 md:px-10 pt-10 pb-6 md:pb-8">
         <div className="w-full">
-          {heroEyebrow && (
+          {eyebrow && (
             <p className="uppercase tracking-[0.2em] text-xs text-graphite mb-4">
-              {heroEyebrow}
+              {eyebrow}
             </p>
           )}
-          {heroTitle && (
-            <h1 className="uppercase font-bold tracking-tight text-3xl md:text-5xl lg:text-6xl leading-[1.05] text-ink">
-              {heroTitle}
-            </h1>
-          )}
-          {heroIntro && (
-            <p className="mt-6 text-sm md:text-base text-graphite leading-relaxed text-justify w-full whitespace-pre-line">
-              {heroIntro}
+          <h1 className="uppercase font-bold tracking-tight text-3xl md:text-5xl lg:text-6xl leading-[1.05] text-ink">
+            {title}
+          </h1>
+          {intro && (
+            <p className="mt-6 text-sm md:text-base text-graphite leading-relaxed text-justify w-full">
+              {intro}
             </p>
           )}
         </div>
@@ -102,55 +123,48 @@ function Page() {
       </Reveal>
 
       {/* Explain Us Section */}
-      {(explainHeading || explainParagraphs.length > 0) ? (
-        <Reveal as="section" className="border-b-2 border-ink px-6 md:px-10 py-10 md:py-14 bg-paper">
-          <div className="max-w-4xl mx-auto">
-            {explainHeading && (
-              <h2 className="text-xl md:text-3xl text-center font-normal leading-normal text-ink mb-10">
-                {explainHeading}
-              </h2>
-            )}
+      <Reveal as="section" className="border-b-2 border-ink px-6 md:px-10 py-10 md:py-14 bg-paper">
+        <div className="max-w-4xl mx-auto">
+          {heading && (
+            <h2 className="text-xl md:text-3xl text-center font-normal leading-normal text-ink mb-10">
+              {heading}
+            </h2>
+          )}
 
-            <div className="space-y-6 text-sm md:text-base leading-relaxed text-graphite">
-              {explainParagraphs.map((p, i) => (
-                <p key={i} className="whitespace-pre-line">
-                  {p}
-                </p>
-              ))}
-            </div>
+          <div className="space-y-6 text-sm md:text-base leading-relaxed text-graphite">
+            {explainParagraphs.map((p, idx) => (
+              <p key={idx}>{renderParagraphContent(p)}</p>
+            ))}
           </div>
         </Reveal>
       ) : null}
 
       {/* Our Mission Section (Grey Background, Middle Alignment) */}
-      {(missionHeading || missionBullets.length > 0) ? (
-        <Reveal as="section" className="border-b-2 border-ink bg-graphite text-paper p-8 md:p-12 text-center flex flex-col items-center justify-center">
-          {missionHeading && (
-            <h2 className="uppercase font-bold text-lg md:text-xl tracking-wider mb-6">
-              · {missionHeading}
-            </h2>
-          )}
-          {missionBullets.length > 0 && (
-            <div className="space-y-3 font-mono text-sm md:text-base text-paper/90">
-              {missionBullets.map((item, i) => (
-                <p key={i}>· {item.title}</p>
-              ))}
-            </div>
-          )}
-        </Reveal>
-      ) : null}
+      <Reveal as="section" className="border-b-2 border-ink bg-graphite text-paper p-8 md:p-12 text-center flex flex-col items-center justify-center">
+        <h2 className="uppercase font-bold text-lg md:text-xl tracking-wider mb-6">
+          {missionTitle}
+        </h2>
+        <div className="space-y-3 font-mono text-sm md:text-base text-paper/90">
+          {missionItems.map((item, idx) => (
+            <p key={idx}>· {item}</p>
+          ))}
+        </div>
+      </Reveal>
 
       {/* Four Images Section (Placed at the bottom) */}
-      {galleryItems.length > 0 ? (
-        <Reveal as="section" className="border-b-2 border-ink bg-ink">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-[2px]">
-            {galleryItems.map((item, idx) => (
-              <div key={idx} className="aspect-[4/3] w-full overflow-hidden bg-paper">
-                {item.image_url && (
-                  <img src={item.image_url} alt={`About Us ${idx + 1}`} className="w-full h-full object-cover" />
-                )}
-              </div>
-            ))}
+      <Reveal as="section" className="border-b-2 border-ink bg-ink">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-[2px]">
+          <div className="aspect-[4/3] w-full overflow-hidden bg-paper">
+            <img src={getGalleryImage(0, about1)} alt="About Us 1" className="w-full h-full object-cover" />
+          </div>
+          <div className="aspect-[4/3] w-full overflow-hidden bg-paper">
+            <img src={getGalleryImage(1, about2)} alt="About Us 2" className="w-full h-full object-cover" />
+          </div>
+          <div className="aspect-[4/3] w-full overflow-hidden bg-paper">
+            <img src={getGalleryImage(2, about3)} alt="About Us 3" className="w-full h-full object-cover" />
+          </div>
+          <div className="aspect-[4/3] w-full overflow-hidden bg-paper">
+            <img src={getGalleryImage(3, about4)} alt="About Us 4" className="w-full h-full object-cover" />
           </div>
         </Reveal>
       ) : null}
