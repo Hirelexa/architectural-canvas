@@ -68,7 +68,7 @@ function Page() {
         "Expert local knowledge",
       ];
 
-  const getGalleryImage = (index: number, fallback: string) => {
+  const getGalleryImage = (index: number, fallback?: string) => {
     const img = gallerySection?.items?.[index]?.image_url;
     return img || fallback;
   };
@@ -130,14 +130,13 @@ function Page() {
               {heading}
             </h2>
           )}
-
           <div className="space-y-6 text-sm md:text-base leading-relaxed text-graphite">
             {explainParagraphs.map((p, idx) => (
               <p key={idx}>{renderParagraphContent(p)}</p>
             ))}
           </div>
-        </Reveal>
-      ) : null}
+        </div>
+      </Reveal>
 
       {/* Our Mission Section (Grey Background, Middle Alignment) */}
       <Reveal as="section" className="border-b-2 border-ink bg-graphite text-paper p-8 md:p-12 text-center flex flex-col items-center justify-center">
@@ -155,19 +154,19 @@ function Page() {
       <Reveal as="section" className="border-b-2 border-ink bg-ink">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-[2px]">
           <div className="aspect-[4/3] w-full overflow-hidden bg-paper">
-            <img src={getGalleryImage(0, about1)} alt="About Us 1" className="w-full h-full object-cover" />
+            <img src={getGalleryImage(0)} alt="About Us 1" className="w-full h-full object-cover" />
           </div>
           <div className="aspect-[4/3] w-full overflow-hidden bg-paper">
-            <img src={getGalleryImage(1, about2)} alt="About Us 2" className="w-full h-full object-cover" />
+            <img src={getGalleryImage(1)} alt="About Us 2" className="w-full h-full object-cover" />
           </div>
           <div className="aspect-[4/3] w-full overflow-hidden bg-paper">
-            <img src={getGalleryImage(2, about3)} alt="About Us 3" className="w-full h-full object-cover" />
+            <img src={getGalleryImage(2)} alt="About Us 3" className="w-full h-full object-cover" />
           </div>
           <div className="aspect-[4/3] w-full overflow-hidden bg-paper">
-            <img src={getGalleryImage(3, about4)} alt="About Us 4" className="w-full h-full object-cover" />
+            <img src={getGalleryImage(3)} alt="About Us 4" className="w-full h-full object-cover" />
           </div>
-        </Reveal>
-      ) : null}
+        </div>
+      </Reveal>
     </Layout>
   );
 }

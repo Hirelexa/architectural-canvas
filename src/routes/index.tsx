@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { Layout } from "@/components/site/Layout";
 import { CoralBadge } from "@/components/site/ui";
 import { Reveal } from "@/components/site/Reveal";
-import { useDestinations, useCmsPage, getCmsSection } from "@/hooks/use-api";
+import { useDestinations, useCmsPage, getCmsSection, useReviews, useBlogPosts } from "@/hooks/use-api";
 import { useMemo, useState } from "react";
 import { useLanguage } from "../lib/i18n";
 import video1 from "@/assets/Video 1.mp4";
@@ -42,6 +42,11 @@ function Index() {
   const reviewsSection = getCmsSection(cmsPageQuery.data, "reviews_row");
   const instagramSection = getCmsSection(cmsPageQuery.data, "instagram");
   const blogSection = getCmsSection(cmsPageQuery.data, "blog");
+  const reviewsQuery = useReviews({ limit: 2 });
+  const reviews = reviewsQuery.data?.data ?? [];
+  const blogPostsQuery = useBlogPosts({ limit: 2 });
+  const blogPosts = blogPostsQuery.data?.data ?? [];
+
   const { t } = useLanguage();
 
   const bySlug = useMemo(
@@ -59,20 +64,16 @@ function Index() {
   };
 
   // CMS Section Values
-  const heroVideosSection = getCmsSection(cmsPageQuery.data, "hero_videos");
   const v1 = heroVideosSection?.image_url || video1;
   const v2 = heroVideosSection?.title || video2;
   const v3 = heroVideosSection?.subtitle || video3;
 
-  const eventsSection = getCmsSection(cmsPageQuery.data, "events");
   const eventsImage = eventsSection?.image_url || "";
   const eventsBody = eventsSection?.body || "";
 
-  const toursSection = getCmsSection(cmsPageQuery.data, "tours");
   const toursImage = toursSection?.image_url || "";
   const toursBody = toursSection?.body || "";
 
-  const tripsSection = getCmsSection(cmsPageQuery.data, "trips");
   const tripsImage = tripsSection?.image_url || "";
   const tripsBody = tripsSection?.body || "";
 
@@ -81,10 +82,8 @@ function Index() {
   const review1Text = reviewsRowSection?.title || "";
   const review2Text = reviewsRowSection?.subtitle || "";
 
-  const instagramSection = getCmsSection(cmsPageQuery.data, "instagram");
   const instagramImage = instagramSection?.image_url || "";
 
-  const blogSection = getCmsSection(cmsPageQuery.data, "blog");
   const blogImage = blogSection?.image_url || "";
   const blog1Title = blogSection?.title || "";
   const blog2Title = blogSection?.subtitle || "";
@@ -322,12 +321,14 @@ function Index() {
               </p>
             </div>
             <div className="group relative border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden h-full w-full">
-              <img
-                src={eventsSection?.image_url || serviceTours}
-                alt="Architects touring a museum"
-                loading="lazy"
-                className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-              />
+              {eventsSection?.image_url && (
+                <img
+                  src={eventsSection.image_url}
+                  alt="Architects touring a museum"
+                  loading="lazy"
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              )}
             </div>
             <Link
               to="/events"
@@ -349,22 +350,26 @@ function Index() {
               </p>
             </div>
             <div className="group relative border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden h-full w-full">
-              <img
-                src={toursSection?.image_url || serviceTrips}
-                alt="Group visiting concrete interior"
-                loading="lazy"
-                className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-              />
+              {toursSection?.image_url && (
+                <img
+                  src={toursSection.image_url}
+                  alt="Group visiting concrete interior"
+                  loading="lazy"
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              )}
             </div>
 
             {/* Row 3 */}
             <div className="group relative border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden h-full w-full">
-              <img
-                src={tripsSection?.image_url || serviceTrips2}
-                alt="Architecture trip participants"
-                loading="lazy"
-                className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-              />
+              {tripsSection?.image_url && (
+                <img
+                  src={tripsSection.image_url}
+                  alt="Architecture trip participants"
+                  loading="lazy"
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              )}
             </div>
             <Link
               to="/architecture-trips"
@@ -386,17 +391,18 @@ function Index() {
         <Reveal>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-0">
             {/* Row 1 */}
-            {/* Row 1 */}
             <Link
               to="/reviews"
               className="group relative block border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden bg-neutral-900"
             >
-              <img
-                src={reviewsSection?.image_url || reviewGroup}
-                alt="Tour group review"
-                loading="lazy"
-                className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-              />
+              {reviewsSection?.image_url && (
+                <img
+                  src={reviewsSection.image_url}
+                  alt="Tour group review"
+                  loading="lazy"
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              )}
               <div className="absolute inset-0 flex items-center justify-center">
                 <CoralBadge>Reviews</CoralBadge>
               </div>
@@ -424,12 +430,14 @@ function Index() {
               rel="noreferrer"
               className="group relative border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden bg-neutral-900"
             >
-              <img
-                src={instagramSection?.image_url || instagramImg}
-                alt="Instagram feed"
-                loading="lazy"
-                className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-              />
+              {instagramSection?.image_url && (
+                <img
+                  src={instagramSection.image_url}
+                  alt="Instagram feed"
+                  loading="lazy"
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              )}
               <div className="absolute inset-0 flex items-center justify-center">
                 <CoralBadge>Instagram</CoralBadge>
               </div>
@@ -441,12 +449,14 @@ function Index() {
               to="/blog"
               className="group relative border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden bg-neutral-900"
             >
-              <img
-                src={blogSection?.image_url || blogImg}
-                alt="Villa Savoye blog"
-                loading="lazy"
-                className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-              />
+              {blogSection?.image_url && (
+                <img
+                  src={blogSection.image_url}
+                  alt="Villa Savoye blog"
+                  loading="lazy"
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              )}
               <div className="absolute inset-0 flex items-center justify-center">
                 <CoralBadge>Blog</CoralBadge>
               </div>

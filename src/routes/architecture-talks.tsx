@@ -6,8 +6,7 @@ import { Reveal } from "@/components/site/Reveal";
 import { useLanguage } from "../lib/i18n";
 import { useTestimonials, useCmsPage, getCmsSection } from "@/hooks/use-api";
 
-import architectureTalksImg from "@/assets/about15.jpeg";
-import reviewGroupImg from "@/assets/about8.jpeg";
+
 
 export const Route = createFileRoute("/architecture-talks")({
   head: () => ({
@@ -39,12 +38,12 @@ function Page() {
 
   const headline = heroSection?.title || t("talks.title");
 
-  const img1 = section1?.image_url || architectureTalksImg;
+  const img1 = section1?.image_url || undefined;
   const s1Paragraphs = section1?.body
     ? section1.body.split(/\n\s*\n/)
     : [t("talks.p1"), t("talks.p2")];
 
-  const img2 = section2?.image_url || reviewGroupImg;
+  const img2 = section2?.image_url || undefined;
   const s2Paragraphs = section2?.body
     ? section2.body.split(/\n\s*\n/)
     : [t("talks.p3"), t("talks.p4"), t("talks.p5")];
@@ -86,8 +85,8 @@ function Page() {
               <p key={idx}>{p}</p>
             ))}
           </div>
-        </Reveal>
-      )}
+        </div>
+      </Reveal>
 
       {/* Section 2: Concrete topics & Introductory presentation (Dark Background) */}
       <Reveal as="section" className="border-b-2 border-ink bg-[#383838] text-white px-6 md:px-10 py-6 md:py-0 md:h-[calc((100vh-120px)/2)] min-h-[350px] flex items-center">
@@ -104,8 +103,8 @@ function Page() {
               className="w-full h-full object-cover"
             />
           </div>
-        </Reveal>
-      )}
+        </div>
+      </Reveal>
 
       {/* Testimonials */}
       {testimonials.length > 0 && (

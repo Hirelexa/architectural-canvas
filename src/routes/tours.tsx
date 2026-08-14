@@ -13,10 +13,6 @@ import {
 import { Reveal } from "@/components/site/Reveal";
 import { LightboxTrigger } from "@/components/site/Lightbox";
 import { useTours, useBlogPosts, useCmsPage, getCmsSection } from "@/hooks/use-api";
-import heroArchitecture from "@/assets/about18.jpeg";
-import serviceTrips from "@/assets/about6.jpeg";
-import blogJpg from "@/assets/about14.jpeg";
-import reviewGroup from "@/assets/about8.jpeg";
 
 export const Route = createFileRoute("/tours")({
   head: () => ({
@@ -160,7 +156,7 @@ function ToursPage() {
       id: t.slug || t.title,
       title: t.title,
       lines: formatTitleLines(t.city, t.title),
-      image: t.heroImage || heroArchitecture,
+      image: t.heroImage || "",
       slug: t.slug,
     }));
   }, [toursQuery.data, searchTerm]);
@@ -233,7 +229,7 @@ function ToursPage() {
                             alt={t.title}
                             className="absolute inset-0 h-full w-full object-cover opacity-90 transition-transform duration-500 group-hover:scale-105 group-hover:opacity-100"
                             onError={(e) => {
-                              e.currentTarget.src = heroArchitecture;
+                              e.currentTarget.src = "";
                             }}
                           />
                           {/* Flat Compact Organic Stacked Pill Badge (#FF6B5A) */}
@@ -323,7 +319,7 @@ function ToursPage() {
                 className="relative w-full aspect-[4/3] overflow-hidden group"
               >
                 <img
-                  src={reviewGroup}
+                  src={tailorMadeSection?.image_url || undefined}
                   alt="Tailor Made Tours"
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
@@ -382,7 +378,7 @@ function ToursPage() {
                 className="relative w-full aspect-[4/3] overflow-hidden group"
               >
                 <img
-                  src={heroArchitecture}
+                  src={packagesSection?.image_url || undefined}
                   alt="Tour Packages"
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
@@ -399,7 +395,7 @@ function ToursPage() {
                 className="relative w-full aspect-[4/3] overflow-hidden group"
               >
                 <img
-                  src={serviceTrips}
+                  src={workshopsSection?.image_url || undefined}
                   alt="Workshops"
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
@@ -440,7 +436,7 @@ function ToursPage() {
                 className="relative w-full aspect-[4/3] overflow-hidden group"
               >
                 <img
-                  src={blogJpg}
+                  src={talksSection?.image_url || undefined}
                   alt="Architecture Talks"
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
