@@ -3,27 +3,7 @@ import { useState } from "react";
 import { Layout } from "@/components/site/Layout";
 import { LoadingState, ErrorState } from "@/components/site/ui";
 import { Reveal } from "@/components/site/Reveal";
-import { useLanguage } from "../lib/i18n";
 import { useCmsPage, getCmsSection } from "@/hooks/use-api";
-
-const DEFAULT_CSR_PRINCIPLES = [
-  { t: "Sustainable Travel", body: "We prioritize eco-friendly travel options and support local businesses to minimize our carbon footprint." },
-  { t: "Community Connection", body: "Our tours are designed to respect local cultures and foster genuine engagement with the communities we visit." },
-  { t: "Education & Awareness", body: "We raise awareness about architectural conservation and sustainable design through our travel programs." },
-  { t: "Local Partnerships", body: "A portion of our profits is allocated to local organizations focused on conservation, education and community development." },
-  { t: "Employee Development", body: "We invest in training our own team, so socially responsible practice runs through every trip we design." },
-];
-
-import about1 from "@/assets/about1.jpeg";
-import about2 from "@/assets/about2.jpeg";
-import about3 from "@/assets/about3.jpeg";
-import about4 from "@/assets/about4.jpeg";
-import about5 from "@/assets/about5.jpeg";
-import about6 from "@/assets/about6.jpeg";
-import about7 from "@/assets/about7.jpeg";
-import about8 from "@/assets/about8.jpeg";
-import about9 from "@/assets/about9.jpeg";
-import unicefImg from "@/assets/unicef.jpg";
 
 export const Route = createFileRoute("/csr")({
   head: () => ({
@@ -40,18 +20,60 @@ export const Route = createFileRoute("/csr")({
 });
 
 function CSRPage() {
-  const { t } = useLanguage();
   const [activeCsrTab, setActiveCsrTab] = useState<"unicef" | "co2">("unicef");
   const cmsPageQuery = useCmsPage("csr");
+
+  const isLoading = cmsPageQuery.isLoading;
+  const isError = cmsPageQuery.isError;
+
+  if (isLoading) return <Layout><LoadingState /></Layout>;
+  if (isError) return <Layout><ErrorState /></Layout>;
+
+  // CMS Section Values
   const introCms = getCmsSection(cmsPageQuery.data, "intro");
-  const heading = introCms?.title || "Corporate Social Responsibility";
-  const intro =
-    introCms?.body ||
-    "At Artchitectours, we recognize the profound impact of travel and architecture on local communities and the environment. Our commitment to CSR reflects our dedication to ethical and sustainable practices.";
+  const heading = introCms?.title || "";
+  const intro = introCms?.body || "";
+
   const principlesCms = getCmsSection(cmsPageQuery.data, "principles");
   const principles = principlesCms?.items.length
     ? principlesCms.items.map((i) => ({ t: i.title || "", body: i.body || "" }))
-    : DEFAULT_CSR_PRINCIPLES;
+    : [];
+
+  const unicefMain = getCmsSection(cmsPageQuery.data, "unicef_main");
+  const unicefImage = unicefMain?.image_url || "";
+  const unicefLeft = unicefMain?.title || "";
+  const unicefRight = unicefMain?.subtitle || "";
+  const unicefCaption = unicefMain?.body || "";
+
+  const unicefPhotos = getCmsSection(cmsPageQuery.data, "unicef_photos");
+  const unicefPhoto1 = unicefPhotos?.image_url || "";
+  const unicefPhoto2 = unicefPhotos?.title || ""; // bottom photo 2 is saved under title in config
+
+  const unicefStat1 = getCmsSection(cmsPageQuery.data, "unicef_stat1");
+  const stat1Val = unicefStat1?.title || "";
+  const stat1Lbl = unicefStat1?.subtitle || "";
+
+  const unicefStat2 = getCmsSection(cmsPageQuery.data, "unicef_stat2");
+  const stat2Val = unicefStat2?.title || "";
+  const stat2Lbl = unicefStat2?.subtitle || "";
+
+  const co2Main = getCmsSection(cmsPageQuery.data, "co2_main");
+  const co2Image = co2Main?.image_url || "";
+  const co2Body = co2Main?.body || "";
+
+  const co2Table = getCmsSection(cmsPageQuery.data, "co2_table");
+  const co2Rows = co2Table?.items.length
+    ? co2Table.items.map((i) => ({ trip: i.title || "", days: i.subtitle || "", offset: i.body || "" }))
+    : [];
+
+  const co2ProjectsCms = getCmsSection(cmsPageQuery.data, "co2_projects");
+  const co2Projects = co2ProjectsCms?.items.length
+    ? co2ProjectsCms.items.map((i) => i.image_url).filter(Boolean)
+    : [];
+
+  // Toggle tab check based on which sections actually have data
+  const hasUnicef = unicefImage || unicefLeft || unicefRight || stat1Val || stat2Val || unicefPhoto1 || unicefPhoto2;
+  const hasCo2 = co2Image || co2Body || co2Rows.length > 0 || co2Projects.length > 0;
 
   const unicefMain = getCmsSection(cmsPageQuery.data, "unicef_main");
   const unicefPhotos = getCmsSection(cmsPageQuery.data, "unicef_photos");
@@ -63,66 +85,50 @@ function CSRPage() {
 
   return (
     <Layout>
-      {/* Page Title (Left Aligned with px-10 matching destinations/tours) */}
+      {/* Page Title (Left Aligned matching destinations/tours) */}
       <div className="relative border-b-2 border-ink bg-paper px-6 md:px-10 pt-10 pb-6 md:pb-8">
         <div className="w-full">
           <p className="uppercase tracking-[0.2em] text-xs text-graphite mb-4">
             · CSR
           </p>
-          <h1 className="uppercase font-bold tracking-tight text-3xl md:text-5xl lg:text-6xl leading-[1.05] text-ink">
-            {heading}
-          </h1>
-          <p className="mt-6 text-sm md:text-base text-graphite leading-relaxed text-justify w-full uppercase">
-            {intro}
-          </p>
+          {heading && (
+            <h1 className="uppercase font-bold tracking-tight text-3xl md:text-5xl lg:text-6xl leading-[1.05] text-ink">
+              {heading}
+            </h1>
+          )}
+          {intro && (
+            <p className="mt-6 text-sm md:text-base text-graphite leading-relaxed text-justify w-full whitespace-pre-line">
+              {intro}
+            </p>
+          )}
         </div>
       </div>
 
       {/* Tab Switcher & Content */}
-      <Reveal as="section" className="px-6 md:px-10 py-10 md:py-16 font-mono bg-paper border-b-2 border-ink">
-        <div className="max-w-5xl mx-auto w-full">
-          {/* CSR Tab Switches */}
-          <div className="grid grid-cols-1 md:grid-cols-2 border-2 border-ink -m-[1px] bg-paper">
-            {/* UNICEF TAB */}
-            <button
-              onClick={() => setActiveCsrTab("unicef")}
-              className={`p-4 md:p-6 text-left border-b-2 md:border-b-0 md:border-r-2 border-ink transition-colors cursor-pointer flex justify-between items-center ${
-                activeCsrTab === "unicef" ? "bg-[#cde4f5] text-ink" : "bg-paper text-ink hover:bg-neutral-500/5"
-              }`}
-            >
-              <div>
-                <h3 className="text-sm md:text-base font-extrabold uppercase tracking-wider">
-                  UNICEF · Pymes Amigas
-                </h3>
-                <span className="text-[10px] md:text-xs text-graphite/70 uppercase tracking-widest mt-1 block">
-                  Partner since 2021
+      {(hasUnicef || hasCo2) && (
+        <Reveal as="section" className="px-6 md:px-10 py-10 md:py-16 font-mono bg-paper border-b-2 border-ink">
+          <div className="max-w-5xl mx-auto w-full">
+            {/* CSR Tab Switches */}
+            <div className="grid grid-cols-1 md:grid-cols-2 border-2 border-ink -m-[1px] bg-paper">
+              {/* UNICEF TAB */}
+              <button
+                onClick={() => setActiveCsrTab("unicef")}
+                className={`p-4 md:p-6 text-left border-b-2 md:border-b-0 md:border-r-2 border-ink transition-colors cursor-pointer flex justify-between items-center ${
+                  activeCsrTab === "unicef" ? "bg-[#cde4f5] text-ink" : "bg-paper text-ink hover:bg-neutral-500/5"
+                }`}
+              >
+                <div>
+                  <h3 className="text-sm md:text-base font-extrabold uppercase tracking-wider">
+                    UNICEF · Pymes Amigas
+                  </h3>
+                  <span className="text-[10px] md:text-xs text-graphite/70 uppercase tracking-widest mt-1 block">
+                    Partner since 2021
+                  </span>
+                </div>
+                <span className="text-lg md:text-xl font-bold">
+                  {activeCsrTab === "unicef" ? "×" : "+"}
                 </span>
-              </div>
-              <span className="text-lg md:text-xl font-bold">
-                {activeCsrTab === "unicef" ? "×" : "+"}
-              </span>
-            </button>
-
-            {/* CO2 FOOTPRINT TAB */}
-            <button
-              onClick={() => setActiveCsrTab("co2")}
-              className={`p-4 md:p-6 text-left transition-colors cursor-pointer flex justify-between items-center ${
-                activeCsrTab === "co2" ? "bg-[#cde4f5] text-ink" : "bg-paper text-ink hover:bg-neutral-500/5"
-              }`}
-            >
-              <div>
-                <h3 className="text-sm md:text-base font-extrabold uppercase tracking-wider">
-                  CO₂ Footprint
-                </h3>
-                <span className="text-[10px] md:text-xs text-graphite/70 uppercase tracking-widest mt-1 block">
-                  Carbon offsetting
-                </span>
-              </div>
-              <span className="text-lg md:text-xl font-bold">
-                {activeCsrTab === "co2" ? "×" : "+"}
-              </span>
-            </button>
-          </div>
+              </button>
 
           {/* Tab Content Block */}
           <div className="border-x-2 border-b-2 border-ink bg-paper p-6 md:p-8">
@@ -137,6 +143,11 @@ function CSRPage() {
                     className="w-full h-full object-cover"
                   />
                 </div>
+                <span className="text-lg md:text-xl font-bold">
+                  {activeCsrTab === "co2" ? "×" : "+"}
+                </span>
+              </button>
+            </div>
 
                 {/* Right Column: Text content & stats & horiz images */}
                 <div className="lg:col-span-8 flex flex-col gap-6">
@@ -168,7 +179,6 @@ function CSRPage() {
                         {unicefStat2?.subtitle || "African countries, with a focus on children with disabilities"}
                       </span>
                     </div>
-                  </div>
 
                   {/* Two Images Side-by-Side */}
                   <div className="flex flex-col gap-2">
@@ -275,21 +285,23 @@ function CSRPage() {
                     </div>
                   </div>
                 </div>
+              )}
+            </div>
+
+            {/* CSR Principles (Footer Grid) */}
+            {principles.length > 0 && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 border-2 border-ink -m-[1px] bg-paper mt-8 text-[11px] leading-relaxed">
+                {principles.map((p, i) => (
+                  <div key={i} className="p-4 md:p-5 border-b-2 sm:border-b-0 lg:border-b-0 sm:border-r-2 last:border-r-0 lg:last:border-r-0 border-ink flex flex-col gap-2">
+                    <span className="font-extrabold uppercase text-ink tracking-wider">{p.t}</span>
+                    <p className="text-graphite text-justify">{p.body}</p>
+                  </div>
+                ))}
               </div>
             )}
           </div>
-
-          {/* CSR Principles (Footer Grid of 5 columns) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 border-2 border-ink -m-[1px] bg-paper mt-8 text-[11px] leading-relaxed">
-            {principles.map((p, i) => (
-              <div key={i} className="p-4 md:p-5 border-b-2 sm:border-b-0 lg:border-b-0 sm:border-r-2 last:border-r-0 lg:last:border-r-0 border-ink flex flex-col gap-2">
-                <span className="font-extrabold uppercase text-ink tracking-wider">{p.t}</span>
-                <p className="text-graphite text-justify">{p.body}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </Reveal>
+        </Reveal>
+      )}
     </Layout>
   );
 }

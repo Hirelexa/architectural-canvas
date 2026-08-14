@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Layout } from "@/components/site/Layout";
-import { PageTitle, LoadingState, ErrorState } from "@/components/site/ui";
+import { LoadingState, ErrorState } from "@/components/site/ui";
 import { ContactForm } from "@/components/site/ContactForm";
 import { Reveal } from "@/components/site/Reveal";
 import { useLanguage } from "../lib/i18n";
@@ -80,8 +80,8 @@ function Page() {
               <p key={idx}>{p}</p>
             ))}
           </div>
-        </div>
-      </Reveal>
+        </Reveal>
+      )}
 
       {/* Section 2: motivating teamwork & daily life (Dark Background) */}
       <Reveal as="section" className="border-b-2 border-ink bg-[#383838] text-white px-6 md:px-10 py-6 md:py-0 md:h-[calc((100vh-120px)/2)] min-h-[350px] flex items-center">
@@ -98,8 +98,8 @@ function Page() {
               className="w-full h-full object-cover"
             />
           </div>
-        </div>
-      </Reveal>
+        </Reveal>
+      )}
 
       {/* Testimonials */}
       {testimonialQuote ? (
@@ -141,7 +141,7 @@ function Page() {
       <Reveal as="section" className="bg-paper text-ink py-6 md:py-8 px-6 md:px-10">
         <div className="max-w-3xl mx-auto w-full">
           <ContactForm
-            title={t("workshops.form_title")}
+            title="Request your architecture workshop"
             formType="workshop"
             fields={[
               { name: "firstName", label: "First name", required: true },
@@ -179,7 +179,7 @@ function Page() {
                 ],
               },
             ]}
-            submitLabel={t("workshops.submit")}
+            submitLabel="Request proposal"
           />
         </div>
       </Reveal>

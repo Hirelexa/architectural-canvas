@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Layout } from "@/components/site/Layout";
-import { PageTitle, LoadingState, ErrorState } from "@/components/site/ui";
+import { LoadingState, ErrorState } from "@/components/site/ui";
 import { ContactForm } from "@/components/site/ContactForm";
 import { Reveal } from "@/components/site/Reveal";
 import { useLanguage } from "../lib/i18n";
@@ -86,8 +86,8 @@ function Page() {
               <p key={idx}>{p}</p>
             ))}
           </div>
-        </div>
-      </Reveal>
+        </Reveal>
+      )}
 
       {/* Section 2: Concrete topics & Introductory presentation (Dark Background) */}
       <Reveal as="section" className="border-b-2 border-ink bg-[#383838] text-white px-6 md:px-10 py-6 md:py-0 md:h-[calc((100vh-120px)/2)] min-h-[350px] flex items-center">
@@ -104,15 +104,11 @@ function Page() {
               className="w-full h-full object-cover"
             />
           </div>
-        </div>
-      </Reveal>
+        </Reveal>
+      )}
 
       {/* Testimonials */}
-      {isLoading ? (
-        <LoadingState />
-      ) : isError ? (
-        <ErrorState />
-      ) : (
+      {testimonials.length > 0 && (
         <Reveal className="bg-paper border-b-2 border-ink px-6 md:px-10 py-8">
           <div className="max-w-5xl mx-auto w-full grid grid-cols-1 md:grid-cols-2 bg-paper border-2 border-ink">
             {testimonials.map((testimonial) => (

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Layout } from "@/components/site/Layout";
-import { PageTitle } from "@/components/site/ui";
+import { LoadingState, ErrorState } from "@/components/site/ui";
 import { ContactForm } from "@/components/site/ContactForm";
 import { Reveal } from "@/components/site/Reveal";
 import { useLanguage } from "../lib/i18n";
@@ -97,8 +97,8 @@ function Page() {
               <p key={idx}>{p}</p>
             ))}
           </div>
-        </div>
-      </Reveal>
+        </Reveal>
+      )}
 
       {/* Section 2: Our Tours & Agency (Dark Background) */}
       <Reveal as="section" className="border-b-2 border-ink bg-[#383838] text-white px-6 md:px-10 py-6 md:py-0 md:h-[calc((100vh-120px)/2)] min-h-[350px] flex items-center">
@@ -108,25 +108,32 @@ function Page() {
               <p key={idx}>{p}</p>
             ))}
           </div>
-          <div className="border-2 border-ink bg-paper h-[220px] sm:h-[280px] md:h-[90%] aspect-[4/3] mx-auto overflow-hidden shadow-sm order-1 md:order-2 md:col-span-4">
-            <img
-              src={img2}
-              alt="Custom Planning Group Photo"
-              className="w-full h-full object-cover"
-            />
-          </div>
-        </div>
-      </Reveal>
+        </Reveal>
+      )}
 
       {/* Section 3: Architecture Competitions (Light Background) */}
-      <Reveal as="section" className="border-b-2 border-ink bg-paper text-ink px-6 md:px-10 py-6 md:py-0 md:h-[calc((100vh-120px)/2)] min-h-[350px] flex items-center">
-        <div className="max-w-5xl mx-auto w-full grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center h-full py-6 md:py-10">
-          <div className="border-2 border-ink bg-paper h-[220px] sm:h-[280px] md:h-[90%] aspect-[4/3] mx-auto overflow-hidden shadow-sm md:col-span-4">
-            <img
-              src={img3}
-              alt="Support to Architecture Competitions"
-              className="w-full h-full object-cover"
-            />
+      {(img3 || p3.length > 0 || sec3Title) && (
+        <Reveal as="section" className="border-b-2 border-ink bg-paper text-ink px-6 md:px-10 py-6 md:py-0 md:h-[calc((100vh-120px)/2)] min-h-[350px] flex items-center">
+          <div className="max-w-5xl mx-auto w-full grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center h-full py-6 md:py-10">
+            {img3 && (
+              <div className="border-2 border-ink bg-paper h-[220px] sm:h-[280px] md:h-[90%] aspect-[4/3] mx-auto overflow-hidden shadow-sm md:col-span-4 bg-neutral-900">
+                <img
+                  src={img3}
+                  alt="Support to Architecture Competitions"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            )}
+            <div className={`font-mono text-xs md:text-sm leading-relaxed text-graphite text-justify flex flex-col justify-center ${img3 ? "md:col-span-8" : "md:col-span-12"}`}>
+              {sec3Title && (
+                <h2 className="font-mono font-bold text-sm md:text-base uppercase tracking-wider text-ink mb-4 text-left">
+                  {sec3Title}
+                </h2>
+              )}
+              {p3.map((para, idx) => (
+                <p key={idx} className="whitespace-pre-line">{para}</p>
+              ))}
+            </div>
           </div>
           <div className="font-mono text-xs md:text-sm leading-relaxed text-graphite text-justify flex flex-col justify-center md:col-span-8">
             <h2 className="font-mono font-bold text-sm md:text-base uppercase tracking-wider text-ink mb-4 text-left">
@@ -160,14 +167,14 @@ function Page() {
               className="w-full h-full object-cover"
             />
           </div>
-        </div>
-      </Reveal>
+        </Reveal>
+      )}
 
       {/* Section 5: The Contact Form (Light Background) */}
       <Reveal as="section" className="bg-paper text-ink py-6 md:py-8 px-6 md:px-10">
         <div className="max-w-3xl mx-auto w-full">
           <ContactForm
-            title={t("tailor.form_title")}
+            title="Request your tailor-made tour"
             formType="tailor-made"
             fields={[
               { name: "firstName", label: "First name", required: true },
@@ -210,7 +217,7 @@ function Page() {
                 ],
               },
             ]}
-            submitLabel={t("tailor.submit")}
+            submitLabel="Request proposal"
           />
         </div>
       </Reveal>

@@ -47,20 +47,15 @@ function Page() {
   const heroTitle = heroSection?.title || t("contact.title");
   const heroIntro = heroSection?.body || t("contact.intro");
   const exclusiveBox = getCmsSection(cmsPageQuery.data, "exclusive_box");
-  const exclusiveHeading = exclusiveBox?.title || "EXCLUSIVE AND PRIVATE ARCHITECTURE TOURS";
+  const exclusiveHeading = exclusiveBox?.title || "";
   const exclusiveParagraphs = exclusiveBox?.body
     ? exclusiveBox.body.split("\n\n")
-    : [
-        "Our tours with architects are private and customized for each client. We do not offer programmed tours.",
-        "The proposed itineraries are ideas for routes in each city; we will personalize everything according to your preferences and interests.",
-        "We kindly ask for advance notice, as we're unable to accommodate last-minute requests. This allows us to plan carefully and deliver the best possible experience.",
-        "Contact us to request a quote for your individual tour or for your group.",
-      ];
+    : [];
 
   const contactInfo = getCmsSection(cmsPageQuery.data, "contact_info");
-  const emailAddress = contactInfo?.title || "info@artchitectours.com";
-  const skypeHandle = contactInfo?.subtitle || "Artchitectourstravel";
-  const businessHours = contactInfo?.body || t("contact.business_hours_details");
+  const emailAddress = contactInfo?.title || "";
+  const skypeHandle = contactInfo?.subtitle || "";
+  const businessHours = contactInfo?.body || "";
   const phones = contactInfo?.items?.length
     ? contactInfo.items.map((i) => {
         const href = i.link_url || "#";
@@ -74,10 +69,10 @@ function Page() {
       {/* Page Title (Left Aligned with px-10) */}
       <div className="relative border-b-2 border-ink bg-paper px-6 md:px-10 pt-10 pb-6 md:pb-8">
         <div className="w-full">
-          {t("contact.eyebrow") && (
-            <p className="uppercase tracking-[0.2em] text-xs text-graphite mb-4">
-              {t("contact.eyebrow")}
-            </p>
+          {heroTitle && (
+            <h1 className="uppercase font-bold tracking-tight text-3xl md:text-5xl lg:text-6xl leading-[1.05] text-ink">
+              {heroTitle}
+            </h1>
           )}
           <h1 className="uppercase font-bold tracking-tight text-3xl md:text-5xl lg:text-6xl leading-[1.05] text-ink">
             {heroTitle.split("\n").map((line: string, i: number) => (

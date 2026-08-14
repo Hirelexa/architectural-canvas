@@ -1,14 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Layout } from "@/components/site/Layout";
-import { PageTitle, StatCounter, LoadingState, ErrorState } from "@/components/site/ui";
+import { StatCounter, LoadingState, ErrorState } from "@/components/site/ui";
 import { Reveal } from "@/components/site/Reveal";
 import { useStats, useCmsPage, getCmsSection } from "@/hooks/use-api";
 import { useLanguage } from "../lib/i18n";
-
-import about1 from "@/assets/about1.jpeg";
-import about2 from "@/assets/about2.jpeg";
-import about3 from "@/assets/about3.jpeg";
-import about4 from "@/assets/about4.jpeg";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -109,29 +104,23 @@ function Page() {
       </div>
 
       {/* Company Statistics Counters (Stats Grid at the top) */}
-      {isLoading ? (
-        <LoadingState />
-      ) : isError ? (
-        <ErrorState />
-      ) : (
-        <Reveal>
-          <div className="grid grid-cols-2 md:grid-cols-5 border-b-2 border-ink bg-paper">
-            {stats.map((s) => (
-              <div
-                key={s.l}
-                className="border-2 border-ink -m-[1px] p-6 md:p-8 min-h-[140px] flex flex-col items-center justify-center text-center bg-paper"
-              >
-                <span className="text-3xl md:text-5xl font-bold text-coral">
-                  <StatCounter value={s.v} />
-                </span>
-                <span className="mt-2 uppercase text-[11px] md:text-xs tracking-widest text-graphite">
-                  {s.l}
-                </span>
-              </div>
-            ))}
-          </div>
-        </Reveal>
-      )}
+      <Reveal>
+        <div className="grid grid-cols-2 md:grid-cols-5 border-b-2 border-ink bg-paper">
+          {stats.map((s) => (
+            <div
+              key={s.l}
+              className="border-2 border-ink -m-[1px] p-6 md:p-8 min-h-[140px] flex flex-col items-center justify-center text-center bg-paper"
+            >
+              <span className="text-3xl md:text-5xl font-bold text-coral">
+                <StatCounter value={s.v} />
+              </span>
+              <span className="mt-2 uppercase text-[11px] md:text-xs tracking-widest text-graphite">
+                {s.l}
+              </span>
+            </div>
+          ))}
+        </div>
+      </Reveal>
 
       {/* Explain Us Section */}
       <Reveal as="section" className="border-b-2 border-ink px-6 md:px-10 py-10 md:py-14 bg-paper">
@@ -147,8 +136,8 @@ function Page() {
               <p key={idx}>{renderParagraphContent(p)}</p>
             ))}
           </div>
-        </div>
-      </Reveal>
+        </Reveal>
+      ) : null}
 
       {/* Our Mission Section (Grey Background, Middle Alignment) */}
       <Reveal as="section" className="border-b-2 border-ink bg-graphite text-paper p-8 md:p-12 text-center flex flex-col items-center justify-center">
@@ -177,8 +166,8 @@ function Page() {
           <div className="aspect-[4/3] w-full overflow-hidden bg-paper">
             <img src={getGalleryImage(3, about4)} alt="About Us 4" className="w-full h-full object-cover" />
           </div>
-        </div>
-      </Reveal>
+        </Reveal>
+      ) : null}
     </Layout>
   );
 }

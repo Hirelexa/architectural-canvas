@@ -1,23 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Link } from "@tanstack/react-router";
-import serviceTours from "@/assets/about5.jpeg";
-import serviceTrips from "@/assets/about6.jpeg";
-import serviceTrips2 from "@/assets/about7.jpeg";
-import reviewGroup from "@/assets/about8.jpeg";
-import instagramImg from "@/assets/about13.jpeg";
-import blogImg from "@/assets/about14.jpeg";
-
-import video1 from "@/assets/Video 1.mp4";
-import video2 from "@/assets/Video 2.mp4";
-import video3 from "@/assets/Video 3.MOV";
 import { Layout } from "@/components/site/Layout";
 import { CoralBadge } from "@/components/site/ui";
 import { Reveal } from "@/components/site/Reveal";
-import { LightboxTrigger } from "@/components/site/Lightbox";
-import { useDestinations, useReviews, useBlogPosts, useCmsPage, getCmsSection } from "@/hooks/use-api";
-import type { DestinationOut } from "@/lib/api/types";
+import { useDestinations, useCmsPage, getCmsSection } from "@/hooks/use-api";
 import { useMemo, useState } from "react";
 import { useLanguage } from "../lib/i18n";
+import video1 from "@/assets/Video 1.mp4";
+import video2 from "@/assets/Video 2.mp4";
+import video3 from "@/assets/Video 3.MOV";
+
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -32,15 +24,13 @@ const FEATURED_SLUGS = [
   "barcelona-4",
 ];
 
-const HERO_TITLE_FALLBACK = "Discover\nCities Through\nArchitecture";
-const HERO_SUBTITLE_FALLBACK = "Private architecture tours, events, talks and workshops led by local architects";
+const HERO_TITLE_FALLBACK = "";
+const HERO_SUBTITLE_FALLBACK = "";
 
 function Index() {
   const featuredQuery = useDestinations({
     slugs: FEATURED_SLUGS.join(","),
   });
-  const reviewsQuery = useReviews({ limit: 2 });
-  const blogQuery = useBlogPosts({ limit: 2 });
   const cmsPageQuery = useCmsPage("home");
   const heroSection = getCmsSection(cmsPageQuery.data, "hero");
   const heroTitle = heroSection?.title || HERO_TITLE_FALLBACK;
@@ -58,8 +48,6 @@ function Index() {
     () => new Map((featuredQuery.data?.data ?? []).map((d) => [d.slug, d])),
     [featuredQuery.data],
   );
-  const reviews = reviewsQuery.data?.data ?? [];
-  const blogPosts = blogQuery.data?.data ?? [];
 
   const [activeColumnDest, setActiveColumnDest] = useState<Record<number, string | null>>({});
 
@@ -70,12 +58,43 @@ function Index() {
     }));
   };
 
+  // CMS Section Values
+  const heroVideosSection = getCmsSection(cmsPageQuery.data, "hero_videos");
+  const v1 = heroVideosSection?.image_url || video1;
+  const v2 = heroVideosSection?.title || video2;
+  const v3 = heroVideosSection?.subtitle || video3;
+
+  const eventsSection = getCmsSection(cmsPageQuery.data, "events");
+  const eventsImage = eventsSection?.image_url || "";
+  const eventsBody = eventsSection?.body || "";
+
+  const toursSection = getCmsSection(cmsPageQuery.data, "tours");
+  const toursImage = toursSection?.image_url || "";
+  const toursBody = toursSection?.body || "";
+
+  const tripsSection = getCmsSection(cmsPageQuery.data, "trips");
+  const tripsImage = tripsSection?.image_url || "";
+  const tripsBody = tripsSection?.body || "";
+
+  const reviewsRowSection = getCmsSection(cmsPageQuery.data, "reviews_row");
+  const reviewImage = reviewsRowSection?.image_url || "";
+  const review1Text = reviewsRowSection?.title || "";
+  const review2Text = reviewsRowSection?.subtitle || "";
+
+  const instagramSection = getCmsSection(cmsPageQuery.data, "instagram");
+  const instagramImage = instagramSection?.image_url || "";
+
+  const blogSection = getCmsSection(cmsPageQuery.data, "blog");
+  const blogImage = blogSection?.image_url || "";
+  const blog1Title = blogSection?.title || "";
+  const blog2Title = blogSection?.subtitle || "";
+
   return (
     <Layout marquee={t("home_marquee")}>
       {/* HERO */}
       <section className="relative border-b-2 border-ink">
         <div className="relative h-[85vh] min-h-[600px] w-full overflow-hidden">
-          <div className="grid grid-cols-1 md:grid-cols-3 h-full w-full gap-0">
+          <div className="grid grid-cols-1 md:grid-cols-3 h-full w-full gap-0 bg-neutral-900">
             {/* Card 1 */}
             <div className="relative border-b border-ink md:border-b-0 md:border-r-2 border-ink h-full overflow-hidden bg-neutral-900 group">
               {(() => {
@@ -154,17 +173,21 @@ function Index() {
 
           {/* Overlaid Center Text */}
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-ink/30 px-6 text-center pointer-events-none z-10">
-            <h1 className="uppercase font-extrabold tracking-tight text-white text-4xl sm:text-6xl md:text-7xl lg:text-8xl leading-[0.95] max-w-5xl">
-              {heroTitle.split("\n").map((line: string, i: number) => (
-                <span key={i}>
-                  {line}
-                  {i < heroTitle.split("\n").length - 1 && <br />}
-                </span>
-              ))}
-            </h1>
-            <p className="mt-6 text-[10px] sm:text-xs md:text-sm font-bold uppercase tracking-[0.2em] text-white/95 max-w-3xl leading-relaxed">
-              {heroSubtitle}
-            </p>
+            {heroTitle && (
+              <h1 className="uppercase font-extrabold tracking-tight text-white text-4xl sm:text-6xl md:text-7xl lg:text-8xl leading-[0.95] max-w-5xl">
+                {heroTitle.split("\n").map((line, i) => (
+                  <span key={i}>
+                    {line}
+                    {i < heroTitle.split("\n").length - 1 && <br />}
+                  </span>
+                ))}
+              </h1>
+            )}
+            {heroSubtitle && (
+              <p className="mt-6 text-[10px] sm:text-xs md:text-sm font-bold uppercase tracking-[0.2em] text-white/95 max-w-3xl leading-relaxed">
+                {heroSubtitle}
+              </p>
+            )}
           </div>
         </div>
       </section>
@@ -366,7 +389,7 @@ function Index() {
             {/* Row 1 */}
             <Link
               to="/reviews"
-              className="group relative block border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden"
+              className="group relative block border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden bg-neutral-900"
             >
               <img
                 src={reviewsSection?.image_url || reviewGroup}
@@ -399,7 +422,7 @@ function Index() {
               href="https://www.instagram.com/artchitectours"
               target="_blank"
               rel="noreferrer"
-              className="group relative border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden"
+              className="group relative border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden bg-neutral-900"
             >
               <img
                 src={instagramSection?.image_url || instagramImg}
@@ -416,7 +439,7 @@ function Index() {
             {/* Row 3 */}
             <Link
               to="/blog"
-              className="group relative border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden"
+              className="group relative border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden bg-neutral-900"
             >
               <img
                 src={blogSection?.image_url || blogImg}
