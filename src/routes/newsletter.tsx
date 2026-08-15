@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Layout } from "@/components/site/Layout";
-import { NewsletterForm } from "@/components/site/NewsletterForm";
+import { ContactForm } from "@/components/site/ContactForm";
 import { useLanguage } from "../lib/i18n";
 
 export const Route = createFileRoute("/newsletter")({
@@ -39,7 +39,36 @@ function Page() {
       </div>
 
       <div className="max-w-2xl mx-auto px-6 py-6 md:py-8">
-        <NewsletterForm />
+        <ContactForm
+          formType="newsletter"
+          submitLabel={t("form.label.send_subscription", "Send Subscription")}
+          fields={[
+            { name: "firstName", label: "Name", required: true },
+            { name: "lastName", label: "Last name", required: true },
+            { name: "email", label: "Email", type: "email", required: true },
+            { name: "phone", label: "Phone", type: "tel" },
+            { name: "destination", label: "Destination", required: true },
+            { name: "groupSize", label: "Group size", type: "number", required: true },
+            { name: "interests", label: "Interests" },
+            { name: "country", label: "Your country" },
+            { name: "favorite_destinations", label: "Favorite destinations" },
+            {
+              name: "language",
+              label: "Language",
+              select: true,
+              required: true,
+              placeholder: "Choose one option",
+              options: [
+                { value: "English", label: "English" },
+                { value: "Spanish", label: "Spanish" },
+                { value: "French", label: "French" },
+                { value: "Portuguese", label: "Portuguese" },
+                { value: "Other", label: "Other" },
+              ],
+            },
+            { name: "message", label: "Message", textarea: true, full: true },
+          ]}
+        />
       </div>
     </Layout>
   );

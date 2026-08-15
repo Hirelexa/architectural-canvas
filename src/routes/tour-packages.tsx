@@ -71,10 +71,8 @@ function Page() {
             { type: "tour", index: 3 },
             { type: "tour", index: 4 },
             { type: "empty" },
-            { type: "tour", index: 5 },
-            { type: "empty" },
           ].map((cell, idx) => {
-            if (cell.type === "tour") {
+            if (cell.type === "tour" && cell.index !== undefined) {
               const tour = tours[cell.index];
               if (!tour) {
                 return <div key={`empty-${idx}`} className="aspect-[4/3] w-full bg-[#f4f4f4]" />;

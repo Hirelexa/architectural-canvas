@@ -156,7 +156,7 @@ export interface StatsResponse {
   clients: number;
 }
 
-export type FormType = "contact" | "tour-package" | "tailor-made" | "talk" | "workshop" | "event";
+export type FormType = "contact" | "tour-package" | "tailor-made" | "talk" | "workshop" | "event" | "newsletter";
 export type InquiryStatus = "received" | "in_review" | "responded" | "closed";
 
 export interface InquiryCreate {

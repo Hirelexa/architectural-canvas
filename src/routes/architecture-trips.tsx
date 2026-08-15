@@ -3,7 +3,6 @@ import { Layout } from "@/components/site/Layout";
 import { PageTitle, LinkButton, CoralBadge } from "@/components/site/ui";
 import { Reveal } from "@/components/site/Reveal";
 import { LightboxTrigger } from "@/components/site/Lightbox";
-import serviceTrips from "@/assets/about6.jpeg";
 import { useLanguage } from "../lib/i18n";
 
 export const Route = createFileRoute("/architecture-trips")({
@@ -29,9 +28,9 @@ function Page() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 border-b-2 border-ink">
         <div className="relative min-h-[380px] border-b-2 lg:border-b-0 lg:border-r-2 border-ink overflow-hidden">
-          <LightboxTrigger src={serviceTrips} alt="Architecture trip group">
+          <LightboxTrigger src="" alt="Architecture trip group">
             <img
-              src={serviceTrips}
+              src=""
               alt="Architecture trip group"
               className="absolute inset-0 h-full w-full object-cover"
             />

@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { Layout } from "@/components/site/Layout";
 import { CoralBadge } from "@/components/site/ui";
 import { Reveal } from "@/components/site/Reveal";
-import { useDestinations, useCmsPage, getCmsSection } from "@/hooks/use-api";
+import { useDestinations, useCmsPage, getCmsSection, useReviews, useBlogPosts } from "@/hooks/use-api";
 import { useMemo, useState } from "react";
 import { useLanguage } from "../lib/i18n";
 import video1 from "@/assets/Video 1.mp4";
@@ -35,6 +35,18 @@ function Index() {
   const heroSection = getCmsSection(cmsPageQuery.data, "hero");
   const heroTitle = heroSection?.title || HERO_TITLE_FALLBACK;
   const heroSubtitle = heroSection?.subtitle || HERO_SUBTITLE_FALLBACK;
+  const heroVideosSection = getCmsSection(cmsPageQuery.data, "hero_videos");
+  const eventsSection = getCmsSection(cmsPageQuery.data, "events");
+  const toursSection = getCmsSection(cmsPageQuery.data, "tours");
+  const tripsSection = getCmsSection(cmsPageQuery.data, "trips");
+  const reviewsSection = getCmsSection(cmsPageQuery.data, "reviews_row");
+  const instagramSection = getCmsSection(cmsPageQuery.data, "instagram");
+  const blogSection = getCmsSection(cmsPageQuery.data, "blog");
+  const reviewsQuery = useReviews({ limit: 2 });
+  const reviews = reviewsQuery.data?.data ?? [];
+  const blogPostsQuery = useBlogPosts({ limit: 2 });
+  const blogPosts = blogPostsQuery.data?.data ?? [];
+
   const { t } = useLanguage();
 
   const bySlug = useMemo(
@@ -52,20 +64,16 @@ function Index() {
   };
 
   // CMS Section Values
-  const heroVideosSection = getCmsSection(cmsPageQuery.data, "hero_videos");
   const v1 = heroVideosSection?.image_url || video1;
   const v2 = heroVideosSection?.title || video2;
   const v3 = heroVideosSection?.subtitle || video3;
 
-  const eventsSection = getCmsSection(cmsPageQuery.data, "events");
   const eventsImage = eventsSection?.image_url || "";
   const eventsBody = eventsSection?.body || "";
 
-  const toursSection = getCmsSection(cmsPageQuery.data, "tours");
   const toursImage = toursSection?.image_url || "";
   const toursBody = toursSection?.body || "";
 
-  const tripsSection = getCmsSection(cmsPageQuery.data, "trips");
   const tripsImage = tripsSection?.image_url || "";
   const tripsBody = tripsSection?.body || "";
 
@@ -74,10 +82,8 @@ function Index() {
   const review1Text = reviewsRowSection?.title || "";
   const review2Text = reviewsRowSection?.subtitle || "";
 
-  const instagramSection = getCmsSection(cmsPageQuery.data, "instagram");
   const instagramImage = instagramSection?.image_url || "";
 
-  const blogSection = getCmsSection(cmsPageQuery.data, "blog");
   const blogImage = blogSection?.image_url || "";
   const blog1Title = blogSection?.title || "";
   const blog2Title = blogSection?.subtitle || "";
@@ -89,47 +95,77 @@ function Index() {
         <div className="relative h-[85vh] min-h-[600px] w-full overflow-hidden">
           <div className="grid grid-cols-1 md:grid-cols-3 h-full w-full gap-0 bg-neutral-900">
             {/* Card 1 */}
-            <div className="relative border-b border-ink md:border-b-0 md:border-r-2 border-ink h-full overflow-hidden group">
-              {v1 && (
-                <video
-                  className="absolute inset-0 h-full w-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-700"
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  src={v1}
-                />
-              )}
+            <div className="relative border-b border-ink md:border-b-0 md:border-r-2 border-ink h-full overflow-hidden bg-neutral-900 group">
+              {(() => {
+                const src = heroVideosSection?.image_url || video1;
+                const isVideo = src.toLowerCase().includes(".mp4") || src.toLowerCase().includes(".mov") || src.toLowerCase().includes(".webm");
+                return isVideo ? (
+                  <video
+                    className="absolute inset-0 h-full w-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-700"
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    src={src}
+                  />
+                ) : (
+                  <img
+                    className="absolute inset-0 h-full w-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-700"
+                    src={src}
+                    alt="Hero Video 1"
+                  />
+                );
+              })()}
               <div className="absolute inset-0 bg-ink/10" />
             </div>
 
             {/* Card 2 */}
-            <div className="relative border-b border-ink md:border-b-0 md:border-r-2 border-ink h-full overflow-hidden group">
-              {v2 && (
-                <video
-                  className="absolute inset-0 h-full w-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-700"
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  src={v2}
-                />
-              )}
+            <div className="relative border-b border-ink md:border-b-0 md:border-r-2 border-ink h-full overflow-hidden bg-neutral-900 group">
+              {(() => {
+                const src = heroVideosSection?.title || video2;
+                const isVideo = src.toLowerCase().includes(".mp4") || src.toLowerCase().includes(".mov") || src.toLowerCase().includes(".webm");
+                return isVideo ? (
+                  <video
+                    className="absolute inset-0 h-full w-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-700"
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    src={src}
+                  />
+                ) : (
+                  <img
+                    className="absolute inset-0 h-full w-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-700"
+                    src={src}
+                    alt="Hero Video 2"
+                  />
+                );
+              })()}
               <div className="absolute inset-0 bg-ink/10" />
             </div>
 
             {/* Card 3 */}
-            <div className="relative h-full overflow-hidden group">
-              {v3 && (
-                <video
-                  className="absolute inset-0 h-full w-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-700"
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  src={v3}
-                />
-              )}
+            <div className="relative h-full overflow-hidden bg-neutral-900 group">
+              {(() => {
+                const src = heroVideosSection?.subtitle || video3;
+                const isVideo = src.toLowerCase().includes(".mp4") || src.toLowerCase().includes(".mov") || src.toLowerCase().includes(".webm");
+                return isVideo ? (
+                  <video
+                    className="absolute inset-0 h-full w-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-700"
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    src={src}
+                  />
+                ) : (
+                  <img
+                    className="absolute inset-0 h-full w-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-700"
+                    src={src}
+                    alt="Hero Video 3"
+                  />
+                );
+              })()}
               <div className="absolute inset-0 bg-ink/10" />
             </div>
           </div>
@@ -198,7 +234,7 @@ function Index() {
                     {/* Rows 2 & 3: Description content spanning down */}
                     <div className="relative aspect-[4/6] border-2 border-ink -m-[1px] bg-graphite text-paper p-4 md:p-6 flex flex-col justify-between overflow-y-auto">
                       <div className="text-xs md:text-sm leading-relaxed overflow-hidden text-ellipsis line-clamp-[10] md:line-clamp-[12]">
-                        {activeDest.description}
+                        {activeDest.description ? activeDest.description.replace(/<[^>]*>/g, "") : ""}
                       </div>
                       <div className="mt-4 shrink-0">
                         <Link
@@ -281,14 +317,14 @@ function Index() {
             {/* Row 1 */}
             <div className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-10 flex items-center justify-center text-center aspect-[4/3] h-full w-full">
               <p className="max-w-md text-xs md:text-sm font-mono leading-relaxed">
-                {eventsBody}
+                {eventsSection?.body || t("guides.description")}
               </p>
             </div>
-            <div className="group relative border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden h-full w-full bg-neutral-900">
-              {eventsImage && (
+            <div className="group relative border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden h-full w-full">
+              {eventsSection?.image_url && (
                 <img
-                  src={eventsImage}
-                  alt="Events row image"
+                  src={eventsSection.image_url}
+                  alt="Architects touring a museum"
                   loading="lazy"
                   className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
@@ -310,14 +346,14 @@ function Index() {
             </Link>
             <div className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-10 flex items-center justify-center text-center aspect-[4/3] h-full w-full">
               <p className="max-w-md text-xs md:text-sm font-mono leading-relaxed">
-                {toursBody}
+                {toursSection?.body || "Organize your study trip to update your team or as an incentive for your clients or suppliers. We adapt the contents according to the interests of your company or institution. Delegate the success of your trips to our professionals and get the best possible performance to your budget."}
               </p>
             </div>
-            <div className="group relative border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden h-full w-full bg-neutral-900">
-              {toursImage && (
+            <div className="group relative border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden h-full w-full">
+              {toursSection?.image_url && (
                 <img
-                  src={toursImage}
-                  alt="Tours row image"
+                  src={toursSection.image_url}
+                  alt="Group visiting concrete interior"
                   loading="lazy"
                   className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
@@ -325,11 +361,11 @@ function Index() {
             </div>
 
             {/* Row 3 */}
-            <div className="group relative border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden h-full w-full bg-neutral-900">
-              {tripsImage && (
+            <div className="group relative border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden h-full w-full">
+              {tripsSection?.image_url && (
                 <img
-                  src={tripsImage}
-                  alt="Trips row image"
+                  src={tripsSection.image_url}
+                  alt="Architecture trip participants"
                   loading="lazy"
                   className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
@@ -343,7 +379,7 @@ function Index() {
             </Link>
             <div className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-10 flex items-center justify-center text-center aspect-[4/3] h-full w-full">
               <p className="max-w-md text-xs md:text-sm font-mono leading-relaxed">
-                {tripsBody}
+                {tripsSection?.body || "As experts in architecture we will find the best location for your congress, hotels with an interest in design and architecture, the thematic activities best suited to your target or group, the best speakers, routes, guide-architects, services and caterings."}
               </p>
             </div>
           </div>
@@ -359,10 +395,10 @@ function Index() {
               to="/reviews"
               className="group relative block border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden bg-neutral-900"
             >
-              {reviewImage && (
+              {reviewsSection?.image_url && (
                 <img
-                  src={reviewImage}
-                  alt="Review row image"
+                  src={reviewsSection.image_url}
+                  alt="Tour group review"
                   loading="lazy"
                   className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
@@ -371,15 +407,19 @@ function Index() {
                 <CoralBadge>Reviews</CoralBadge>
               </div>
             </Link>
-            <div className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-8 flex items-center text-center aspect-[4/3]">
-              <p className="text-sm md:text-[15px] leading-relaxed">
-                {review1Text ? `"${review1Text}"` : ""}
-              </p>
+            <div className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-8 flex items-center text-center aspect-[4/3] justify-center">
+              {reviewsSection?.title ? (
+                <p className="text-sm md:text-[15px] leading-relaxed">"{reviewsSection.title}"</p>
+              ) : reviews[0] ? (
+                <p className="text-sm md:text-[15px] leading-relaxed">"{reviews[0].body}"</p>
+              ) : null}
             </div>
-            <div className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-8 flex items-center text-center aspect-[4/3]">
-              <p className="text-sm md:text-[15px] leading-relaxed">
-                {review2Text ? `"${review2Text}"` : ""}
-              </p>
+            <div className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-8 flex items-center text-center aspect-[4/3] justify-center">
+              {reviewsSection?.subtitle ? (
+                <p className="text-sm md:text-[15px] leading-relaxed">"{reviewsSection.subtitle}"</p>
+              ) : reviews[1] ? (
+                <p className="text-sm md:text-[15px] leading-relaxed">"{reviews[1].body}"</p>
+              ) : null}
             </div>
 
             {/* Row 2 */}
@@ -390,9 +430,9 @@ function Index() {
               rel="noreferrer"
               className="group relative border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden bg-neutral-900"
             >
-              {instagramImage && (
+              {instagramSection?.image_url && (
                 <img
-                  src={instagramImage}
+                  src={instagramSection.image_url}
                   alt="Instagram feed"
                   loading="lazy"
                   className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -409,10 +449,10 @@ function Index() {
               to="/blog"
               className="group relative border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden bg-neutral-900"
             >
-              {blogImage && (
+              {blogSection?.image_url && (
                 <img
-                  src={blogImage}
-                  alt="Blog row image"
+                  src={blogSection.image_url}
+                  alt="Villa Savoye blog"
                   loading="lazy"
                   className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
@@ -425,17 +465,29 @@ function Index() {
               to="/blog"
               className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-8 flex items-center justify-center text-center aspect-[4/3] transition-colors hover:bg-graphite/80"
             >
-              <p className="text-sm md:text-base leading-relaxed underline underline-offset-4">
-                {blog1Title}
-              </p>
+              {blogSection?.title ? (
+                <p className="text-sm md:text-base leading-relaxed underline underline-offset-4">
+                  {blogSection.title}
+                </p>
+              ) : blogPosts[0] ? (
+                <p className="text-sm md:text-base leading-relaxed underline underline-offset-4">
+                  {blogPosts[0].title}
+                </p>
+              ) : null}
             </Link>
             <Link
               to="/blog"
               className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-8 flex items-center justify-center text-center aspect-[4/3] transition-colors hover:bg-graphite/80"
             >
-              <p className="text-sm md:text-base leading-relaxed underline underline-offset-4">
-                {blog2Title}
-              </p>
+              {blogSection?.subtitle ? (
+                <p className="text-sm md:text-base leading-relaxed underline underline-offset-4">
+                  {blogSection.subtitle}
+                </p>
+              ) : blogPosts[1] ? (
+                <p className="text-sm md:text-base leading-relaxed underline underline-offset-4">
+                  {blogPosts[1].title}
+                </p>
+              ) : null}
             </Link>
           </div>
         </Reveal>
