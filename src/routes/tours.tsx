@@ -12,9 +12,31 @@ import {
 } from "@/components/site/ui";
 import { Reveal } from "@/components/site/Reveal";
 import { LightboxTrigger } from "@/components/site/Lightbox";
-import { useTours, useBlogPosts, useCmsPage, getCmsSection } from "@/hooks/use-api";
+import {
+  useTours,
+  useBlogPosts,
+  useCmsPage,
+  getCmsSection,
+  toursQueryOptions,
+  blogPostsQueryOptions,
+} from "@/hooks/use-api";
+import { absoluteUrl } from "@/lib/site";
+
+const TOURS_LIST_PARAMS = { limit: 100 };
+const BLOG_PREVIEW_PARAMS = { limit: 3 };
 
 export const Route = createFileRoute("/tours")({
+  // Prefetches the same queries the page reads below, so the "Recommended
+  // tours" / "Recommended Blog Posts" cards are present in the server-rendered
+  // HTML instead of the client-only loading placeholders they showed before —
+  // those placeholders were also the only thing linking to individual tour and
+  // blog-post pages from this hub, so this fixes a crawl-discovery gap too.
+  loader: async ({ context }) => {
+    await Promise.all([
+      context.queryClient.ensureQueryData(toursQueryOptions(TOURS_LIST_PARAMS)),
+      context.queryClient.ensureQueryData(blogPostsQueryOptions(BLOG_PREVIEW_PARAMS)),
+    ]);
+  },
   head: () => ({
     meta: [
       { title: "Architecture Tours — Guided by Architects · Artchitectours" },
@@ -24,6 +46,7 @@ export const Route = createFileRoute("/tours")({
           "Guided architecture tours by architects. Tailor Made Tours, Tour Packages, Workshops, and Architecture Talks.",
       },
     ],
+    links: [{ rel: "canonical", href: absoluteUrl("/tours") }],
   }),
   component: ToursPage,
 });
@@ -118,8 +141,8 @@ function BlogRow({ posts }: { posts: any[] }) {
 function ToursPage() {
   const { t } = useLanguage();
 
-  const toursQuery = useTours({ limit: 100 });
-  const blogQuery = useBlogPosts({ limit: 3 });
+  const toursQuery = useTours(TOURS_LIST_PARAMS);
+  const blogQuery = useBlogPosts(BLOG_PREVIEW_PARAMS);
   const blogPosts = blogQuery.data?.data ?? [];
   const [searchTerm, setSearchTerm] = useState("");
 

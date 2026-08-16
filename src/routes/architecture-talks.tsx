@@ -5,6 +5,7 @@ import { ContactForm } from "@/components/site/ContactForm";
 import { Reveal } from "@/components/site/Reveal";
 import { useLanguage } from "../lib/i18n";
 import { useTestimonials, useCmsPage, getCmsSection } from "@/hooks/use-api";
+import { absoluteUrl } from "@/lib/site";
 
 
 
@@ -18,6 +19,7 @@ export const Route = createFileRoute("/architecture-talks")({
           "Add a presentation or talk by a local architecture or design professional to your trip or guided tour, with simultaneous translation available.",
       },
     ],
+    links: [{ rel: "canonical", href: absoluteUrl("/architecture-talks") }],
   }),
   component: Page,
 });

@@ -4,6 +4,11 @@ import { StatCounter, LoadingState, ErrorState } from "@/components/site/ui";
 import { Reveal } from "@/components/site/Reveal";
 import { useStats, useCmsPage, getCmsSection } from "@/hooks/use-api";
 import { useLanguage } from "../lib/i18n";
+import { absoluteUrl } from "@/lib/site";
+import aboutGallery1 from "@/assets/about1.jpeg";
+import aboutGallery2 from "@/assets/about2.jpeg";
+import aboutGallery3 from "@/assets/about3.jpeg";
+import aboutGallery4 from "@/assets/about4.jpeg";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -15,6 +20,7 @@ export const Route = createFileRoute("/about")({
           "Artchitectours started in 2005 with guided architecture visits in Barcelona and grew into a worldwide network of architect-guides in cities.",
       },
     ],
+    links: [{ rel: "canonical", href: absoluteUrl("/about") }],
   }),
   component: Page,
 });
@@ -154,16 +160,32 @@ function Page() {
       <Reveal as="section" className="border-b-2 border-ink bg-ink">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-[2px]">
           <div className="aspect-[4/3] w-full overflow-hidden bg-paper">
-            <img src={getGalleryImage(0)} alt="About Us 1" className="w-full h-full object-cover" />
+            <img
+              src={getGalleryImage(0, aboutGallery1)}
+              alt="Artchitectours guide leading a small group through a city"
+              className="w-full h-full object-cover"
+            />
           </div>
           <div className="aspect-[4/3] w-full overflow-hidden bg-paper">
-            <img src={getGalleryImage(1)} alt="About Us 2" className="w-full h-full object-cover" />
+            <img
+              src={getGalleryImage(1, aboutGallery2)}
+              alt="Architecture tour group examining a building facade"
+              className="w-full h-full object-cover"
+            />
           </div>
           <div className="aspect-[4/3] w-full overflow-hidden bg-paper">
-            <img src={getGalleryImage(2)} alt="About Us 3" className="w-full h-full object-cover" />
+            <img
+              src={getGalleryImage(2, aboutGallery3)}
+              alt="Architect-guide presenting a project on location"
+              className="w-full h-full object-cover"
+            />
           </div>
           <div className="aspect-[4/3] w-full overflow-hidden bg-paper">
-            <img src={getGalleryImage(3)} alt="About Us 4" className="w-full h-full object-cover" />
+            <img
+              src={getGalleryImage(3, aboutGallery4)}
+              alt="Travellers touring a modern architectural landmark"
+              className="w-full h-full object-cover"
+            />
           </div>
         </div>
       </Reveal>

@@ -5,6 +5,7 @@ import { ContactForm } from "@/components/site/ContactForm";
 import { Reveal } from "@/components/site/Reveal";
 import { useLanguage } from "../lib/i18n";
 import { useCmsPage, getCmsSection } from "@/hooks/use-api";
+import { absoluteUrl } from "@/lib/site";
 
 export const Route = createFileRoute("/events")({
   head: () => ({
@@ -16,6 +17,7 @@ export const Route = createFileRoute("/events")({
           "Congress support, speakers, thematic routes, guide-architects, services and catering for architecture events.",
       },
     ],
+    links: [{ rel: "canonical", href: absoluteUrl("/events") }],
   }),
   component: Page,
 });

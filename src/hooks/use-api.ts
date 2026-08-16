@@ -39,12 +39,44 @@ export function tourQueryOptions(slug: string, language: string = "ENG") {
   });
 }
 
-export function useDestinations(params?: api.DestinationsParams) {
-  const { language } = useLanguage();
-  return useQuery({
+// List-level query options, factored out so route `loader`s can
+// ensureQueryData() the exact same query the page's hook will read on render —
+// same queryKey in both places means the SSR-fetched data hydrates straight in
+// instead of the page showing a loading state until a client refetch completes.
+export function destinationsQueryOptions(
+  params?: api.DestinationsParams,
+  language: string = "ENG",
+) {
+  return queryOptions({
     queryKey: [...queryKeys.destinations.list(params), language],
     queryFn: () => api.getDestinations(params),
   });
+}
+
+export function destinationRegionsQueryOptions() {
+  return queryOptions({
+    queryKey: queryKeys.destinations.regions(),
+    queryFn: () => api.getDestinationRegions(),
+  });
+}
+
+export function toursQueryOptions(params?: api.ToursParams, language: string = "ENG") {
+  return queryOptions({
+    queryKey: [...queryKeys.tours.list(params), language],
+    queryFn: () => api.getTours(params),
+  });
+}
+
+export function blogPostsQueryOptions(params?: api.BlogPostsParams, language: string = "ENG") {
+  return queryOptions({
+    queryKey: [...queryKeys.blogPosts(params), language],
+    queryFn: () => api.getBlogPosts(params),
+  });
+}
+
+export function useDestinations(params?: api.DestinationsParams) {
+  const { language } = useLanguage();
+  return useQuery(destinationsQueryOptions(params, language));
 }
 
 export function useDestination(slug: string) {
@@ -53,19 +85,12 @@ export function useDestination(slug: string) {
 }
 
 export function useDestinationRegions() {
-  return useQuery({
-    queryKey: queryKeys.destinations.regions(),
-    queryFn: () => api.getDestinationRegions(),
-  });
+  return useQuery(destinationRegionsQueryOptions());
 }
 
 export function useTours(params?: api.ToursParams, options?: { enabled?: boolean }) {
   const { language } = useLanguage();
-  return useQuery({
-    queryKey: [...queryKeys.tours.list(params), language],
-    queryFn: () => api.getTours(params),
-    enabled: options?.enabled,
-  });
+  return useQuery({ ...toursQueryOptions(params, language), enabled: options?.enabled });
 }
 
 export function useTour(slug: string) {
@@ -98,10 +123,7 @@ export function useTestimonials(params?: api.TestimonialsParams) {
 
 export function useBlogPosts(params?: api.BlogPostsParams) {
   const { language } = useLanguage();
-  return useQuery({
-    queryKey: [...queryKeys.blogPosts(params), language],
-    queryFn: () => api.getBlogPosts(params),
-  });
+  return useQuery(blogPostsQueryOptions(params, language));
 }
 
 export function useNews(params?: api.NewsParams) {

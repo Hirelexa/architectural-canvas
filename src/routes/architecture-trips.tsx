@@ -4,6 +4,7 @@ import { PageTitle, LinkButton, CoralBadge } from "@/components/site/ui";
 import { Reveal } from "@/components/site/Reveal";
 import { LightboxTrigger } from "@/components/site/Lightbox";
 import { useLanguage } from "../lib/i18n";
+import { absoluteUrl } from "@/lib/site";
 
 export const Route = createFileRoute("/architecture-trips")({
   head: () => ({
@@ -15,6 +16,7 @@ export const Route = createFileRoute("/architecture-trips")({
           "Multi-day architecture study trips, curated and led by architects. Programmed departures and tailor-made expeditions.",
       },
     ],
+    links: [{ rel: "canonical", href: absoluteUrl("/architecture-trips") }],
   }),
   component: Page,
 });
@@ -67,7 +69,7 @@ function Page() {
               key={c.label}
               className="border-2 border-ink -m-[1px] p-8 md:p-10 min-h-[220px] flex flex-col justify-between transition-colors hover:bg-neutral-500/10"
             >
-              <h3 className="uppercase font-bold text-lg">{t(c.key)}</h3>
+              <h3 className="uppercase font-bold text-lg">{t(c.key, c.label)}</h3>
               <div className="mt-6">
                 <CoralBadge>{t("tours")}</CoralBadge>
               </div>

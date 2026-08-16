@@ -5,6 +5,7 @@ import { ContactForm } from "@/components/site/ContactForm";
 import { Reveal } from "@/components/site/Reveal";
 import { useLanguage } from "../lib/i18n";
 import { useCmsPage, getCmsSection } from "@/hooks/use-api";
+import { absoluteUrl } from "@/lib/site";
 
 import singaporeImg from "@/assets/destinations/singapore.jpg";
 
@@ -18,6 +19,7 @@ export const Route = createFileRoute("/tailor-made-tours")({
           "Customised architecture and design guided visits, adapted to your group, interests and dates.",
       },
     ],
+    links: [{ rel: "canonical", href: absoluteUrl("/tailor-made-tours") }],
   }),
   component: Page,
 });

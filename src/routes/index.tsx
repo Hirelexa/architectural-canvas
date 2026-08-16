@@ -6,12 +6,17 @@ import { Reveal } from "@/components/site/Reveal";
 import { useDestinations, useCmsPage, getCmsSection, useReviews, useBlogPosts } from "@/hooks/use-api";
 import { useMemo, useState } from "react";
 import { useLanguage } from "../lib/i18n";
+import { absoluteUrl } from "@/lib/site";
 import video1 from "@/assets/Video 1.mp4";
 import video2 from "@/assets/Video 2.mp4";
 import video3 from "@/assets/Video 3.MOV";
 
 
 export const Route = createFileRoute("/")({
+  head: () => ({
+    links: [{ rel: "canonical", href: absoluteUrl("/") }],
+    meta: [{ property: "og:url", content: absoluteUrl("/") }],
+  }),
   component: Index,
 });
 
@@ -24,7 +29,10 @@ const FEATURED_SLUGS = [
   "barcelona-4",
 ];
 
-const HERO_TITLE_FALLBACK = "";
+// Non-empty so the homepage always ships a real, server-rendered <h1> even before
+// the CMS "home" page content loads client-side (previously this was "", so the
+// h1 block never rendered until hydration — Google saw a headless homepage).
+const HERO_TITLE_FALLBACK = "Architecture Tours Led by Local Architects";
 const HERO_SUBTITLE_FALLBACK = "";
 
 function Index() {

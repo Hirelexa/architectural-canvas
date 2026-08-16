@@ -4,6 +4,7 @@ import { ContactForm } from "@/components/site/ContactForm";
 import { Reveal } from "@/components/site/Reveal";
 import { useLanguage } from "../lib/i18n";
 import { useCmsPage, getCmsSection, useTours } from "@/hooks/use-api";
+import { absoluteUrl } from "@/lib/site";
 
 export const Route = createFileRoute("/tour-packages")({
   head: () => ({
@@ -15,6 +16,7 @@ export const Route = createFileRoute("/tour-packages")({
           "Choose a 4-hour, 8-hour, 2-day or 3-day guided architecture tour package led by architects.",
       },
     ],
+    links: [{ rel: "canonical", href: absoluteUrl("/tour-packages") }],
   }),
   component: Page,
 });

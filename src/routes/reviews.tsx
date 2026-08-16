@@ -7,6 +7,7 @@ import { useState } from "react";
 import googleMapImg from "@/assets/google_map.png";
 import { Reveal } from "@/components/site/Reveal";
 import { ContactForm } from "@/components/site/ContactForm";
+import { absoluteUrl } from "@/lib/site";
 
 export const Route = createFileRoute("/reviews")({
   head: () => ({
@@ -18,6 +19,7 @@ export const Route = createFileRoute("/reviews")({
           "Reviews from architects, designers and design-minded travellers who joined our guided architecture tours.",
       },
     ],
+    links: [{ rel: "canonical", href: absoluteUrl("/reviews") }],
   }),
   component: Page,
 });

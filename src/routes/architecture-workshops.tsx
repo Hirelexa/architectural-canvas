@@ -5,6 +5,7 @@ import { ContactForm } from "@/components/site/ContactForm";
 import { Reveal } from "@/components/site/Reveal";
 import { useLanguage } from "../lib/i18n";
 import { useTestimonials, useCmsPage, getCmsSection } from "@/hooks/use-api";
+import { absoluteUrl } from "@/lib/site";
 
 
 
@@ -18,6 +19,7 @@ export const Route = createFileRoute("/architecture-workshops")({
           "Educational architecture workshops for students or the general public, led by local architects, from a 4-hour session to 2-3 day courses.",
       },
     ],
+    links: [{ rel: "canonical", href: absoluteUrl("/architecture-workshops") }],
   }),
   component: Page,
 });
