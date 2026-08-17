@@ -5,9 +5,8 @@ import { ContactForm } from "@/components/site/ContactForm";
 import { Reveal } from "@/components/site/Reveal";
 import { useLanguage } from "../lib/i18n";
 import { useCmsPage, getCmsSection } from "@/hooks/use-api";
+import { absoluteUrl } from "@/lib/site";
 
-import tailorMadeToursImg from "@/assets/about17.jpeg";
-import reviewGroupImg from "@/assets/about8.jpeg";
 import singaporeImg from "@/assets/destinations/singapore.jpg";
 
 export const Route = createFileRoute("/tailor-made-tours")({
@@ -20,6 +19,7 @@ export const Route = createFileRoute("/tailor-made-tours")({
           "Customised architecture and design guided visits, adapted to your group, interests and dates.",
       },
     ],
+    links: [{ rel: "canonical", href: absoluteUrl("/tailor-made-tours") }],
   }),
   component: Page,
 });
@@ -37,24 +37,24 @@ function Page() {
 
   const headline = heroSection?.title || "Architecture Tailor Made Tours";
 
-  const img1 = section1?.image_url || tailorMadeToursImg;
+  const img1 = section1?.image_url || undefined;
   const s1Paragraphs = section1?.body
     ? section1.body.split(/\n\s*\n/)
     : [t("tailor.p1"), t("tailor.p2")];
 
-  const img2 = section2?.image_url || reviewGroupImg;
+  const img2 = section2?.image_url || undefined;
   const s2Paragraphs = section2?.body
     ? section2.body.split(/\n\s*\n/)
     : [t("tailor.p3"), t("tailor.p4")];
 
-  const img3 = section3?.image_url || tailorMadeToursImg;
+  const img3 = section3?.image_url || "";
   const s3Title = section3?.title || t("tailor.competition_title");
   const s3Body = section3?.body || t("tailor.competition_p");
 
   const img4 = section4?.image_url || singaporeImg;
   const s4Title = section4?.title || "Why choose a tailor made tour?";
   const s4Items = section4?.items?.length
-    ? section4.items.map((item) => item.title)
+    ? section4.items.map((item) => item.title).filter((t): t is string => Boolean(t))
     : [
         "Around your interests",
         "Exclusive architecture access",
@@ -97,8 +97,8 @@ function Page() {
               <p key={idx}>{p}</p>
             ))}
           </div>
-        </Reveal>
-      )}
+        </div>
+      </Reveal>
 
       {/* Section 2: Our Tours & Agency (Dark Background) */}
       <Reveal as="section" className="border-b-2 border-ink bg-[#383838] text-white px-6 md:px-10 py-6 md:py-0 md:h-[calc((100vh-120px)/2)] min-h-[350px] flex items-center">
@@ -108,32 +108,25 @@ function Page() {
               <p key={idx}>{p}</p>
             ))}
           </div>
-        </Reveal>
-      )}
+          <div className="border-2 border-ink bg-paper h-[220px] sm:h-[280px] md:h-[90%] aspect-[4/3] mx-auto overflow-hidden shadow-sm order-1 md:order-2 md:col-span-4">
+            <img
+              src={img2}
+              alt="Tailor Made Architecture Tours Group"
+              className="w-full h-full object-cover"
+            />
+          </div>
+        </div>
+      </Reveal>
 
       {/* Section 3: Architecture Competitions (Light Background) */}
-      {(img3 || p3.length > 0 || sec3Title) && (
-        <Reveal as="section" className="border-b-2 border-ink bg-paper text-ink px-6 md:px-10 py-6 md:py-0 md:h-[calc((100vh-120px)/2)] min-h-[350px] flex items-center">
-          <div className="max-w-5xl mx-auto w-full grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center h-full py-6 md:py-10">
-            {img3 && (
-              <div className="border-2 border-ink bg-paper h-[220px] sm:h-[280px] md:h-[90%] aspect-[4/3] mx-auto overflow-hidden shadow-sm md:col-span-4 bg-neutral-900">
-                <img
-                  src={img3}
-                  alt="Support to Architecture Competitions"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            )}
-            <div className={`font-mono text-xs md:text-sm leading-relaxed text-graphite text-justify flex flex-col justify-center ${img3 ? "md:col-span-8" : "md:col-span-12"}`}>
-              {sec3Title && (
-                <h2 className="font-mono font-bold text-sm md:text-base uppercase tracking-wider text-ink mb-4 text-left">
-                  {sec3Title}
-                </h2>
-              )}
-              {p3.map((para, idx) => (
-                <p key={idx} className="whitespace-pre-line">{para}</p>
-              ))}
-            </div>
+      <Reveal as="section" className="border-b-2 border-ink bg-paper text-ink px-6 md:px-10 py-6 md:py-0 md:h-[calc((100vh-120px)/2)] min-h-[350px] flex items-center">
+        <div className="max-w-5xl mx-auto w-full grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center h-full py-6 md:py-10">
+          <div className="border-2 border-ink bg-paper h-[220px] sm:h-[280px] md:h-[90%] aspect-[4/3] mx-auto overflow-hidden shadow-sm md:col-span-4 bg-neutral-900">
+            <img
+              src={img3}
+              alt="Support to Architecture Competitions"
+              className="w-full h-full object-cover"
+            />
           </div>
           <div className="font-mono text-xs md:text-sm leading-relaxed text-graphite text-justify flex flex-col justify-center md:col-span-8">
             <h2 className="font-mono font-bold text-sm md:text-base uppercase tracking-wider text-ink mb-4 text-left">
@@ -167,8 +160,8 @@ function Page() {
               className="w-full h-full object-cover"
             />
           </div>
-        </Reveal>
-      )}
+        </div>
+      </Reveal>
 
       {/* Section 5: The Contact Form (Light Background) */}
       <Reveal as="section" className="bg-paper text-ink py-6 md:py-8 px-6 md:px-10">

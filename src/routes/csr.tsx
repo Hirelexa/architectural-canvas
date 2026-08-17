@@ -5,6 +5,7 @@ import { LoadingState, ErrorState } from "@/components/site/ui";
 import { Reveal } from "@/components/site/Reveal";
 import { useCmsPage, getCmsSection } from "@/hooks/use-api";
 
+
 export const Route = createFileRoute("/csr")({
   head: () => ({
     meta: [
@@ -75,13 +76,7 @@ function CSRPage() {
   const hasUnicef = unicefImage || unicefLeft || unicefRight || stat1Val || stat2Val || unicefPhoto1 || unicefPhoto2;
   const hasCo2 = co2Image || co2Body || co2Rows.length > 0 || co2Projects.length > 0;
 
-  const unicefMain = getCmsSection(cmsPageQuery.data, "unicef_main");
-  const unicefPhotos = getCmsSection(cmsPageQuery.data, "unicef_photos");
-  const unicefStat1 = getCmsSection(cmsPageQuery.data, "unicef_stat1");
-  const unicefStat2 = getCmsSection(cmsPageQuery.data, "unicef_stat2");
-  const co2Main = getCmsSection(cmsPageQuery.data, "co2_main");
-  const co2Table = getCmsSection(cmsPageQuery.data, "co2_table");
-  const co2Projects = getCmsSection(cmsPageQuery.data, "co2_projects");
+
 
   return (
     <Layout>
@@ -130,18 +125,20 @@ function CSRPage() {
                 </span>
               </button>
 
-          {/* Tab Content Block */}
-          <div className="border-x-2 border-b-2 border-ink bg-paper p-6 md:p-8">
-            {activeCsrTab === "unicef" ? (
-              /* UNICEF TAB CONTENT */
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                {/* Left Column: Vertical Image */}
-                <div className="lg:col-span-4 relative border-2 border-ink rounded bg-paper overflow-hidden aspect-[3/4] w-full max-w-sm mx-auto lg:mx-0">
-                  <img
-                    src={unicefMain?.image_url || about8}
-                    alt="UNICEF Partner Program"
-                    className="w-full h-full object-cover"
-                  />
+              {/* CO2 TAB */}
+              <button
+                onClick={() => setActiveCsrTab("co2")}
+                className={`p-4 md:p-6 text-left transition-colors cursor-pointer flex justify-between items-center ${
+                  activeCsrTab === "co2" ? "bg-[#cde4f5] text-ink" : "bg-paper text-ink hover:bg-neutral-500/5"
+                }`}
+              >
+                <div>
+                  <h3 className="text-sm md:text-base font-extrabold uppercase tracking-wider">
+                    CO2 Offset · Sustainability
+                  </h3>
+                  <span className="text-[10px] md:text-xs text-graphite/70 uppercase tracking-widest mt-1 block">
+                    Offsetting travel emissions
+                  </span>
                 </div>
                 <span className="text-lg md:text-xl font-bold">
                   {activeCsrTab === "co2" ? "×" : "+"}
@@ -149,14 +146,28 @@ function CSRPage() {
               </button>
             </div>
 
-                {/* Right Column: Text content & stats & horiz images */}
-                <div className="lg:col-span-8 flex flex-col gap-6">
-                  {/* Paragraphs - Side by Side */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 text-xs md:text-sm text-graphite leading-relaxed text-justify">
-                    <p>
-                      {unicefMain?.title || "Since 2021, Artchitectours has been part of UNICEF's Pymes Amigas program — an initiative designed for small and medium-sized enterprises, professional associations and other private-sector groups committed to childhood and sustainable development. We contribute an annual donation to UNICEF Spain's \"Multiplica por la Infancia\" scheme, which pools many small collaborations to multiply their impact."}
-                    </p>
-                    <p>
+            {/* Tab Content Block */}
+            <div className="border-x-2 border-b-2 border-ink bg-paper p-6 md:p-8">
+              {activeCsrTab === "unicef" ? (
+                /* UNICEF TAB CONTENT */
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                  {/* Left Column: Vertical Image */}
+                  <div className="lg:col-span-4 relative border-2 border-ink rounded bg-paper overflow-hidden aspect-[3/4] w-full max-w-sm mx-auto lg:mx-0">
+                    <img
+                      src={unicefMain?.image_url || undefined}
+                      alt="UNICEF Partner Program"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+
+                  {/* Right Column: Text content & stats & horiz images */}
+                  <div className="lg:col-span-8 flex flex-col gap-6">
+                    {/* Paragraphs - Side by Side */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 text-xs md:text-sm text-graphite leading-relaxed text-justify">
+                      <p>
+                        {unicefMain?.title || "Since 2021, Artchitectours has been part of UNICEF's Pymes Amigas program — an initiative designed for small and medium-sized enterprises, professional associations and other private-sector groups committed to childhood and sustainable development. We contribute an annual donation to UNICEF Spain's \"Multiplica por la Infancia\" scheme, which pools many small collaborations to multiply their impact."}
+                      </p>
+                      <p>
                       {unicefMain?.subtitle || "Multiplica entities donate to Escuelas para África (Schools for Africa), an initiative founded in 2004 with the Nelson Mandela Foundation and the Peter Krämer Foundation to build child-friendly schools — safe spaces that pair education with access to water, healthcare, food and sanitation."}
                     </p>
                   </div>
@@ -179,20 +190,21 @@ function CSRPage() {
                         {unicefStat2?.subtitle || "African countries, with a focus on children with disabilities"}
                       </span>
                     </div>
+                  </div>
 
                   {/* Two Images Side-by-Side */}
                   <div className="flex flex-col gap-2">
                     <div className="grid grid-cols-2 gap-4">
                       <div className="aspect-[4/3] border-2 border-ink bg-paper overflow-hidden">
                         <img
-                          src={unicefPhotos?.image_url || about5}
+                          src={unicefPhotos?.image_url || undefined}
                           alt="UNICEF partnership signing handshake"
                           className="w-full h-full object-cover"
                         />
                       </div>
                       <div className="aspect-[4/3] border-2 border-ink bg-paper overflow-hidden">
                         <img
-                          src={unicefPhotos?.title || about6}
+                          src={unicefPhotos?.title || undefined}
                           alt="UNICEF partnership signing review"
                           className="w-full h-full object-cover"
                         />
@@ -210,7 +222,7 @@ function CSRPage() {
                 {/* Left Column: Valley Landscape */}
                 <div className="lg:col-span-5 border-2 border-ink rounded bg-paper overflow-hidden aspect-[4/3] w-full">
                   <img
-                    src={co2Main?.image_url || about9}
+                    src={co2Main?.image_url || undefined}
                     alt="Green forestry carbon offsetting"
                     className="w-full h-full object-cover"
                   />
@@ -262,31 +274,30 @@ function CSRPage() {
                   </div>
 
                   {/* Thumbnail Row */}
-                  <div className="flex flex-col gap-2 border-t border-ink/20 pt-4">
-                    <span className="text-[10px] md:text-xs text-graphite font-bold uppercase tracking-wider">
-                      Projects we help support
-                    </span>
-                    <div className="grid grid-cols-7 gap-1 md:gap-2">
-                      {(() => {
-                        const defaultProjects = [about1, about2, about3, about4, about7, about8, about5];
-                        const projects = co2Projects?.items.length
-                          ? co2Projects.items.map((i) => i.image_url).filter(Boolean)
-                          : defaultProjects;
-                        return projects.map((img, idx) => (
-                          <div key={idx} className="aspect-square border border-ink bg-paper overflow-hidden">
-                            <img
-                              src={img}
-                              alt={`Support project thumbnail ${idx + 1}`}
-                              className="w-full h-full object-cover"
-                            />
-                          </div>
-                        ));
-                      })()}
+                  {co2Projects.filter(Boolean).length > 0 && (
+                    <div className="flex flex-col gap-2 border-t border-ink/20 pt-4">
+                      <span className="text-[10px] md:text-xs text-graphite font-bold uppercase tracking-wider">
+                        Projects we help support
+                      </span>
+                      <div className="grid grid-cols-7 gap-1 md:gap-2">
+                        {co2Projects
+                          .filter((url): url is string => Boolean(url))
+                          .map((imgUrl, idx) => (
+                            <div key={idx} className="aspect-square border border-ink bg-paper overflow-hidden">
+                              <img
+                                src={imgUrl}
+                                alt={`Support project thumbnail ${idx + 1}`}
+                                className="w-full h-full object-cover"
+                              />
+                            </div>
+                          ))}
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </div>
-              )}
-            </div>
+              </div>
+            )}
+          </div>
 
             {/* CSR Principles (Footer Grid) */}
             {principles.length > 0 && (

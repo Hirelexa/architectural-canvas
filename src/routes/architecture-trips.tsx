@@ -3,8 +3,8 @@ import { Layout } from "@/components/site/Layout";
 import { PageTitle, LinkButton, CoralBadge } from "@/components/site/ui";
 import { Reveal } from "@/components/site/Reveal";
 import { LightboxTrigger } from "@/components/site/Lightbox";
-import serviceTrips from "@/assets/about6.jpeg";
 import { useLanguage } from "../lib/i18n";
+import { absoluteUrl } from "@/lib/site";
 
 export const Route = createFileRoute("/architecture-trips")({
   head: () => ({
@@ -16,6 +16,7 @@ export const Route = createFileRoute("/architecture-trips")({
           "Multi-day architecture study trips, curated and led by architects. Programmed departures and tailor-made expeditions.",
       },
     ],
+    links: [{ rel: "canonical", href: absoluteUrl("/architecture-trips") }],
   }),
   component: Page,
 });
@@ -29,9 +30,9 @@ function Page() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 border-b-2 border-ink">
         <div className="relative min-h-[380px] border-b-2 lg:border-b-0 lg:border-r-2 border-ink overflow-hidden">
-          <LightboxTrigger src={serviceTrips} alt="Architecture trip group">
+          <LightboxTrigger src="" alt="Architecture trip group">
             <img
-              src={serviceTrips}
+              src=""
               alt="Architecture trip group"
               className="absolute inset-0 h-full w-full object-cover"
             />
@@ -68,7 +69,7 @@ function Page() {
               key={c.label}
               className="border-2 border-ink -m-[1px] p-8 md:p-10 min-h-[220px] flex flex-col justify-between transition-colors hover:bg-neutral-500/10"
             >
-              <h3 className="uppercase font-bold text-lg">{t(c.key)}</h3>
+              <h3 className="uppercase font-bold text-lg">{t(c.key, c.label)}</h3>
               <div className="mt-6">
                 <CoralBadge>{t("tours")}</CoralBadge>
               </div>

@@ -5,9 +5,9 @@ import { ContactForm } from "@/components/site/ContactForm";
 import { Reveal } from "@/components/site/Reveal";
 import { useLanguage } from "../lib/i18n";
 import { useTestimonials, useCmsPage, getCmsSection } from "@/hooks/use-api";
+import { absoluteUrl } from "@/lib/site";
 
-import workshopsImg from "@/assets/about16.jpeg";
-import reviewGroupImg from "@/assets/about8.jpeg";
+
 
 export const Route = createFileRoute("/architecture-workshops")({
   head: () => ({
@@ -19,6 +19,7 @@ export const Route = createFileRoute("/architecture-workshops")({
           "Educational architecture workshops for students or the general public, led by local architects, from a 4-hour session to 2-3 day courses.",
       },
     ],
+    links: [{ rel: "canonical", href: absoluteUrl("/architecture-workshops") }],
   }),
   component: Page,
 });
@@ -38,12 +39,12 @@ function Page() {
 
   const headline = heroSection?.title || t("workshops.title");
 
-  const img1 = section1?.image_url || workshopsImg;
+  const img1 = section1?.image_url || undefined;
   const s1Paragraphs = section1?.body
     ? section1.body.split(/\n\s*\n/)
     : [t("workshops.p1"), t("workshops.p2")];
 
-  const img2 = section2?.image_url || reviewGroupImg;
+  const img2 = section2?.image_url || undefined;
   const s2Paragraphs = section2?.body
     ? section2.body.split(/\n\s*\n/)
     : [t("workshops.p3"), t("workshops.p4")];
@@ -80,8 +81,8 @@ function Page() {
               <p key={idx}>{p}</p>
             ))}
           </div>
-        </Reveal>
-      )}
+        </div>
+      </Reveal>
 
       {/* Section 2: motivating teamwork & daily life (Dark Background) */}
       <Reveal as="section" className="border-b-2 border-ink bg-[#383838] text-white px-6 md:px-10 py-6 md:py-0 md:h-[calc((100vh-120px)/2)] min-h-[350px] flex items-center">
@@ -98,8 +99,8 @@ function Page() {
               className="w-full h-full object-cover"
             />
           </div>
-        </Reveal>
-      )}
+        </div>
+      </Reveal>
 
       {/* Testimonials */}
       {testimonialQuote ? (

@@ -4,9 +4,18 @@ import { Layout } from "@/components/site/Layout";
 import { PageTitle, LoadingState, ErrorState } from "@/components/site/ui";
 import { TourCard } from "@/components/site/TourCard";
 import { Reveal } from "@/components/site/Reveal";
-import { useTours } from "@/hooks/use-api";
+import { useTours, toursQueryOptions } from "@/hooks/use-api";
+import { absoluteUrl } from "@/lib/site";
+
+const TOURS_LIST_PARAMS = { limit: 100 };
 
 export const Route = createFileRoute("/tours-display")({
+  // Without this, the full catalogue rendered as "Loading tours catalogue…"
+  // in the server HTML with zero links to any /tour/$slug page — the single
+  // biggest crawl-discovery gap on the site (see SEO audit, Sheet A02).
+  loader: async ({ context }) => {
+    await context.queryClient.ensureQueryData(toursQueryOptions(TOURS_LIST_PARAMS));
+  },
   head: () => ({
     meta: [
       { title: "All Architecture Tours — Catalogue · Artchitectours" },
@@ -16,6 +25,7 @@ export const Route = createFileRoute("/tours-display")({
           "Browse our complete catalogue of architect-led guided tours across cities worldwide.",
       },
     ],
+    links: [{ rel: "canonical", href: absoluteUrl("/tours-display") }],
   }),
   component: ToursDisplayPage,
 });
@@ -24,7 +34,7 @@ function ToursDisplayPage() {
   const [q, setQ] = useState("");
   const [city, setCity] = useState("");
 
-  const toursQuery = useTours({ limit: 100 });
+  const toursQuery = useTours(TOURS_LIST_PARAMS);
   const tours = useMemo(() => toursQuery.data?.data ?? [], [toursQuery.data]);
 
   const cities = useMemo(

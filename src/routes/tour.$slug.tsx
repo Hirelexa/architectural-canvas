@@ -7,6 +7,7 @@ import { Reveal } from "@/components/site/Reveal";
 import { TourCard } from "@/components/site/TourCard";
 import { tourQueryOptions, useTour, useTours } from "@/hooks/use-api";
 import { ApiError } from "@/lib/api/client";
+import { absoluteUrl } from "@/lib/site";
 import { Globe } from "lucide-react";
 
 // Static highlights map for primary tours matching DB slugs
@@ -359,6 +360,7 @@ export const Route = createFileRoute("/tour/$slug")({
       .trim();
     const truncatedDesc =
       cleanDescription.slice(0, 155) + (cleanDescription.length > 155 ? "..." : "");
+    const pageUrl = absoluteUrl(`/tour/${tour.slug}`);
 
     return {
       meta: [
@@ -367,12 +369,14 @@ export const Route = createFileRoute("/tour/$slug")({
         { property: "og:title", content: `${tour.title} — Artchitectours` },
         { property: "og:description", content: truncatedDesc },
         { property: "og:image", content: tour.heroImage },
+        { property: "og:url", content: pageUrl },
         { property: "og:type", content: "website" },
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:title", content: `${tour.title} — Artchitectours` },
         { name: "twitter:description", content: truncatedDesc },
         { name: "twitter:image", content: tour.heroImage },
       ],
+      links: [{ rel: "canonical", href: pageUrl }],
     };
   },
   component: TourDetail,
@@ -419,8 +423,33 @@ function TourDetail() {
   const rawDesc = tour.description[0] || "";
   const parsedDesc = parseTourDescription(rawDesc, tour.title, tour.city);
 
+  const schemaDescription = (parsedDesc.paragraphs[0] || rawDesc)
+    .replace(/<[^>]*>/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 500);
+
+  const tourJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "TouristTrip",
+    name: tour.title,
+    description: schemaDescription || undefined,
+    url: absoluteUrl(`/tour/${tour.slug}`),
+    image: carouselImages.length > 0 ? carouselImages : undefined,
+    itinerary: { "@type": "Place", name: tour.city },
+    provider: {
+      "@type": "TravelAgency",
+      name: "Artchitectours",
+      "@id": `${absoluteUrl("/")}#organization`,
+    },
+  };
+
   return (
     <Layout>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(tourJsonLd) }}
+      />
       {/* Top Hero Section */}
       <div className="grid grid-cols-1 lg:grid-cols-2 border-b-2 border-ink">
         {/* Left Side: Hero Image Carousel */}
@@ -570,7 +599,9 @@ function TourDetail() {
         <div className="grid grid-cols-1 md:grid-cols-10 gap-8 md:gap-12">
           {/* Left Column (70%): Description paragraphs */}
           <div className="md:col-span-7 tour-description-content space-y-6 text-sm md:text-base leading-relaxed text-graphite text-justify">
-            <style dangerouslySetInnerHTML={{ __html: `
+            <style
+              dangerouslySetInnerHTML={{
+                __html: `
               .tour-description-content, .tour-description-content *:not(a) {
                 color: var(--graphite) !important;
                 background-color: transparent !important;
@@ -579,7 +610,9 @@ function TourDetail() {
               .tour-description-content a {
                 color: var(--coral) !important;
               }
-            `}} />
+            `,
+              }}
+            />
             {parsedDesc.paragraphs.length > 0 ? (
               <>
                 {/* Languages line */}

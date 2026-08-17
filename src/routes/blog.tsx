@@ -4,11 +4,19 @@ import { Layout } from "@/components/site/Layout";
 import { PageTitle, CoralBadge, LoadingState, ErrorState } from "@/components/site/ui";
 import { LightboxTrigger } from "@/components/site/Lightbox";
 import { Reveal } from "@/components/site/Reveal";
-import { useBlogPosts } from "@/hooks/use-api";
+import { useBlogPosts, blogPostsQueryOptions } from "@/hooks/use-api";
 import type { BlogPostOut as BlogPost } from "@/lib/api/types";
 import { useLanguage } from "@/lib/i18n";
+import { absoluteUrl } from "@/lib/site";
 
 export const Route = createFileRoute("/blog")({
+  // Previously rendered as a bare "Loading…" state in server HTML with no
+  // links to any post — see SEO audit, Sheet A02/A06 (note: posts currently
+  // link off-site via target="_blank"; that's a separate content-strategy gap
+  // this loader fix doesn't address, since there's no on-site post template).
+  loader: async ({ context }) => {
+    await context.queryClient.ensureQueryData(blogPostsQueryOptions());
+  },
   head: () => ({
     meta: [
       { title: "Blog — Architecture Travel Journal · Artchitectours" },
@@ -18,6 +26,7 @@ export const Route = createFileRoute("/blog")({
           "Notes from the road: reflections, guide-architect essays and photo journals from our architecture tours.",
       },
     ],
+    links: [{ rel: "canonical", href: absoluteUrl("/blog") }],
   }),
   component: Page,
 });

@@ -9,8 +9,30 @@ import {
 } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { LanguageProvider } from "../lib/i18n";
+import { SITE_NAME, SITE_URL, SOCIAL_PROFILES } from "../lib/site";
 
 import appCss from "../styles.css?url";
+
+const ORGANIZATION_JSON_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TravelAgency",
+      "@id": `${SITE_URL}/#organization`,
+      name: SITE_NAME,
+      url: SITE_URL,
+      logo: `${SITE_URL}/icon-512.png`,
+      sameAs: SOCIAL_PROFILES,
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: SITE_NAME,
+      url: SITE_URL,
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+  ],
+};
 
 function NotFoundComponent() {
   return (
@@ -133,6 +155,12 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <LanguageProvider>
+        <script
+          type="application/ld+json"
+          // Sitewide brand entity (TravelAgency + WebSite). Per-page schema
+          // (e.g. TouristTrip on tour pages) is added by those routes.
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(ORGANIZATION_JSON_LD) }}
+        />
         <Outlet />
       </LanguageProvider>
     </QueryClientProvider>

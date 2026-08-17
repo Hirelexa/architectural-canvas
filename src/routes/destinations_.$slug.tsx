@@ -12,6 +12,7 @@ import {
   useTours,
 } from "@/hooks/use-api";
 import { ApiError } from "@/lib/api/client";
+import { absoluteUrl } from "@/lib/site";
 
 function parseDestinationDescription(name: string, description: string) {
   if (!description) return { tagline: "", body: "" };
@@ -146,10 +147,13 @@ export const Route = createFileRoute("/destinations_/$slug")({
       .replace(/<[^>]*>/g, "")
       .replace(/\s+/g, " ")
       .trim();
-    const truncatedDesc =
-      cleanDescription.slice(0, 155) + (cleanDescription.length > 155 ? "..." : "");
+    // Fall back to a generated description when the CMS body is empty (seen live
+    // on /destinations/buenos-aires) so the tag is never shipped blank.
+    const truncatedDesc = cleanDescription
+      ? cleanDescription.slice(0, 155) + (cleanDescription.length > 155 ? "..." : "")
+      : `Guided architecture tours in ${dest.name}${dest.country ? `, ${dest.country}` : ""}, led by local architects.`;
     const pageTitle = `${dest.name} — Architecture Tour · Artchitectours`;
-    const pageUrl = `https://architectural-canvas-three.vercel.app/destinations/${dest.slug}`;
+    const pageUrl = absoluteUrl(`/destinations/${dest.slug}`);
 
     return {
       meta: [

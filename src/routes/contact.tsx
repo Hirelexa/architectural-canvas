@@ -4,6 +4,7 @@ import { PageTitle } from "@/components/site/ui";
 import { ContactForm } from "@/components/site/ContactForm";
 import { useLanguage } from "../lib/i18n";
 import { useCmsPage, getCmsSection } from "@/hooks/use-api";
+import { absoluteUrl } from "@/lib/site";
 
 const DEFAULT_PHONES = [
   { label: "Spain", href: "tel:+34935196690", display: "+34 935 196 690" },
@@ -35,6 +36,7 @@ export const Route = createFileRoute("/contact")({
           "Contact Artchitectours. Email, phone, Skype and business hours. Tell us your architectural tour idea.",
       },
     ],
+    links: [{ rel: "canonical", href: absoluteUrl("/contact") }],
   }),
   component: Page,
 });
@@ -69,11 +71,6 @@ function Page() {
       {/* Page Title (Left Aligned with px-10) */}
       <div className="relative border-b-2 border-ink bg-paper px-6 md:px-10 pt-10 pb-6 md:pb-8">
         <div className="w-full">
-          {heroTitle && (
-            <h1 className="uppercase font-bold tracking-tight text-3xl md:text-5xl lg:text-6xl leading-[1.05] text-ink">
-              {heroTitle}
-            </h1>
-          )}
           <h1 className="uppercase font-bold tracking-tight text-3xl md:text-5xl lg:text-6xl leading-[1.05] text-ink">
             {heroTitle.split("\n").map((line: string, i: number) => (
               <span key={i}>

@@ -12,13 +12,31 @@ import {
 } from "@/components/site/ui";
 import { Reveal } from "@/components/site/Reveal";
 import { LightboxTrigger } from "@/components/site/Lightbox";
-import { useTours, useBlogPosts, useCmsPage, getCmsSection } from "@/hooks/use-api";
-import heroArchitecture from "@/assets/about18.jpeg";
-import serviceTrips from "@/assets/about6.jpeg";
-import blogJpg from "@/assets/about14.jpeg";
-import reviewGroup from "@/assets/about8.jpeg";
+import {
+  useTours,
+  useBlogPosts,
+  useCmsPage,
+  getCmsSection,
+  toursQueryOptions,
+  blogPostsQueryOptions,
+} from "@/hooks/use-api";
+import { absoluteUrl } from "@/lib/site";
+
+const TOURS_LIST_PARAMS = { limit: 100 };
+const BLOG_PREVIEW_PARAMS = { limit: 3 };
 
 export const Route = createFileRoute("/tours")({
+  // Prefetches the same queries the page reads below, so the "Recommended
+  // tours" / "Recommended Blog Posts" cards are present in the server-rendered
+  // HTML instead of the client-only loading placeholders they showed before —
+  // those placeholders were also the only thing linking to individual tour and
+  // blog-post pages from this hub, so this fixes a crawl-discovery gap too.
+  loader: async ({ context }) => {
+    await Promise.all([
+      context.queryClient.ensureQueryData(toursQueryOptions(TOURS_LIST_PARAMS)),
+      context.queryClient.ensureQueryData(blogPostsQueryOptions(BLOG_PREVIEW_PARAMS)),
+    ]);
+  },
   head: () => ({
     meta: [
       { title: "Architecture Tours — Guided by Architects · Artchitectours" },
@@ -28,6 +46,7 @@ export const Route = createFileRoute("/tours")({
           "Guided architecture tours by architects. Tailor Made Tours, Tour Packages, Workshops, and Architecture Talks.",
       },
     ],
+    links: [{ rel: "canonical", href: absoluteUrl("/tours") }],
   }),
   component: ToursPage,
 });
@@ -122,8 +141,8 @@ function BlogRow({ posts }: { posts: any[] }) {
 function ToursPage() {
   const { t } = useLanguage();
 
-  const toursQuery = useTours({ limit: 100 });
-  const blogQuery = useBlogPosts({ limit: 3 });
+  const toursQuery = useTours(TOURS_LIST_PARAMS);
+  const blogQuery = useBlogPosts(BLOG_PREVIEW_PARAMS);
   const blogPosts = blogQuery.data?.data ?? [];
   const [searchTerm, setSearchTerm] = useState("");
 
@@ -160,7 +179,7 @@ function ToursPage() {
       id: t.slug || t.title,
       title: t.title,
       lines: formatTitleLines(t.city, t.title),
-      image: t.heroImage || heroArchitecture,
+      image: t.heroImage || "",
       slug: t.slug,
     }));
   }, [toursQuery.data, searchTerm]);
@@ -233,7 +252,7 @@ function ToursPage() {
                             alt={t.title}
                             className="absolute inset-0 h-full w-full object-cover opacity-90 transition-transform duration-500 group-hover:scale-105 group-hover:opacity-100"
                             onError={(e) => {
-                              e.currentTarget.src = heroArchitecture;
+                              e.currentTarget.src = "";
                             }}
                           />
                           {/* Flat Compact Organic Stacked Pill Badge (#FF6B5A) */}
@@ -323,7 +342,7 @@ function ToursPage() {
                 className="relative w-full aspect-[4/3] overflow-hidden group"
               >
                 <img
-                  src={reviewGroup}
+                  src={tailorMadeSection?.image_url || undefined}
                   alt="Tailor Made Tours"
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
@@ -382,7 +401,7 @@ function ToursPage() {
                 className="relative w-full aspect-[4/3] overflow-hidden group"
               >
                 <img
-                  src={heroArchitecture}
+                  src={packagesSection?.image_url || undefined}
                   alt="Tour Packages"
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
@@ -399,7 +418,7 @@ function ToursPage() {
                 className="relative w-full aspect-[4/3] overflow-hidden group"
               >
                 <img
-                  src={serviceTrips}
+                  src={workshopsSection?.image_url || undefined}
                   alt="Workshops"
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
@@ -440,7 +459,7 @@ function ToursPage() {
                 className="relative w-full aspect-[4/3] overflow-hidden group"
               >
                 <img
-                  src={blogJpg}
+                  src={talksSection?.image_url || undefined}
                   alt="Architecture Talks"
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />

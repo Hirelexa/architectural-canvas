@@ -13,6 +13,8 @@ import { Route as ToursDisplayRouteImport } from './routes/tours-display'
 import { Route as ToursRouteImport } from './routes/tours'
 import { Route as TourPackagesRouteImport } from './routes/tour-packages'
 import { Route as TailorMadeToursRouteImport } from './routes/tailor-made-tours'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as ReviewsRouteImport } from './routes/reviews'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as NewsletterRouteImport } from './routes/newsletter'
@@ -48,6 +50,16 @@ const TourPackagesRoute = TourPackagesRouteImport.update({
 const TailorMadeToursRoute = TailorMadeToursRouteImport.update({
   id: '/tailor-made-tours',
   path: '/tailor-made-tours',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ReviewsRoute = ReviewsRouteImport.update({
@@ -146,6 +158,8 @@ export interface FileRoutesByFullPath {
   '/newsletter': typeof NewsletterRoute
   '/register': typeof RegisterRoute
   '/reviews': typeof ReviewsRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tailor-made-tours': typeof TailorMadeToursRoute
   '/tour-packages': typeof TourPackagesRoute
   '/tours': typeof ToursRoute
@@ -168,6 +182,8 @@ export interface FileRoutesByTo {
   '/newsletter': typeof NewsletterRoute
   '/register': typeof RegisterRoute
   '/reviews': typeof ReviewsRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tailor-made-tours': typeof TailorMadeToursRoute
   '/tour-packages': typeof TourPackagesRoute
   '/tours': typeof ToursRoute
@@ -191,6 +207,8 @@ export interface FileRoutesById {
   '/newsletter': typeof NewsletterRoute
   '/register': typeof RegisterRoute
   '/reviews': typeof ReviewsRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tailor-made-tours': typeof TailorMadeToursRoute
   '/tour-packages': typeof TourPackagesRoute
   '/tours': typeof ToursRoute
@@ -215,6 +233,8 @@ export interface FileRouteTypes {
     | '/newsletter'
     | '/register'
     | '/reviews'
+    | '/robots.txt'
+    | '/sitemap.xml'
     | '/tailor-made-tours'
     | '/tour-packages'
     | '/tours'
@@ -237,6 +257,8 @@ export interface FileRouteTypes {
     | '/newsletter'
     | '/register'
     | '/reviews'
+    | '/robots.txt'
+    | '/sitemap.xml'
     | '/tailor-made-tours'
     | '/tour-packages'
     | '/tours'
@@ -259,6 +281,8 @@ export interface FileRouteTypes {
     | '/newsletter'
     | '/register'
     | '/reviews'
+    | '/robots.txt'
+    | '/sitemap.xml'
     | '/tailor-made-tours'
     | '/tour-packages'
     | '/tours'
@@ -282,6 +306,8 @@ export interface RootRouteChildren {
   NewsletterRoute: typeof NewsletterRoute
   RegisterRoute: typeof RegisterRoute
   ReviewsRoute: typeof ReviewsRoute
+  RobotsDottxtRoute: typeof RobotsDottxtRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TailorMadeToursRoute: typeof TailorMadeToursRoute
   TourPackagesRoute: typeof TourPackagesRoute
   ToursRoute: typeof ToursRoute
@@ -318,6 +344,20 @@ declare module '@tanstack/react-router' {
       path: '/tailor-made-tours'
       fullPath: '/tailor-made-tours'
       preLoaderRoute: typeof TailorMadeToursRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reviews': {
@@ -450,6 +490,8 @@ const rootRouteChildren: RootRouteChildren = {
   NewsletterRoute: NewsletterRoute,
   RegisterRoute: RegisterRoute,
   ReviewsRoute: ReviewsRoute,
+  RobotsDottxtRoute: RobotsDottxtRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   TailorMadeToursRoute: TailorMadeToursRoute,
   TourPackagesRoute: TourPackagesRoute,
   ToursRoute: ToursRoute,

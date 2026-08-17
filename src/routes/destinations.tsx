@@ -4,10 +4,27 @@ import { Layout } from "@/components/site/Layout";
 import { PageTitle, LoadingState, ErrorState } from "@/components/site/ui";
 import { DestinationCard } from "@/components/site/DestinationCard";
 import { Reveal } from "@/components/site/Reveal";
-import { useDestinationRegions, useDestinations } from "@/hooks/use-api";
+import {
+  useDestinationRegions,
+  useDestinations,
+  destinationsQueryOptions,
+  destinationRegionsQueryOptions,
+} from "@/hooks/use-api";
 import { useLanguage } from "../lib/i18n";
+import { absoluteUrl } from "@/lib/site";
+
+const DESTINATIONS_LIST_PARAMS = { limit: 500, destination_type: "tours" };
 
 export const Route = createFileRoute("/destinations")({
+  // Without this, the destinations grid rendered as an empty "Loading…" state
+  // in server HTML with zero links to any /destinations/$slug page (SEO audit,
+  // Sheet A02) — the same crawl-discovery gap as the tours hub.
+  loader: async ({ context }) => {
+    await Promise.all([
+      context.queryClient.ensureQueryData(destinationsQueryOptions(DESTINATIONS_LIST_PARAMS)),
+      context.queryClient.ensureQueryData(destinationRegionsQueryOptions()),
+    ]);
+  },
   head: () => ({
     meta: [
       { title: "Destinations — Architecture Tours in Cities · Artchitectours" },
@@ -17,6 +34,7 @@ export const Route = createFileRoute("/destinations")({
           "Explore architecture destinations across Europe, Asia and the Americas. Guided tours by architects in cities.",
       },
     ],
+    links: [{ rel: "canonical", href: absoluteUrl("/destinations") }],
   }),
   component: DestinationsPage,
 });
@@ -37,7 +55,7 @@ function DestinationsPage() {
   const [country, setCountry] = useState("");
   const [region, setRegion] = useState("");
 
-  const destinationsQuery = useDestinations({ limit: 500, destination_type: "tours" });
+  const destinationsQuery = useDestinations(DESTINATIONS_LIST_PARAMS);
   const regionsQuery = useDestinationRegions();
   const { t } = useLanguage();
 
