@@ -5,6 +5,8 @@ import { Reveal } from "@/components/site/Reveal";
 import { useStats, useCmsPage, getCmsSection } from "@/hooks/use-api";
 import { useLanguage } from "../lib/i18n";
 
+const ABOUT_URL = "https://architectural-canvas-three.vercel.app/about";
+
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
@@ -14,7 +16,9 @@ export const Route = createFileRoute("/about")({
         content:
           "Artchitectours started in 2005 with guided architecture visits in Barcelona and grew into a worldwide network of architect-guides in cities.",
       },
+      { property: "og:url", content: ABOUT_URL },
     ],
+    links: [{ rel: "canonical", href: ABOUT_URL }],
   }),
   component: Page,
 });

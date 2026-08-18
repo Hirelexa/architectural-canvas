@@ -1,10 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Layout } from "@/components/site/Layout";
-import { LoadingState, ErrorState } from "@/components/site/ui";
+import { ErrorState } from "@/components/site/ui";
 import { Reveal } from "@/components/site/Reveal";
 import { useCmsPage, getCmsSection } from "@/hooks/use-api";
 
+
+const CSR_URL = "https://architectural-canvas-three.vercel.app/csr";
 
 export const Route = createFileRoute("/csr")({
   head: () => ({
@@ -13,9 +15,11 @@ export const Route = createFileRoute("/csr")({
       {
         name: "description",
         content:
-          "At Artchitectours, we recognize the profound impact of travel and architecture on local communities and the environment. Read about our UNICEF Pymes Amigas and CO2 Footprint initiatives.",
+          "At Artchitectours, we recognize travel's impact on communities and the environment. Read about our UNICEF Pymes Amigas partnership and CO2 offset program.",
       },
+      { property: "og:url", content: CSR_URL },
     ],
+    links: [{ rel: "canonical", href: CSR_URL }],
   }),
   component: CSRPage,
 });
@@ -24,16 +28,20 @@ function CSRPage() {
   const [activeCsrTab, setActiveCsrTab] = useState<"unicef" | "co2">("unicef");
   const cmsPageQuery = useCmsPage("csr");
 
-  const isLoading = cmsPageQuery.isLoading;
   const isError = cmsPageQuery.isError;
 
-  if (isLoading) return <Layout><LoadingState /></Layout>;
+  // Note: no longer gating the whole page behind isLoading — that meant search/AI
+  // crawlers only ever saw a bare "Loading…" shell in the raw server-rendered HTML,
+  // since this data is fetched client-side rather than via a route loader. Falling
+  // back to real copy below keeps the page readable on first paint.
   if (isError) return <Layout><ErrorState /></Layout>;
 
   // CMS Section Values
   const introCms = getCmsSection(cmsPageQuery.data, "intro");
-  const heading = introCms?.title || "";
-  const intro = introCms?.body || "";
+  const heading = introCms?.title || "Corporate Social Responsibility";
+  const intro =
+    introCms?.body ||
+    "We recognize the profound impact of travel and architecture on local communities and the environment.";
 
   const principlesCms = getCmsSection(cmsPageQuery.data, "principles");
   const principles = principlesCms?.items.length
@@ -41,26 +49,11 @@ function CSRPage() {
     : [];
 
   const unicefMain = getCmsSection(cmsPageQuery.data, "unicef_main");
-  const unicefImage = unicefMain?.image_url || "";
-  const unicefLeft = unicefMain?.title || "";
-  const unicefRight = unicefMain?.subtitle || "";
-  const unicefCaption = unicefMain?.body || "";
-
+  // unicef_photos title field doubles as the second photo URL — see JSX below.
   const unicefPhotos = getCmsSection(cmsPageQuery.data, "unicef_photos");
-  const unicefPhoto1 = unicefPhotos?.image_url || "";
-  const unicefPhoto2 = unicefPhotos?.title || ""; // bottom photo 2 is saved under title in config
-
   const unicefStat1 = getCmsSection(cmsPageQuery.data, "unicef_stat1");
-  const stat1Val = unicefStat1?.title || "";
-  const stat1Lbl = unicefStat1?.subtitle || "";
-
   const unicefStat2 = getCmsSection(cmsPageQuery.data, "unicef_stat2");
-  const stat2Val = unicefStat2?.title || "";
-  const stat2Lbl = unicefStat2?.subtitle || "";
-
   const co2Main = getCmsSection(cmsPageQuery.data, "co2_main");
-  const co2Image = co2Main?.image_url || "";
-  const co2Body = co2Main?.body || "";
 
   const co2Table = getCmsSection(cmsPageQuery.data, "co2_table");
   const co2Rows = co2Table?.items.length
@@ -71,12 +64,6 @@ function CSRPage() {
   const co2Projects = co2ProjectsCms?.items.length
     ? co2ProjectsCms.items.map((i) => i.image_url).filter(Boolean)
     : [];
-
-  // Toggle tab check based on which sections actually have data
-  const hasUnicef = unicefImage || unicefLeft || unicefRight || stat1Val || stat2Val || unicefPhoto1 || unicefPhoto2;
-  const hasCo2 = co2Image || co2Body || co2Rows.length > 0 || co2Projects.length > 0;
-
-
 
   return (
     <Layout>
@@ -100,9 +87,11 @@ function CSRPage() {
       </div>
 
       {/* Tab Switcher & Content */}
-      {(hasUnicef || hasCo2) && (
-        <Reveal as="section" className="px-6 md:px-10 py-10 md:py-16 font-mono bg-paper border-b-2 border-ink">
+      <Reveal as="section" className="px-6 md:px-10 py-10 md:py-16 font-mono bg-paper border-b-2 border-ink">
           <div className="max-w-5xl mx-auto w-full">
+            <h2 className="text-lg md:text-2xl font-bold uppercase tracking-wide text-ink mb-6">
+              Our CSR Initiatives
+            </h2>
             {/* CSR Tab Switches */}
             <div className="grid grid-cols-1 md:grid-cols-2 border-2 border-ink -m-[1px] bg-paper">
               {/* UNICEF TAB */}
@@ -311,8 +300,7 @@ function CSRPage() {
               </div>
             )}
           </div>
-        </Reveal>
-      )}
+      </Reveal>
     </Layout>
   );
 }

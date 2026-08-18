@@ -8,16 +8,20 @@ import { useTestimonials, useCmsPage, getCmsSection } from "@/hooks/use-api";
 
 
 
+const TALKS_URL = "https://architectural-canvas-three.vercel.app/architecture-talks";
+
 export const Route = createFileRoute("/architecture-talks")({
   head: () => ({
     meta: [
-      { title: "Architecture Talks — Presentations by Local Professionals · Artchitectours" },
+      { title: "Architecture Talks by Local Professionals · Artchitectours" },
       {
         name: "description",
         content:
           "Add a presentation or talk by a local architecture or design professional to your trip or guided tour, with simultaneous translation available.",
       },
+      { property: "og:url", content: TALKS_URL },
     ],
+    links: [{ rel: "canonical", href: TALKS_URL }],
   }),
   component: Page,
 });
@@ -81,6 +85,9 @@ function Page() {
             />
           </div>
           <div className="font-mono text-xs md:text-sm leading-relaxed text-graphite space-y-6 text-justify flex flex-col justify-center md:col-span-8">
+            <h2 className="text-xs uppercase tracking-[0.2em] text-graphite/70 not-italic">
+              · What an Architecture Talk Includes
+            </h2>
             {s1Paragraphs.map((p, idx) => (
               <p key={idx}>{p}</p>
             ))}
@@ -92,6 +99,9 @@ function Page() {
       <Reveal as="section" className="border-b-2 border-ink bg-[#383838] text-white px-6 md:px-10 py-6 md:py-0 md:h-[calc((100vh-120px)/2)] min-h-[350px] flex items-center">
         <div className="max-w-5xl mx-auto w-full grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center h-full py-6 md:py-10">
           <div className="font-mono text-xs md:text-sm leading-relaxed text-paper/85 space-y-6 order-2 md:order-1 text-justify flex flex-col justify-center md:col-span-8">
+            <h2 className="text-xs uppercase tracking-[0.2em] text-paper/60 not-italic">
+              · Topics &amp; Presentation Formats
+            </h2>
             {s2Paragraphs.map((p, idx) => (
               <p key={idx}>{p}</p>
             ))}

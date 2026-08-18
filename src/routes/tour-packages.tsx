@@ -5,16 +5,20 @@ import { Reveal } from "@/components/site/Reveal";
 import { useLanguage } from "../lib/i18n";
 import { useCmsPage, getCmsSection, useTours } from "@/hooks/use-api";
 
+const TOUR_PACKAGES_URL = "https://architectural-canvas-three.vercel.app/tour-packages";
+
 export const Route = createFileRoute("/tour-packages")({
   head: () => ({
     meta: [
-      { title: "Tour Packages — 4h, 8h, 2-Day & 3-Day Architecture Tours · Artchitectours" },
+      { title: "Architecture Tour Packages: 4h–3 Days · Artchitectours" },
       {
         name: "description",
         content:
-          "Choose a 4-hour, 8-hour, 2-day or 3-day guided architecture tour package led by architects.",
+          "Choose a 4-hour, 8-hour, 2-day or 3-day guided architecture tour package led by local architects, tailored to your interests and schedule.",
       },
+      { property: "og:url", content: TOUR_PACKAGES_URL },
     ],
+    links: [{ rel: "canonical", href: TOUR_PACKAGES_URL }],
   }),
   component: Page,
 });
@@ -47,7 +51,7 @@ function Page() {
       {/* Itineraries Header Banner */}
       <div className="bg-ink text-paper px-6 py-3 border-b-2 border-ink">
         <div className="max-w-5xl mx-auto w-full flex items-center justify-between uppercase font-bold text-sm tracking-wider">
-          <span>Itineraries</span>
+          <h2>Itineraries</h2>
           <Link
             to="/tours-display"
             className="hover:text-coral transition-colors flex items-center gap-1.5"

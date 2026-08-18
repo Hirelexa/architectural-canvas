@@ -4,23 +4,37 @@ import { Layout } from "@/components/site/Layout";
 import { PageTitle, CoralBadge, LoadingState, ErrorState } from "@/components/site/ui";
 import { LightboxTrigger } from "@/components/site/Lightbox";
 import { Reveal } from "@/components/site/Reveal";
-import { useBlogPosts } from "@/hooks/use-api";
+import { useBlogPosts, blogPostsQueryOptions } from "@/hooks/use-api";
 import type { BlogPostOut as BlogPost } from "@/lib/api/types";
 import { useLanguage } from "@/lib/i18n";
 
+const BLOG_URL = "https://architectural-canvas-three.vercel.app/blog";
+
 export const Route = createFileRoute("/blog")({
+  // Prefetches into the query cache so posts are present in the raw server-rendered
+  // HTML — without this, search/AI crawlers only ever saw a bare "Loading…" shell,
+  // since useBlogPosts() otherwise fetches purely client-side after hydration.
+  loader: ({ context }) => context.queryClient.ensureQueryData(blogPostsQueryOptions()),
   head: () => ({
     meta: [
       { title: "Blog — Architecture Travel Journal · Artchitectours" },
       {
         name: "description",
         content:
-          "Notes from the road: reflections, guide-architect essays and photo journals from our architecture tours.",
+          "Notes from the road: reflections, guide-architect essays and photo journals from our architecture tours around the world.",
       },
+      { property: "og:url", content: BLOG_URL },
     ],
+    links: [{ rel: "canonical", href: BLOG_URL }],
   }),
   component: Page,
 });
+
+function formatPublishedDate(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+}
 
 function BlogRow({ posts }: { posts: BlogPost[] }) {
   const { t } = useLanguage();
@@ -75,9 +89,12 @@ function BlogRow({ posts }: { posts: BlogPost[] }) {
                 <h2 className="uppercase font-bold text-xs md:text-sm leading-snug line-clamp-2">
                   {p.title}
                 </h2>
-                <p className="mt-2 text-[11px] uppercase tracking-widest text-graphite">
-                  {t("blog.read_article")} →
-                </p>
+                <div className="mt-2 flex items-center justify-between text-[11px] uppercase tracking-widest text-graphite">
+                  {p.publishedAt && (
+                    <time dateTime={p.publishedAt}>{formatPublishedDate(p.publishedAt)}</time>
+                  )}
+                  <span>{t("blog.read_article")} →</span>
+                </div>
               </a>
             </article>
           </div>

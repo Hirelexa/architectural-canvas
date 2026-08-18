@@ -1,8 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Link } from "@tanstack/react-router";
 import { Layout } from "@/components/site/Layout";
-import { CoralBadge } from "@/components/site/ui";
+import { CoralBadge, SectionHeader } from "@/components/site/ui";
 import { Reveal } from "@/components/site/Reveal";
+import {
+  Accordion,
+  AccordionItem,
+  AccordionTrigger,
+  AccordionContent,
+} from "@/components/ui/accordion";
 import { useDestinations, useCmsPage, getCmsSection, useReviews, useBlogPosts } from "@/hooks/use-api";
 import { useMemo, useState } from "react";
 import { useLanguage } from "../lib/i18n";
@@ -10,8 +16,41 @@ import video1 from "@/assets/Video 1.mp4";
 import video2 from "@/assets/Video 2.mp4";
 import video3 from "@/assets/Video 3.MOV";
 
+const HOME_URL = "https://architectural-canvas-three.vercel.app/";
+
+const FAQ_ITEMS = [
+  {
+    question: "What is an architecture tour?",
+    answer:
+      "An architecture tour is a guided trip focused on a city's buildings, urban design, and architectural history, led by a local architect instead of a general tour guide.",
+  },
+  {
+    question: "Who leads Artchitectours tours?",
+    answer:
+      "Every tour is guided by a local architect who lives and works in the city, offering firsthand insight into the design, history, and context behind each building.",
+  },
+  {
+    question: "Do you organize private and corporate architecture trips?",
+    answer:
+      "Yes. Alongside our public architecture tours, we organize private events, corporate study trips, and congresses tailored to your team or organization.",
+  },
+  {
+    question: "Which cities do you offer architecture tours in?",
+    answer:
+      "We run architecture tours in design-forward cities worldwide, including Copenhagen, Tokyo, Milan, Barcelona, Oslo, and Buenos Aires, with new destinations added regularly.",
+  },
+  {
+    question: "How do I book an architecture tour?",
+    answer:
+      "Browse our tours page to see current itineraries, or contact us directly to plan a custom architecture trip for your group.",
+  },
+];
 
 export const Route = createFileRoute("/")({
+  head: () => ({
+    links: [{ rel: "canonical", href: HOME_URL }],
+    meta: [{ property: "og:url", content: HOME_URL }],
+  }),
   component: Index,
 });
 
@@ -24,8 +63,11 @@ const FEATURED_SLUGS = [
   "barcelona-4",
 ];
 
-const HERO_TITLE_FALLBACK = "";
-const HERO_SUBTITLE_FALLBACK = "";
+// Non-empty so the hero H1/subtitle are present in the raw server-rendered HTML
+// before the CMS query resolves client-side (search/AI crawlers read this first paint).
+const HERO_TITLE_FALLBACK = "Discover Cities\nThrough Architecture";
+const HERO_SUBTITLE_FALLBACK =
+  "Private architecture tours, events, talks and workshops led by local architects.";
 
 function Index() {
   const featuredQuery = useDestinations({
@@ -204,6 +246,13 @@ function Index() {
 
       {/* DESTINATIONS GRID */}
       <section className="border-b-2 border-ink">
+        <SectionHeader title="Architecture Tours in the World's Most Design-Forward Cities" />
+        <p className="px-6 md:px-12 py-6 max-w-3xl text-sm md:text-base text-graphite leading-relaxed">
+          Every itinerary is built around buildings, not sightseeing checklists. Our
+          architecture tours are guided by local architects who know each city's design
+          history, current projects, and the studios worth visiting — from Copenhagen's
+          modernist housing to Tokyo's experimental residential architecture.
+        </p>
         <Reveal>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-0">
             {[0, 1, 2, 3].map((colIndex) => {
@@ -312,10 +361,19 @@ function Index() {
 
       {/* SERVICES GRID */}
       <section className="border-b-2 border-ink">
+        <SectionHeader title="Guided Architecture Tours, Events & Corporate Trips" />
+        <p className="px-6 md:px-12 py-6 max-w-3xl text-sm md:text-base text-graphite leading-relaxed">
+          Whether you're traveling solo, planning a study trip for your team, or organizing
+          a congress, we design architecture-focused travel around your group's interests —
+          public tours, private events, and fully managed corporate trips.
+        </p>
         <Reveal>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-0">
             {/* Row 1 */}
-            <div className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-10 flex items-center justify-center text-center aspect-[4/3] h-full w-full">
+            <div className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-10 flex flex-col items-center justify-center text-center aspect-[4/3] h-full w-full">
+              <h3 className="mb-3 text-xs md:text-sm font-bold uppercase tracking-wider">
+                Architecture Events &amp; Guided Talks
+              </h3>
               <p className="max-w-md text-xs md:text-sm font-mono leading-relaxed">
                 {eventsSection?.body || t("guides.description")}
               </p>
@@ -344,7 +402,10 @@ function Index() {
             >
               <CoralBadge>{t("tours")}</CoralBadge>
             </Link>
-            <div className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-10 flex items-center justify-center text-center aspect-[4/3] h-full w-full">
+            <div className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-10 flex flex-col items-center justify-center text-center aspect-[4/3] h-full w-full">
+              <h3 className="mb-3 text-xs md:text-sm font-bold uppercase tracking-wider">
+                Corporate Study Trips
+              </h3>
               <p className="max-w-md text-xs md:text-sm font-mono leading-relaxed">
                 {toursSection?.body || "Organize your study trip to update your team or as an incentive for your clients or suppliers. We adapt the contents according to the interests of your company or institution. Delegate the success of your trips to our professionals and get the best possible performance to your budget."}
               </p>
@@ -377,7 +438,10 @@ function Index() {
             >
               <CoralBadge>Trips</CoralBadge>
             </Link>
-            <div className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-10 flex items-center justify-center text-center aspect-[4/3] h-full w-full">
+            <div className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-10 flex flex-col items-center justify-center text-center aspect-[4/3] h-full w-full">
+              <h3 className="mb-3 text-xs md:text-sm font-bold uppercase tracking-wider">
+                Congresses &amp; Group Trips
+              </h3>
               <p className="max-w-md text-xs md:text-sm font-mono leading-relaxed">
                 {tripsSection?.body || "As experts in architecture we will find the best location for your congress, hotels with an interest in design and architecture, the thematic activities best suited to your target or group, the best speakers, routes, guide-architects, services and caterings."}
               </p>
@@ -388,6 +452,12 @@ function Index() {
 
       {/* REVIEWS / INSTAGRAM / BLOG */}
       <section className="border-b-2 border-ink">
+        <SectionHeader title="Traveler Reviews, Instagram & Architecture Stories" />
+        <p className="px-6 md:px-12 py-6 max-w-3xl text-sm md:text-base text-graphite leading-relaxed">
+          See what past travelers say about touring with local architects, follow along on
+          Instagram, and read our latest architecture and travel stories from cities around
+          the world.
+        </p>
         <Reveal>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-0">
             {/* Row 1 */}
@@ -491,6 +561,25 @@ function Index() {
             </Link>
           </div>
         </Reveal>
+      </section>
+
+      {/* FAQ */}
+      <section className="border-b-2 border-ink bg-paper">
+        <SectionHeader title="Frequently Asked Questions" />
+        <div className="px-6 md:px-12 py-8 max-w-3xl">
+          <Accordion type="single" collapsible>
+            {FAQ_ITEMS.map((item) => (
+              <AccordionItem key={item.question} value={item.question}>
+                <AccordionTrigger className="text-sm md:text-base font-bold uppercase tracking-wide">
+                  {item.question}
+                </AccordionTrigger>
+                <AccordionContent className="text-sm md:text-base text-graphite leading-relaxed">
+                  {item.answer}
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </div>
       </section>
     </Layout>
   );

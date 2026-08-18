@@ -5,6 +5,8 @@ import { ContactForm } from "@/components/site/ContactForm";
 import { useLanguage } from "../lib/i18n";
 import { useCmsPage, getCmsSection } from "@/hooks/use-api";
 
+const CONTACT_URL = "https://architectural-canvas-three.vercel.app/contact";
+
 const DEFAULT_PHONES = [
   { label: "Spain", href: "tel:+34935196690", display: "+34 935 196 690" },
   { label: "U.S.", href: "tel:+16467412375", display: "+1 646 741 23 75" },
@@ -28,13 +30,15 @@ export const Route = createFileRoute("/contact")({
   },
   head: () => ({
     meta: [
-      { title: "Contact — Tell Us Your Architectural Tour Idea · Artchitectours" },
+      { title: "Contact — Plan Your Architecture Tour · Artchitectours" },
       {
         name: "description",
         content:
-          "Contact Artchitectours. Email, phone, Skype and business hours. Tell us your architectural tour idea.",
+          "Contact Artchitectours to plan your architecture tour. Reach us by email, phone across multiple countries, or Skype — we reply within one business day.",
       },
+      { property: "og:url", content: CONTACT_URL },
     ],
+    links: [{ rel: "canonical", href: CONTACT_URL }],
   }),
   component: Page,
 });
@@ -71,17 +75,14 @@ function Page() {
         <div className="w-full">
           {heroTitle && (
             <h1 className="uppercase font-bold tracking-tight text-3xl md:text-5xl lg:text-6xl leading-[1.05] text-ink">
-              {heroTitle}
+              {heroTitle.split("\n").map((line: string, i: number) => (
+                <span key={i}>
+                  {line}
+                  {i < heroTitle.split("\n").length - 1 && <br />}
+                </span>
+              ))}
             </h1>
           )}
-          <h1 className="uppercase font-bold tracking-tight text-3xl md:text-5xl lg:text-6xl leading-[1.05] text-ink">
-            {heroTitle.split("\n").map((line: string, i: number) => (
-              <span key={i}>
-                {line}
-                {i < heroTitle.split("\n").length - 1 && <br />}
-              </span>
-            ))}
-          </h1>
           {heroIntro && (
             <p className="mt-6 text-sm md:text-base text-graphite leading-relaxed text-justify w-full">
               {heroIntro}
@@ -168,7 +169,7 @@ function Page() {
           </div>
 
           <div className="flex flex-col items-center text-center w-full">
-            <p className="text-xs uppercase tracking-[0.2em] opacity-80">· {t("contact.reach_us")}</p>
+            <h2 className="text-xs uppercase tracking-[0.2em] opacity-80">· {t("contact.reach_us")}</h2>
             <ul className="mt-6 space-y-5 text-sm w-full">
               <li>
                 <p className="uppercase text-[10px] tracking-widest opacity-70">

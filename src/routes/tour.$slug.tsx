@@ -359,6 +359,7 @@ export const Route = createFileRoute("/tour/$slug")({
       .trim();
     const truncatedDesc =
       cleanDescription.slice(0, 155) + (cleanDescription.length > 155 ? "..." : "");
+    const pageUrl = `https://architectural-canvas-three.vercel.app/tour/${tour.slug}`;
 
     return {
       meta: [
@@ -367,12 +368,14 @@ export const Route = createFileRoute("/tour/$slug")({
         { property: "og:title", content: `${tour.title} — Artchitectours` },
         { property: "og:description", content: truncatedDesc },
         { property: "og:image", content: tour.heroImage },
+        { property: "og:url", content: pageUrl },
         { property: "og:type", content: "website" },
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:title", content: `${tour.title} — Artchitectours` },
         { name: "twitter:description", content: truncatedDesc },
         { name: "twitter:image", content: tour.heroImage },
       ],
+      links: [{ rel: "canonical", href: pageUrl }],
     };
   },
   component: TourDetail,
@@ -643,9 +646,9 @@ function TourDetail() {
       {/* Related Tours Section */}
       {hasRelated && (
         <>
-          <div className="border-b-2 border-ink bg-ink text-paper px-6 md:px-12 py-3 uppercase font-bold text-sm">
+          <h2 className="border-b-2 border-ink bg-ink text-paper px-6 md:px-12 py-3 uppercase font-bold text-sm">
             · Other tours
-          </div>
+          </h2>
           {relatedQuery.isLoading ? (
             <LoadingState />
           ) : relatedQuery.isError ? (

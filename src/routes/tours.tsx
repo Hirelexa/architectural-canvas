@@ -14,6 +14,8 @@ import { Reveal } from "@/components/site/Reveal";
 import { LightboxTrigger } from "@/components/site/Lightbox";
 import { useTours, useBlogPosts, useCmsPage, getCmsSection } from "@/hooks/use-api";
 
+const TOURS_URL = "https://architectural-canvas-three.vercel.app/tours";
+
 export const Route = createFileRoute("/tours")({
   head: () => ({
     meta: [
@@ -21,9 +23,11 @@ export const Route = createFileRoute("/tours")({
       {
         name: "description",
         content:
-          "Guided architecture tours by architects. Tailor Made Tours, Tour Packages, Workshops, and Architecture Talks.",
+          "Guided architecture tours by local architects worldwide. Explore Tailor-Made Tours, Tour Packages, Architecture Workshops, and Architecture Talks.",
       },
+      { property: "og:url", content: TOURS_URL },
     ],
+    links: [{ rel: "canonical", href: TOURS_URL }],
   }),
   component: ToursPage,
 });
