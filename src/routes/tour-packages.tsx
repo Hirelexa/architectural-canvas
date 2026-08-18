@@ -63,18 +63,17 @@ function Page() {
 
       {/* Checkerboard Grid */}
       <div className="bg-paper border-b-2 border-ink px-6 md:px-12 py-8">
-        <div className="max-w-5xl mx-auto w-full grid grid-cols-2 md:grid-cols-4 bg-ink gap-[2px] border-2 border-ink">
+        <div className="max-w-5xl mx-auto w-full grid grid-cols-3 bg-ink gap-[2px] border-2 border-ink">
           {[
             { type: "tour", index: 0 },
             { type: "empty" },
             { type: "tour", index: 1 },
             { type: "empty" },
-            { type: "empty" },
             { type: "tour", index: 2 },
             { type: "empty" },
             { type: "tour", index: 3 },
-            { type: "tour", index: 4 },
             { type: "empty" },
+            { type: "tour", index: 4 },
           ].map((cell, idx) => {
             if (cell.type === "tour" && cell.index !== undefined) {
               const tour = tours[cell.index];
