@@ -247,7 +247,7 @@ function Index() {
       {/* DESTINATIONS GRID */}
       <section className="border-b-2 border-ink">
         <SectionHeader title="Architecture Tours in the World's Most Design-Forward Cities" />
-        <p className="px-6 md:px-12 py-6 max-w-3xl text-sm md:text-base text-graphite leading-relaxed">
+        <p className="px-6 md:px-12 py-6 text-sm md:text-base text-graphite leading-relaxed text-justify w-full">
           Every itinerary is built around buildings, not sightseeing checklists. Our
           architecture tours are guided by local architects who know each city's design
           history, current projects, and the studios worth visiting — from Copenhagen's
@@ -281,7 +281,7 @@ function Index() {
                     </div>
 
                     {/* Rows 2 & 3: Description content spanning down */}
-                    <div className="relative aspect-[4/6] border-2 border-ink -m-[1px] bg-graphite text-paper p-4 md:p-6 flex flex-col justify-between overflow-y-auto">
+                    <div className="relative aspect-[4/6] border-2 border-ink -m-[1px] bg-graphite text-paper p-4 md:p-6 flex flex-col justify-between overflow-y-auto scrollbar-hide">
                       <div className="text-xs md:text-sm leading-relaxed overflow-hidden text-ellipsis line-clamp-[10] md:line-clamp-[12]">
                         {activeDest.description ? activeDest.description.replace(/<[^>]*>/g, "") : ""}
                       </div>
@@ -362,7 +362,7 @@ function Index() {
       {/* SERVICES GRID */}
       <section className="border-b-2 border-ink">
         <SectionHeader title="Guided Architecture Tours, Events & Corporate Trips" />
-        <p className="px-6 md:px-12 py-6 max-w-3xl text-sm md:text-base text-graphite leading-relaxed">
+        <p className="px-6 md:px-12 py-6 text-sm md:text-base text-graphite leading-relaxed text-justify w-full">
           Whether you're traveling solo, planning a study trip for your team, or organizing
           a congress, we design architecture-focused travel around your group's interests —
           public tours, private events, and fully managed corporate trips.
@@ -453,112 +453,118 @@ function Index() {
       {/* REVIEWS / INSTAGRAM / BLOG */}
       <section className="border-b-2 border-ink">
         <SectionHeader title="Traveler Reviews, Instagram & Architecture Stories" />
-        <p className="px-6 md:px-12 py-6 max-w-3xl text-sm md:text-base text-graphite leading-relaxed">
+        <p className="px-6 md:px-12 py-6 text-sm md:text-base text-graphite leading-relaxed text-justify w-full">
           See what past travelers say about touring with local architects, follow along on
           Instagram, and read our latest architecture and travel stories from cities around
           the world.
         </p>
         <Reveal>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-0">
+          <div className="flex flex-col gap-0 border-t-2 border-ink">
             {/* Row 1 */}
-            <Link
-              to="/reviews"
-              className="group relative block border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden bg-neutral-900"
-            >
-              {reviewsSection?.image_url && (
-                <img
-                  src={reviewsSection.image_url}
-                  alt="Tour group review"
-                  loading="lazy"
-                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-              )}
-              <div className="absolute inset-0 flex items-center justify-center">
-                <CoralBadge>Reviews</CoralBadge>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-0 md:aspect-[4/1] min-h-[240px] md:min-h-0">
+              <Link
+                to="/reviews"
+                className="group relative block border-2 border-ink -m-[1px] w-full h-full overflow-hidden bg-neutral-900 aspect-[4/3] md:aspect-auto"
+              >
+                {reviewsSection?.image_url && (
+                  <img
+                    src={reviewsSection.image_url}
+                    alt="Tour group review"
+                    loading="lazy"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                )}
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <CoralBadge>Reviews</CoralBadge>
+                </div>
+              </Link>
+              <div className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-8 flex items-center text-center justify-center w-full h-full overflow-y-auto aspect-[4/3] md:aspect-auto scrollbar-hide">
+                {reviewsSection?.title ? (
+                  <p className="text-sm md:text-[15px] leading-relaxed">"{reviewsSection.title}"</p>
+                ) : reviews[0] ? (
+                  <p className="text-sm md:text-[15px] leading-relaxed">"{reviews[0].body}"</p>
+                ) : null}
               </div>
-            </Link>
-            <div className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-8 flex items-center text-center aspect-[4/3] justify-center">
-              {reviewsSection?.title ? (
-                <p className="text-sm md:text-[15px] leading-relaxed">"{reviewsSection.title}"</p>
-              ) : reviews[0] ? (
-                <p className="text-sm md:text-[15px] leading-relaxed">"{reviews[0].body}"</p>
-              ) : null}
-            </div>
-            <div className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-8 flex items-center text-center aspect-[4/3] justify-center">
-              {reviewsSection?.subtitle ? (
-                <p className="text-sm md:text-[15px] leading-relaxed">"{reviewsSection.subtitle}"</p>
-              ) : reviews[1] ? (
-                <p className="text-sm md:text-[15px] leading-relaxed">"{reviews[1].body}"</p>
-              ) : null}
+              <div className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-8 flex items-center text-center justify-center w-full h-full overflow-y-auto aspect-[4/3] md:aspect-auto scrollbar-hide">
+                {reviewsSection?.subtitle ? (
+                  <p className="text-sm md:text-[15px] leading-relaxed">"{reviewsSection.subtitle}"</p>
+                ) : reviews[1] ? (
+                  <p className="text-sm md:text-[15px] leading-relaxed">"{reviews[1].body}"</p>
+                ) : null}
+              </div>
             </div>
 
             {/* Row 2 */}
-            <div className="border-2 border-ink -m-[1px] bg-paper aspect-[4/3]" />
-            <a
-              href="https://www.instagram.com/artchitectours"
-              target="_blank"
-              rel="noreferrer"
-              className="group relative border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden bg-neutral-900"
-            >
-              {instagramSection?.image_url && (
-                <img
-                  src={instagramSection.image_url}
-                  alt="Instagram feed"
-                  loading="lazy"
-                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-              )}
-              <div className="absolute inset-0 flex items-center justify-center">
-                <CoralBadge>Instagram</CoralBadge>
-              </div>
-            </a>
-            <div className="border-2 border-ink -m-[1px] bg-paper aspect-[4/3]" />
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-0 md:aspect-[4/1] min-h-[240px] md:min-h-0">
+              <div className="border-2 border-ink -m-[1px] bg-paper w-full h-full aspect-[4/3] md:aspect-auto" />
+              <a
+                href="https://www.instagram.com/artchitectours"
+                target="_blank"
+                rel="noreferrer"
+                className="group relative border-2 border-ink -m-[1px] w-full h-full overflow-hidden bg-neutral-900 aspect-[4/3] md:aspect-auto"
+              >
+                {instagramSection?.image_url && (
+                  <img
+                    src={instagramSection.image_url}
+                    alt="Instagram feed"
+                    loading="lazy"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                )}
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <CoralBadge>Instagram</CoralBadge>
+                </div>
+              </a>
+              <div className="border-2 border-ink -m-[1px] bg-paper w-full h-full aspect-[4/3] md:aspect-auto" />
+            </div>
 
             {/* Row 3 */}
-            <Link
-              to="/blog"
-              className="group relative border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden bg-neutral-900"
-            >
-              {blogSection?.image_url && (
-                <img
-                  src={blogSection.image_url}
-                  alt="Villa Savoye blog"
-                  loading="lazy"
-                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-              )}
-              <div className="absolute inset-0 flex items-center justify-center">
-                <CoralBadge>Blog</CoralBadge>
-              </div>
-            </Link>
-            <Link
-              to="/blog"
-              className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-8 flex items-center justify-center text-center aspect-[4/3] transition-colors hover:bg-graphite/80"
-            >
-              {blogSection?.title ? (
-                <p className="text-sm md:text-base leading-relaxed underline underline-offset-4">
-                  {blogSection.title}
-                </p>
-              ) : blogPosts[0] ? (
-                <p className="text-sm md:text-base leading-relaxed underline underline-offset-4">
-                  {blogPosts[0].title}
-                </p>
-              ) : null}
-            </Link>
-            <Link
-              to="/blog"
-              className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-8 flex items-center justify-center text-center aspect-[4/3] transition-colors hover:bg-graphite/80"
-            >
-              {blogSection?.subtitle ? (
-                <p className="text-sm md:text-base leading-relaxed underline underline-offset-4">
-                  {blogSection.subtitle}
-                </p>
-              ) : blogPosts[1] ? (
-                <p className="text-sm md:text-base leading-relaxed underline underline-offset-4">
-                  {blogPosts[1].title}
-                </p>
-              ) : null}
-            </Link>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-0 md:aspect-[4/1] min-h-[240px] md:min-h-0">
+              <Link
+                to="/blog"
+                className="group relative border-2 border-ink -m-[1px] w-full h-full overflow-hidden bg-neutral-900 aspect-[4/3] md:aspect-auto"
+              >
+                {blogSection?.image_url && (
+                  <img
+                    src={blogSection.image_url}
+                    alt="Villa Savoye blog"
+                    loading="lazy"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                )}
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <CoralBadge>Blog</CoralBadge>
+                </div>
+              </Link>
+              <Link
+                to="/blog"
+                className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-8 flex items-center justify-center text-center w-full h-full transition-colors hover:bg-graphite/80 aspect-[4/3] md:aspect-auto"
+              >
+                {blogSection?.title ? (
+                  <p className="text-sm md:text-base leading-relaxed underline underline-offset-4">
+                    {blogSection.title}
+                  </p>
+                ) : blogPosts[0] ? (
+                  <p className="text-sm md:text-base leading-relaxed underline underline-offset-4">
+                    {blogPosts[0].title}
+                  </p>
+                ) : null}
+              </Link>
+              <Link
+                to="/blog"
+                className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-8 flex items-center justify-center text-center w-full h-full transition-colors hover:bg-graphite/80 aspect-[4/3] md:aspect-auto"
+              >
+                {blogSection?.subtitle ? (
+                  <p className="text-sm md:text-base leading-relaxed underline underline-offset-4">
+                    {blogSection.subtitle}
+                  </p>
+                ) : blogPosts[1] ? (
+                  <p className="text-sm md:text-base leading-relaxed underline underline-offset-4">
+                    {blogPosts[1].title}
+                  </p>
+                ) : null}
+              </Link>
+            </div>
           </div>
         </Reveal>
       </section>

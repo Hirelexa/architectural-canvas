@@ -85,7 +85,7 @@ export function NewsletterForm() {
             {/* Row 1: Name, Last name */}
             <div className="flex -space-x-[2px] w-full">
               <div className="flex-1 border-2 border-ink p-4 flex flex-col min-w-0">
-                <label className="block text-[10px] font-bold uppercase tracking-wider text-graphite/60 mb-1">
+                <label className="block text-[12px] md:text-[13px] font-bold uppercase tracking-wider text-graphite/60 mb-1">
                   Name *
                 </label>
                 <input
@@ -94,11 +94,11 @@ export function NewsletterForm() {
                   disabled={loading}
                   value={form.firstName}
                   onChange={(e) => setForm((p) => ({ ...p, firstName: e.target.value }))}
-                  className="w-full bg-transparent text-ink font-mono text-sm outline-none border-none p-0 focus:ring-0"
+                  className="w-full bg-transparent text-ink font-mono text-sm md:text-base outline-none border-none p-0 focus:ring-0"
                 />
               </div>
               <div className="flex-1 border-2 border-ink p-4 flex flex-col min-w-0">
-                <label className="block text-[10px] font-bold uppercase tracking-wider text-graphite/60 mb-1">
+                <label className="block text-[12px] md:text-[13px] font-bold uppercase tracking-wider text-graphite/60 mb-1">
                   Last name *
                 </label>
                 <input
@@ -107,7 +107,7 @@ export function NewsletterForm() {
                   disabled={loading}
                   value={form.lastName}
                   onChange={(e) => setForm((p) => ({ ...p, lastName: e.target.value }))}
-                  className="w-full bg-transparent text-ink font-mono text-sm outline-none border-none p-0 focus:ring-0"
+                  className="w-full bg-transparent text-ink font-mono text-sm md:text-base outline-none border-none p-0 focus:ring-0"
                 />
               </div>
             </div>
@@ -115,7 +115,7 @@ export function NewsletterForm() {
             {/* Row 2: Email, Phone */}
             <div className="flex -space-x-[2px] w-full">
               <div className="flex-1 border-2 border-ink p-4 flex flex-col min-w-0">
-                <label className="block text-[10px] font-bold uppercase tracking-wider text-graphite/60 mb-1">
+                <label className="block text-[12px] md:text-[13px] font-bold uppercase tracking-wider text-graphite/60 mb-1">
                   Email *
                 </label>
                 <input
@@ -124,11 +124,11 @@ export function NewsletterForm() {
                   disabled={loading}
                   value={form.email}
                   onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
-                  className="w-full bg-transparent text-ink font-mono text-sm outline-none border-none p-0 focus:ring-0"
+                  className="w-full bg-transparent text-ink font-mono text-sm md:text-base outline-none border-none p-0 focus:ring-0"
                 />
               </div>
               <div className="flex-1 border-2 border-ink p-4 flex flex-col min-w-0">
-                <label className="block text-[10px] font-bold uppercase tracking-wider text-graphite/60 mb-1">
+                <label className="block text-[12px] md:text-[13px] font-bold uppercase tracking-wider text-graphite/60 mb-1">
                   Phone
                 </label>
                 <input
@@ -136,7 +136,7 @@ export function NewsletterForm() {
                   disabled={loading}
                   value={form.phone}
                   onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
-                  className="w-full bg-transparent text-ink font-mono text-sm outline-none border-none p-0 focus:ring-0"
+                  className="w-full bg-transparent text-ink font-mono text-sm md:text-base outline-none border-none p-0 focus:ring-0"
                 />
               </div>
             </div>
@@ -144,7 +144,7 @@ export function NewsletterForm() {
             {/* Row 3: Destination, Group size */}
             <div className="flex -space-x-[2px] w-full">
               <div className="flex-1 border-2 border-ink p-4 flex flex-col min-w-0">
-                <label className="block text-[10px] font-bold uppercase tracking-wider text-graphite/60 mb-1">
+                <label className="block text-[12px] md:text-[13px] font-bold uppercase tracking-wider text-graphite/60 mb-1">
                   Destination *
                 </label>
                 <input
@@ -153,11 +153,11 @@ export function NewsletterForm() {
                   disabled={loading}
                   value={form.destination}
                   onChange={(e) => setForm((p) => ({ ...p, destination: e.target.value }))}
-                  className="w-full bg-transparent text-ink font-mono text-sm outline-none border-none p-0 focus:ring-0"
+                  className="w-full bg-transparent text-ink font-mono text-sm md:text-base outline-none border-none p-0 focus:ring-0"
                 />
               </div>
               <div className="flex-1 border-2 border-ink p-4 flex flex-col min-w-0">
-                <label className="block text-[10px] font-bold uppercase tracking-wider text-graphite/60 mb-1">
+                <label className="block text-[12px] md:text-[13px] font-bold uppercase tracking-wider text-graphite/60 mb-1">
                   Group size *
                 </label>
                 <input
@@ -166,17 +166,17 @@ export function NewsletterForm() {
                   disabled={loading}
                   value={form.groupSize}
                   onChange={(e) => setForm((p) => ({ ...p, groupSize: e.target.value }))}
-                  className="w-full bg-transparent text-ink font-mono text-sm outline-none border-none p-0 focus:ring-0"
+                  className="w-full bg-transparent text-ink font-mono text-sm md:text-base outline-none border-none p-0 focus:ring-0"
                 />
               </div>
             </div>
 
             {/* Row 4: Interests */}
             <div className="border-2 border-ink p-4 flex flex-col w-full">
-              <label className="block text-[10px] font-bold uppercase tracking-wider text-graphite/60 mb-1">
+              <label className="block text-[12px] md:text-[13px] font-bold uppercase tracking-wider text-graphite/60 mb-1">
                 Interests
               </label>
-              <span className="text-[9px] text-graphite/50 italic mb-2 block -mt-1">
+              <span className="text-[10px] md:text-[11px] text-graphite/50 italic mb-2 block -mt-1">
                 Tours, trips, events, blog posts, etc.
               </span>
               <input
@@ -184,21 +184,21 @@ export function NewsletterForm() {
                 disabled={loading}
                 value={form.interests}
                 onChange={(e) => setForm((p) => ({ ...p, interests: e.target.value }))}
-                className="w-full bg-transparent text-ink font-mono text-sm outline-none border-none p-0 focus:ring-0"
+                className="w-full bg-transparent text-ink font-mono text-sm md:text-base outline-none border-none p-0 focus:ring-0"
               />
             </div>
 
-            {/* Row 4: Language, Your country */}
+            {/* Row 5: Language, Your country */}
             <div className="flex -space-x-[2px] w-full">
               <div className="flex-1 border-2 border-ink p-4 flex flex-col min-w-0">
-                <label className="block text-[10px] font-bold uppercase tracking-wider text-graphite/60 mb-1">
+                <label className="block text-[12px] md:text-[13px] font-bold uppercase tracking-wider text-graphite/60 mb-1">
                   Language *
                 </label>
                 <select
                   disabled={loading}
                   value={form.language}
                   onChange={(e) => setForm((p) => ({ ...p, language: e.target.value }))}
-                  className="w-full bg-transparent text-ink font-mono text-sm outline-none border-none p-0 focus:ring-0 cursor-pointer"
+                  className="w-full bg-transparent text-ink font-mono text-sm md:text-base outline-none border-none p-0 focus:ring-0 cursor-pointer"
                 >
                   <option value="English">English</option>
                   <option value="Spanish">Spanish</option>
@@ -207,8 +207,8 @@ export function NewsletterForm() {
                   <option value="Other">Other</option>
                 </select>
               </div>
-              <div className="flex-1 border-2 border-ink p-4 flex flex-col min-w-0">
-                <label className="block text-[10px] font-bold uppercase tracking-wider text-graphite/60 mb-1">
+              <div className="flex-grow border-2 border-ink p-4 flex flex-col min-w-0">
+                <label className="block text-[12px] md:text-[13px] font-bold uppercase tracking-wider text-graphite/60 mb-1">
                   Your country
                 </label>
                 <input
@@ -216,14 +216,14 @@ export function NewsletterForm() {
                   disabled={loading}
                   value={form.country}
                   onChange={(e) => setForm((p) => ({ ...p, country: e.target.value }))}
-                  className="w-full bg-transparent text-ink font-mono text-sm outline-none border-none p-0 focus:ring-0"
+                  className="w-full bg-transparent text-ink font-mono text-sm md:text-base outline-none border-none p-0 focus:ring-0"
                 />
               </div>
             </div>
 
             {/* Row 6: Favorite destinations */}
             <div className="border-2 border-ink p-4 flex flex-col w-full">
-              <label className="block text-[10px] font-bold uppercase tracking-wider text-graphite/60 mb-1">
+              <label className="block text-[12px] md:text-[13px] font-bold uppercase tracking-wider text-graphite/60 mb-1">
                 Favorite destinations
               </label>
               <input
@@ -231,13 +231,13 @@ export function NewsletterForm() {
                 disabled={loading}
                 value={form.favorite_destinations}
                 onChange={(e) => setForm((p) => ({ ...p, favorite_destinations: e.target.value }))}
-                className="w-full bg-transparent text-ink font-mono text-sm outline-none border-none p-0 focus:ring-0"
+                className="w-full bg-transparent text-ink font-mono text-sm md:text-base outline-none border-none p-0 focus:ring-0"
               />
             </div>
 
             {/* Row 7: Message */}
             <div className="border-2 border-ink p-4 flex flex-col w-full">
-              <label className="block text-[10px] font-bold uppercase tracking-wider text-graphite/60 mb-1">
+              <label className="block text-[12px] md:text-[13px] font-bold uppercase tracking-wider text-graphite/60 mb-1">
                 Message
               </label>
               <textarea
@@ -245,7 +245,7 @@ export function NewsletterForm() {
                 value={form.message}
                 onChange={(e) => setForm((p) => ({ ...p, message: e.target.value }))}
                 rows={4}
-                className="w-full bg-transparent text-ink font-mono text-sm outline-none border-none p-0 focus:ring-0 resize-none"
+                className="w-full bg-transparent text-ink font-mono text-sm md:text-base outline-none border-none p-0 focus:ring-0 resize-none"
               />
             </div>
           </div>

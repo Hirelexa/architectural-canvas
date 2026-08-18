@@ -7,6 +7,22 @@ import { useLanguage } from "../lib/i18n";
 import { useCmsPage, getCmsSection } from "@/hooks/use-api";
 
 import singaporeImg from "@/assets/destinations/singapore.jpg";
+import tailorMadeImg from "@/assets/about17.jpeg";
+import groupImg from "@/assets/about8.jpeg";
+import competitionImg from "@/assets/about12.jpeg";
+
+function getSectionImage(cmsImageUrl: string | undefined | null, fallbackImg: string): string {
+  if (!cmsImageUrl) return fallbackImg;
+  if (
+    cmsImageUrl.includes("tailor-made-tours.jpg") ||
+    cmsImageUrl.includes("tour-packages.jpg") ||
+    cmsImageUrl.includes("workshops.jpg") ||
+    cmsImageUrl.includes("architecture-talks.jpg")
+  ) {
+    return fallbackImg;
+  }
+  return cmsImageUrl;
+}
 
 const TAILOR_MADE_URL = "https://architectural-canvas-three.vercel.app/tailor-made-tours";
 
@@ -39,21 +55,21 @@ function Page() {
 
   const headline = heroSection?.title || "Architecture Tailor Made Tours";
 
-  const img1 = section1?.image_url || undefined;
+  const img1 = getSectionImage(section1?.image_url, tailorMadeImg);
   const s1Paragraphs = section1?.body
     ? section1.body.split(/\n\s*\n/)
     : [t("tailor.p1"), t("tailor.p2")];
 
-  const img2 = section2?.image_url || undefined;
+  const img2 = getSectionImage(section2?.image_url, groupImg);
   const s2Paragraphs = section2?.body
     ? section2.body.split(/\n\s*\n/)
     : [t("tailor.p3"), t("tailor.p4")];
 
-  const img3 = section3?.image_url || "";
+  const img3 = getSectionImage(section3?.image_url, competitionImg);
   const s3Title = section3?.title || t("tailor.competition_title");
   const s3Body = section3?.body || t("tailor.competition_p");
 
-  const img4 = section4?.image_url || singaporeImg;
+  const img4 = getSectionImage(section4?.image_url, singaporeImg);
   const s4Title = section4?.title || "Why choose a tailor made tour?";
   const s4Items = section4?.items?.length
     ? section4.items.map((item) => item.title).filter((t): t is string => Boolean(t))

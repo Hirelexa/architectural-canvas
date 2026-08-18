@@ -259,7 +259,7 @@ export function ContactForm({
               key={f.name}
               className={`group flex flex-col border-2 border-ink -m-[1px] p-4 transition-colors focus-within:bg-neutral-500/10 ${f.full ? "md:col-span-2" : ""}`}
             >
-              <span className="text-[10px] uppercase tracking-[0.2em] text-graphite mb-2 transition-colors group-focus-within:text-coral">
+              <span className="text-[12px] md:text-[13px] uppercase tracking-[0.2em] text-graphite mb-2 transition-colors group-focus-within:text-coral">
                 {f.literalLabel ? f.label : t("form.label." + f.name)}
                 {f.required ? " *" : ""}
               </span>
@@ -271,7 +271,7 @@ export function ContactForm({
                   disabled={submitting}
                   defaultValue={defaultValues?.[f.name]}
                   rows={5}
-                  className="bg-transparent focus:outline-none font-mono text-sm resize-none disabled:cursor-not-allowed invalid:text-coral"
+                  className="bg-transparent focus:outline-none font-mono text-sm md:text-base resize-none disabled:cursor-not-allowed invalid:text-coral"
                 />
               ) : f.select ? (
                 <div className="relative w-full flex items-center mt-1">
@@ -284,7 +284,7 @@ export function ContactForm({
                       defaultValues?.[f.name] ??
                       (f.placeholder ? "" : (f.options?.[0]?.value ?? ""))
                     }
-                    className="bg-transparent focus:outline-none font-mono text-sm disabled:cursor-not-allowed border-none outline-none appearance-none cursor-pointer w-full pr-8"
+                    className="bg-transparent focus:outline-none font-mono text-sm md:text-base disabled:cursor-not-allowed border-none outline-none appearance-none cursor-pointer w-full pr-8"
                     style={{
                       color: "inherit",
                       backgroundColor: "transparent",
@@ -300,7 +300,7 @@ export function ContactForm({
                       <option
                         key={opt.value}
                         value={opt.value}
-                        className="bg-paper text-ink font-mono text-sm"
+                        className="bg-paper text-ink font-mono text-sm md:text-base"
                       >
                         {opt.label}
                       </option>
@@ -324,7 +324,7 @@ export function ContactForm({
                   required={f.required}
                   disabled={submitting}
                   defaultValue={defaultValues?.[f.apiField ?? f.name] ?? defaultValues?.[f.name]}
-                  className="bg-transparent focus:outline-none font-mono text-sm disabled:cursor-not-allowed invalid:text-coral"
+                  className="bg-transparent focus:outline-none font-mono text-sm md:text-base disabled:cursor-not-allowed invalid:text-coral"
                 />
               )}
             </label>
@@ -332,7 +332,7 @@ export function ContactForm({
         </div>
         <div className="border-t-2 border-ink p-4 flex items-center justify-between gap-4 flex-wrap min-h-[68px]">
           <p
-            className={`text-xs uppercase tracking-wider transition-colors ${
+            className={`text-sm uppercase tracking-wider transition-colors ${
               status === "success"
                 ? "text-coral font-bold"
                 : status === "error"

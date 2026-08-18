@@ -14,6 +14,24 @@ import { Reveal } from "@/components/site/Reveal";
 import { LightboxTrigger } from "@/components/site/Lightbox";
 import { useTours, useBlogPosts, useCmsPage, getCmsSection } from "@/hooks/use-api";
 
+import tailorMadeImg from "@/assets/about17.jpeg";
+import tourPackagesImg from "@/assets/about18.jpeg";
+import workshopsImg from "@/assets/about16.jpeg";
+import talksImg from "@/assets/about15.jpeg";
+
+function getSectionImage(cmsImageUrl: string | undefined | null, fallbackImg: string): string {
+  if (!cmsImageUrl) return fallbackImg;
+  if (
+    cmsImageUrl.includes("tailor-made-tours.jpg") ||
+    cmsImageUrl.includes("tour-packages.jpg") ||
+    cmsImageUrl.includes("workshops.jpg") ||
+    cmsImageUrl.includes("architecture-talks.jpg")
+  ) {
+    return fallbackImg;
+  }
+  return cmsImageUrl;
+}
+
 const TOURS_URL = "https://architectural-canvas-three.vercel.app/tours";
 
 export const Route = createFileRoute("/tours")({
@@ -323,7 +341,7 @@ function ToursPage() {
                 className="relative w-full aspect-[4/3] overflow-hidden group"
               >
                 <img
-                  src={tailorMadeSection?.image_url || undefined}
+                  src={getSectionImage(tailorMadeSection?.image_url, tailorMadeImg)}
                   alt="Tailor Made Tours"
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
@@ -382,7 +400,7 @@ function ToursPage() {
                 className="relative w-full aspect-[4/3] overflow-hidden group"
               >
                 <img
-                  src={packagesSection?.image_url || undefined}
+                  src={getSectionImage(packagesSection?.image_url, tourPackagesImg)}
                   alt="Tour Packages"
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
@@ -399,7 +417,7 @@ function ToursPage() {
                 className="relative w-full aspect-[4/3] overflow-hidden group"
               >
                 <img
-                  src={workshopsSection?.image_url || undefined}
+                  src={getSectionImage(workshopsSection?.image_url, workshopsImg)}
                   alt="Workshops"
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
@@ -440,7 +458,7 @@ function ToursPage() {
                 className="relative w-full aspect-[4/3] overflow-hidden group"
               >
                 <img
-                  src={talksSection?.image_url || undefined}
+                  src={getSectionImage(talksSection?.image_url, talksImg)}
                   alt="Architecture Talks"
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
