@@ -248,9 +248,9 @@ export function ContactForm({
         className="border-2 border-ink bg-paper transition-opacity"
         aria-busy={submitting}
       >
-        <div className="bg-ink text-paper px-5 py-3 uppercase font-bold text-sm tracking-wider">
+        <h2 className="bg-ink text-paper px-5 py-3 uppercase font-bold text-sm tracking-wider">
           · {title}
-        </div>
+        </h2>
         <div
           className={`grid grid-cols-1 md:grid-cols-2 gap-0 transition-opacity duration-300 ${submitting ? "opacity-50" : ""}`}
         >

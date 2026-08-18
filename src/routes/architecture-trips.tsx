@@ -5,16 +5,20 @@ import { Reveal } from "@/components/site/Reveal";
 import { LightboxTrigger } from "@/components/site/Lightbox";
 import { useLanguage } from "../lib/i18n";
 
+const ARCHITECTURE_TRIPS_URL = "https://architectural-canvas-three.vercel.app/architecture-trips";
+
 export const Route = createFileRoute("/architecture-trips")({
   head: () => ({
     meta: [
-      { title: "Architecture Trips — Programmed & Tailor Made · Artchitectours" },
+      { title: "Multi-Day Architecture Study Trips · Artchitectours" },
       {
         name: "description",
         content:
-          "Multi-day architecture study trips, curated and led by architects. Programmed departures and tailor-made expeditions.",
+          "Multi-day architecture study trips, curated and led by local architects. Explore programmed departures and tailor-made expeditions worldwide.",
       },
+      { property: "og:url", content: ARCHITECTURE_TRIPS_URL },
     ],
+    links: [{ rel: "canonical", href: ARCHITECTURE_TRIPS_URL }],
   }),
   component: Page,
 });

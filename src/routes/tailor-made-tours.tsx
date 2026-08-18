@@ -8,16 +8,20 @@ import { useCmsPage, getCmsSection } from "@/hooks/use-api";
 
 import singaporeImg from "@/assets/destinations/singapore.jpg";
 
+const TAILOR_MADE_URL = "https://architectural-canvas-three.vercel.app/tailor-made-tours";
+
 export const Route = createFileRoute("/tailor-made-tours")({
   head: () => ({
     meta: [
-      { title: "Tailor Made Tours — Custom Architecture Visits · Artchitectours" },
+      { title: "Tailor-Made Architecture Tours Worldwide · Artchitectours" },
       {
         name: "description",
         content:
-          "Customised architecture and design guided visits, adapted to your group, interests and dates.",
+          "Customised architecture and design guided tours, tailored to your group's interests, dates and city — planned with local architects worldwide.",
       },
+      { property: "og:url", content: TAILOR_MADE_URL },
     ],
+    links: [{ rel: "canonical", href: TAILOR_MADE_URL }],
   }),
   component: Page,
 });

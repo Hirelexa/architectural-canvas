@@ -39,6 +39,23 @@ export function tourQueryOptions(slug: string, language: string = "ENG") {
   });
 }
 
+export function destinationsQueryOptions(
+  params?: api.DestinationsParams,
+  language: string = "ENG",
+) {
+  return queryOptions({
+    queryKey: [...queryKeys.destinations.list(params), language],
+    queryFn: () => api.getDestinations(params),
+  });
+}
+
+export function blogPostsQueryOptions(params?: api.BlogPostsParams, language: string = "ENG") {
+  return queryOptions({
+    queryKey: [...queryKeys.blogPosts(params), language],
+    queryFn: () => api.getBlogPosts(params),
+  });
+}
+
 export function useDestinations(params?: api.DestinationsParams) {
   const { language } = useLanguage();
   return useQuery({

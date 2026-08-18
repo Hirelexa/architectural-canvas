@@ -8,16 +8,20 @@ import { useTestimonials, useCmsPage, getCmsSection } from "@/hooks/use-api";
 
 
 
+const WORKSHOPS_URL = "https://architectural-canvas-three.vercel.app/architecture-workshops";
+
 export const Route = createFileRoute("/architecture-workshops")({
   head: () => ({
     meta: [
-      { title: "Architecture Workshops — Educational Workshops · Artchitectours" },
+      { title: "Architecture Workshops — Hands-On Courses · Artchitectours" },
       {
         name: "description",
         content:
           "Educational architecture workshops for students or the general public, led by local architects, from a 4-hour session to 2-3 day courses.",
       },
+      { property: "og:url", content: WORKSHOPS_URL },
     ],
+    links: [{ rel: "canonical", href: WORKSHOPS_URL }],
   }),
   component: Page,
 });
@@ -75,6 +79,9 @@ function Page() {
             />
           </div>
           <div className="font-mono text-xs md:text-sm leading-relaxed text-graphite space-y-6 text-justify flex flex-col justify-center md:col-span-8">
+            <h2 className="text-xs uppercase tracking-[0.2em] text-graphite/70 not-italic">
+              · How Our Workshops Work
+            </h2>
             {s1Paragraphs.map((p, idx) => (
               <p key={idx}>{p}</p>
             ))}
@@ -86,6 +93,9 @@ function Page() {
       <Reveal as="section" className="border-b-2 border-ink bg-[#383838] text-white px-6 md:px-10 py-6 md:py-0 md:h-[calc((100vh-120px)/2)] min-h-[350px] flex items-center">
         <div className="max-w-5xl mx-auto w-full grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center h-full py-6 md:py-10">
           <div className="font-mono text-xs md:text-sm leading-relaxed text-paper/85 space-y-6 order-2 md:order-1 text-justify flex flex-col justify-center md:col-span-8">
+            <h2 className="text-xs uppercase tracking-[0.2em] text-paper/60 not-italic">
+              · Team-Building Through Design
+            </h2>
             {s2Paragraphs.map((p, idx) => (
               <p key={idx}>{p}</p>
             ))}

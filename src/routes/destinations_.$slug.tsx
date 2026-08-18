@@ -252,9 +252,9 @@ function DestinationDetail() {
       </div>
 
       {/* Description Header Bar */}
-      <div className="bg-ink text-paper px-6 md:px-12 py-3 uppercase font-bold text-sm border-b-2 border-ink flex items-center">
-        <span>· Description</span>
-      </div>
+      <h2 className="bg-ink text-paper px-6 md:px-12 py-3 uppercase font-bold text-sm border-b-2 border-ink flex items-center">
+        · Description
+      </h2>
 
       {/* Description Content */}
       <div className="bg-paper text-ink p-8 md:p-12 border-b-2 border-ink font-mono">
@@ -303,7 +303,7 @@ function DestinationDetail() {
       )}
 
       <div className="border-b-2 border-ink bg-ink text-paper px-6 md:px-12 py-3 uppercase font-bold text-sm flex items-center justify-between">
-        <span>· Other destinations</span>
+        <h2>· Other destinations</h2>
         <Link
           to="/destinations"
           className="underline underline-offset-4 hover:text-coral normal-case font-normal text-xs"

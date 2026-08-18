@@ -8,6 +8,8 @@ import googleMapImg from "@/assets/google_map.png";
 import { Reveal } from "@/components/site/Reveal";
 import { ContactForm } from "@/components/site/ContactForm";
 
+const REVIEWS_URL = "https://architectural-canvas-three.vercel.app/reviews";
+
 export const Route = createFileRoute("/reviews")({
   head: () => ({
     meta: [
@@ -15,9 +17,11 @@ export const Route = createFileRoute("/reviews")({
       {
         name: "description",
         content:
-          "Reviews from architects, designers and design-minded travellers who joined our guided architecture tours.",
+          "Read verified reviews from architects, designers and travellers who joined our guided architecture tours worldwide — rated 4.9 on Google.",
       },
+      { property: "og:url", content: REVIEWS_URL },
     ],
+    links: [{ rel: "canonical", href: REVIEWS_URL }],
   }),
   component: Page,
 });

@@ -6,6 +6,13 @@ import { Reveal } from "@/components/site/Reveal";
 import { useLanguage } from "../lib/i18n";
 import { useCmsPage, getCmsSection } from "@/hooks/use-api";
 
+const EVENTS_URL = "https://architectural-canvas-three.vercel.app/events";
+
+const EVENTS_INTRO_FALLBACK = [
+  "We organize professional architecture events — congresses, thematic routes, guided visits and talks — tailored to your organization.",
+  "Our architect-guides handle speakers, itineraries, services and catering so you can focus on your event's goals.",
+];
+
 export const Route = createFileRoute("/events")({
   head: () => ({
     meta: [
@@ -13,9 +20,11 @@ export const Route = createFileRoute("/events")({
       {
         name: "description",
         content:
-          "Congress support, speakers, thematic routes, guide-architects, services and catering for architecture events.",
+          "Plan a professional architecture event with Artchitectours: congress support, expert speakers, thematic routes, guide-architects, catering and full logistics.",
       },
+      { property: "og:url", content: EVENTS_URL },
     ],
+    links: [{ rel: "canonical", href: EVENTS_URL }],
   }),
   component: Page,
 });
@@ -29,7 +38,7 @@ function Page() {
   
   const introParagraphs = introCms?.body
     ? introCms.body.split("\n\n")
-    : [];
+    : EVENTS_INTRO_FALLBACK;
 
   const timelineNodes = timelineCms?.items.length
     ? timelineCms.items.map((i) => ({ label: i.title || "", content: (i.body || "").split("\n\n") }))
@@ -44,12 +53,17 @@ function Page() {
       {/* Top Title Section */}
       <Reveal as="div" className="w-full px-6 md:px-12 py-6 md:py-8 border-b-2 border-ink">
         <div className="max-w-5xl mx-auto w-full">
-          <h1 className="font-bold text-2xl md:text-3xl uppercase tracking-wider">Events</h1>
+          <h1 className="font-bold text-2xl md:text-3xl uppercase tracking-wider">
+            Architecture Events &amp; Congress Support
+          </h1>
         </div>
       </Reveal>
 
       {/* Main Content: 3-column Grid Layout (4-4-2 ratio) */}
       <Reveal as="section" className="border-b-2 border-ink bg-paper text-ink px-6 md:px-12">
+        <h2 className="max-w-5xl mx-auto w-full pt-8 text-xs uppercase tracking-[0.2em] text-graphite">
+          · Congress Support Timeline
+        </h2>
         <div className="max-w-5xl mx-auto w-full grid grid-cols-1 md:grid-cols-10 min-h-[440px]">
           {/* Column 1: Left Description Column (40% width) */}
           <div className="md:col-span-4 pr-6 md:pr-12 py-6 md:py-8 font-mono text-xs md:text-sm leading-relaxed text-graphite space-y-6 flex flex-col justify-center text-justify">

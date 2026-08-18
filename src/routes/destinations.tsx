@@ -4,19 +4,28 @@ import { Layout } from "@/components/site/Layout";
 import { PageTitle, LoadingState, ErrorState } from "@/components/site/ui";
 import { DestinationCard } from "@/components/site/DestinationCard";
 import { Reveal } from "@/components/site/Reveal";
-import { useDestinationRegions, useDestinations } from "@/hooks/use-api";
+import { useDestinationRegions, useDestinations, destinationsQueryOptions } from "@/hooks/use-api";
 import { useLanguage } from "../lib/i18n";
 
+const DESTINATIONS_URL = "https://architectural-canvas-three.vercel.app/destinations";
+const DESTINATIONS_QUERY_PARAMS = { limit: 500, destination_type: "tours" } as const;
+
 export const Route = createFileRoute("/destinations")({
+  // Prefetches into the query cache so the destination grid is present in the raw
+  // server-rendered HTML instead of only appearing after client-side hydration.
+  loader: ({ context }) =>
+    context.queryClient.ensureQueryData(destinationsQueryOptions(DESTINATIONS_QUERY_PARAMS)),
   head: () => ({
     meta: [
       { title: "Destinations — Architecture Tours in Cities · Artchitectours" },
       {
         name: "description",
         content:
-          "Explore architecture destinations across Europe, Asia and the Americas. Guided tours by architects in cities.",
+          "Explore architecture destinations across Europe, Asia, the Americas and beyond. Guided tours by local architects in top design cities worldwide.",
       },
+      { property: "og:url", content: DESTINATIONS_URL },
     ],
+    links: [{ rel: "canonical", href: DESTINATIONS_URL }],
   }),
   component: DestinationsPage,
 });
@@ -37,7 +46,7 @@ function DestinationsPage() {
   const [country, setCountry] = useState("");
   const [region, setRegion] = useState("");
 
-  const destinationsQuery = useDestinations({ limit: 500, destination_type: "tours" });
+  const destinationsQuery = useDestinations(DESTINATIONS_QUERY_PARAMS);
   const regionsQuery = useDestinationRegions();
   const { t } = useLanguage();
 

@@ -75,17 +75,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Artchitectours — Architecture Travel Agency, Guided Tours by Architects" },
+      { title: "Artchitectours — Architecture Tours by Local Architects" },
       {
         name: "description",
         content:
-          "Worldwide architecture travel agency. Guided tours by architects across cities. Plan your year of architecture tours.",
+          "Worldwide architecture travel agency offering guided tours led by local architects across top design cities. Plan your next architecture-focused trip today.",
       },
       { name: "author", content: "Artchitectours" },
-      { property: "og:title", content: "Artchitectours — Architecture Travel Agency" },
+      { property: "og:title", content: "Artchitectours — Architecture Tours by Local Architects" },
       {
         property: "og:description",
-        content: "Guided architecture tours by architects across cities worldwide.",
+        content:
+          "Worldwide architecture travel agency offering guided tours led by local architects across top design cities.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

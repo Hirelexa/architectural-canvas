@@ -6,6 +6,8 @@ import { TourCard } from "@/components/site/TourCard";
 import { Reveal } from "@/components/site/Reveal";
 import { useTours } from "@/hooks/use-api";
 
+const TOURS_DISPLAY_URL = "https://architectural-canvas-three.vercel.app/tours-display";
+
 export const Route = createFileRoute("/tours-display")({
   head: () => ({
     meta: [
@@ -13,9 +15,11 @@ export const Route = createFileRoute("/tours-display")({
       {
         name: "description",
         content:
-          "Browse our complete catalogue of architect-led guided tours across cities worldwide.",
+          "Browse our complete catalogue of architect-led guided architecture tours across cities worldwide, filterable by destination and keyword.",
       },
+      { property: "og:url", content: TOURS_DISPLAY_URL },
     ],
+    links: [{ rel: "canonical", href: TOURS_DISPLAY_URL }],
   }),
   component: ToursDisplayPage,
 });
@@ -44,6 +48,12 @@ function ToursDisplayPage() {
 
   return (
     <Layout>
+      <PageTitle
+        eyebrow="Catalogue"
+        title="All Architecture Tours"
+        intro="Browse our full catalogue of architect-led guided tours across cities worldwide."
+      />
+
       {/* Filter Bar */}
       <div className="border-b-2 border-ink px-6 md:px-12 py-5 flex flex-col md:flex-row gap-3 md:items-center font-mono">
         <input

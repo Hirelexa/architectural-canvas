@@ -3,6 +3,8 @@ import { Layout } from "@/components/site/Layout";
 import { ContactForm } from "@/components/site/ContactForm";
 import { useLanguage } from "../lib/i18n";
 
+const NEWSLETTER_URL = "https://architectural-canvas-three.vercel.app/newsletter";
+
 export const Route = createFileRoute("/newsletter")({
   head: () => ({
     meta: [
@@ -10,9 +12,11 @@ export const Route = createFileRoute("/newsletter")({
       {
         name: "description",
         content:
-          "Subscribe to our newsletter to receive the latest architecture news, tours and updates.",
+          "Subscribe to the Artchitectours newsletter to receive the latest architecture news, upcoming guided tours, travel updates, and exclusive discounts by email.",
       },
+      { property: "og:url", content: NEWSLETTER_URL },
     ],
+    links: [{ rel: "canonical", href: NEWSLETTER_URL }],
   }),
   component: Page,
 });
