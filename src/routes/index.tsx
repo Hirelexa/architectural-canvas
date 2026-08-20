@@ -37,7 +37,7 @@ const FAQ_ITEMS = [
   {
     question: "Which cities do you offer architecture tours in?",
     answer:
-      "We run architecture tours in design-forward cities worldwide, including Copenhagen, Tokyo, Milan, Barcelona, Oslo, and Buenos Aires, with new destinations added regularly.",
+      "We run architecture tours in design-forward cities worldwide, including Copenhagen, Tokyo, Milan, Barcelona, and Oslo, with new destinations added regularly.",
   },
   {
     question: "How do I book an architecture tour?",
@@ -58,7 +58,6 @@ const FEATURED_SLUGS = [
   "copenhagen-2",
   "tokyo-2",
   "milan-2",
-  "buenos-aires",
   "oslo-2",
   "barcelona-4",
 ];
@@ -254,8 +253,8 @@ function Index() {
           modernist housing to Tokyo's experimental residential architecture.
         </p>
         <Reveal>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-0">
-            {[0, 1, 2, 3].map((colIndex) => {
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-0">
+            {[0, 1, 2].map((colIndex) => {
               const activeSlug = activeColumnDest[colIndex];
               const activeDest = activeSlug ? bySlug.get(activeSlug) : null;
 
@@ -315,11 +314,6 @@ function Index() {
                   if (rowIndex === 0) return bySlug.get("tokyo-2") ?? null;
                   if (rowIndex === 1) return null;
                   if (rowIndex === 2) return bySlug.get("oslo-2") ?? null;
-                }
-                if (colIndex === 3) {
-                  if (rowIndex === 0) return null;
-                  if (rowIndex === 1) return bySlug.get("buenos-aires") ?? null;
-                  if (rowIndex === 2) return null;
                 }
                 return null;
               };
