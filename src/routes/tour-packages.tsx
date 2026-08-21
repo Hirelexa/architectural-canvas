@@ -49,21 +49,19 @@ function Page() {
       </Reveal>
 
       {/* Itineraries Header Banner */}
-      <div className="bg-ink text-paper px-6 py-3 border-b-2 border-ink">
-        <div className="max-w-5xl mx-auto w-full flex items-center justify-between uppercase font-bold text-sm tracking-wider">
-          <h2>Itineraries</h2>
-          <Link
-            to="/tours-display"
-            className="hover:text-coral transition-colors flex items-center gap-1.5"
-          >
-            See All <span className="text-base">→</span>
-          </Link>
-        </div>
+      <div className="bg-ink text-paper px-6 md:px-10 py-3.5 border-b-2 border-ink flex items-center justify-between uppercase font-bold text-sm tracking-wider w-full">
+        <h2>Itineraries</h2>
+        <Link
+          to="/tours-display"
+          className="hover:text-coral transition-colors flex items-center gap-1.5"
+        >
+          See All <span className="text-base">→</span>
+        </Link>
       </div>
 
       {/* Checkerboard Grid */}
-      <div className="bg-paper border-b-2 border-ink px-6 md:px-12 py-8">
-        <div className="max-w-5xl mx-auto w-full grid grid-cols-3 bg-ink gap-[2px] border-2 border-ink">
+      <div className="border-b-2 border-ink bg-paper w-full overflow-hidden">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-0 w-full">
           {[
             { type: "tour", index: 0 },
             { type: "empty" },
@@ -78,33 +76,47 @@ function Page() {
             if (cell.type === "tour" && cell.index !== undefined) {
               const tour = tours[cell.index];
               if (!tour) {
-                return <div key={`empty-${idx}`} className="aspect-[4/3] w-full bg-[#f4f4f4]" />;
+                return (
+                  <div
+                    key={`empty-${idx}`}
+                    className="relative aspect-[4/3] w-full border-2 border-ink -m-[1px] bg-paper"
+                  />
+                );
               }
               return (
-                <Link
+                <div
                   key={tour.slug}
-                  to="/tour/$slug"
-                  params={{ slug: tour.slug }}
-                  className="relative aspect-[4/3] w-full overflow-hidden bg-paper group cursor-pointer block"
+                  className="relative aspect-[4/3] w-full border-2 border-ink -m-[1px] bg-paper"
                 >
-                  <img
-                    src={tour.heroImage}
-                    alt={tour.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    onError={(e) => {
-                      e.currentTarget.src =
-                        "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=800&auto=format&fit=crop";
-                    }}
-                  />
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/10 group-hover:bg-black/20 transition-colors p-4">
-                    <span className="bg-coral text-white font-mono text-[9px] md:text-xs font-bold px-3 py-2 uppercase tracking-wider text-center max-w-[90%] leading-snug rounded shadow-md whitespace-pre-line">
-                      {tour.title}
-                    </span>
-                  </div>
-                </Link>
+                  <Link
+                    to="/tour/$slug"
+                    params={{ slug: tour.slug }}
+                    className="group relative block h-full w-full cursor-pointer overflow-hidden text-left"
+                  >
+                    <img
+                      src={tour.heroImage}
+                      alt={tour.title}
+                      className="absolute inset-0 h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      onError={(e) => {
+                        e.currentTarget.src =
+                          "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=800&auto=format&fit=crop";
+                      }}
+                    />
+                    <div className="absolute inset-0 flex items-center justify-center p-4">
+                      <span className="bg-coral text-white font-mono text-[9px] md:text-xs font-bold px-3 py-2 uppercase tracking-wider text-center max-w-[90%] leading-snug rounded shadow-md whitespace-pre-line">
+                        {tour.title}
+                      </span>
+                    </div>
+                  </Link>
+                </div>
               );
             } else {
-              return <div key={`empty-${idx}`} className="aspect-[4/3] w-full bg-[#f4f4f4]" />;
+              return (
+                <div
+                  key={`empty-${idx}`}
+                  className="relative aspect-[4/3] w-full border-2 border-ink -m-[1px] bg-paper"
+                />
+              );
             }
           })}
         </div>
