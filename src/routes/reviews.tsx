@@ -6,7 +6,6 @@ import { useLanguage } from "../lib/i18n";
 import { useState } from "react";
 import googleMapImg from "@/assets/google_map.png";
 import { Reveal } from "@/components/site/Reveal";
-import { ContactForm } from "@/components/site/ContactForm";
 
 const REVIEWS_URL = "https://architectural-canvas-three.vercel.app/reviews";
 
@@ -212,16 +211,6 @@ function Page() {
               </div>
             </div>
           </div>
-
-          {/* Contact Form Section (Centered) */}
-          <Reveal as="section" className="border-t-2 border-ink bg-paper py-10 md:py-16 px-6 md:px-12">
-            <div className="max-w-3xl mx-auto w-full">
-              <h2 className="text-xl md:text-3xl font-bold text-center uppercase tracking-widest text-ink mb-10">
-                Request information
-              </h2>
-              <ContactForm formType="contact" />
-            </div>
-          </Reveal>
         </>
       )}
     </Layout>
