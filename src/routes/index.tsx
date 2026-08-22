@@ -22,27 +22,37 @@ const FAQ_ITEMS = [
   {
     question: "What is an architecture tour?",
     answer:
-      "An architecture tour is a guided trip focused on a city's buildings, urban design, and architectural history, led by a local architect instead of a general tour guide.",
+      "An architecture tour is a guided visit focused on a city's buildings, urban design, and architectural history, led by a professional local architect.",
   },
   {
     question: "Who leads Artchitectours tours?",
     answer:
-      "Every tour is guided by a local architect who lives and works in the city, offering firsthand insight into the design, history, and context behind each building.",
+      "Our tours are led by local architects, urban planners, professors, designers, and other architecture professionals who live and work in the city you are visiting.",
   },
   {
-    question: "Do you organize private and corporate architecture trips?",
+    question: "Who can join an architecture tour?",
     answer:
-      "Yes. Alongside our public architecture tours, we organize private events, corporate study trips, and congresses tailored to your team or organization.",
+      "Our architecture tours are open to anyone with an interest in architecture, design, urbanism, and the built environment. No professional background or previous knowledge is required.",
   },
   {
     question: "Which cities do you offer architecture tours in?",
     answer:
-      "We run architecture tours in design-forward cities worldwide, including Copenhagen, Tokyo, Milan, Barcelona, and Oslo, with new destinations added regularly.",
+      "We run architecture tours in design-forward cities worldwide with new destinations added regularly. Check our list of destinations for more information.",
+  },
+  {
+    question: "Do you offer scheduled tours?",
+    answer:
+      "No. All our tours are private and customized to each client’s interests, schedule, and level of knowledge. We can tailor the itinerary around specific architects, buildings, neighbourhoods, themes, or architectural periods, creating a unique experience for each group.",
   },
   {
     question: "How do I book an architecture tour?",
     answer:
-      "Browse our tours page to see current itineraries, or contact us directly to plan a custom architecture trip for your group.",
+      "Browse our tours page to see current itineraries or contact us directly to plan a custom architecture trip for your group.",
+  },
+  {
+    question: "Why choose an architecture tour?",
+    answer:
+      "An architecture tour offers a different way to discover and understand a city through its buildings, spaces, history, and urban development. Rather than simply visiting landmarks, you gain insight into the ideas, people, and stories behind the places you see.",
   },
 ];
 
@@ -83,6 +93,19 @@ function Index() {
   const reviewsSection = getCmsSection(cmsPageQuery.data, "reviews_row");
   const instagramSection = getCmsSection(cmsPageQuery.data, "instagram");
   const blogSection = getCmsSection(cmsPageQuery.data, "blog");
+  const faqSection = getCmsSection(cmsPageQuery.data, "faq");
+
+  const faqTitle = faqSection?.title || "Frequently Asked Questions";
+
+  const dynamicFaqs = useMemo(() => {
+    if (faqSection?.items && faqSection.items.length > 0) {
+      return faqSection.items.map((item) => ({
+        question: item.title || "",
+        answer: item.body || "",
+      }));
+    }
+    return FAQ_ITEMS;
+  }, [faqSection]);
   const reviewsQuery = useReviews({ limit: 2 });
   const reviews = reviewsQuery.data?.data ?? [];
   const blogPostsQuery = useBlogPosts({ limit: 2 });
@@ -565,15 +588,15 @@ function Index() {
 
       {/* FAQ */}
       <section className="border-b-2 border-ink bg-paper">
-        <SectionHeader title="Frequently Asked Questions" />
+        <SectionHeader title={faqTitle} />
         <div className="px-6 md:px-12 py-8 max-w-3xl">
           <Accordion type="single" collapsible>
-            {FAQ_ITEMS.map((item) => (
-              <AccordionItem key={item.question} value={item.question}>
+            {dynamicFaqs.map((item, idx) => (
+              <AccordionItem key={item.question || `faq-${idx}`} value={item.question || `faq-${idx}`}>
                 <AccordionTrigger className="text-sm md:text-base font-bold uppercase tracking-wide">
                   {item.question}
                 </AccordionTrigger>
-                <AccordionContent className="text-sm md:text-base text-graphite leading-relaxed">
+                <AccordionContent className="text-sm md:text-base text-graphite leading-relaxed whitespace-pre-line">
                   {item.answer}
                 </AccordionContent>
               </AccordionItem>

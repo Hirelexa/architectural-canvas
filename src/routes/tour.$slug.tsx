@@ -5,6 +5,7 @@ import { SectionHeader, LoadingState, ErrorState } from "@/components/site/ui";
 import { LightboxTrigger } from "@/components/site/Lightbox";
 import { Reveal } from "@/components/site/Reveal";
 import { TourCard } from "@/components/site/TourCard";
+import { TourBookingModal } from "@/components/site/TourBookingModal";
 import { tourQueryOptions, useTour, useTours } from "@/hooks/use-api";
 import { ApiError } from "@/lib/api/client";
 import { Globe } from "lucide-react";
@@ -403,6 +404,8 @@ function TourDetail() {
   const relatedQuery = useTours({ slugs: tour?.relatedSlugs.join(",") }, { enabled: hasRelated });
   const related = hasRelated ? (relatedQuery.data?.data ?? []) : [];
 
+  const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
+
   // Carousel state definitions
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const carouselImages = tour
@@ -666,15 +669,23 @@ function TourDetail() {
           )}
         </>
       )}
+
+      {/* Floating Action Button for Tour Booking Modal */}
       <div className="fixed bottom-[66px] right-6 md:bottom-[84px] md:right-8 z-50 animate-in fade-in slide-in-from-bottom-5 duration-300">
-        <Link
-          to="/contact"
-          search={{ tour: tour.title, city: tour.city }}
-          className="bg-[#FF6B5A] text-white font-mono font-extrabold text-sm md:text-base uppercase tracking-widest py-4 px-8 rounded-[8px] hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 block shadow-2xl border border-[#FF6B5A]"
+        <button
+          onClick={() => setIsBookingModalOpen(true)}
+          className="bg-[#FF6B5A] text-white font-mono font-extrabold text-sm md:text-base uppercase tracking-widest py-4 px-8 rounded-[8px] hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 block shadow-2xl border border-[#FF6B5A] cursor-pointer"
         >
           Request this tour
-        </Link>
+        </button>
       </div>
+
+      {/* Tour Booking Modal Component */}
+      <TourBookingModal
+        isOpen={isBookingModalOpen}
+        onClose={() => setIsBookingModalOpen(false)}
+        tour={tour}
+      />
     </Layout>
   );
 }
