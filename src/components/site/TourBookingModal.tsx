@@ -1,0 +1,1157 @@
+import { useState, useEffect, useRef } from "react";
+import { createTripInquiry } from "@/lib/api/client";
+import { useLanguage, type Language } from "@/lib/i18n";
+import { MapPin, Building2, ChevronLeft, Check } from "lucide-react";
+
+const LANGUAGES: { code: Language; label: string }[] = [
+  { code: "ENG", label: "English" },
+  { code: "ESP", label: "Spanish" },
+  { code: "FRA", label: "French" },
+  { code: "PORT", label: "Portuguese" },
+  { code: "CAT", label: "Catalan" },
+];
+
+export interface TourBookingModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  tour: {
+    id?: string | number;
+    title: string;
+    city: string;
+    heroImage: string;
+    slug?: string;
+  };
+}
+
+type Step = 1 | 2 | 3 | 4;
+type PaymentMethod = "card" | "bank" | "paypal";
+type SubStep3 = "method" | "card_form" | "bank_info";
+
+export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProps) {
+  const { language, setLanguage } = useLanguage();
+  const [isLangOpen, setIsLangOpen] = useState(false);
+  const langDropdownRef = useRef<HTMLDivElement>(null);
+
+  const [mounted, setMounted] = useState(false);
+  const [step, setStep] = useState<Step>(1);
+  const [subStep3, setSubStep3] = useState<SubStep3>("method");
+
+  // Step 1 State
+  const [selectedDate, setSelectedDate] = useState<number | null>(null); // null until user selects a date
+  const [currentMonth, setCurrentMonth] = useState<number>(8); // September (0-indexed: 8)
+  const [currentYear, setCurrentYear] = useState<number>(2026);
+  const [hoveredDate, setHoveredDate] = useState<number | null>(null);
+  const [numPeople, setNumPeople] = useState<number>(2);
+  const [selectedPackage, setSelectedPackage] = useState<"4h" | "8h">("4h");
+
+  // Step 2 State (Customer Details)
+  const [fullName, setFullName] = useState("");
+  const [countryCode, setCountryCode] = useState("+1");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [comments, setComments] = useState("");
+
+  // Step 3 State (Payment & Billing Details)
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("card");
+  const [cardHolder, setCardHolder] = useState("");
+  const [cardNumber, setCardNumber] = useState("");
+  const [cardExpiry, setCardExpiry] = useState("");
+  const [cardCvc, setCardCvc] = useState("");
+  const [billingAddress, setBillingAddress] = useState("");
+  const [vatNumber, setVatNumber] = useState("");
+  const [passportNumber, setPassportNumber] = useState("");
+
+  // Step 4 Confirmation State
+  const [bookingId, setBookingId] = useState("G000025");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (langDropdownRef.current && !langDropdownRef.current.contains(event.target as Node)) {
+        setIsLangOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  if (!mounted || !isOpen) return null;
+
+  // Available dates for September 2026: 21 to 30
+  const availableDatesSept = [21, 22, 23, 24, 25, 26, 27, 28, 29, 30];
+
+  const basePrice = selectedPackage === "4h" ? 400 : 800;
+  const processingFee = paymentMethod === "card" ? basePrice * 0.022 : 0;
+  const totalPrice = basePrice + processingFee;
+
+  const monthNames = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
+  ];
+
+  const formattedSelectedDate = selectedDate
+    ? `${monthNames[currentMonth]} ${selectedDate}${
+        selectedDate === 1 || selectedDate === 21 || selectedDate === 31
+          ? "st"
+          : selectedDate === 2 || selectedDate === 22
+          ? "nd"
+          : selectedDate === 3 || selectedDate === 23
+          ? "rd"
+          : "th"
+      } ${currentYear}`
+    : "";
+
+  const formattedTourTitle = tour.title.toLowerCase().startsWith(tour.city.toLowerCase())
+    ? tour.title
+    : `${tour.city} - ${tour.title}`;
+
+  const handleStep1Submit = () => {
+    if (!selectedDate) return;
+    setStep(2);
+  };
+
+  const handleStep2Submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!fullName || !email) return;
+    setStep(3);
+    setSubStep3("method");
+  };
+
+  const handleProceedToPaymentMethod = () => {
+    if (paymentMethod === "card") {
+      setSubStep3("card_form");
+    } else if (paymentMethod === "bank") {
+      setSubStep3("bank_info");
+    } else {
+      handleFinalizeBooking();
+    }
+  };
+
+  const handleFinalizeBooking = async () => {
+    setIsSubmitting(true);
+
+    const newBookingId = `G${String(Math.floor(100000 + Math.random() * 900000))}`;
+    setBookingId(newBookingId);
+
+    const inquiryDetails = [
+      `--- TOUR BOOKING DETAILS ---`,
+      `Booking ID: ${newBookingId}`,
+      `Tour ID: ${tour.id || ""}`,
+      `Tour: ${formattedTourTitle}`,
+      `Date: ${formattedSelectedDate}`,
+      `Duration Package: ${selectedPackage === "4h" ? "4 Hours" : "8 Hours"}`,
+      `People: ${numPeople}`,
+      `Payment Method: ${
+        paymentMethod === "card"
+          ? "Credit Card (+2.2% fee)"
+          : paymentMethod === "bank"
+          ? "Bank Transfer"
+          : "PayPal"
+      }`,
+      `Subtotal: €${basePrice}`,
+      `Processing Fee: €${processingFee.toFixed(2)}`,
+      `Total Amount Paid/Due: €${totalPrice.toFixed(2)}`,
+      `Billing Address: ${billingAddress || "N/A"}`,
+      `VAT Number: ${vatNumber || "N/A"}`,
+      `Passport Number: ${passportNumber || "N/A"}`,
+      `----------------------------`
+    ].join("\n");
+
+    const fullMessage = comments
+      ? `${inquiryDetails}\n\nCustomer Comments:\n${comments}`
+      : inquiryDetails;
+
+    // Save booking object for local sync
+    const newBookingObj = {
+      id: newBookingId,
+      tourId: tour.id ? String(tour.id) : "",
+      tourTitle: tour.title,
+      tourCity: tour.city,
+      date: formattedSelectedDate,
+      package: `${selectedPackage === "4h" ? "4h" : "8h"} Tour`,
+      packageType: selectedPackage,
+      numPeople: numPeople,
+      fullName: fullName,
+      email: email,
+      phone: `${countryCode} ${phone}`.trim(),
+      comments: comments,
+      paymentMethod: paymentMethod,
+      subtotal: basePrice,
+      fee: processingFee,
+      totalPrice: totalPrice,
+      depositPaid: paymentMethod === "bank" ? 0 : totalPrice,
+      balanceDue: paymentMethod === "bank" ? totalPrice : 0,
+      status: paymentMethod === "bank" ? "pending" : "confirmed",
+      billingAddress: billingAddress,
+      vatNumber: vatNumber,
+      passportNumber: passportNumber,
+      createdAt: new Date().toISOString(),
+    };
+
+    try {
+      const existingStr = localStorage.getItem("artch_tour_bookings");
+      const existing = existingStr ? JSON.parse(existingStr) : [];
+      localStorage.setItem("artch_tour_bookings", JSON.stringify([newBookingObj, ...existing]));
+      window.dispatchEvent(new Event("storage"));
+    } catch {
+      /* ignore storage errors */
+    }
+
+    const payload = {
+      firstName: fullName.split(" ")[0] || fullName,
+      lastName: fullName.split(" ").slice(1).join(" ") || "",
+      email: email,
+      phone: `${countryCode} ${phone}`.trim(),
+      destination: tour.city,
+      groupSize: numPeople,
+      inquiryType: `Tour Booking (${selectedPackage.toUpperCase()})`,
+      message: fullMessage,
+      language: "English",
+      subscribeNewsletter: false,
+    };
+
+    try {
+      await createTripInquiry(payload);
+      setStep(4);
+    } catch {
+      setStep(4);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <div
+      style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: 99999,
+        background: "rgba(0, 0, 0, 0.65)",
+        backdropFilter: "blur(4px)",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: "16px",
+        fontFamily: 'monospace, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New"',
+        color: "#111827",
+        boxSizing: "border-box"
+      }}
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <div
+        style={{
+          position: "relative",
+          width: "920px",
+          maxWidth: "96vw",
+          maxHeight: "92vh",
+          background: "#F4F4F4",
+          border: "2px solid #000",
+          borderRadius: "16px",
+          boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.35)",
+          display: "flex",
+          flexDirection: "column",
+          overflow: "hidden",
+          boxSizing: "border-box"
+        }}
+      >
+        {/* Top Header */}
+        <div style={{ padding: "20px 28px 16px 28px", borderBottom: "1px solid #E5E7EB", background: "#F4F4F4", flexShrink: 0 }}>
+          <div style={{ position: "relative", width: "100%", textAlign: "center" }}>
+            {/* Increased font size for BOOK YOUR ARCHITECTURE TOUR */}
+            <h2 style={{ margin: 0, fontSize: "1.85rem", fontWeight: 900, textTransform: "uppercase", letterSpacing: "0.15em", color: "#000" }}>
+              BOOK YOUR ARCHITECTURE TOUR
+            </h2>
+
+            {/* Step indicator */}
+            <div style={{ marginTop: "6px", fontSize: "0.85rem", fontWeight: 600, letterSpacing: "0.03em", display: "flex", alignItems: "center", justifyContent: "center", gap: "6px" }}>
+              <span style={{ color: step === 1 ? "#FF6B5A" : "#6B7280", fontWeight: step === 1 ? 800 : 500 }}>
+                Select tour & date
+              </span>
+              <span style={{ color: "#9CA3AF" }}>→</span>
+              <span style={{ color: step === 2 ? "#FF6B5A" : "#6B7280", fontWeight: step === 2 ? 800 : 500 }}>
+                Enter your details
+              </span>
+              <span style={{ color: "#9CA3AF" }}>→</span>
+              <span style={{ color: step >= 3 ? "#FF6B5A" : "#6B7280", fontWeight: step >= 3 ? 800 : 500 }}>
+                Review & confirm
+              </span>
+            </div>
+
+            {/* Language selector & Close button */}
+            <div style={{ position: "absolute", right: 0, top: 0, display: "flex", alignItems: "center", gap: "14px" }}>
+              <div ref={langDropdownRef} style={{ position: "relative" }}>
+                <button
+                  type="button"
+                  onClick={() => setIsLangOpen(!isLangOpen)}
+                  style={{
+                    background: "none",
+                    border: "none",
+                    fontSize: "0.75rem",
+                    fontWeight: 800,
+                    textTransform: "uppercase",
+                    cursor: "pointer",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "3px",
+                    color: "#000",
+                    fontFamily: "inherit",
+                    padding: "2px 4px",
+                  }}
+                >
+                  🌐 {language} ▾
+                </button>
+                {isLangOpen && (
+                  <div
+                    style={{
+                      position: "absolute",
+                      right: 0,
+                      top: "100%",
+                      marginTop: "6px",
+                      width: "120px",
+                      background: "#ffffff",
+                      border: "1.5px solid #000",
+                      borderRadius: "6px",
+                      boxShadow: "0 6px 18px rgba(0,0,0,0.18)",
+                      zIndex: 100,
+                      overflow: "hidden",
+                    }}
+                  >
+                    {LANGUAGES.map((lang) => (
+                      <button
+                        key={lang.code}
+                        type="button"
+                        onClick={() => {
+                          setLanguage(lang.code);
+                          setIsLangOpen(false);
+                        }}
+                        style={{
+                          width: "100%",
+                          textAlign: "left",
+                          padding: "8px 12px",
+                          fontSize: "0.75rem",
+                          fontWeight: 800,
+                          background: language === lang.code ? "#FF6B5A" : "#ffffff",
+                          color: language === lang.code ? "#ffffff" : "#000000",
+                          border: "none",
+                          cursor: "pointer",
+                          fontFamily: "inherit",
+                        }}
+                      >
+                        {lang.label} ({lang.code})
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <button
+                onClick={onClose}
+                style={{ background: "none", border: "none", fontSize: "1.25rem", fontWeight: 700, color: "#4B5563", cursor: "pointer", padding: 0 }}
+                aria-label="Close modal"
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+
+          {/* Step 3 & 4 Breadcrumb banner */}
+          {step >= 3 && (
+            <div style={{ marginTop: "12px", paddingTop: "8px", borderTop: "1px solid #E5E7EB", fontSize: "0.92rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.06em", textAlign: "center", color: "#000" }}>
+              {tour.city} · {tour.title} · {selectedPackage.toUpperCase()} TOUR · {numPeople} PEOPLE · {selectedDate}TH {monthNames[currentMonth].toUpperCase()} {currentYear}
+            </div>
+          )}
+        </div>
+
+        {/* Scrollable Modal Content Body */}
+        <div style={{ padding: "22px 28px", overflowY: "auto", flex: 1, boxSizing: "border-box" }}>
+          {/* STEP 1: SELECT TOUR & DATE */}
+          {step === 1 && (
+            <div>
+              {/* Back button with arrow and bold text */}
+              <button
+                onClick={onClose}
+                style={{ display: "inline-flex", alignItems: "center", gap: "6px", background: "none", border: "none", fontSize: "1.05rem", fontWeight: 800, color: "#000", cursor: "pointer", marginBottom: "16px", padding: 0, fontFamily: "inherit" }}
+              >
+                ← <span style={{ fontWeight: 800 }}>Back to tour selection</span>
+              </button>
+
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "28px", alignItems: "start" }}>
+                {/* Left Column: Destination, Tour, Image, Date Specs & Package Cards */}
+                <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+                  <div style={{ display: "flex", alignItems: "flex-start", gap: "8px", fontSize: "0.88rem" }}>
+                    <MapPin style={{ width: 18, height: 18, color: "#000", flexShrink: 0, marginTop: 2 }} />
+                    <div style={{ fontSize: "0.88rem" }}>
+                      <span style={{ textTransform: "uppercase", fontWeight: 800, color: "#000" }}>DESTINATION:</span>{" "}
+                      <span style={{ fontWeight: 400, color: "#000" }}>{tour.city}</span>
+                    </div>
+                  </div>
+
+                  <div style={{ display: "flex", alignItems: "flex-start", gap: "8px", fontSize: "0.88rem" }}>
+                    <Building2 style={{ width: 18, height: 18, color: "#000", flexShrink: 0, marginTop: 2 }} />
+                    <div style={{ fontSize: "0.88rem" }}>
+                      <span style={{ textTransform: "uppercase", fontWeight: 800, color: "#000" }}>TOUR:</span>{" "}
+                      <span style={{ fontWeight: 400, color: "#000", lineHeight: 1.3 }}>{formattedTourTitle}</span>
+                    </div>
+                  </div>
+
+                  {/* Rectangular Tour Image */}
+                  <div style={{ width: "100%", height: "170px", borderRadius: "8px", border: "1.5px solid #000", overflow: "hidden", background: "#E5E7EB" }}>
+                    <img
+                      src={tour.heroImage}
+                      alt={tour.title}
+                      style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                    />
+                  </div>
+
+                  {/* Show Date, Availability, Number of people & Package cards ONLY after user selects an available date */}
+                  {selectedDate !== null && (
+                    <>
+                      {/* Date, Availability & People selector in same size and font */}
+                      <div style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "0.88rem", color: "#000" }}>
+                        <div>
+                          <span style={{ fontWeight: 800 }}>Date:</span> <span style={{ fontWeight: 400, color: "#374151" }}>{formattedSelectedDate}</span>
+                        </div>
+                        <div>
+                          <span style={{ fontWeight: 800 }}>Availability:</span> <span style={{ color: "#059669", fontWeight: 700 }}>In stock</span>
+                        </div>
+                        <div style={{ display: "flex", alignItems: "center", gap: "10px", marginTop: "2px" }}>
+                          <span style={{ fontWeight: 800 }}>Number of people</span>
+                          <select
+                            value={numPeople}
+                            onChange={(e) => setNumPeople(Number(e.target.value))}
+                            style={{ padding: "3px 10px", borderRadius: "4px", border: "1.5px solid #000", background: "#fff", fontFamily: "inherit", fontWeight: 800, fontSize: "0.88rem", cursor: "pointer", outline: "none" }}
+                          >
+                            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20].map((n) => (
+                              <option key={n} value={n}>{n}</option>
+                            ))}
+                          </select>
+                        </div>
+                      </div>
+
+                      {/* Package Cards with bold content */}
+                      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px", marginTop: "4px" }}>
+                        {/* 4h Package Card */}
+                        <div
+                          onClick={() => setSelectedPackage("4h")}
+                          style={{
+                            border: "2px solid #000",
+                            padding: "12px 14px",
+                            borderRadius: "10px",
+                            cursor: "pointer",
+                            background: selectedPackage === "4h" ? "#ffffff" : "#F3F4F6",
+                            transition: "all 0.15s ease",
+                            display: "flex",
+                            flexDirection: "column",
+                            justifyContent: "space-between"
+                          }}
+                        >
+                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                            <span style={{ fontWeight: 800, fontSize: "0.95rem", color: "#000" }}>4h Tour</span>
+                            {/* Radio indicator */}
+                            <div style={{ width: 18, height: 18, borderRadius: "50%", border: "2px solid #000", display: "flex", alignItems: "center", justifyContent: "center", background: "#fff" }}>
+                              {selectedPackage === "4h" && <div style={{ width: 10, height: 10, borderRadius: "50%", background: "#000" }} />}
+                            </div>
+                          </div>
+                          <div style={{ marginTop: "12px", fontSize: "0.88rem", fontWeight: 800, color: "#000" }}>From 400 €</div>
+                          <div style={{ fontSize: "0.78rem", fontWeight: 800, color: "#000" }}>(up to 4 pax)</div>
+                        </div>
+
+                        {/* 8h Package Card */}
+                        <div
+                          onClick={() => setSelectedPackage("8h")}
+                          style={{
+                            border: "2px solid #000",
+                            padding: "12px 14px",
+                            borderRadius: "10px",
+                            cursor: "pointer",
+                            background: selectedPackage === "8h" ? "#ffffff" : "#F3F4F6",
+                            transition: "all 0.15s ease",
+                            display: "flex",
+                            flexDirection: "column",
+                            justifyContent: "space-between"
+                          }}
+                        >
+                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                            <span style={{ fontWeight: 800, fontSize: "0.95rem", color: "#000" }}>8h Tour</span>
+                            {/* Radio indicator */}
+                            <div style={{ width: 18, height: 18, borderRadius: "50%", border: "2px solid #000", display: "flex", alignItems: "center", justifyContent: "center", background: "#fff" }}>
+                              {selectedPackage === "8h" && <div style={{ width: 10, height: 10, borderRadius: "50%", background: "#000" }} />}
+                            </div>
+                          </div>
+                          <div style={{ marginTop: "12px", fontSize: "0.88rem", fontWeight: 800, color: "#000" }}>From 800 €</div>
+                          <div style={{ fontSize: "0.78rem", fontWeight: 800, color: "#000" }}>(up to 4 pax)</div>
+                        </div>
+                      </div>
+                    </>
+                  )}
+                </div>
+
+                {/* Right Column: Thicker Bordered Rectangular Calendar Grid & Updated Button */}
+                <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", height: "100%" }}>
+                  <div>
+                    {/* Month Navigation */}
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "20px", marginBottom: "12px" }}>
+                      <button
+                        onClick={() => setCurrentMonth((prev) => (prev === 0 ? 11 : prev - 1))}
+                        style={{ background: "none", border: "none", fontSize: "1.1rem", fontWeight: 800, cursor: "pointer", padding: "2px 6px" }}
+                      >
+                        ←
+                      </button>
+                      <span style={{ fontSize: "1.2rem", fontWeight: 800, letterSpacing: "0.04em", color: "#000" }}>
+                        {monthNames[currentMonth]} {currentYear}
+                      </span>
+                      <button
+                        onClick={() => setCurrentMonth((prev) => (prev === 11 ? 0 : prev + 1))}
+                        style={{ background: "none", border: "none", fontSize: "1.1rem", fontWeight: 800, cursor: "pointer", padding: "2px 6px" }}
+                      >
+                        →
+                      </button>
+                    </div>
+
+                    {/* Rectangular Calendar Table Grid with Thicker Outer and Inner Borders */}
+                    <div style={{ border: "2px solid #000", borderRadius: "0px", overflow: "hidden", background: "#fff" }}>
+                      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", borderBottom: "2px solid #000", textAlign: "center", fontSize: "0.68rem", fontWeight: 800, background: "#fff", padding: "8px 0", color: "#000" }}>
+                        <div>Monday</div>
+                        <div>Tuesday</div>
+                        <div>Wednesday</div>
+                        <div>Thursday</div>
+                        <div>Friday</div>
+                        <div>Saturday</div>
+                        <div>Sunday</div>
+                      </div>
+
+                      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", textAlign: "center" }}>
+                        {/* Sept 1 2026 starts on Tuesday (offset 1) */}
+                        <div style={{ aspectRatio: "1.1", borderRight: "1.5px solid #000", borderBottom: "1.5px solid #000", background: "#ffffff" }} />
+
+                        {Array.from({ length: 30 }, (_, i) => i + 1).map((dayNum) => {
+                          const isAvailable = currentMonth === 8 && availableDatesSept.includes(dayNum);
+                          const isSelected = selectedDate === dayNum && currentMonth === 8;
+
+                          return (
+                            <div
+                              key={dayNum}
+                              onMouseEnter={() => setHoveredDate(dayNum)}
+                              onMouseLeave={() => setHoveredDate(null)}
+                              onClick={() => {
+                                if (isAvailable) {
+                                  setSelectedDate(dayNum);
+                                }
+                              }}
+                              style={{
+                                position: "relative",
+                                aspectRatio: "1.1",
+                                borderRight: "1.5px solid #000",
+                                borderBottom: "1.5px solid #000",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                fontSize: "0.88rem",
+                                fontWeight: isSelected ? 900 : 800,
+                                background: isAvailable ? "#FF6B5A" : "#ffffff",
+                                color: isAvailable ? "#ffffff" : "#000000",
+                                cursor: isAvailable ? "pointer" : "not-allowed",
+                                transition: "all 0.15s ease"
+                              }}
+                            >
+                              {dayNum}
+
+                              {/* Hover Tooltip for unavailable dates */}
+                              {!isAvailable && hoveredDate === dayNum && (
+                                <div style={{
+                                  position: "absolute",
+                                  zIndex: 50,
+                                  bottom: "100%",
+                                  left: "50%",
+                                  transform: "translateX(-50%)",
+                                  marginBottom: "8px",
+                                  width: "190px",
+                                  padding: "8px 10px",
+                                  background: "#383838",
+                                  color: "#ffffff",
+                                  fontSize: "0.7rem",
+                                  borderRadius: "6px",
+                                  boxShadow: "0 10px 25px rgba(0,0,0,0.25)",
+                                  pointerEvents: "none",
+                                  textAlign: "left",
+                                  lineHeight: 1.3
+                                }}>
+                                  <div style={{ fontWeight: 700, borderBottom: "1px solid #6B7280", paddingBottom: "3px", marginBottom: "3px" }}>
+                                    {monthNames[currentMonth]} {dayNum}th {currentYear}:
+                                  </div>
+                                  <div>No tours available.</div>
+                                  <div>Contact us for more info.</div>
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <p style={{ textAlign: "center", fontSize: "0.75rem", fontWeight: 700, color: "#4B5563", marginTop: "12px" }}>
+                      Select a date to browse availability
+                    </p>
+                  </div>
+
+                  {/* BOOK THIS TOUR Button revealed ONLY when a date is selected */}
+                  {selectedDate !== null && (
+                    <div style={{ marginTop: "20px", textAlign: "right" }}>
+                      <button
+                        onClick={handleStep1Submit}
+                        style={{
+                          background: "#FF6B5A",
+                          color: "#000",
+                          fontFamily: "inherit",
+                          fontWeight: 900,
+                          fontSize: "1.08rem",
+                          textTransform: "uppercase",
+                          letterSpacing: "0.08em",
+                          padding: "14px 42px",
+                          borderRadius: "10px",
+                          border: "1px solid #FF6B5A",
+                          cursor: "pointer",
+                          boxShadow: "0 4px 10px rgba(255,107,90,0.25)",
+                          transition: "all 0.15s ease"
+                        }}
+                      >
+                        BOOK THIS TOUR
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* STEP 2: ENTER YOUR DETAILS */}
+          {step === 2 && (
+            <div>
+              <button
+                onClick={() => setStep(1)}
+                style={{ display: "inline-flex", alignItems: "center", gap: "6px", background: "none", border: "none", fontSize: "1.05rem", fontWeight: 800, color: "#000", cursor: "pointer", marginBottom: "18px", padding: 0, fontFamily: "inherit" }}
+              >
+                ← <span style={{ fontWeight: 800 }}>Back to date selection</span>
+              </button>
+
+              <div style={{ display: "grid", gridTemplateColumns: "5fr 7fr", gap: "28px", alignItems: "start" }}>
+                {/* Left Side: Summary Card */}
+                <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+                  <div style={{ display: "flex", alignItems: "flex-start", gap: "8px", fontSize: "0.88rem" }}>
+                    <MapPin style={{ width: 18, height: 18, color: "#000", flexShrink: 0, marginTop: 2 }} />
+                    <div style={{ fontSize: "0.88rem" }}>
+                      <span style={{ textTransform: "uppercase", fontWeight: 800, color: "#000" }}>DESTINATION:</span>{" "}
+                      <span style={{ fontWeight: 400, color: "#000" }}>{tour.city}</span>
+                    </div>
+                  </div>
+
+                  <div style={{ display: "flex", alignItems: "flex-start", gap: "8px", fontSize: "0.88rem" }}>
+                    <Building2 style={{ width: 18, height: 18, color: "#000", flexShrink: 0, marginTop: 2 }} />
+                    <div style={{ fontSize: "0.88rem" }}>
+                      <span style={{ textTransform: "uppercase", fontWeight: 800, color: "#000" }}>TOUR:</span>{" "}
+                      <span style={{ fontWeight: 400, color: "#000", lineHeight: 1.3 }}>{formattedTourTitle}</span>
+                    </div>
+                  </div>
+
+                  <div style={{ width: "100%", height: "160px", borderRadius: "8px", border: "1.5px solid #000", overflow: "hidden", background: "#E5E7EB" }}>
+                    <img src={tour.heroImage} alt={tour.title} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                  </div>
+
+                  <div style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "0.88rem", fontWeight: 700, paddingTop: "6px", borderTop: "1px solid #D1D5DB" }}>
+                    <div><span style={{ fontWeight: 800 }}>Date:</span> <span style={{ color: "#374151", fontWeight: 400 }}>{formattedSelectedDate}</span></div>
+                    <div><span style={{ fontWeight: 800 }}>Number of people:</span> <span style={{ color: "#374151", fontWeight: 800 }}>{numPeople}</span></div>
+                    <div><span style={{ fontWeight: 800 }}>Tour length:</span> <span style={{ color: "#374151", fontWeight: 800 }}>{selectedPackage}</span></div>
+                    <div><span style={{ fontWeight: 800 }}>Price:</span> <span style={{ color: "#374151", fontWeight: 800 }}>{basePrice}€</span></div>
+                  </div>
+                </div>
+
+                {/* Right Side: Booking Details Form Container */}
+                <div style={{ background: "#383838", color: "#fff", padding: "26px 30px", borderRadius: "12px", border: "2px solid #000", boxShadow: "0 20px 40px rgba(0,0,0,0.2)" }}>
+                  <form onSubmit={handleStep2Submit} style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+                    <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 900, letterSpacing: "0.1em", textAlign: "center", textTransform: "uppercase", borderBottom: "1px solid #4B5563", paddingBottom: "10px" }}>
+                      BOOKING DETAILS
+                    </h3>
+
+                    <div>
+                      <label style={{ display: "block", fontSize: "0.72rem", fontWeight: 700, textTransform: "uppercase", marginBottom: "4px" }}>First and last name</label>
+                      <input
+                        type="text"
+                        required
+                        value={fullName}
+                        onChange={(e) => setFullName(e.target.value)}
+                        placeholder="John Smith"
+                        style={{ width: "100%", background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "9px 16px", borderRadius: "9999px", border: "1px solid #000", outline: "none", fontSize: "0.85rem", boxSizing: "border-box" }}
+                      />
+                    </div>
+
+                    <div>
+                      <label style={{ display: "block", fontSize: "0.72rem", fontWeight: 700, textTransform: "uppercase", marginBottom: "4px" }}>Phone number</label>
+                      <div style={{ display: "flex", gap: "8px" }}>
+                        <select
+                          value={countryCode}
+                          onChange={(e) => setCountryCode(e.target.value)}
+                          style={{ background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "9px 12px", borderRadius: "9999px", border: "1px solid #000", outline: "none", fontSize: "0.75rem", cursor: "pointer" }}
+                        >
+                          <option value="+1">🇺🇸 +1</option>
+                          <option value="+44">🇬🇧 +44</option>
+                          <option value="+34">🇪🇸 +34</option>
+                          <option value="+33">🇫🇷 +33</option>
+                          <option value="+49">🇩🇪 +49</option>
+                          <option value="+971">🇦🇪 +971</option>
+                          <option value="+91">🇮🇳 +91</option>
+                        </select>
+                        <input
+                          type="tel"
+                          required
+                          value={phone}
+                          onChange={(e) => setPhone(e.target.value)}
+                          placeholder="555-0199"
+                          style={{ flex: 1, background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "9px 16px", borderRadius: "9999px", border: "1px solid #000", outline: "none", fontSize: "0.85rem", boxSizing: "border-box" }}
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label style={{ display: "block", fontSize: "0.72rem", fontWeight: 700, textTransform: "uppercase", marginBottom: "4px" }}>Email address</label>
+                      <input
+                        type="email"
+                        required
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="john.smith@example.com"
+                        style={{ width: "100%", background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "9px 16px", borderRadius: "9999px", border: "1px solid #000", outline: "none", fontSize: "0.85rem", boxSizing: "border-box" }}
+                      />
+                    </div>
+
+                    <div>
+                      <label style={{ display: "block", fontSize: "0.72rem", fontWeight: 700, textTransform: "uppercase", marginBottom: "4px" }}>Additional comments for the guide</label>
+                      <textarea
+                        rows={3}
+                        value={comments}
+                        onChange={(e) => setComments(e.target.value)}
+                        placeholder="Any special requests or pickup notes..."
+                        style={{ width: "100%", background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "10px 16px", borderRadius: "14px", border: "1px solid #000", outline: "none", fontSize: "0.85rem", resize: "none", boxSizing: "border-box" }}
+                      />
+                    </div>
+
+                    <div style={{ paddingTop: "6px", textAlign: "center" }}>
+                      <button
+                        type="submit"
+                        style={{ background: "#FF6B5A", color: "#000", fontFamily: "inherit", fontWeight: 900, fontSize: "1.2rem", textTransform: "uppercase", letterSpacing: "0.08em", padding: "14px 42px", borderRadius: "10px", border: "1px solid #FF6B5A", cursor: "pointer", boxShadow: "0 4px 14px rgba(255,107,90,0.3)" }}
+                      >
+                        REVIEW AND CHECKOUT
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* STEP 3: REVIEW & PAYMENT METHOD */}
+          {step === 3 && (
+            <div>
+              {subStep3 === "method" && (
+                <div>
+                  <button
+                    onClick={() => setStep(2)}
+                    style={{ display: "inline-flex", alignItems: "center", gap: "6px", background: "none", border: "none", fontSize: "1.05rem", fontWeight: 800, color: "#000", cursor: "pointer", marginBottom: "18px", padding: 0, fontFamily: "inherit" }}
+                  >
+                    ← <span style={{ fontWeight: 800 }}>Back to details</span>
+                  </button>
+
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "28px", alignItems: "start" }}>
+                    {/* Left Dark Card: Payment Method Selection */}
+                    <div style={{ background: "#383838", color: "#fff", padding: "26px 30px", borderRadius: "12px", border: "2px solid #000", boxShadow: "0 20px 40px rgba(0,0,0,0.2)" }}>
+                      <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 900, letterSpacing: "0.1em", textAlign: "center", textTransform: "uppercase", borderBottom: "1px solid #4B5563", paddingBottom: "10px", marginBottom: "18px" }}>
+                        PAYMENT METHOD
+                      </h3>
+
+                      <div style={{ display: "flex", flexDirection: "column", gap: "12px", fontWeight: 700 }}>
+                        <div
+                          onClick={() => setPaymentMethod("card")}
+                          style={{
+                            display: "flex", alignItems: "center", gap: "12px", padding: "12px 14px", borderRadius: "8px", border: "1px solid #4B5563", cursor: "pointer",
+                            background: paymentMethod === "card" ? "#ffffff" : "#2d2d2d",
+                            color: paymentMethod === "card" ? "#000000" : "#ffffff",
+                            transition: "all 0.15s ease"
+                          }}
+                        >
+                          <div style={{ width: 18, height: 18, borderRadius: "50%", border: "2px solid #000", display: "flex", alignItems: "center", justifyContent: "center", background: paymentMethod === "card" ? "#FF6B5A" : "#fff" }}>
+                            {paymentMethod === "card" && <Check style={{ width: 12, height: 12, color: "#000" }} />}
+                          </div>
+                          <span>Credit card (+2.2% fee)</span>
+                        </div>
+
+                        <div
+                          onClick={() => setPaymentMethod("bank")}
+                          style={{
+                            display: "flex", alignItems: "center", gap: "12px", padding: "12px 14px", borderRadius: "8px", border: "1px solid #4B5563", cursor: "pointer",
+                            background: paymentMethod === "bank" ? "#ffffff" : "#2d2d2d",
+                            color: paymentMethod === "bank" ? "#000000" : "#ffffff",
+                            transition: "all 0.15s ease"
+                          }}
+                        >
+                          <div style={{ width: 18, height: 18, borderRadius: "50%", border: "2px solid #000", display: "flex", alignItems: "center", justifyContent: "center", background: paymentMethod === "bank" ? "#FF6B5A" : "#fff" }}>
+                            {paymentMethod === "bank" && <Check style={{ width: 12, height: 12, color: "#000" }} />}
+                          </div>
+                          <span>Bank transfer</span>
+                        </div>
+
+                        <div
+                          onClick={() => setPaymentMethod("paypal")}
+                          style={{
+                            display: "flex", alignItems: "center", gap: "12px", padding: "12px 14px", borderRadius: "8px", border: "1px solid #4B5563", cursor: "pointer",
+                            background: paymentMethod === "paypal" ? "#ffffff" : "#2d2d2d",
+                            color: paymentMethod === "paypal" ? "#000000" : "#ffffff",
+                            transition: "all 0.15s ease"
+                          }}
+                        >
+                          <div style={{ width: 18, height: 18, borderRadius: "50%", border: "2px solid #000", display: "flex", alignItems: "center", justifyContent: "center", background: paymentMethod === "paypal" ? "#FF6B5A" : "#fff" }}>
+                            {paymentMethod === "paypal" && <Check style={{ width: 12, height: 12, color: "#000" }} />}
+                          </div>
+                          <span>Paypal</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Right Side: Pricing Calculation Breakdown & Action Button */}
+                    <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", height: "100%", gap: "20px" }}>
+                      <div style={{ display: "flex", flexDirection: "column", gap: "14px", textAlign: "right", fontWeight: 700 }}>
+                        <div>
+                          <div style={{ display: "inline-block", background: "#fff", color: "#000", border: "2px solid #000", padding: "8px 24px", borderRadius: "9999px", fontSize: "1.1rem", marginBottom: "4px" }}>
+                            {basePrice} €
+                          </div>
+                          <div style={{ fontSize: "0.72rem", textTransform: "uppercase", color: "#4B5563", fontWeight: 700 }}>SUBTOTAL</div>
+                        </div>
+
+                        <div>
+                          <div style={{ display: "inline-block", background: "#fff", color: "#000", border: "2px solid #000", padding: "8px 24px", borderRadius: "9999px", fontSize: "1.1rem", marginBottom: "4px" }}>
+                            {processingFee.toFixed(2).replace(".", ",")} €
+                          </div>
+                          <div style={{ fontSize: "0.72rem", textTransform: "uppercase", color: "#4B5563", fontWeight: 700 }}>PROCESSING FEE</div>
+                        </div>
+
+                        <div>
+                          <div style={{ display: "inline-block", background: "#fff", color: "#000", border: "2px solid #000", padding: "8px 24px", borderRadius: "9999px", fontSize: "1.2rem", fontWeight: 900, marginBottom: "4px" }}>
+                            {totalPrice.toFixed(2).replace(".", ",")} €
+                          </div>
+                          <div style={{ fontSize: "0.72rem", textTransform: "uppercase", color: "#4B5563", fontWeight: 700 }}>TOTAL</div>
+                        </div>
+                      </div>
+
+                      <div style={{ paddingTop: "12px", textAlign: "right" }}>
+                        <button
+                          onClick={handleProceedToPaymentMethod}
+                          style={{ background: "#FF6B5A", color: "#000", fontFamily: "inherit", fontWeight: 900, fontSize: "1.2rem", textTransform: "uppercase", letterSpacing: "0.08em", padding: "14px 42px", borderRadius: "10px", border: "1px solid #FF6B5A", cursor: "pointer", boxShadow: "0 4px 14px rgba(255,107,90,0.3)" }}
+                        >
+                          PROCEED TO PAYMENT
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* SubStep 3B-1: Credit Card Form View */}
+              {subStep3 === "card_form" && (
+                <div>
+                  <button
+                    onClick={() => setSubStep3("method")}
+                    style={{ display: "inline-flex", alignItems: "center", gap: "6px", background: "none", border: "none", fontSize: "1.05rem", fontWeight: 800, color: "#000", cursor: "pointer", marginBottom: "18px", padding: 0, fontFamily: "inherit" }}
+                  >
+                    ← <span style={{ fontWeight: 800 }}>Back to payment method</span>
+                  </button>
+
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "28px", alignItems: "start" }}>
+                    {/* Left Dark Card: Credit Card Form */}
+                    <div style={{ background: "#383838", color: "#fff", padding: "26px 30px", borderRadius: "12px", border: "2px solid #000", boxShadow: "0 20px 40px rgba(0,0,0,0.2)", display: "flex", flexDirection: "column", gap: "14px" }}>
+                      <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 900, letterSpacing: "0.1em", textAlign: "center", textTransform: "uppercase", borderBottom: "1px solid #4B5563", paddingBottom: "10px" }}>
+                        CREDIT CARD PAYMENT
+                      </h3>
+
+                      <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+                        <div>
+                          <label style={{ display: "block", fontSize: "0.72rem", fontWeight: 700, textTransform: "uppercase", marginBottom: "4px" }}>Cardholder's name</label>
+                          <input
+                            type="text"
+                            value={cardHolder}
+                            onChange={(e) => setCardHolder(e.target.value)}
+                            placeholder="John Smith"
+                            style={{ width: "100%", background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "8px 14px", borderRadius: "9999px", border: "1px solid #000", outline: "none", fontSize: "0.85rem", boxSizing: "border-box" }}
+                          />
+                        </div>
+
+                        <div>
+                          <label style={{ display: "block", fontSize: "0.72rem", fontWeight: 700, textTransform: "uppercase", marginBottom: "4px" }}>Card number</label>
+                          <input
+                            type="text"
+                            value={cardNumber}
+                            onChange={(e) => setCardNumber(e.target.value)}
+                            placeholder="4242 4242 4242 4242"
+                            style={{ width: "100%", background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "8px 14px", borderRadius: "9999px", border: "1px solid #000", outline: "none", fontSize: "0.85rem", boxSizing: "border-box" }}
+                          />
+                        </div>
+
+                        <div>
+                          <label style={{ display: "block", fontSize: "0.72rem", fontWeight: 700, textTransform: "uppercase", marginBottom: "4px" }}>Expiry date</label>
+                          <input
+                            type="text"
+                            value={cardExpiry}
+                            onChange={(e) => setCardExpiry(e.target.value)}
+                            placeholder="MM / YY"
+                            style={{ width: "100%", background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "8px 14px", borderRadius: "9999px", border: "1px solid #000", outline: "none", fontSize: "0.85rem", boxSizing: "border-box" }}
+                          />
+                        </div>
+
+                        <div>
+                          <label style={{ display: "block", fontSize: "0.72rem", fontWeight: 700, textTransform: "uppercase", marginBottom: "4px" }}>CVV/CVC security code</label>
+                          <input
+                            type="password"
+                            maxLength={4}
+                            value={cardCvc}
+                            onChange={(e) => setCardCvc(e.target.value)}
+                            placeholder="123"
+                            style={{ width: "100%", background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "8px 14px", borderRadius: "9999px", border: "1px solid #000", outline: "none", fontSize: "0.85rem", boxSizing: "border-box" }}
+                          />
+                        </div>
+                      </div>
+
+                      <div style={{ paddingTop: "10px", textAlign: "center" }}>
+                        <button
+                          onClick={handleFinalizeBooking}
+                          disabled={isSubmitting}
+                          style={{ background: "#FF6B5A", color: "#000", fontFamily: "inherit", fontWeight: 900, fontSize: "1.25rem", textTransform: "uppercase", letterSpacing: "0.08em", padding: "14px 44px", borderRadius: "10px", border: "1px solid #FF6B5A", cursor: "pointer", boxShadow: "0 4px 14px rgba(255,107,90,0.3)", opacity: isSubmitting ? 0.5 : 1 }}
+                        >
+                          {isSubmitting ? "PROCESSING..." : "CONFIRM PAYMENT"}
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Right Panel: Billing Information */}
+                    <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", height: "100%", gap: "14px" }}>
+                      <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                        <h4 style={{ margin: 0, fontSize: "0.92rem", fontWeight: 800, color: "#1F2937", textTransform: "uppercase" }}>
+                          Please enter your information for billing purposes
+                        </h4>
+
+                        <div>
+                          <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 800, textTransform: "uppercase", marginBottom: "4px", color: "#374151" }}>Billing address</label>
+                          <input
+                            type="text"
+                            value={billingAddress}
+                            onChange={(e) => setBillingAddress(e.target.value)}
+                            placeholder="Street Address, City, Postal Code"
+                            style={{ width: "100%", background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "9px 16px", borderRadius: "9999px", border: "1.5px solid #9CA3AF", outline: "none", fontSize: "0.9rem", boxSizing: "border-box" }}
+                          />
+                        </div>
+
+                        <div>
+                          <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 800, textTransform: "uppercase", marginBottom: "4px", color: "#374151" }}>
+                            VAT number if paying as a company
+                          </label>
+                          <input
+                            type="text"
+                            value={vatNumber}
+                            onChange={(e) => setVatNumber(e.target.value)}
+                            placeholder="ESB12345678"
+                            style={{ width: "100%", background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "9px 16px", borderRadius: "9999px", border: "1.5px solid #9CA3AF", outline: "none", fontSize: "0.9rem", boxSizing: "border-box" }}
+                          />
+                        </div>
+
+                        <div>
+                          <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 800, textTransform: "uppercase", marginBottom: "4px", color: "#374151" }}>
+                            Passport number if paying as an individual
+                          </label>
+                          <input
+                            type="text"
+                            value={passportNumber}
+                            onChange={(e) => setPassportNumber(e.target.value)}
+                            placeholder="A12345678"
+                            style={{ width: "100%", background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "9px 16px", borderRadius: "9999px", border: "1.5px solid #9CA3AF", outline: "none", fontSize: "0.9rem", boxSizing: "border-box" }}
+                          />
+                        </div>
+                      </div>
+
+                      <div style={{ textAlign: "right", paddingTop: "12px", display: "flex", alignItems: "center", justifyContent: "flex-end", gap: "14px" }}>
+                        <span style={{ fontSize: "0.9rem", textTransform: "uppercase", fontWeight: 800, color: "#1F2937", letterSpacing: "0.05em" }}>TOTAL</span>
+                        <span style={{ background: "#fff", color: "#000", border: "2px solid #000", fontWeight: 900, fontSize: "1.35rem", padding: "10px 28px", borderRadius: "9999px", display: "inline-block", boxShadow: "0 2px 8px rgba(0,0,0,0.08)" }}>
+                          {totalPrice.toFixed(2).replace(".", ",")} €
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* SubStep 3B-2: Bank Transfer Info View */}
+              {subStep3 === "bank_info" && (
+                <div>
+                  <button
+                    onClick={() => setSubStep3("method")}
+                    style={{ display: "inline-flex", alignItems: "center", gap: "6px", background: "none", border: "none", fontSize: "1.05rem", fontWeight: 800, color: "#000", cursor: "pointer", marginBottom: "18px", padding: 0, fontFamily: "inherit" }}
+                  >
+                    ← <span style={{ fontWeight: 800 }}>Back to payment method</span>
+                  </button>
+
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "28px", alignItems: "start" }}>
+                    {/* Left Dark Card: Bank Account Details */}
+                    <div style={{ background: "#383838", color: "#fff", padding: "26px 30px", borderRadius: "12px", border: "2px solid #000", boxShadow: "0 20px 40px rgba(0,0,0,0.2)", display: "flex", flexDirection: "column", gap: "14px" }}>
+                      <div>
+                        <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 900, letterSpacing: "0.1em", textAlign: "center", textTransform: "uppercase", borderBottom: "1px solid #4B5563", paddingBottom: "8px" }}>
+                          BANK ACCOUNT INFORMATION
+                        </h3>
+                        <p style={{ fontSize: "0.75rem", textAlign: "center", color: "#D1D5DB", marginTop: "6px", marginBottom: "14px" }}>
+                          Your booking will be confirmed upon receipt of payment
+                        </p>
+
+                        <div style={{ display: "flex", flexDirection: "column", gap: "5px", fontSize: "0.75rem", borderTop: "1px solid #4B5563", borderBottom: "1px solid #4B5563", padding: "10px 0", lineHeight: 1.4 }}>
+                          <div><span style={{ fontWeight: 700 }}>Bank:</span> CAIXABANK</div>
+                          <div><span style={{ fontWeight: 700 }}>Holder's name:</span> Arquitectura Lúdica S.L.</div>
+                          <div><span style={{ fontWeight: 700 }}>Account Number:</span> 2100 0888 11 0200401845</div>
+                          <div><span style={{ fontWeight: 700 }}>IBAN:</span> IBAN ES93 2100 0888 1102 0040 1845</div>
+                          <div><span style={{ fontWeight: 700 }}>BIC (SWIFT):</span> CAIXESBBXXX</div>
+                          <div><span style={{ fontWeight: 700 }}>Address:</span> C/ Via augusta 236 08021 Barcelona. Spain</div>
+                          <div style={{ fontStyle: "italic", color: "#FF6B5A", paddingTop: "4px" }}>DO NOT CHARGE BANK TRANSFER EXPENSES</div>
+                        </div>
+                      </div>
+
+                      <div style={{ paddingTop: "10px", textAlign: "center" }}>
+                        <button
+                          onClick={handleFinalizeBooking}
+                          disabled={isSubmitting}
+                          style={{ background: "#FF6B5A", color: "#000", fontFamily: "inherit", fontWeight: 900, fontSize: "1.25rem", textTransform: "uppercase", letterSpacing: "0.08em", padding: "14px 44px", borderRadius: "10px", border: "1px solid #FF6B5A", cursor: "pointer", boxShadow: "0 4px 14px rgba(255,107,90,0.3)", opacity: isSubmitting ? 0.5 : 1 }}
+                        >
+                          {isSubmitting ? "PROCESSING..." : "CONFIRM BOOKING"}
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Right Panel: Billing Information */}
+                    <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", height: "100%", gap: "14px" }}>
+                      <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                        <h4 style={{ margin: 0, fontSize: "0.92rem", fontWeight: 800, color: "#1F2937", textTransform: "uppercase" }}>
+                          Please enter your information for billing purposes
+                        </h4>
+
+                        <div>
+                          <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 800, textTransform: "uppercase", marginBottom: "4px", color: "#374151" }}>Billing address</label>
+                          <input
+                            type="text"
+                            value={billingAddress}
+                            onChange={(e) => setBillingAddress(e.target.value)}
+                            placeholder="Street Address, City, Postal Code"
+                            style={{ width: "100%", background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "9px 16px", borderRadius: "9999px", border: "1.5px solid #9CA3AF", outline: "none", fontSize: "0.9rem", boxSizing: "border-box" }}
+                          />
+                        </div>
+
+                        <div>
+                          <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 800, textTransform: "uppercase", marginBottom: "4px", color: "#374151" }}>
+                            VAT number if paying as a company
+                          </label>
+                          <input
+                            type="text"
+                            value={vatNumber}
+                            onChange={(e) => setVatNumber(e.target.value)}
+                            placeholder="ESB12345678"
+                            style={{ width: "100%", background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "9px 16px", borderRadius: "9999px", border: "1.5px solid #9CA3AF", outline: "none", fontSize: "0.9rem", boxSizing: "border-box" }}
+                          />
+                        </div>
+
+                        <div>
+                          <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 800, textTransform: "uppercase", marginBottom: "4px", color: "#374151" }}>
+                            Passport number if paying as an individual
+                          </label>
+                          <input
+                            type="text"
+                            value={passportNumber}
+                            onChange={(e) => setPassportNumber(e.target.value)}
+                            placeholder="A12345678"
+                            style={{ width: "100%", background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "9px 16px", borderRadius: "9999px", border: "1.5px solid #9CA3AF", outline: "none", fontSize: "0.9rem", boxSizing: "border-box" }}
+                          />
+                        </div>
+                      </div>
+
+                      <div style={{ textAlign: "right", paddingTop: "12px", display: "flex", alignItems: "center", justifyContent: "flex-end", gap: "14px" }}>
+                        <span style={{ fontSize: "0.9rem", textTransform: "uppercase", fontWeight: 800, color: "#1F2937", letterSpacing: "0.05em" }}>TOTAL</span>
+                        <span style={{ background: "#fff", color: "#000", border: "2px solid #000", fontWeight: 900, fontSize: "1.35rem", padding: "10px 28px", borderRadius: "9999px", display: "inline-block", boxShadow: "0 2px 8px rgba(0,0,0,0.08)" }}>
+                          {basePrice} €
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* STEP 4: CONFIRMATION SCREEN */}
+          {step === 4 && (
+            <div style={{ padding: "12px 0", maxWidth: "680px", margin: "0 auto", display: "flex", flexDirection: "column", gap: "20px", color: "#000" }}>
+              <div style={{ background: "#fff", padding: "26px 30px", borderRadius: "12px", border: "2px solid #000", boxShadow: "0 10px 30px rgba(0,0,0,0.1)", display: "flex", flexDirection: "column", gap: "14px" }}>
+                <h3 style={{ margin: 0, fontSize: "1.15rem", fontWeight: 900, textTransform: "uppercase", letterSpacing: "0.1em", borderBottom: "2px solid #000", paddingBottom: "8px" }}>
+                  CONFIRMATION DETAILS
+                </h3>
+
+                <div style={{ display: "flex", flexDirection: "column", gap: "8px", fontSize: "0.88rem", lineHeight: 1.45 }}>
+                  <div>
+                    <span style={{ fontWeight: 700 }}>Booking ID:</span>{" "}
+                    <span style={{ fontWeight: 900, fontSize: "1.05rem", color: "#FF6B5A" }}>{bookingId}</span>
+                  </div>
+
+                  <div>
+                    <span style={{ fontWeight: 700 }}>Email Confirmation:</span> A confirmation email with your detailed itinerary and receipt has been sent to email address: <span style={{ textDecoration: "underline", fontWeight: 700 }}>{email || "j.smith@email.com"}</span>
+                  </div>
+
+                  <div>
+                    <span style={{ fontWeight: 700 }}>Tour:</span> {formattedTourTitle}
+                  </div>
+
+                  <div>
+                    <span style={{ fontWeight: 700 }}>Duration:</span> {selectedPackage === "4h" ? "4 Hours" : "8 Hours"}
+                  </div>
+
+                  <div>
+                    <span style={{ fontWeight: 700 }}>People:</span> {numPeople}
+                  </div>
+
+                  <div>
+                    <span style={{ fontWeight: 700 }}>Paid via:</span>{" "}
+                    {paymentMethod === "card"
+                      ? "Credit Card (Visa ending 4242)"
+                      : paymentMethod === "bank"
+                      ? "Bank Transfer (CaixaBank)"
+                      : "PayPal"}
+                  </div>
+
+                  <div>
+                    <span style={{ fontWeight: 700 }}>Total Amount Paid:</span> €{totalPrice.toFixed(2).replace(".", ",")}
+                  </div>
+
+                  <p style={{ paddingTop: "6px", fontSize: "0.75rem", color: "#4B5563", fontWeight: 700, fontStyle: "italic", margin: 0 }}>
+                    We will contact you shortly by email to confirm all the details.
+                  </p>
+                </div>
+              </div>
+
+              <div style={{ textAlign: "center", paddingTop: "8px" }}>
+                <h2 style={{ margin: 0, fontSize: "1.4rem", fontWeight: 900, textTransform: "uppercase", letterSpacing: "0.12em", color: "#000" }}>
+                  THANK YOU FOR YOUR BOOKING!
+                </h2>
+                <button
+                  onClick={onClose}
+                  style={{ marginTop: "16px", background: "#FF6B5A", color: "#000", fontFamily: "inherit", fontWeight: 900, fontSize: "0.95rem", textTransform: "uppercase", letterSpacing: "0.08em", padding: "12px 32px", borderRadius: "10px", border: "1px solid #FF6B5A", cursor: "pointer", boxShadow: "0 4px 10px rgba(255,107,90,0.25)" }}
+                >
+                  Close & Return to Tour
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
