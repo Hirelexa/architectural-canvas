@@ -35,7 +35,14 @@ export const WE_TRAVEL_API_BASE_URL =
     ? `${import.meta.env.VITE_API_BASE_URL}/public`
     : BACKEND_URL
       ? `${BACKEND_URL}/we-travel/api/v1/public`
-      : "");
+      : "http://localhost:8000/we-travel/api/v1/public");
+
+export const WE_TRAVEL_ADMIN_API_BASE_URL =
+  import.meta.env.VITE_WE_TRAVEL_ADMIN_API_URL ??
+  import.meta.env.VITE_API_BASE_URL ??
+  (BACKEND_URL
+    ? `${BACKEND_URL}/we-travel/api/v1`
+    : "http://localhost:8000/we-travel/api/v1");
 
 export class ApiError extends Error {
   status: number;
@@ -150,20 +157,122 @@ export interface ToursParams {
   page?: number;
 }
 
+function rawTripToTourListItem(trip: any): TourListItem {
+  let meta: any = {};
+  if (trip.trip_metadata) {
+    try {
+      meta = typeof trip.trip_metadata === "string" ? JSON.parse(trip.trip_metadata) : trip.trip_metadata;
+    } catch {}
+  }
+
+  const isBookable = meta.is_bookable !== undefined ? Boolean(meta.is_bookable) : (trip.is_bookable !== false);
+  const city = trip.destination || trip.city || "";
+  const isSpain = (city.toLowerCase().includes("spain") || ["barcelona", "madrid", "seville", "valencia", "bilbao"].some((c) => city.toLowerCase().includes(c)));
+  const vatRate = isSpain ? 21 : 0;
+  const gallery = (meta.gallery || []).filter(Boolean);
+  const heroImage = trip.cover_image || gallery[0] || "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=800&auto=format&fit=crop";
+
+  let slug = trip.slug;
+  if (!slug) {
+    slug = (trip.title || "tour")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/(^-|-$)/g, "") + "-" + (trip.id || "0");
+  }
+
+  return {
+    slug,
+    title: trip.title || "",
+    city: city,
+    heroImage,
+    gallery,
+    meta: [],
+    relatedSlugs: [],
+    duration: trip.duration || (trip.duration_days ? `${trip.duration_days} Days` : "4h"),
+    is_bookable: isBookable,
+    vat_rate: vatRate,
+    departures: Array.isArray(meta.departures) ? meta.departures : (Array.isArray(trip.departures) ? trip.departures : []),
+    operating_days: Array.isArray(meta.operating_days) ? meta.operating_days : (Array.isArray(trip.operating_days) ? trip.operating_days : []),
+  };
+}
+
 export async function getTours(params?: ToursParams): Promise<TourListResponse> {
-  return apiFetch<TourListResponse>(
-    `/tours${buildQuery({ ...params, site: "tour" })}`,
+  // Directly use the exact API endpoint used by Admin Portal (http://localhost:8000/we-travel/api/v1/trips?skip=0&limit=2000)
+  const rawResponse = await apiFetch<any>(
+    `/trips?skip=0&limit=2000`,
     undefined,
-    WE_TRAVEL_API_BASE_URL,
+    WE_TRAVEL_ADMIN_API_BASE_URL,
   );
+
+  const rawTrips: any[] = Array.isArray(rawResponse)
+    ? rawResponse
+    : Array.isArray(rawResponse?.data)
+    ? rawResponse.data
+    : Array.isArray(rawResponse?.items)
+    ? rawResponse.items
+    : [];
+
+  const filtered = rawTrips.filter((t: any) => {
+    if (!t) return false;
+    if (t.status === "draft") return false;
+    let tripType = "";
+    if (t.trip_metadata) {
+      try {
+        const meta = typeof t.trip_metadata === "string" ? JSON.parse(t.trip_metadata) : t.trip_metadata;
+        tripType = (meta.tripType || "").toLowerCase();
+      } catch {}
+    }
+    return !tripType || tripType === "tour" || tripType === "both";
+  });
+
+  const tourItems = filtered.map(rawTripToTourListItem);
+  return {
+    data: tourItems,
+    meta: { total: tourItems.length, page: 1, limit: tourItems.length },
+  };
 }
 
 export async function getTour(slug: string): Promise<TourDetail> {
-  return apiFetch<TourDetail>(
-    `/tours/${encodeURIComponent(slug)}?site=tour`,
+  // Directly use the exact API endpoint used by Admin Portal (http://localhost:8000/we-travel/api/v1/trips?skip=0&limit=2000)
+  const rawResponse = await apiFetch<any>(
+    `/trips?skip=0&limit=2000`,
     undefined,
-    WE_TRAVEL_API_BASE_URL,
+    WE_TRAVEL_ADMIN_API_BASE_URL,
   );
+
+  const rawTrips: any[] = Array.isArray(rawResponse)
+    ? rawResponse
+    : Array.isArray(rawResponse?.data)
+    ? rawResponse.data
+    : Array.isArray(rawResponse?.items)
+    ? rawResponse.items
+    : [];
+
+  const matched = rawTrips.find((t: any) => {
+    const item = rawTripToTourListItem(t);
+    return item.slug === slug || String(t.id) === slug;
+  });
+
+  if (!matched) {
+    throw new ApiError(404, "Tour not found");
+  }
+
+  const baseItem = rawTripToTourListItem(matched);
+  let meta: any = {};
+  if (matched.trip_metadata) {
+    try {
+      meta = typeof matched.trip_metadata === "string" ? JSON.parse(matched.trip_metadata) : matched.trip_metadata;
+    } catch {}
+  }
+
+  const descRaw = matched.description || meta.description || "";
+  const description = Array.isArray(descRaw) ? descRaw : [String(descRaw)];
+
+  return {
+    ...baseItem,
+    description,
+    sourceUrl: meta.sourceUrl || null,
+  };
 }
 
 export function getTourPackages() {

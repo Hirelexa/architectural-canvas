@@ -9,6 +9,7 @@ const TABS = [
   { label: "EVENTS", key: "nav.events", to: "/events" },
   { label: "TOURS", key: "nav.tours", to: "/tours" },
   { label: "DESTINATIONS", key: "nav.destinations", to: "/destinations" },
+  { label: "BLOG", key: "nav.blog", to: "/blog" },
 ] as const;
 
 function getTabStyle(label: string) {
@@ -18,17 +19,22 @@ function getTabStyle(label: string) {
   let padRight = 4.5; // visual right (CSS paddingRight)
 
   if (label === "CONTACT") {
-    padTop = 10;
-    padBottom = 10;
-    padLeft = 5.5;
-    padRight = 5.5;
+    padTop = 9;
+    padBottom = 9;
+    padLeft = 5;
+    padRight = 5;
   } else if (label === "TOURS") {
+    padTop = 7;
+    padBottom = 7;
+    padLeft = 4;
+    padRight = 4;
+  } else if (label === "DESTINATIONS") {
+    padTop = 9;
+    padLeft = 4;
+    padRight = 4;
+  } else if (label === "BLOG") {
     padTop = 8;
     padBottom = 8;
-    padLeft = 4.5;
-    padRight = 4.5;
-  } else if (label === "DESTINATIONS") {
-    padTop = 10;
     padLeft = 4.5;
     padRight = 4.5;
   }
@@ -119,10 +125,10 @@ export function VerticalNav({ isOpen, onToggle }: VerticalNavProps) {
                 to={tab.to}
                 onMouseEnter={onMouseEnter}
                 onMouseLeave={onMouseLeave}
-                className="group relative w-[44px] h-full border-r border-paper/10 flex items-start justify-center"
+                className="group relative w-[40px] h-full border-r border-paper/10 flex items-start justify-center"
               >
                 <span
-                  className="sticky top-[20px] inline-flex items-center justify-center whitespace-nowrap uppercase font-mono font-extrabold text-[17px] tracking-[0.08em] border-2 border-ink rounded-[8px] transition-colors bg-[#737373] text-paper group-hover:bg-[#FF6B5A] group-hover:text-white"
+                  className="sticky top-[20px] inline-flex items-center justify-center whitespace-nowrap uppercase font-mono font-extrabold text-[15px] tracking-[0.07em] border-2 border-ink rounded-[8px] transition-colors bg-[#737373] text-paper group-hover:bg-[#FF6B5A] group-hover:text-white"
                   style={{
                     writingMode: "vertical-rl",
                     transform: "rotate(180deg)",
@@ -131,7 +137,7 @@ export function VerticalNav({ isOpen, onToggle }: VerticalNavProps) {
                 >
                   <span>
                     {t(tab.key)}
-                    <span className="inline-block translate-y-[3px] text-[17px] font-bold">·</span>
+                    <span className="inline-block translate-y-[3px] text-[15px] font-bold">·</span>
                   </span>
                 </span>
               </Link>

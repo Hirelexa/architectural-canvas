@@ -14,6 +14,10 @@ export interface DestinationOut {
   sourceUrl?: string | null;
   is_featured?: boolean | null;
   destination_type?: string | null;
+  is_bookable?: boolean;
+  vat_rate?: number;
+  base_price_4h?: number;
+  base_price_8h?: number;
 }
 
 export interface DestinationListResponse {
@@ -48,6 +52,13 @@ export interface TourListItem {
   min_pax?: number | null;
   max_pax?: number | null;
   customizable?: boolean | null;
+  is_bookable?: boolean;
+  vat_rate?: number;
+  base_price_4h?: number;
+  base_price_8h?: number;
+  pricing_matrix?: Record<string, Record<string, number>>;
+  operating_days?: string[];
+  departures?: Array<{ date: string; capacity?: number; booked?: number }>;
 }
 
 export interface TourDetail extends TourListItem {

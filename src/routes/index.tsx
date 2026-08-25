@@ -589,19 +589,37 @@ function Index() {
       {/* FAQ */}
       <section className="border-b-2 border-ink bg-paper">
         <SectionHeader title={faqTitle} />
-        <div className="px-6 md:px-12 py-8 max-w-3xl">
-          <Accordion type="single" collapsible>
-            {dynamicFaqs.map((item, idx) => (
-              <AccordionItem key={item.question || `faq-${idx}`} value={item.question || `faq-${idx}`}>
-                <AccordionTrigger className="text-sm md:text-base font-bold uppercase tracking-wide">
-                  {item.question}
-                </AccordionTrigger>
-                <AccordionContent className="text-sm md:text-base text-graphite leading-relaxed whitespace-pre-line">
-                  {item.answer}
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
+        <div className="w-full max-w-7xl px-6 md:px-12 py-10 mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-4">
+            <div>
+              <Accordion type="single" collapsible>
+                {dynamicFaqs.slice(0, Math.ceil(dynamicFaqs.length / 2)).map((item, idx) => (
+                  <AccordionItem key={item.question || `faq-col1-${idx}`} value={item.question || `faq-col1-${idx}`}>
+                    <AccordionTrigger className="text-base md:text-lg font-bold uppercase tracking-wide py-4 text-left">
+                      {item.question}
+                    </AccordionTrigger>
+                    <AccordionContent className="text-sm md:text-base text-graphite leading-relaxed whitespace-pre-line">
+                      {item.answer}
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            </div>
+            <div>
+              <Accordion type="single" collapsible>
+                {dynamicFaqs.slice(Math.ceil(dynamicFaqs.length / 2)).map((item, idx) => (
+                  <AccordionItem key={item.question || `faq-col2-${idx}`} value={item.question || `faq-col2-${idx}`}>
+                    <AccordionTrigger className="text-base md:text-lg font-bold uppercase tracking-wide py-4 text-left">
+                      {item.question}
+                    </AccordionTrigger>
+                    <AccordionContent className="text-sm md:text-base text-graphite leading-relaxed whitespace-pre-line">
+                      {item.answer}
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            </div>
+          </div>
         </div>
       </section>
     </Layout>

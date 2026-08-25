@@ -42,7 +42,7 @@ function Page() {
         </p>
       </div>
 
-      <div className="max-w-2xl mx-auto px-6 py-6 md:py-8">
+      <div className="w-full max-w-6xl mx-auto px-6 md:px-12 py-8 md:py-10">
         <ContactForm
           formType="newsletter"
           submitLabel={t("form.label.send_subscription", "Send Subscription")}

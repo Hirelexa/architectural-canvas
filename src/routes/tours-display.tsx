@@ -27,8 +27,9 @@ export const Route = createFileRoute("/tours-display")({
 function ToursDisplayPage() {
   const [q, setQ] = useState("");
   const [city, setCity] = useState("");
+  const [lockFilter, setLockFilter] = useState<"all" | "unlocked" | "locked">("all");
 
-  const toursQuery = useTours({ limit: 100 });
+  const toursQuery = useTours({ limit: 1000 });
   const tours = useMemo(() => toursQuery.data?.data ?? [], [toursQuery.data]);
 
   const cities = useMemo(
@@ -42,9 +43,16 @@ function ToursDisplayPage() {
         t.title.toLowerCase().includes(q.toLowerCase()) ||
         t.city.toLowerCase().includes(q.toLowerCase());
       const matchCity = !city || t.city === city;
-      return matchQ && matchCity;
+      const isBookable = t.is_bookable !== false;
+      const matchLock =
+        lockFilter === "all"
+          ? true
+          : lockFilter === "unlocked"
+          ? isBookable
+          : !isBookable;
+      return matchQ && matchCity && matchLock;
     });
-  }, [tours, q, city]);
+  }, [tours, q, city, lockFilter]);
 
   return (
     <Layout>
@@ -53,6 +61,37 @@ function ToursDisplayPage() {
         title="All Architecture Tours"
         intro="Browse our full catalogue of architect-led guided tours across cities worldwide."
       />
+
+      {/* Lock Filter Tabs (Separating Locked vs Unlocked Tours) */}
+      <div className="border-b-2 border-ink px-6 md:px-12 py-3 flex gap-2 overflow-x-auto bg-paper font-mono text-xs font-bold uppercase tracking-wider">
+        <button
+          type="button"
+          onClick={() => setLockFilter("all")}
+          className={`px-4 py-2 border-2 border-ink transition-colors cursor-pointer ${
+            lockFilter === "all" ? "bg-ink text-paper" : "bg-paper text-ink hover:bg-ink/10"
+          }`}
+        >
+          All Tours ({tours.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setLockFilter("unlocked")}
+          className={`px-4 py-2 border-2 border-ink transition-colors cursor-pointer flex items-center gap-1.5 ${
+            lockFilter === "unlocked" ? "bg-[#10B981] text-white border-[#10B981]" : "bg-paper text-ink hover:bg-[#10B981]/10"
+          }`}
+        >
+          Unlocked · Online Booking ({tours.filter((t) => t.is_bookable !== false).length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setLockFilter("locked")}
+          className={`px-4 py-2 border-2 border-ink transition-colors cursor-pointer flex items-center gap-1.5 ${
+            lockFilter === "locked" ? "bg-[#FF5A50] text-white border-[#FF5A50]" : "bg-paper text-ink hover:bg-[#FF5A50]/10"
+          }`}
+        >
+          Locked · On Request ({tours.filter((t) => t.is_bookable === false).length})
+        </button>
+      </div>
 
       {/* Filter Bar */}
       <div className="border-b-2 border-ink px-6 md:px-12 py-5 flex flex-col md:flex-row gap-3 md:items-center font-mono">
@@ -76,13 +115,14 @@ function ToursDisplayPage() {
             </option>
           ))}
         </select>
-        {(q || city) && (
+        {(q || city || lockFilter !== "all") && (
           <button
             suppressHydrationWarning
             type="button"
             onClick={() => {
               setQ("");
               setCity("");
+              setLockFilter("all");
             }}
             className="border-2 border-ink px-4 py-3 uppercase tracking-wider text-sm font-bold transition-all hover:bg-ink hover:text-paper active:scale-95 cursor-pointer"
           >

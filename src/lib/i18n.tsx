@@ -16,6 +16,7 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "nav.events": "EVENTS",
     "nav.tours": "TOURS",
     "nav.destinations": "DESTINATIONS",
+    "nav.blog": "BLOG",
     "tours.tailor_made_badge": "TAILOR MADE TOURS",
     "tours.tailor_made_desc":
       "Every project, group, and journey is unique. Share your interests, objectives, or the purpose of your visit, and we'll create a bespoke architecture or design tour with one of our expert local architects. Each itinerary is tailored to your goals, helping you make the most of your time.",
