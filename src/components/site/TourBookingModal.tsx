@@ -20,6 +20,12 @@ export interface TourBookingModalProps {
     city: string;
     heroImage: string;
     slug?: string;
+    is_bookable?: boolean;
+    country?: string;
+    vat_rate?: number;
+    pricing_matrix?: Record<string, Record<string, number>>;
+    operating_days?: string[];
+    departures?: Array<{ date: string; capacity?: number; booked?: number }>;
   };
 }
 
@@ -27,7 +33,119 @@ type Step = 1 | 2 | 3 | 4;
 type PaymentMethod = "card" | "bank" | "paypal";
 type SubStep3 = "method" | "card_form" | "bank_info";
 
+const GLOBAL_PRICING_MATRIX: Record<string, { vat_rate: number; tiers: Record<string, { "4h": number; "8h": number }> }> = {
+  spain: {
+    vat_rate: 21,
+    tiers: {
+      "1-4": { "4h": 350, "8h": 700 },
+      "5-9": { "4h": 400, "8h": 800 },
+      "10-19": { "4h": 520, "8h": 1040 },
+      "20-29": { "4h": 650, "8h": 1300 },
+      "30-40": { "4h": 800, "8h": 1600 },
+    },
+  },
+  france: {
+    vat_rate: 0,
+    tiers: {
+      "1-4": { "4h": 430, "8h": 860 },
+      "5-9": { "4h": 550, "8h": 1100 },
+      "10-19": { "4h": 730, "8h": 1460 },
+      "20-29": { "4h": 950, "8h": 1900 },
+      "30-40": { "4h": 1300, "8h": 2600 },
+    },
+  },
+  italy: {
+    vat_rate: 0,
+    tiers: {
+      "1-4": { "4h": 480, "8h": 960 },
+      "5-9": { "4h": 600, "8h": 1200 },
+      "10-19": { "4h": 800, "8h": 1600 },
+      "20-29": { "4h": 1000, "8h": 2000 },
+      "30-40": { "4h": 1500, "8h": 3000 },
+    },
+  },
+  finland: {
+    vat_rate: 0,
+    tiers: {
+      "1-4": { "4h": 550, "8h": 1100 },
+      "5-9": { "4h": 700, "8h": 1400 },
+      "10-19": { "4h": 950, "8h": 1900 },
+      "20-29": { "4h": 1200, "8h": 2400 },
+      "30-40": { "4h": 1700, "8h": 3400 },
+    },
+  },
+  portugal: {
+    vat_rate: 0,
+    tiers: {
+      "1-4": { "4h": 390, "8h": 780 },
+      "5-9": { "4h": 430, "8h": 860 },
+      "10-19": { "4h": 500, "8h": 1000 },
+      "20-29": { "4h": 600, "8h": 1200 },
+      "30-40": { "4h": 750, "8h": 1500 },
+    },
+  },
+  usa: {
+    vat_rate: 0,
+    tiers: {
+      "1-4": { "4h": 560, "8h": 1120 },
+      "5-9": { "4h": 680, "8h": 1360 },
+      "10-19": { "4h": 925, "8h": 1850 },
+      "20-29": { "4h": 1360, "8h": 2720 },
+      "30-40": { "4h": 1845, "8h": 3690 },
+    },
+  },
+  singapore: {
+    vat_rate: 0,
+    tiers: {
+      "1-4": { "4h": 450, "8h": 900 },
+      "5-9": { "4h": 650, "8h": 1300 },
+      "10-19": { "4h": 800, "8h": 1600 },
+      "20-29": { "4h": 900, "8h": 1800 },
+      "30-40": { "4h": 1000, "8h": 2000 },
+    },
+  },
+  japan: {
+    vat_rate: 0,
+    tiers: {
+      "1-4": { "4h": 400, "8h": 800 },
+      "5-9": { "4h": 470, "8h": 940 },
+      "10-19": { "4h": 700, "8h": 1400 },
+      "20-29": { "4h": 850, "8h": 1700 },
+      "30-40": { "4h": 1000, "8h": 2000 },
+    },
+  },
+  morocco: {
+    vat_rate: 0,
+    tiers: {
+      "1-4": { "4h": 280, "8h": 560 },
+      "5-9": { "4h": 320, "8h": 640 },
+      "10-19": { "4h": 360, "8h": 720 },
+      "20-29": { "4h": 420, "8h": 840 },
+      "30-40": { "4h": 560, "8h": 1120 },
+    },
+  },
+  brasil: {
+    vat_rate: 0,
+    tiers: {
+      "1-4": { "4h": 300, "8h": 600 },
+      "5-9": { "4h": 350, "8h": 700 },
+      "10-19": { "4h": 400, "8h": 800 },
+      "20-29": { "4h": 550, "8h": 1100 },
+      "30-40": { "4h": 700, "8h": 1400 },
+    },
+  },
+};
+
+function getPaxTier(pax: number): string {
+  if (pax <= 4) return "1-4";
+  if (pax <= 9) return "5-9";
+  if (pax <= 19) return "10-19";
+  if (pax <= 29) return "20-29";
+  return "30-40";
+}
+
 export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProps) {
+  const isLocked = tour.is_bookable === false;
   const { language, setLanguage } = useLanguage();
   const [isLangOpen, setIsLangOpen] = useState(false);
   const langDropdownRef = useRef<HTMLDivElement>(null);
@@ -81,12 +199,53 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
 
   if (!mounted || !isOpen) return null;
 
-  // Available dates for September 2026: 21 to 30
-  const availableDatesSept = [21, 22, 23, 24, 25, 26, 27, 28, 29, 30];
+  // Lookup Official Matrix Pricing & VAT
+  const cityNorm = (tour.city || "").toLowerCase();
+  const countryNorm = (tour.country || "").toLowerCase();
+  let countryData = GLOBAL_PRICING_MATRIX.spain;
+  for (const [k, v] of Object.entries(GLOBAL_PRICING_MATRIX)) {
+    if (countryNorm.includes(k) || (k === "spain" && (cityNorm.includes("barcelona") || cityNorm.includes("madrid") || cityNorm.includes("seville") || cityNorm.includes("valencia") || cityNorm.includes("bilbao")))) {
+      countryData = v;
+      break;
+    }
+  }
 
-  const basePrice = selectedPackage === "4h" ? 400 : 800;
-  const processingFee = paymentMethod === "card" ? basePrice * 0.022 : 0;
-  const totalPrice = basePrice + processingFee;
+  const tierKey = getPaxTier(numPeople);
+  const tierPricing = (tour.pricing_matrix && tour.pricing_matrix[tierKey]) || countryData.tiers[tierKey] || countryData.tiers["1-4"];
+  const basePrice = selectedPackage === "4h" ? tierPricing["4h"] : tierPricing["8h"];
+
+  // Audio system addon for group size >= 20 pax
+  const audioAddon = numPeople >= 20 ? numPeople * 6 : 0;
+  const subtotal = basePrice + audioAddon;
+
+  // Tax calculation
+  const vatRate = tour.vat_rate !== undefined ? tour.vat_rate : countryData.vat_rate;
+  const vatAmount = (subtotal * vatRate) / 100;
+  const processingFee = paymentMethod === "card" ? subtotal * 0.022 : 0;
+  const totalPrice = subtotal + vatAmount + processingFee;
+
+  // Check date availability based on admin scheduled departures and operating days
+  const isDateAvailable = (dayNum: number) => {
+    const monthStr = String(currentMonth + 1).padStart(2, "0");
+    const dayStr = String(dayNum).padStart(2, "0");
+    const dateFormatted = `${currentYear}-${monthStr}-${dayStr}`;
+
+    // 1. If specific departure dates were configured by admin in Manage Tour > Schedule
+    if (tour.departures && tour.departures.length > 0) {
+      return tour.departures.some((d) => d.date === dateFormatted);
+    }
+
+    // 2. Check operating days of week configured by admin in Manage Tour > Schedule
+    const dateObj = new Date(currentYear, currentMonth, dayNum);
+    const dayKeys = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+    const dayKey = dayKeys[dateObj.getDay()];
+
+    if (Array.isArray(tour.operating_days) && tour.operating_days.length > 0) {
+      return tour.operating_days.includes(dayKey);
+    }
+
+    return false;
+  };
 
   const monthNames = [
     "January", "February", "March", "April", "May", "June",
@@ -128,6 +287,51 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
       setSubStep3("bank_info");
     } else {
       handleFinalizeBooking();
+    }
+  };
+
+  const handleLockedInquirySubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!fullName || !email) return;
+
+    setIsSubmitting(true);
+    const newInquiryId = `INQ${String(Math.floor(100000 + Math.random() * 900000))}`;
+    setBookingId(newInquiryId);
+
+    const fullMessage = [
+      `--- TOUR ENQUIRY (LOCKED TOUR) ---`,
+      `Inquiry Ref: ${newInquiryId}`,
+      `Tour ID: ${tour.id || ""}`,
+      `Tour Title: ${formattedTourTitle}`,
+      `Destination: ${tour.city}`,
+      `Full Name: ${fullName}`,
+      `Email: ${email}`,
+      `Phone: ${countryCode} ${phone}`.trim(),
+      `Estimated Group Size: ${numPeople}`,
+      `Customer Notes: ${comments || "N/A"}`,
+      `----------------------------------`
+    ].join("\n");
+
+    const payload = {
+      firstName: fullName.split(" ")[0] || fullName,
+      lastName: fullName.split(" ").slice(1).join(" ") || "",
+      email: email,
+      phone: `${countryCode} ${phone}`.trim(),
+      destination: tour.city,
+      groupSize: numPeople,
+      inquiryType: "Locked Tour Quote Request",
+      message: fullMessage,
+      language: "English",
+      subscribeNewsletter: false,
+    };
+
+    try {
+      await createTripInquiry(payload);
+    } catch {
+      /* fallback */
+    } finally {
+      setIsSubmitting(false);
+      setStep(4);
     }
   };
 
@@ -367,8 +571,108 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
 
         {/* Scrollable Modal Content Body */}
         <div style={{ padding: "22px 28px", overflowY: "auto", flex: 1, boxSizing: "border-box" }}>
-          {/* STEP 1: SELECT TOUR & DATE */}
+          {/* STEP 1: SELECT TOUR & DATE OR LOCKED ENQUIRY */}
           {step === 1 && (
+            isLocked ? (
+              <form onSubmit={handleLockedInquirySubmit}>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  style={{ display: "inline-flex", alignItems: "center", gap: "6px", background: "none", border: "none", fontSize: "1.05rem", fontWeight: 800, color: "#000", cursor: "pointer", marginBottom: "16px", padding: 0, fontFamily: "inherit" }}
+                >
+                  ← <span style={{ fontWeight: 800 }}>Back to tour page</span>
+                </button>
+
+                <div style={{ background: "#FEF2F2", border: "1.5px solid #F87171", borderRadius: "10px", padding: "16px", marginBottom: "20px" }}>
+                  <div style={{ fontWeight: 900, fontSize: "1rem", color: "#991B1B", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "4px" }}>
+                    🔒 TOUR AVAILABLE UPON REQUEST
+                  </div>
+                  <div style={{ fontSize: "0.85rem", color: "#7F1D1D", lineHeight: "1.4" }}>
+                    Direct online booking is locked for this tour as guide availability must be confirmed. Please submit your enquiry below and our local architect coordinator in <strong>{tour.city}</strong> will send a custom proposal & quotation within 24–48 hours.
+                  </div>
+                </div>
+
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "24px" }}>
+                  <div>
+                    <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "12px" }}>
+                      <MapPin style={{ width: 18, height: 18, color: "#000" }} />
+                      <span style={{ fontWeight: 800, fontSize: "0.88rem" }}>{tour.city} — {formattedTourTitle}</span>
+                    </div>
+                    <div style={{ width: "100%", height: "200px", borderRadius: "8px", border: "1.5px solid #000", overflow: "hidden", marginBottom: "14px" }}>
+                      <img src={tour.heroImage} alt={tour.title} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                    </div>
+                  </div>
+
+                  <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                    <div>
+                      <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 800, textTransform: "uppercase", marginBottom: "4px" }}>Full Name *</label>
+                      <input
+                        type="text"
+                        required
+                        value={fullName}
+                        onChange={(e) => setFullName(e.target.value)}
+                        placeholder="e.g. John Doe"
+                        style={{ width: "100%", padding: "8px 12px", border: "1.5px solid #000", borderRadius: "6px", fontFamily: "inherit", fontWeight: 600, fontSize: "0.88rem" }}
+                      />
+                    </div>
+
+                    <div>
+                      <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 800, textTransform: "uppercase", marginBottom: "4px" }}>Email Address *</label>
+                      <input
+                        type="email"
+                        required
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="e.g. john@example.com"
+                        style={{ width: "100%", padding: "8px 12px", border: "1.5px solid #000", borderRadius: "6px", fontFamily: "inherit", fontWeight: 600, fontSize: "0.88rem" }}
+                      />
+                    </div>
+
+                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+                      <div>
+                        <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 800, textTransform: "uppercase", marginBottom: "4px" }}>Phone</label>
+                        <input
+                          type="text"
+                          value={phone}
+                          onChange={(e) => setPhone(e.target.value)}
+                          placeholder="+1 555-0199"
+                          style={{ width: "100%", padding: "8px 12px", border: "1.5px solid #000", borderRadius: "6px", fontFamily: "inherit", fontWeight: 600, fontSize: "0.88rem" }}
+                        />
+                      </div>
+                      <div>
+                        <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 800, textTransform: "uppercase", marginBottom: "4px" }}>Estimated Pax</label>
+                        <select
+                          value={numPeople}
+                          onChange={(e) => setNumPeople(Number(e.target.value))}
+                          style={{ width: "100%", padding: "8px 12px", border: "1.5px solid #000", borderRadius: "6px", fontFamily: "inherit", fontWeight: 800, fontSize: "0.88rem" }}
+                        >
+                          {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 30].map(n => <option key={n} value={n}>{n} People</option>)}
+                        </select>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 800, textTransform: "uppercase", marginBottom: "4px" }}>Notes / Special Requests</label>
+                      <textarea
+                        rows={3}
+                        value={comments}
+                        onChange={(e) => setComments(e.target.value)}
+                        placeholder="Specify preferred dates, language preferences, or specific architectural interests..."
+                        style={{ width: "100%", padding: "8px 12px", border: "1.5px solid #000", borderRadius: "6px", fontFamily: "inherit", fontWeight: 500, fontSize: "0.82rem", resize: "none" }}
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={isSubmitting}
+                      style={{ width: "100%", marginTop: "8px", background: "#FF6B5A", color: "#fff", border: "1.5px solid #FF6B5A", padding: "12px", borderRadius: "8px", fontWeight: 900, textTransform: "uppercase", letterSpacing: "0.08em", fontSize: "0.95rem", cursor: "pointer" }}
+                    >
+                      {isSubmitting ? "Submitting Enquiry..." : "SEND ENQUIRY BY EMAIL ✉️"}
+                    </button>
+                  </div>
+                </div>
+              </form>
+            ) : (
             <div>
               {/* Back button with arrow and bold text */}
               <button
@@ -528,8 +832,8 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                         <div style={{ aspectRatio: "1.1", borderRight: "1.5px solid #000", borderBottom: "1.5px solid #000", background: "#ffffff" }} />
 
                         {Array.from({ length: 30 }, (_, i) => i + 1).map((dayNum) => {
-                          const isAvailable = currentMonth === 8 && availableDatesSept.includes(dayNum);
-                          const isSelected = selectedDate === dayNum && currentMonth === 8;
+                          const isAvailable = isDateAvailable(dayNum);
+                          const isSelected = selectedDate === dayNum;
 
                           return (
                             <div
@@ -625,7 +929,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                 </div>
               </div>
             </div>
-          )}
+          ))}
 
           {/* STEP 2: ENTER YOUR DETAILS */}
           {step === 2 && (

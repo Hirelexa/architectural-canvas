@@ -140,7 +140,7 @@ function BlogRow({ posts }: { posts: any[] }) {
 function ToursPage() {
   const { t } = useLanguage();
 
-  const toursQuery = useTours({ limit: 100 });
+  const toursQuery = useTours({ limit: 1000 });
   const blogQuery = useBlogPosts({ limit: 3 });
   const blogPosts = blogQuery.data?.data ?? [];
   const [searchTerm, setSearchTerm] = useState("");
@@ -297,38 +297,6 @@ function ToursPage() {
         </div>
       </Reveal>
 
-      {/* Recommended Blog Posts Section */}
-      <Reveal as="div">
-        <div className="border-b-2 border-ink bg-paper pt-2 pb-4 font-mono">
-          <div className="px-6 md:px-10 mb-3">
-            <h2 className="font-bold text-sm md:text-base text-ink">Recommended Blog Posts</h2>
-          </div>
-
-          {blogQuery.isLoading ? (
-            <div className="p-12 w-full flex justify-center bg-paper border-t-2 border-ink">
-              <LoadingState label="Loading blog posts…" />
-            </div>
-          ) : blogQuery.isError ? (
-            <div className="p-12 w-full flex justify-center bg-paper border-t-2 border-ink">
-              <ErrorState label="Unable to load blog posts" />
-            </div>
-          ) : (
-            <div className="flex flex-col">
-              <BlogRow posts={blogPosts} />
-
-              <div className="px-6 md:px-10 mt-4 flex items-center justify-end text-xs md:text-sm font-bold uppercase tracking-wider">
-                <Link
-                  to="/blog"
-                  className="hover:text-coral transition-colors flex items-center gap-1"
-                >
-                  View all blog posts →
-                </Link>
-              </div>
-            </div>
-          )}
-        </div>
-      </Reveal>
-
       {/* Main 4-Column Bento Grid matching Client Screenshot exactly */}
       <Reveal as="div">
         <div className="border-b-2 border-ink grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 bg-paper text-ink font-mono text-xs leading-relaxed">
@@ -465,6 +433,38 @@ function ToursPage() {
               </Link>
             </div>
           </div>
+        </div>
+      </Reveal>
+
+      {/* Recommended Blog Posts Section */}
+      <Reveal as="div">
+        <div className="border-b-2 border-ink bg-paper pt-2 pb-4 font-mono">
+          <div className="px-6 md:px-10 mb-3">
+            <h2 className="font-bold text-sm md:text-base text-ink">Recommended Blog Posts</h2>
+          </div>
+
+          {blogQuery.isLoading ? (
+            <div className="p-12 w-full flex justify-center bg-paper border-t-2 border-ink">
+              <LoadingState label="Loading blog posts…" />
+            </div>
+          ) : blogQuery.isError ? (
+            <div className="p-12 w-full flex justify-center bg-paper border-t-2 border-ink">
+              <ErrorState label="Unable to load blog posts" />
+            </div>
+          ) : (
+            <div className="flex flex-col">
+              <BlogRow posts={blogPosts} />
+
+              <div className="px-6 md:px-10 mt-4 flex items-center justify-end text-xs md:text-sm font-bold uppercase tracking-wider">
+                <Link
+                  to="/blog"
+                  className="hover:text-coral transition-colors flex items-center gap-1"
+                >
+                  View all blog posts →
+                </Link>
+              </div>
+            </div>
+          )}
         </div>
       </Reveal>
 

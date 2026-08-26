@@ -176,6 +176,7 @@ export function TourCard({ tour, className = "" }: TourCardProps) {
       <div className="absolute inset-x-0 bottom-4 flex justify-center px-3 max-w-full z-10">
         <Link
           to="/tour/$slug"
+          from="/"
           params={{ slug: tour.slug }}
           className="transition-transform hover:scale-105 active:scale-95 max-w-full block"
         >

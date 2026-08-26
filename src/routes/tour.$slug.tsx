@@ -1,4 +1,4 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, notFound } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { Layout } from "@/components/site/Layout";
 import { SectionHeader, LoadingState, ErrorState } from "@/components/site/ui";
@@ -399,7 +399,7 @@ export const Route = createFileRoute("/tour/$slug")({
 
 function TourDetail() {
   const { slug } = Route.useParams();
-  const { data: tour } = useTour(slug);
+  const { data: tour, isLoading } = useTour(slug);
   const hasRelated = Boolean(tour?.relatedSlugs.length);
   const relatedQuery = useTours({ slugs: tour?.relatedSlugs.join(",") }, { enabled: hasRelated });
   const related = hasRelated ? (relatedQuery.data?.data ?? []) : [];
@@ -420,7 +420,45 @@ function TourDetail() {
     return () => clearInterval(interval);
   }, [carouselImages.length]);
 
-  if (!tour) return null;
+  const navigate = useNavigate();
+
+  const handleActionClick = () => {
+    if (!tour) return;
+    if (tour.is_bookable === false) {
+      navigate({
+        to: "/contact",
+        search: {
+          tour: tour.title,
+          city: tour.city,
+        },
+      });
+    } else {
+      setIsBookingModalOpen(true);
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <Layout>
+        <div className="min-h-[60vh] flex items-center justify-center p-10">
+          <LoadingState message="Loading tour details..." />
+        </div>
+      </Layout>
+    );
+  }
+
+  if (!tour) {
+    return (
+      <Layout>
+        <div className="p-10 border-b-2 border-ink">
+          <h1 className="text-2xl font-bold uppercase">Tour not found</h1>
+          <Link to="/tours" className="underline mt-4 inline-block font-mono">
+            ← Back to all tours
+          </Link>
+        </div>
+      </Layout>
+    );
+  }
 
   const rawDesc = tour.description[0] || "";
   const parsedDesc = parseTourDescription(rawDesc, tour.title, tour.city);
@@ -673,10 +711,10 @@ function TourDetail() {
       {/* Floating Action Button for Tour Booking Modal */}
       <div className="fixed bottom-[66px] right-6 md:bottom-[84px] md:right-8 z-50 animate-in fade-in slide-in-from-bottom-5 duration-300">
         <button
-          onClick={() => setIsBookingModalOpen(true)}
-          className="bg-[#FF6B5A] text-white font-mono font-extrabold text-sm md:text-base uppercase tracking-widest py-4 px-8 rounded-[8px] hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 block shadow-2xl border border-[#FF6B5A] cursor-pointer"
+          onClick={handleActionClick}
+          className="font-mono font-extrabold text-sm md:text-base uppercase tracking-widest py-4 px-8 rounded-[8px] hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 block shadow-2xl cursor-pointer bg-[#FF6B5A] text-white border border-[#FF6B5A]"
         >
-          Request this tour
+          {tour.is_bookable === false ? "Request Tour By Email" : "Book This Tour"}
         </button>
       </div>
 
