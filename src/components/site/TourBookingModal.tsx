@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
-import { createTripInquiry } from "@/lib/api/client";
+import { useNavigate } from "@tanstack/react-router";
+import { createTripInquiry, createPublicBooking } from "@/lib/api/client";
 import { useLanguage, type Language } from "@/lib/i18n";
 import { MapPin, Building2, ChevronLeft, Check } from "lucide-react";
 
@@ -145,6 +146,7 @@ function getPaxTier(pax: number): string {
 }
 
 export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProps) {
+  const navigate = useNavigate();
   const isLocked = tour.is_bookable === false;
   const { language, setLanguage } = useLanguage();
   const [isLangOpen, setIsLangOpen] = useState(false);
@@ -264,12 +266,50 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
       } ${currentYear}`
     : "";
 
-  const formattedTourTitle = tour.title.toLowerCase().startsWith(tour.city.toLowerCase())
+  const formattedTourTitle = (tour.title || "").toLowerCase().startsWith((tour.city || "").toLowerCase())
     ? tour.title
     : `${tour.city} - ${tour.title}`;
 
+  const selectedDateFormatted = selectedDate
+    ? `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}-${String(selectedDate).padStart(2, "0")}`
+    : null;
+
+  const selectedDeparture = selectedDateFormatted && tour.departures
+    ? tour.departures.find((d) => {
+        if (!d.date) return false;
+        if (d.date === selectedDateFormatted) return true;
+        const parts = d.date.split("/");
+        if (parts.length === 3) {
+          const m = parts[0].padStart(2, "0");
+          const day = parts[1].padStart(2, "0");
+          const y = parts[2];
+          return `${y}-${m}-${day}` === selectedDateFormatted;
+        }
+        return false;
+      })
+    : null;
+
+  const dateMaxCapacity = selectedDeparture?.capacity ?? 40;
+  const dateBookedSlots = selectedDeparture?.booked ?? 0;
+  const dateAvailableSlots = Math.max(0, dateMaxCapacity - dateBookedSlots);
+
+  const isExceedingCapacity = numPeople > dateAvailableSlots || numPeople > 40;
+
   const handleStep1Submit = () => {
     if (!selectedDate) return;
+    if (isExceedingCapacity) {
+      onClose();
+      navigate({
+        to: "/contact",
+        search: {
+          tour: tour.title,
+          city: tour.city,
+          groupSize: String(numPeople),
+          message: `Hello, I would like to request a custom quote for the tour "${tour.title}" in ${tour.city} on ${formattedSelectedDate} for ${numPeople} travelers. (Scheduled date slot capacity is ${dateAvailableSlots} pax).`,
+        },
+      });
+      return;
+    }
     setStep(2);
   };
 
@@ -405,6 +445,10 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
       /* ignore storage errors */
     }
 
+    const monthStr = String(currentMonth + 1).padStart(2, "0");
+    const dayStr = String(selectedDate).padStart(2, "0");
+    const departureDateIso = `${currentYear}-${monthStr}-${dayStr}`;
+
     const payload = {
       firstName: fullName.split(" ")[0] || fullName,
       lastName: fullName.split(" ").slice(1).join(" ") || "",
@@ -418,8 +462,28 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
       subscribeNewsletter: false,
     };
 
+    const bookingPayload = {
+      tripSlug: String(tour.slug || tour.id || ""),
+      name: fullName,
+      email: email,
+      phone: `${countryCode} ${phone}`.trim(),
+      travelers: numPeople,
+      paymentMethod: paymentMethod,
+      departureDate: departureDateIso,
+      tourId: tour.id ? String(tour.id) : undefined,
+    };
+
     try {
-      await createTripInquiry(payload);
+      await Promise.allSettled([
+        createTripInquiry(payload),
+        createPublicBooking(bookingPayload),
+      ]);
+      if (tour.departures) {
+        const match = tour.departures.find(d => d.date === departureDateIso);
+        if (match) {
+          match.booked = (match.booked || 0) + numPeople;
+        }
+      }
       setStep(4);
     } catch {
       setStep(4);
@@ -719,19 +783,42 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                           <span style={{ fontWeight: 800 }}>Date:</span> <span style={{ fontWeight: 400, color: "#374151" }}>{formattedSelectedDate}</span>
                         </div>
                         <div>
-                          <span style={{ fontWeight: 800 }}>Availability:</span> <span style={{ color: "#059669", fontWeight: 700 }}>In stock</span>
+                          <span style={{ fontWeight: 800 }}>Availability:</span>{" "}
+                          {isExceedingCapacity ? (
+                            <span style={{ color: "#DC2626", fontWeight: 700 }}>
+                              {dateAvailableSlots > 0
+                                ? `Exceeds capacity (${dateAvailableSlots} slots available on this date)`
+                                : "Fully Booked"}
+                            </span>
+                          ) : (
+                            <span style={{ color: "#059669", fontWeight: 700 }}>
+                              In stock ({dateAvailableSlots} slots available)
+                            </span>
+                          )}
                         </div>
                         <div style={{ display: "flex", alignItems: "center", gap: "10px", marginTop: "2px" }}>
                           <span style={{ fontWeight: 800 }}>Number of people</span>
-                          <select
+                          <input
+                            type="number"
+                            min={1}
                             value={numPeople}
-                            onChange={(e) => setNumPeople(Number(e.target.value))}
-                            style={{ padding: "3px 10px", borderRadius: "4px", border: "1.5px solid #000", background: "#fff", fontFamily: "inherit", fontWeight: 800, fontSize: "0.88rem", cursor: "pointer", outline: "none" }}
-                          >
-                            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20].map((n) => (
-                              <option key={n} value={n}>{n}</option>
-                            ))}
-                          </select>
+                            onChange={(e) => {
+                              const val = parseInt(e.target.value, 10);
+                              if (!isNaN(val)) {
+                                setNumPeople(Math.max(1, val));
+                              } else {
+                                setNumPeople(1);
+                              }
+                            }}
+                            style={{ width: "70px", padding: "3px 8px", borderRadius: "4px", border: "1.5px solid #000", background: "#fff", fontFamily: "inherit", fontWeight: 800, fontSize: "0.88rem", outline: "none", textAlign: "center" }}
+                          />
+                          {isExceedingCapacity ? (
+                            <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "#DC2626" }}>
+                              (Exceeds {dateAvailableSlots} slots — Enquiry required)
+                            </span>
+                          ) : numPeople > 40 ? (
+                            <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "#FF6B5A" }}>(Large Group)</span>
+                          ) : null}
                         </div>
                       </div>
 
@@ -759,8 +846,8 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                               {selectedPackage === "4h" && <div style={{ width: 10, height: 10, borderRadius: "50%", background: "#000" }} />}
                             </div>
                           </div>
-                          <div style={{ marginTop: "12px", fontSize: "0.88rem", fontWeight: 800, color: "#000" }}>From 400 €</div>
-                          <div style={{ fontSize: "0.78rem", fontWeight: 800, color: "#000" }}>(up to 4 pax)</div>
+                          <div style={{ marginTop: "12px", fontSize: "0.88rem", fontWeight: 800, color: "#000" }}>{tierPricing["4h"]} €</div>
+                          <div style={{ fontSize: "0.78rem", fontWeight: 800, color: "#000" }}>({numPeople > 40 ? `${numPeople} pax` : `${tierKey} pax`})</div>
                         </div>
 
                         {/* 8h Package Card */}
@@ -785,8 +872,8 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                               {selectedPackage === "8h" && <div style={{ width: 10, height: 10, borderRadius: "50%", background: "#000" }} />}
                             </div>
                           </div>
-                          <div style={{ marginTop: "12px", fontSize: "0.88rem", fontWeight: 800, color: "#000" }}>From 800 €</div>
-                          <div style={{ fontSize: "0.78rem", fontWeight: 800, color: "#000" }}>(up to 4 pax)</div>
+                          <div style={{ marginTop: "12px", fontSize: "0.88rem", fontWeight: 800, color: "#000" }}>{tierPricing["8h"]} €</div>
+                          <div style={{ fontSize: "0.78rem", fontWeight: 800, color: "#000" }}>({numPeople > 40 ? `${numPeople} pax` : `${tierKey} pax`})</div>
                         </div>
                       </div>
                     </>
@@ -922,7 +1009,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                           transition: "all 0.15s ease"
                         }}
                       >
-                        BOOK THIS TOUR
+                        {isExceedingCapacity ? "SEND ENQUIRY BY EMAIL ✉️" : "BOOK THIS TOUR"}
                       </button>
                     </div>
                   )}

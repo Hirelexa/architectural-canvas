@@ -372,3 +372,27 @@ export function createTripInquiry(payload: TripInquiryCreate) {
     TRIP_API_BASE_URL,
   );
 }
+
+export interface PublicBookingCreatePayload {
+  tripSlug: string;
+  name: string;
+  email: string;
+  phone: string;
+  travelers: number;
+  paymentMethod: string;
+  departureDate?: string;
+  tourId?: string;
+  customAnswers?: Record<string, string>;
+  paymentAmountType?: string;
+}
+
+export function createPublicBooking(payload: PublicBookingCreatePayload) {
+  return apiFetch<{ id: string; status: string; message: string }>(
+    `/bookings`,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    },
+    WE_TRAVEL_API_BASE_URL,
+  );
+}
