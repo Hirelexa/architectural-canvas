@@ -19,6 +19,9 @@ const DEFAULT_PHONES = [
 type ContactSearch = {
   city?: string;
   tour?: string;
+  groupSize?: string;
+  message?: string;
+  destination?: string;
 };
 
 export const Route = createFileRoute("/contact")({
@@ -26,6 +29,9 @@ export const Route = createFileRoute("/contact")({
     return {
       city: search.city as string | undefined,
       tour: search.tour as string | undefined,
+      groupSize: search.groupSize as string | undefined,
+      message: search.message as string | undefined,
+      destination: search.destination as string | undefined,
     };
   },
   head: () => ({
@@ -44,7 +50,7 @@ export const Route = createFileRoute("/contact")({
 });
 
 function Page() {
-  const { city, tour } = Route.useSearch();
+  const { city, tour, groupSize, message, destination } = Route.useSearch();
   const { t } = useLanguage();
   const cmsPageQuery = useCmsPage("contact");
   const heroSection = getCmsSection(cmsPageQuery.data, "hero");
@@ -210,11 +216,12 @@ function Page() {
             formType="contact"
             title="Contact form"
             defaultValues={{
-              city: city ?? "",
-              destination: city ?? "",
-              message: tour
-                ? `Hello, I would like to request a custom itinerary and quote for the tour "${tour}"${city ? ` in ${city}` : ""}.`
-                : "",
+              city: city ?? destination ?? "",
+              destination: destination ?? (tour ? `${tour}${city ? ` (${city})` : ""}` : (city ?? "")),
+              groupSize: groupSize ?? "",
+              message: message ?? (tour
+                ? `Hello, I would like to request a custom itinerary and quote for the tour "${tour}"${city ? ` in ${city}` : ""}${groupSize ? ` for ${groupSize} travelers` : ""}.`
+                : ""),
             }}
             fields={[
               { name: "firstName", label: "First name", required: true },
