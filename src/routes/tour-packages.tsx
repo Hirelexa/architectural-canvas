@@ -1,9 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useMemo } from "react";
 import { Layout } from "@/components/site/Layout";
 import { ContactForm } from "@/components/site/ContactForm";
 import { Reveal } from "@/components/site/Reveal";
+import { ExclusiveToursInfo } from "@/components/site/ExclusiveToursInfo";
 import { useLanguage } from "../lib/i18n";
 import { useCmsPage, getCmsSection, useTours } from "@/hooks/use-api";
+import { pickDiverseTours } from "@/lib/tour-selection";
 
 const TOUR_PACKAGES_URL = "https://architectural-canvas-three.vercel.app/tour-packages";
 
@@ -23,11 +26,20 @@ export const Route = createFileRoute("/tour-packages")({
   component: Page,
 });
 
+const ITINERARY_SLOT_COUNT = 5;
+
 function Page() {
   const { t } = useLanguage();
   const cmsPageQuery = useCmsPage("tour-packages");
-  const toursQuery = useTours({ limit: 6 });
-  const tours = toursQuery.data?.data ?? [];
+  // Fetch the full catalogue, then pick a handful spread across different
+  // cities — the raw API order tends to cluster many tours from the same
+  // city (e.g. Madrid) together, which previously made every card show
+  // the same destination.
+  const toursQuery = useTours();
+  const tours = useMemo(
+    () => pickDiverseTours(toursQuery.data?.data ?? [], ITINERARY_SLOT_COUNT),
+    [toursQuery.data],
+  );
   const introCms = getCmsSection(cmsPageQuery.data, "intro");
   const heading = introCms?.title || "Tour Packages";
   const intro =
@@ -168,6 +180,13 @@ function Page() {
           />
         </div>
       </Reveal>
+
+      {/* Exclusive & Private Tours info — same content as the Contact page */}
+      <div className="border-t-2 border-ink bg-graphite text-paper px-6 md:px-12 py-8 md:py-10">
+        <div className="max-w-3xl mx-auto w-full">
+          <ExclusiveToursInfo />
+        </div>
+      </div>
     </Layout>
   );
 }

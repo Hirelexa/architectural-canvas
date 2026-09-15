@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Layout } from "@/components/site/Layout";
 import { PageTitle } from "@/components/site/ui";
 import { ContactForm } from "@/components/site/ContactForm";
+import { ExclusiveToursInfo } from "@/components/site/ExclusiveToursInfo";
 import { useLanguage } from "../lib/i18n";
 import { useCmsPage, getCmsSection } from "@/hooks/use-api";
 
@@ -56,11 +57,6 @@ function Page() {
   const heroSection = getCmsSection(cmsPageQuery.data, "hero");
   const heroTitle = heroSection?.title || t("contact.title");
   const heroIntro = heroSection?.body || t("contact.intro");
-  const exclusiveBox = getCmsSection(cmsPageQuery.data, "exclusive_box");
-  const exclusiveHeading = exclusiveBox?.title || "";
-  const exclusiveParagraphs = exclusiveBox?.body
-    ? exclusiveBox.body.split("\n\n")
-    : [];
 
   const contactInfo = getCmsSection(cmsPageQuery.data, "contact_info");
   const emailAddress = contactInfo?.title || "";
@@ -209,9 +205,9 @@ function Page() {
         </div>
       </div>
 
-      {/* Main Grid: Contact Form (Left) & Exclusive Tours Box (Right) */}
-      <div className="grid grid-cols-1 lg:grid-cols-3">
-        <div className="lg:col-span-2 p-6 md:p-10 border-b-2 lg:border-b-0 lg:border-r-2 border-ink">
+      {/* Contact form, front and center */}
+      <div className="p-6 md:p-10 border-b-2 border-ink">
+        <div className="max-w-3xl mx-auto w-full">
           <ContactForm
             formType="contact"
             title="Contact form"
@@ -279,17 +275,13 @@ function Page() {
             ]}
           />
         </div>
-        <aside className="p-6 md:p-10 bg-graphite text-paper">
-          {/* Exclusive and Private Tours Info Box */}
-          <div className="bg-neutral-100 text-ink border-2 border-ink p-6 space-y-4">
-            <h3 className="font-bold text-sm uppercase tracking-wider text-ink">
-              {exclusiveHeading}
-            </h3>
-            {exclusiveParagraphs.map((p, i) => (
-              <p key={i} className="text-sm leading-relaxed text-graphite text-justify">{p}</p>
-            ))}
-          </div>
-        </aside>
+      </div>
+
+      {/* Exclusive & Private Tours info, below the form rather than a footer-like sidebar */}
+      <div className="p-6 md:p-10 bg-graphite text-paper">
+        <div className="max-w-3xl mx-auto w-full">
+          <ExclusiveToursInfo />
+        </div>
       </div>
     </Layout>
   );

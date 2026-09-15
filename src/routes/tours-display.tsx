@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Layout } from "@/components/site/Layout";
 import { PageTitle, LoadingState, ErrorState } from "@/components/site/ui";
 import { TourCard } from "@/components/site/TourCard";
@@ -8,7 +8,12 @@ import { useTours } from "@/hooks/use-api";
 
 const TOURS_DISPLAY_URL = "https://architectural-canvas-three.vercel.app/tours-display";
 
+type ToursDisplaySearch = { city?: string };
+
 export const Route = createFileRoute("/tours-display")({
+  validateSearch: (search: Record<string, unknown>): ToursDisplaySearch => ({
+    city: typeof search.city === "string" ? search.city : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "All Architecture Tours — Catalogue · Artchitectours" },
@@ -25,8 +30,9 @@ export const Route = createFileRoute("/tours-display")({
 });
 
 function ToursDisplayPage() {
+  const { city: cityFromSearch } = Route.useSearch();
   const [q, setQ] = useState("");
-  const [city, setCity] = useState("");
+  const [city, setCity] = useState(cityFromSearch ?? "");
   const [lockFilter, setLockFilter] = useState<"all" | "unlocked" | "locked">("all");
 
   const toursQuery = useTours({ limit: 1000 });
@@ -36,6 +42,14 @@ function ToursDisplayPage() {
     () => Array.from(new Set(tours.map((t) => t.city).filter(Boolean))).sort(),
     [tours],
   );
+
+  // If a matching city arrives after the tours have loaded (e.g. deep link
+  // from a destination page), sync it in once so the filter select reflects it.
+  useEffect(() => {
+    if (cityFromSearch && cities.includes(cityFromSearch)) {
+      setCity(cityFromSearch);
+    }
+  }, [cityFromSearch, cities]);
 
   const filtered = useMemo(() => {
     return tours.filter((t) => {

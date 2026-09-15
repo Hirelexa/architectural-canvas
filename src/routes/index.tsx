@@ -10,7 +10,7 @@ import {
   AccordionContent,
 } from "@/components/ui/accordion";
 import { useDestinations, useCmsPage, getCmsSection, useReviews, useBlogPosts } from "@/hooks/use-api";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import { useLanguage } from "../lib/i18n";
 import video1 from "@/assets/Video 1.mp4";
 import video2 from "@/assets/Video 2.mp4";
@@ -53,6 +53,11 @@ const FAQ_ITEMS = [
     question: "Why choose an architecture tour?",
     answer:
       "An architecture tour offers a different way to discover and understand a city through its buildings, spaces, history, and urban development. Rather than simply visiting landmarks, you gain insight into the ideas, people, and stories behind the places you see.",
+  },
+  {
+    question: "What languages are your architecture tours available in?",
+    answer:
+      "The languages available depend on the destination and the availability of our local guides.\n\nWe offer tours in different languages depending on the city. If you have a specific language request, feel free to contact us and we’ll do our best to accommodate it.",
   },
 ];
 
@@ -97,14 +102,23 @@ function Index() {
 
   const faqTitle = faqSection?.title || "Frequently Asked Questions";
 
+  const LANGUAGES_FAQ = FAQ_ITEMS[FAQ_ITEMS.length - 1];
+
   const dynamicFaqs = useMemo(() => {
-    if (faqSection?.items && faqSection.items.length > 0) {
-      return faqSection.items.map((item) => ({
-        question: item.title || "",
-        answer: item.body || "",
-      }));
-    }
-    return FAQ_ITEMS;
+    const base =
+      faqSection?.items && faqSection.items.length > 0
+        ? faqSection.items.map((item) => ({
+            question: item.title || "",
+            answer: item.body || "",
+          }))
+        : FAQ_ITEMS;
+
+    // Guarantee the client's requested "what languages" FAQ is present even
+    // if the CMS-managed set (when populated) predates this request.
+    const alreadyHasLanguagesFaq = base.some((item) =>
+      item.question.toLowerCase().includes("language"),
+    );
+    return alreadyHasLanguagesFaq ? base : [...base, LANGUAGES_FAQ];
   }, [faqSection]);
   const reviewsQuery = useReviews({ limit: 2 });
   const reviews = reviewsQuery.data?.data ?? [];
@@ -590,36 +604,22 @@ function Index() {
       <section className="border-b-2 border-ink bg-paper">
         <SectionHeader title={faqTitle} />
         <div className="w-full max-w-7xl px-6 md:px-12 py-10 mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-4">
-            <div>
-              <Accordion type="single" collapsible>
-                {dynamicFaqs.slice(0, Math.ceil(dynamicFaqs.length / 2)).map((item, idx) => (
-                  <AccordionItem key={item.question || `faq-col1-${idx}`} value={item.question || `faq-col1-${idx}`}>
-                    <AccordionTrigger className="text-base md:text-lg font-bold uppercase tracking-wide py-4 text-left">
-                      {item.question}
-                    </AccordionTrigger>
-                    <AccordionContent className="text-sm md:text-base text-graphite leading-relaxed whitespace-pre-line">
-                      {item.answer}
-                    </AccordionContent>
-                  </AccordionItem>
-                ))}
-              </Accordion>
-            </div>
-            <div>
-              <Accordion type="single" collapsible>
-                {dynamicFaqs.slice(Math.ceil(dynamicFaqs.length / 2)).map((item, idx) => (
-                  <AccordionItem key={item.question || `faq-col2-${idx}`} value={item.question || `faq-col2-${idx}`}>
-                    <AccordionTrigger className="text-base md:text-lg font-bold uppercase tracking-wide py-4 text-left">
-                      {item.question}
-                    </AccordionTrigger>
-                    <AccordionContent className="text-sm md:text-base text-graphite leading-relaxed whitespace-pre-line">
-                      {item.answer}
-                    </AccordionContent>
-                  </AccordionItem>
-                ))}
-              </Accordion>
-            </div>
-          </div>
+          <Accordion
+            type="multiple"
+            className="grid grid-cols-1 md:grid-cols-2 gap-x-12 md:grid-flow-col md:[grid-template-rows:repeat(var(--faq-rows),minmax(0,auto))]"
+            style={{ "--faq-rows": Math.ceil(dynamicFaqs.length / 2) } as CSSProperties}
+          >
+            {dynamicFaqs.map((item, idx) => (
+              <AccordionItem key={item.question || `faq-${idx}`} value={item.question || `faq-${idx}`}>
+                <AccordionTrigger className="text-base md:text-lg font-bold uppercase tracking-wide py-4 text-left">
+                  {item.question}
+                </AccordionTrigger>
+                <AccordionContent className="text-sm md:text-base text-graphite leading-relaxed whitespace-pre-line">
+                  {item.answer}
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
         </div>
       </section>
     </Layout>

@@ -1,10 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Layout } from "@/components/site/Layout";
 import { ContactForm } from "@/components/site/ContactForm";
 import { Reveal } from "@/components/site/Reveal";
+import { EventsGallery } from "@/components/site/EventsGallery";
 import { useLanguage } from "../lib/i18n";
 import { useCmsPage, getCmsSection } from "@/hooks/use-api";
+
+const FAIRS_TEXT = [
+  "We support the organization of construction, design and architecture fairs with complementary services that enhance the experience for exhibitors and visitors.",
+  "Our services include guided visits around the host city, connecting exhibitors with its architecture, urbanism and design through exclusive visits led by local experts.",
+  "We also organize guided itineraries within the fair, helping visitors discover key exhibitors while giving companies the opportunity to reach potential buyers and stand out from competitors.",
+  "Other services include architecture and design competitions, event promotion through social media and newsletters, and after-work activities such as wine tastings, dinners, talks and group experiences, creating opportunities to connect, discover the city and build new synergies.",
+];
 
 const EVENTS_URL = "https://architectural-canvas-three.vercel.app/events";
 
@@ -40,9 +48,17 @@ function Page() {
     ? introCms.body.split("\n\n")
     : EVENTS_INTRO_FALLBACK;
 
-  const timelineNodes = timelineCms?.items.length
-    ? timelineCms.items.map((i) => ({ label: i.title || "", content: (i.body || "").split("\n\n") }))
-    : [];
+  const timelineNodes = useMemo(() => {
+    const nodes = timelineCms?.items.length
+      ? timelineCms.items.map((i) => ({ label: i.title || "", content: (i.body || "").split("\n\n") }))
+      : [];
+    // The "Fairs" copy is client-provided exact wording — override whatever
+    // the CMS currently holds for that node so the page always shows it
+    // verbatim, regardless of what's stored upstream.
+    return nodes.map((node) =>
+      node.label.trim().toLowerCase() === "fairs" ? { ...node, content: FAIRS_TEXT } : node,
+    );
+  }, [timelineCms]);
 
   const activeTimelineNode = (activeNode !== null && activeNode < timelineNodes.length)
     ? timelineNodes[activeNode]
@@ -61,19 +77,19 @@ function Page() {
 
       {/* Main Content: 3-column Grid Layout (4-4-2 ratio) */}
       <Reveal as="section" className="border-b-2 border-ink bg-paper text-ink px-6 md:px-12">
-        <h2 className="max-w-5xl mx-auto w-full pt-8 text-xs uppercase tracking-[0.2em] text-graphite">
-          · Congress Support Timeline
-        </h2>
-        <div className="max-w-5xl mx-auto w-full grid grid-cols-1 md:grid-cols-10 min-h-[440px]">
+        <div className="max-w-5xl mx-auto w-full grid grid-cols-1 md:grid-cols-10 min-h-[440px] pt-8">
           {/* Column 1: Left Description Column (40% width) */}
           <div className="md:col-span-4 pr-6 md:pr-12 py-6 md:py-8 font-mono text-xs md:text-sm leading-relaxed text-graphite space-y-6 flex flex-col justify-center text-justify">
             {introParagraphs.map((p, i) => <p key={i}>{p}</p>)}
           </div>
 
-          {/* Column 2: Center Active Details Card Column (40% width) */}
+          {/* Column 2: Center Active Details Card Column (40% width) — fixed
+              height with internal scroll so every category (incl. the long
+              "Fairs" copy) produces a box the same size instead of the card
+              growing/shrinking with content length. */}
           <div className="md:col-span-4 px-6 md:px-8 py-6 md:py-8 flex items-center justify-center bg-paper">
             {activeTimelineNode ? (
-              <div className="w-full bg-[#383838] text-white p-6 font-mono text-xs border-2 border-ink shadow-2xl z-20 leading-relaxed space-y-4 rounded-sm animate-in fade-in duration-200 text-justify">
+              <div className="w-full h-[320px] overflow-y-auto bg-[#383838] text-white p-6 font-mono text-xs border-2 border-ink shadow-2xl z-20 leading-relaxed space-y-4 rounded-sm animate-in fade-in duration-200 text-justify">
                 {activeTimelineNode.content.map((para, pIdx) => (
                   <p key={pIdx}>{para}</p>
                 ))}
@@ -116,6 +132,9 @@ function Page() {
           </div>
         </div>
       </Reveal>
+
+      {/* Congress / event photo gallery, ahead of the contact form */}
+      <EventsGallery />
 
       {/* Embedded Contact Form Section */}
       <Reveal as="section" className="bg-paper text-ink py-6 md:py-8 px-6 md:px-12">

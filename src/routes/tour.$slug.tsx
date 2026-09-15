@@ -6,6 +6,7 @@ import { LightboxTrigger } from "@/components/site/Lightbox";
 import { Reveal } from "@/components/site/Reveal";
 import { TourCard } from "@/components/site/TourCard";
 import { TourBookingModal } from "@/components/site/TourBookingModal";
+import { ExclusiveToursInfo } from "@/components/site/ExclusiveToursInfo";
 import { tourQueryOptions, useTour, useTours } from "@/hooks/use-api";
 import { ApiError } from "@/lib/api/client";
 import { Globe } from "lucide-react";
@@ -295,6 +296,12 @@ function parseTourDescription(rawText: string, title: string, cityName: string):
     /Customizable\s+tour:\s*([^\n\r]+?)(?=\s*(?:Languages|Max\.|recommended|Duration:|DESCRIPTION -|$))/i;
   const groupRegex =
     /(?:Max\.\s+)?recommended\s+group\s+size\s+per\s+guide:\s*([^\n\r]+?)(?=\s*(?:Languages|Customizable|Duration:|DESCRIPTION -|$))/i;
+  // Some migrated tours store group size as separate "Minimum group size" /
+  // "Maximum group size" lines instead of the "recommended ... per guide" phrasing.
+  const minGroupRegex =
+    /Minimum\s+group\s+size:\s*([^\n\r]+?)(?=\s*(?:Maximum\s+group\s+size|Languages|Customizable|Duration:|DESCRIPTION -|$))/i;
+  const maxGroupRegex =
+    /Maximum\s+group\s+size:\s*([^\n\r]+?)(?=\s*(?:Languages|Customizable|Duration:|DESCRIPTION -|$))/i;
   const durationRegex =
     /Duration:\s*([^\n\r]+?)(?=\s*(?:Languages|Customizable|Max\.|recommended|DESCRIPTION -|$))/i;
   const descRegex = /DESCRIPTION\s*-\s*([\s\S]+)$/i;
@@ -302,6 +309,8 @@ function parseTourDescription(rawText: string, title: string, cityName: string):
   const langMatch = rawText.match(langRegex);
   const customMatch = rawText.match(customRegex);
   const groupMatch = rawText.match(groupRegex);
+  const minGroupMatch = rawText.match(minGroupRegex);
+  const maxGroupMatch = rawText.match(maxGroupRegex);
   const durationMatch = rawText.match(durationRegex);
   const descMatch = rawText.match(descRegex);
 
@@ -316,7 +325,11 @@ function parseTourDescription(rawText: string, title: string, cityName: string):
   const meta = {
     languages: langMatch ? langMatch[1].trim() : null,
     customizable: customMatch ? customMatch[1].trim() : null,
-    groupSize: groupMatch ? groupMatch[1].trim() : null,
+    groupSize: groupMatch
+      ? groupMatch[1].trim()
+      : minGroupMatch || maxGroupMatch
+        ? [minGroupMatch?.[1]?.trim(), maxGroupMatch?.[1]?.trim()].filter(Boolean).join("–")
+        : null,
     duration: durationMatch ? durationMatch[1].trim() : null,
   };
 
@@ -441,7 +454,7 @@ function TourDetail() {
     return (
       <Layout>
         <div className="min-h-[60vh] flex items-center justify-center p-10">
-          <LoadingState message="Loading tour details..." />
+          <LoadingState label="Loading tour details..." />
         </div>
       </Layout>
     );
@@ -683,6 +696,13 @@ function TourDetail() {
           </div>
         </div>
       </Reveal>
+
+      {/* Exclusive & Private Tours info — same content as the Contact page */}
+      <div className="border-b-2 border-ink bg-graphite text-paper px-6 md:px-12 py-8 md:py-10">
+        <div className="max-w-3xl mx-auto w-full">
+          <ExclusiveToursInfo />
+        </div>
+      </div>
 
       {/* Related Tours Section */}
       {hasRelated && (
