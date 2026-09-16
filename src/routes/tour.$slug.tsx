@@ -204,15 +204,28 @@ function cleanTourDescription(title: string, description: string, cityName: stri
     }
   }
 
-  // 2. Strip trailing "Other tours in <City>" or "Other tours" (case-insensitive)
-  const escapedCity = cityName.replace(/[/\-\\^$*+?.()|[\]{}]/g, "\\$&");
-  const otherToursPattern = new RegExp(
-    `(?:Other\\s+tours\\s+in\\s+${escapedCity}|Other\\s+tours\\s+in\\s+\\w+|Other\\s+tours)\\s*\\.?$`,
-    "i",
-  );
-  body = body.replace(otherToursPattern, "").trim();
+  // 2. Strip base64 encoded blobs (e.g. FareHarbor buttons, WordPress migration artifacts)
+  body = body.replace(/(?:PGN|PGR|Cjx|PGE|PHN)[a-zA-Z0-9+/=]{20,}/g, "");
+  body = body.replace(/[A-Za-z0-9+/=]{50,}/g, "");
 
-  return body;
+  // 3. Strip trailing scraper footers & boilerplate sections
+  body = body.replace(
+    /(?:Other\s+tours\s+in\s+[^\.\n]+|Other\s+tours|Tours\s+in\s+[^\.\n]+|Ask\s+us\s+about\s+tours\s+in\s+[^\.\n]+)[\s\S]*$/i,
+    "",
+  );
+  body = body.replace(/Comments\s+from\s+our\s+clients[\s\S]*$/i, "");
+  body = body.replace(/Leave\s+your\s+feedback[\s\S]*$/i, "");
+  body = body.replace(/Trustpilot[\s\S]*$/i, "");
+  body = body.replace(/Our\s+last\s+posts\s+on\s+our[\s\S]*$/i, "");
+  body = body.replace(/Clients\s+and\s+collaborators\s+in[\s\S]*$/i, "");
+  body = body.replace(/BOOK\s+NOW[\s\S]*$/i, "");
+
+  // 4. Strip residual embed tags if any
+  body = body.replace(/<script[\s\S]*?<\/script>/gi, "");
+  body = body.replace(/<style[\s\S]*?<\/style>/gi, "");
+  body = body.replace(/<center>[\s\S]*?<\/center>/gi, "");
+
+  return body.trim();
 }
 
 function splitTourBodyIntoParagraphs(body: string): string[] {
@@ -632,6 +645,7 @@ function TourDetail() {
                 color: var(--graphite) !important;
                 background-color: transparent !important;
                 text-align: justify !important;
+                text-align-last: left !important;
               }
               .tour-description-content a {
                 color: var(--coral) !important;

@@ -2,7 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Layout } from "@/components/site/Layout";
 import { LoadingState, ErrorState } from "@/components/site/ui";
 import { LightboxTrigger } from "@/components/site/Lightbox";
-import { DestinationCard } from "@/components/site/DestinationCard";
+import { DestinationCard, getDestinationImageUrl } from "@/components/site/DestinationCard";
 import { TourCard } from "@/components/site/TourCard";
 import { Reveal } from "@/components/site/Reveal";
 import {
@@ -236,14 +236,18 @@ function DestinationDetail() {
         {/* Left: Image (60%) */}
         <div className="relative aspect-[4/3] lg:aspect-auto lg:h-full border-b-2 lg:border-b-0 lg:border-r-2 border-ink overflow-hidden">
           <LightboxTrigger
-            src={dest.image}
+            src={getDestinationImageUrl(dest)}
             alt={dest.name}
             caption={`${dest.name}, ${dest.country}`}
           >
             <img
-              src={dest.image}
+              src={getDestinationImageUrl(dest)}
               alt={dest.name}
               className="absolute inset-0 h-full w-full object-cover"
+              onError={(e) => {
+                e.currentTarget.src =
+                  "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=800&auto=format&fit=crop";
+              }}
             />
           </LightboxTrigger>
         </div>

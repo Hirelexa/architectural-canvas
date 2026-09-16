@@ -124,7 +124,10 @@ export interface DestinationsParams {
 // destination, placeholder content, etc.) and should never appear publicly.
 // Keep this list in sync with any backend content clean-up; once the
 // underlying records are removed/fixed in we_travel_service this can shrink.
-const EXCLUDED_DESTINATION_SLUGS = new Set<string>(["17230-palam-s-girona"]);
+const EXCLUDED_DESTINATION_SLUGS = new Set<string>([
+  "17230-palam-s-girona",
+  "hyb",
+]);
 
 // Fetch destinations from the database-backed we_travel_service
 export async function getDestinations(
