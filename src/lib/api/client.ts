@@ -492,14 +492,34 @@ export interface PublicBookingCreatePayload {
   tourId?: string;
   customAnswers?: Record<string, string>;
   paymentAmountType?: string;
+  // Site language the booking was made from ("en", "es", ...); stored on the booking.
+  language?: string;
+}
+
+export interface PublicBookingResult {
+  id: string;
+  status: string;
+  message: string;
+  paypalOrderId?: string | null;
 }
 
 export function createPublicBooking(payload: PublicBookingCreatePayload) {
-  return apiFetch<{ id: string; status: string; message: string }>(
+  return apiFetch<PublicBookingResult>(
     `/bookings`,
     {
       method: "POST",
       body: JSON.stringify(payload),
+    },
+    WE_TRAVEL_API_BASE_URL,
+  );
+}
+
+export function confirmPaypalOrder(orderId: string) {
+  return apiFetch<{ status: string }>(
+    `/bookings/confirm-payment`,
+    {
+      method: "POST",
+      body: JSON.stringify({ orderId }),
     },
     WE_TRAVEL_API_BASE_URL,
   );

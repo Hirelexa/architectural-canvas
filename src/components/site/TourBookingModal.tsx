@@ -1,8 +1,11 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { createTripInquiry, createPublicBooking } from "@/lib/api/client";
+import { PayPalScriptProvider, PayPalButtons, FUNDING } from "@paypal/react-paypal-js";
+import { createTripInquiry, createPublicBooking, confirmPaypalOrder } from "@/lib/api/client";
 import { useLanguage, type Language } from "@/lib/i18n";
 import { MapPin, Building2, ChevronLeft, Check } from "lucide-react";
+
+const PAYPAL_CLIENT_ID = import.meta.env.VITE_PAYPAL_CLIENT_ID as string;
 
 const LANGUAGES: { code: Language; label: string }[] = [
   { code: "ENG", label: "English" },
@@ -30,9 +33,15 @@ export interface TourBookingModalProps {
   };
 }
 
+// Booking language code sent to the backend (shown in the admin Payments page).
+const SITE_LANGUAGE_CODES: Record<Language, string> = { ENG: "en", ESP: "es", FRA: "fr", PORT: "pt", CAT: "ca" };
+
 type Step = 1 | 2 | 3 | 4;
-type PaymentMethod = "card" | "bank" | "paypal";
-type SubStep3 = "method" | "card_form" | "bank_info";
+// "card" pays by credit/debit card without a PayPal account, via PayPal's card
+// funding source (PayPalButtons fundingSource={FUNDING.CARD}) — still processed
+// entirely through PayPal, not Stripe.
+type PaymentMethod = "bank" | "paypal" | "card";
+type SubStep3 = "method" | "bank_info" | "paypal_pay";
 
 const GLOBAL_PRICING_MATRIX: Record<string, { vat_rate: number; tiers: Record<string, { "4h": number; "8h": number }> }> = {
   spain: {
@@ -173,13 +182,11 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
 
   // Step 3 State (Payment & Billing Details)
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("card");
-  const [cardHolder, setCardHolder] = useState("");
-  const [cardNumber, setCardNumber] = useState("");
-  const [cardExpiry, setCardExpiry] = useState("");
-  const [cardCvc, setCardCvc] = useState("");
   const [billingAddress, setBillingAddress] = useState("");
   const [vatNumber, setVatNumber] = useState("");
   const [passportNumber, setPassportNumber] = useState("");
+  const [paypalError, setPaypalError] = useState<string | null>(null);
+  const pendingPaypalContextRef = useRef<ReturnType<typeof buildBookingContext> | null>(null);
 
   // Step 4 Confirmation State
   const [bookingId, setBookingId] = useState("G000025");
@@ -321,12 +328,13 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
   };
 
   const handleProceedToPaymentMethod = () => {
-    if (paymentMethod === "card") {
-      setSubStep3("card_form");
-    } else if (paymentMethod === "bank") {
+    if (paymentMethod === "bank") {
       setSubStep3("bank_info");
     } else {
-      handleFinalizeBooking();
+      // Both "paypal" and "card" render the same PayPalButtons widget — "card"
+      // just requests the FUNDING.CARD button so guests can pay by credit/debit
+      // card without a PayPal account, still processed entirely through PayPal.
+      setSubStep3("paypal_pay");
     }
   };
 
@@ -375,11 +383,8 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
     }
   };
 
-  const handleFinalizeBooking = async () => {
-    setIsSubmitting(true);
-
+  function buildBookingContext(method: PaymentMethod) {
     const newBookingId = `G${String(Math.floor(100000 + Math.random() * 900000))}`;
-    setBookingId(newBookingId);
 
     const inquiryDetails = [
       `--- TOUR BOOKING DETAILS ---`,
@@ -389,15 +394,9 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
       `Date: ${formattedSelectedDate}`,
       `Duration Package: ${selectedPackage === "4h" ? "4 Hours" : "8 Hours"}`,
       `People: ${numPeople}`,
-      `Payment Method: ${
-        paymentMethod === "card"
-          ? "Credit Card (+2.2% fee)"
-          : paymentMethod === "bank"
-          ? "Bank Transfer"
-          : "PayPal"
-      }`,
+      `Payment Method: ${method === "bank" ? "Bank Transfer" : method === "card" ? "Credit/Debit Card (via PayPal, +2.2% fee)" : "PayPal"}`,
       `Subtotal: €${basePrice}`,
-      `Processing Fee: €${processingFee.toFixed(2)}`,
+      ...(method === "card" ? [`Processing Fee: €${processingFee.toFixed(2)}`] : []),
       `Total Amount Paid/Due: €${totalPrice.toFixed(2)}`,
       `Billing Address: ${billingAddress || "N/A"}`,
       `VAT Number: ${vatNumber || "N/A"}`,
@@ -409,7 +408,10 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
       ? `${inquiryDetails}\n\nCustomer Comments:\n${comments}`
       : inquiryDetails;
 
-    // Save booking object for local sync
+    const monthStr = String(currentMonth + 1).padStart(2, "0");
+    const dayStr = String(selectedDate).padStart(2, "0");
+    const departureDateIso = `${currentYear}-${monthStr}-${dayStr}`;
+
     const newBookingObj = {
       id: newBookingId,
       tourId: tour.id ? String(tour.id) : "",
@@ -423,33 +425,20 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
       email: email,
       phone: `${countryCode} ${phone}`.trim(),
       comments: comments,
-      paymentMethod: paymentMethod,
+      paymentMethod: method,
       subtotal: basePrice,
       fee: processingFee,
       totalPrice: totalPrice,
-      depositPaid: paymentMethod === "bank" ? 0 : totalPrice,
-      balanceDue: paymentMethod === "bank" ? totalPrice : 0,
-      status: paymentMethod === "bank" ? "pending" : "confirmed",
+      depositPaid: method === "bank" ? 0 : totalPrice,
+      balanceDue: method === "bank" ? totalPrice : 0,
+      status: method === "bank" ? "pending" : "confirmed",
       billingAddress: billingAddress,
       vatNumber: vatNumber,
       passportNumber: passportNumber,
       createdAt: new Date().toISOString(),
     };
 
-    try {
-      const existingStr = localStorage.getItem("artch_tour_bookings");
-      const existing = existingStr ? JSON.parse(existingStr) : [];
-      localStorage.setItem("artch_tour_bookings", JSON.stringify([newBookingObj, ...existing]));
-      window.dispatchEvent(new Event("storage"));
-    } catch {
-      /* ignore storage errors */
-    }
-
-    const monthStr = String(currentMonth + 1).padStart(2, "0");
-    const dayStr = String(selectedDate).padStart(2, "0");
-    const departureDateIso = `${currentYear}-${monthStr}-${dayStr}`;
-
-    const payload = {
+    const inquiryPayload = {
       firstName: fullName.split(" ")[0] || fullName,
       lastName: fullName.split(" ").slice(1).join(" ") || "",
       email: email,
@@ -468,27 +457,85 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
       email: email,
       phone: `${countryCode} ${phone}`.trim(),
       travelers: numPeople,
-      paymentMethod: paymentMethod,
+      // Backend only distinguishes "bank" vs "paypal" — the "card" funding
+      // source is a frontend PayPalButtons rendering choice, still captured
+      // through the same PayPal order/capture flow.
+      paymentMethod: method === "bank" ? "bank" : "paypal",
       departureDate: departureDateIso,
       tourId: tour.id ? String(tour.id) : undefined,
+      language: SITE_LANGUAGE_CODES[language],
     };
 
+    return { newBookingObj, inquiryPayload, bookingPayload, departureDateIso };
+  }
+
+  function finalizeLocally(newBookingObj: ReturnType<typeof buildBookingContext>["newBookingObj"], departureDateIso: string) {
+    setBookingId(newBookingObj.id);
+    try {
+      const existingStr = localStorage.getItem("artch_tour_bookings");
+      const existing = existingStr ? JSON.parse(existingStr) : [];
+      localStorage.setItem("artch_tour_bookings", JSON.stringify([newBookingObj, ...existing]));
+      window.dispatchEvent(new Event("storage"));
+    } catch {
+      /* ignore storage errors */
+    }
+    if (tour.departures) {
+      const match = tour.departures.find(d => d.date === departureDateIso);
+      if (match) {
+        match.booked = (match.booked || 0) + numPeople;
+      }
+    }
+    setStep(4);
+  }
+
+  const handleFinalizeBooking = async () => {
+    setIsSubmitting(true);
+    const { newBookingObj, inquiryPayload, bookingPayload, departureDateIso } = buildBookingContext("bank");
     try {
       await Promise.allSettled([
-        createTripInquiry(payload),
+        createTripInquiry(inquiryPayload),
         createPublicBooking(bookingPayload),
       ]);
-      if (tour.departures) {
-        const match = tour.departures.find(d => d.date === departureDateIso);
-        if (match) {
-          match.booked = (match.booked || 0) + numPeople;
-        }
+    } finally {
+      finalizeLocally(newBookingObj, departureDateIso);
+      setIsSubmitting(false);
+    }
+  };
+
+  const handlePaypalCreateOrder = async (): Promise<string> => {
+    setIsSubmitting(true);
+    setPaypalError(null);
+    const ctx = buildBookingContext("paypal");
+    pendingPaypalContextRef.current = ctx;
+    // Fire-and-forget CRM inquiry — must not block PayPal order creation.
+    createTripInquiry(ctx.inquiryPayload).catch(() => {});
+    try {
+      const booking = await createPublicBooking(ctx.bookingPayload);
+      if (!booking.paypalOrderId) {
+        throw new Error("PayPal payment is currently unavailable. Please try bank transfer.");
       }
-      setStep(4);
-    } catch {
-      setStep(4);
+      return booking.paypalOrderId;
+    } catch (err) {
+      setIsSubmitting(false);
+      setPaypalError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+      throw err;
+    }
+  };
+
+  const handlePaypalApprove = async (orderId: string) => {
+    try {
+      await confirmPaypalOrder(orderId);
+      const ctx = pendingPaypalContextRef.current;
+      if (ctx) {
+        finalizeLocally(ctx.newBookingObj, ctx.departureDateIso);
+      } else {
+        setStep(4);
+      }
+    } catch (err) {
+      setPaypalError(err instanceof Error ? err.message : "Payment confirmation failed.");
     } finally {
       setIsSubmitting(false);
+      pendingPaypalContextRef.current = null;
     }
   };
 
@@ -1174,7 +1221,22 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                           <div style={{ width: 18, height: 18, borderRadius: "50%", border: "2px solid #000", display: "flex", alignItems: "center", justifyContent: "center", background: paymentMethod === "card" ? "#FF6B5A" : "#fff" }}>
                             {paymentMethod === "card" && <Check style={{ width: 12, height: 12, color: "#000" }} />}
                           </div>
-                          <span>Credit card (+2.2% fee)</span>
+                          <span>Credit / Debit card (+2.2% fee)</span>
+                        </div>
+
+                        <div
+                          onClick={() => setPaymentMethod("paypal")}
+                          style={{
+                            display: "flex", alignItems: "center", gap: "12px", padding: "12px 14px", borderRadius: "8px", border: "1px solid #4B5563", cursor: "pointer",
+                            background: paymentMethod === "paypal" ? "#ffffff" : "#2d2d2d",
+                            color: paymentMethod === "paypal" ? "#000000" : "#ffffff",
+                            transition: "all 0.15s ease"
+                          }}
+                        >
+                          <div style={{ width: 18, height: 18, borderRadius: "50%", border: "2px solid #000", display: "flex", alignItems: "center", justifyContent: "center", background: paymentMethod === "paypal" ? "#FF6B5A" : "#fff" }}>
+                            {paymentMethod === "paypal" && <Check style={{ width: 12, height: 12, color: "#000" }} />}
+                          </div>
+                          <span>PayPal</span>
                         </div>
 
                         <div
@@ -1191,21 +1253,6 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                           </div>
                           <span>Bank transfer</span>
                         </div>
-
-                        <div
-                          onClick={() => setPaymentMethod("paypal")}
-                          style={{
-                            display: "flex", alignItems: "center", gap: "12px", padding: "12px 14px", borderRadius: "8px", border: "1px solid #4B5563", cursor: "pointer",
-                            background: paymentMethod === "paypal" ? "#ffffff" : "#2d2d2d",
-                            color: paymentMethod === "paypal" ? "#000000" : "#ffffff",
-                            transition: "all 0.15s ease"
-                          }}
-                        >
-                          <div style={{ width: 18, height: 18, borderRadius: "50%", border: "2px solid #000", display: "flex", alignItems: "center", justifyContent: "center", background: paymentMethod === "paypal" ? "#FF6B5A" : "#fff" }}>
-                            {paymentMethod === "paypal" && <Check style={{ width: 12, height: 12, color: "#000" }} />}
-                          </div>
-                          <span>Paypal</span>
-                        </div>
                       </div>
                     </div>
 
@@ -1219,12 +1266,14 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                           <div style={{ fontSize: "0.72rem", textTransform: "uppercase", color: "#4B5563", fontWeight: 700 }}>SUBTOTAL</div>
                         </div>
 
-                        <div>
-                          <div style={{ display: "inline-block", background: "#fff", color: "#000", border: "2px solid #000", padding: "8px 24px", borderRadius: "9999px", fontSize: "1.1rem", marginBottom: "4px" }}>
-                            {processingFee.toFixed(2).replace(".", ",")} €
+                        {paymentMethod === "card" && (
+                          <div>
+                            <div style={{ display: "inline-block", background: "#fff", color: "#000", border: "2px solid #000", padding: "8px 24px", borderRadius: "9999px", fontSize: "1.1rem", marginBottom: "4px" }}>
+                              {processingFee.toFixed(2).replace(".", ",")} €
+                            </div>
+                            <div style={{ fontSize: "0.72rem", textTransform: "uppercase", color: "#4B5563", fontWeight: 700 }}>PROCESSING FEE</div>
                           </div>
-                          <div style={{ fontSize: "0.72rem", textTransform: "uppercase", color: "#4B5563", fontWeight: 700 }}>PROCESSING FEE</div>
-                        </div>
+                        )}
 
                         <div>
                           <div style={{ display: "inline-block", background: "#fff", color: "#000", border: "2px solid #000", padding: "8px 24px", borderRadius: "9999px", fontSize: "1.2rem", fontWeight: 900, marginBottom: "4px" }}>
@@ -1247,8 +1296,8 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                 </div>
               )}
 
-              {/* SubStep 3B-1: Credit Card Form View */}
-              {subStep3 === "card_form" && (
+              {/* SubStep 3B-1: PayPal Payment View */}
+              {subStep3 === "paypal_pay" && (
                 <div>
                   <button
                     onClick={() => setSubStep3("method")}
@@ -1258,67 +1307,36 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                   </button>
 
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "28px", alignItems: "start" }}>
-                    {/* Left Dark Card: Credit Card Form */}
+                    {/* Left Dark Card: PayPal Checkout */}
                     <div style={{ background: "#383838", color: "#fff", padding: "26px 30px", borderRadius: "12px", border: "2px solid #000", boxShadow: "0 20px 40px rgba(0,0,0,0.2)", display: "flex", flexDirection: "column", gap: "14px" }}>
                       <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 900, letterSpacing: "0.1em", textAlign: "center", textTransform: "uppercase", borderBottom: "1px solid #4B5563", paddingBottom: "10px" }}>
-                        CREDIT CARD PAYMENT
+                        {paymentMethod === "card" ? "CREDIT / DEBIT CARD" : "PAYPAL CHECKOUT"}
                       </h3>
+                      <p style={{ fontSize: "0.8rem", textAlign: "center", color: "#D1D5DB", margin: 0 }}>
+                        {paymentMethod === "card"
+                          ? "Pay securely by card — no PayPal account required. Processed by PayPal."
+                          : "You'll be redirected to PayPal to complete your payment securely."}
+                      </p>
 
-                      <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-                        <div>
-                          <label style={{ display: "block", fontSize: "0.72rem", fontWeight: 700, textTransform: "uppercase", marginBottom: "4px" }}>Cardholder's name</label>
-                          <input
-                            type="text"
-                            value={cardHolder}
-                            onChange={(e) => setCardHolder(e.target.value)}
-                            placeholder="John Smith"
-                            style={{ width: "100%", background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "8px 14px", borderRadius: "9999px", border: "1px solid #000", outline: "none", fontSize: "0.85rem", boxSizing: "border-box" }}
+                      <div style={{ paddingTop: "6px" }}>
+                        <PayPalScriptProvider options={{ clientId: PAYPAL_CLIENT_ID, currency: "EUR", intent: "capture" }}>
+                          <PayPalButtons
+                            fundingSource={paymentMethod === "card" ? FUNDING.CARD : FUNDING.PAYPAL}
+                            style={{ layout: "horizontal", height: 45 }}
+                            disabled={isSubmitting}
+                            forceReRender={[totalPrice, numPeople, selectedPackage, paymentMethod]}
+                            createOrder={handlePaypalCreateOrder}
+                            onApprove={async (data) => handlePaypalApprove(data.orderID)}
+                            onCancel={() => setIsSubmitting(false)}
+                            onError={() => {
+                              setPaypalError("Payment failed. Please try again.");
+                              setIsSubmitting(false);
+                            }}
                           />
-                        </div>
-
-                        <div>
-                          <label style={{ display: "block", fontSize: "0.72rem", fontWeight: 700, textTransform: "uppercase", marginBottom: "4px" }}>Card number</label>
-                          <input
-                            type="text"
-                            value={cardNumber}
-                            onChange={(e) => setCardNumber(e.target.value)}
-                            placeholder="4242 4242 4242 4242"
-                            style={{ width: "100%", background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "8px 14px", borderRadius: "9999px", border: "1px solid #000", outline: "none", fontSize: "0.85rem", boxSizing: "border-box" }}
-                          />
-                        </div>
-
-                        <div>
-                          <label style={{ display: "block", fontSize: "0.72rem", fontWeight: 700, textTransform: "uppercase", marginBottom: "4px" }}>Expiry date</label>
-                          <input
-                            type="text"
-                            value={cardExpiry}
-                            onChange={(e) => setCardExpiry(e.target.value)}
-                            placeholder="MM / YY"
-                            style={{ width: "100%", background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "8px 14px", borderRadius: "9999px", border: "1px solid #000", outline: "none", fontSize: "0.85rem", boxSizing: "border-box" }}
-                          />
-                        </div>
-
-                        <div>
-                          <label style={{ display: "block", fontSize: "0.72rem", fontWeight: 700, textTransform: "uppercase", marginBottom: "4px" }}>CVV/CVC security code</label>
-                          <input
-                            type="password"
-                            maxLength={4}
-                            value={cardCvc}
-                            onChange={(e) => setCardCvc(e.target.value)}
-                            placeholder="123"
-                            style={{ width: "100%", background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "8px 14px", borderRadius: "9999px", border: "1px solid #000", outline: "none", fontSize: "0.85rem", boxSizing: "border-box" }}
-                          />
-                        </div>
-                      </div>
-
-                      <div style={{ paddingTop: "10px", textAlign: "center" }}>
-                        <button
-                          onClick={handleFinalizeBooking}
-                          disabled={isSubmitting}
-                          style={{ background: "#FF6B5A", color: "#000", fontFamily: "inherit", fontWeight: 900, fontSize: "1.25rem", textTransform: "uppercase", letterSpacing: "0.08em", padding: "14px 44px", borderRadius: "10px", border: "1px solid #FF6B5A", cursor: "pointer", boxShadow: "0 4px 14px rgba(255,107,90,0.3)", opacity: isSubmitting ? 0.5 : 1 }}
-                        >
-                          {isSubmitting ? "PROCESSING..." : "CONFIRM PAYMENT"}
-                        </button>
+                        </PayPalScriptProvider>
+                        {paypalError && (
+                          <p style={{ color: "#FF6B5A", fontSize: "0.78rem", marginTop: "10px", fontWeight: 700 }}>{paypalError}</p>
+                        )}
                       </div>
                     </div>
 
@@ -1511,11 +1529,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
 
                   <div>
                     <span style={{ fontWeight: 700 }}>Paid via:</span>{" "}
-                    {paymentMethod === "card"
-                      ? "Credit Card (Visa ending 4242)"
-                      : paymentMethod === "bank"
-                      ? "Bank Transfer (CaixaBank)"
-                      : "PayPal"}
+                    {paymentMethod === "bank" ? "Bank Transfer (CaixaBank)" : paymentMethod === "card" ? "Credit/Debit Card (via PayPal)" : "PayPal"}
                   </div>
 
                   <div>
