@@ -161,7 +161,7 @@ function Page() {
           <div className="bg-ink text-paper py-12 px-6 md:px-12 border-t-2 border-ink font-mono mt-8">
             <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
               {/* Left Column - Guarantee */}
-              <div className="md:col-span-5 flex flex-col gap-4">
+              <div className="md:col-span-4 flex flex-col gap-4">
                 <h2 className="text-sm md:text-base font-extrabold tracking-wider text-white uppercase">
                   Our quality guarantee based on your feedback
                 </h2>
@@ -182,32 +182,42 @@ function Page() {
               </div>
 
               {/* Middle Column - Google Rating */}
-              <div className="md:col-span-3 flex flex-col items-center justify-center gap-2">
-                <div className="flex gap-0.5">
+              <div className="md:col-span-4 flex flex-col items-center justify-center p-6 border-2 border-paper/20 bg-paper/5 text-center">
+                <div className="flex items-center justify-center gap-2 mb-2">
+                  <img
+                    src={googleMapImg}
+                    alt="Google Maps"
+                    className="w-6 h-6 object-contain flex-shrink-0"
+                  />
+                  <span className="text-xs font-bold tracking-widest text-white uppercase">
+                    Google Reviews
+                  </span>
+                </div>
+
+                <div className="flex items-baseline justify-center gap-2">
+                  <span className="text-5xl md:text-6xl font-extrabold text-white tracking-tighter">
+                    4.9
+                  </span>
+                  <span className="text-xs text-paper/60 uppercase tracking-widest">/ 5.0</span>
+                </div>
+
+                <div className="flex justify-center gap-1 my-2">
                   {Array.from({ length: 5 }).map((_, i) => (
-                    <svg key={i} className="w-5 h-5" fill="#FF6B5A" viewBox="0 0 24 24">
+                    <svg key={i} className="w-5 h-5 text-[#FBBC04] fill-current" viewBox="0 0 24 24">
                       <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
                     </svg>
                   ))}
                 </div>
-                <span className="text-5xl md:text-6xl font-extrabold text-white tracking-tighter mt-1">
-                  4.9
-                </span>
 
-                {/* Google Maps Pin */}
-                <div className="mt-2">
-                  <img
-                    src={googleMapImg}
-                    alt="Google Maps"
-                    className="w-[45px] h-auto object-contain mt-2 drop-shadow-md"
-                  />
-                </div>
+                <span className="text-[11px] uppercase tracking-wider text-paper/75">
+                  Verified Traveller Rating
+                </span>
               </div>
 
               {/* Right Column - Google Info Text */}
               <div className="md:col-span-4 text-xs md:text-sm text-paper/85 leading-relaxed text-justify">
-                Verified customer feedback available on our Google Maps profile. Check our verified
-                reviews to see what others say about Artchitectours.
+                Verified customer feedback available on our Google profile. Check our verified
+                reviews to see what architects and travellers say about Artchitectours.
               </div>
             </div>
           </div>

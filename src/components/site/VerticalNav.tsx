@@ -6,37 +6,37 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 const TABS = [
   { label: "CONTACT", key: "nav.contact", to: "/contact" },
   { label: "ABOUT US", key: "nav.about", to: "/about" },
+  { label: "BLOG", key: "nav.blog", to: "/blog" },
   { label: "EVENTS", key: "nav.events", to: "/events" },
   { label: "TOURS", key: "nav.tours", to: "/tours" },
   { label: "DESTINATIONS", key: "nav.destinations", to: "/destinations" },
-  { label: "BLOG", key: "nav.blog", to: "/blog" },
 ] as const;
 
 function getTabStyle(label: string) {
-  let padTop = 8; // visual top (CSS paddingTop)
-  let padBottom = 8; // visual bottom (CSS paddingBottom)
-  let padLeft = 4.5; // visual left (CSS paddingLeft)
-  let padRight = 4.5; // visual right (CSS paddingRight)
+  let padTop = 7; // visual top (CSS paddingTop)
+  let padBottom = 7; // visual bottom (CSS paddingBottom)
+  let padLeft = 3.5; // visual left (CSS paddingLeft)
+  let padRight = 3.5; // visual right (CSS paddingRight)
 
   if (label === "CONTACT") {
-    padTop = 9;
-    padBottom = 9;
-    padLeft = 5;
-    padRight = 5;
-  } else if (label === "TOURS") {
-    padTop = 7;
-    padBottom = 7;
-    padLeft = 4;
-    padRight = 4;
-  } else if (label === "DESTINATIONS") {
-    padTop = 9;
-    padLeft = 4;
-    padRight = 4;
-  } else if (label === "BLOG") {
     padTop = 8;
     padBottom = 8;
-    padLeft = 4.5;
-    padRight = 4.5;
+    padLeft = 4;
+    padRight = 4;
+  } else if (label === "TOURS") {
+    padTop = 6;
+    padBottom = 6;
+    padLeft = 3;
+    padRight = 3;
+  } else if (label === "DESTINATIONS") {
+    padTop = 8;
+    padLeft = 3;
+    padRight = 3;
+  } else if (label === "BLOG") {
+    padTop = 7;
+    padBottom = 7;
+    padLeft = 3.5;
+    padRight = 3.5;
   }
 
   return {
@@ -125,10 +125,10 @@ export function VerticalNav({ isOpen, onToggle }: VerticalNavProps) {
                 to={tab.to}
                 onMouseEnter={onMouseEnter}
                 onMouseLeave={onMouseLeave}
-                className="group relative w-[40px] h-full border-r border-paper/10 flex items-start justify-center"
+                className="group relative w-[34px] h-full border-r border-paper/10 flex items-start justify-center"
               >
                 <span
-                  className="sticky top-[20px] inline-flex items-center justify-center whitespace-nowrap uppercase font-mono font-extrabold text-[15px] tracking-[0.07em] border-2 border-ink rounded-[8px] transition-colors bg-[#737373] text-paper group-hover:bg-[#FF6B5A] group-hover:text-white"
+                  className="sticky top-[20px] inline-flex items-center justify-center whitespace-nowrap uppercase font-mono font-extrabold text-[13px] tracking-[0.05em] border-2 border-ink rounded-[8px] transition-colors bg-[#737373] text-paper group-hover:bg-[#FF6B5A] group-hover:text-white"
                   style={{
                     writingMode: "vertical-rl",
                     transform: "rotate(180deg)",
@@ -137,7 +137,7 @@ export function VerticalNav({ isOpen, onToggle }: VerticalNavProps) {
                 >
                   <span>
                     {t(tab.key)}
-                    <span className="inline-block translate-y-[3px] text-[15px] font-bold">·</span>
+                    <span className="inline-block translate-y-[3px] text-[13px] font-bold">·</span>
                   </span>
                 </span>
               </Link>
@@ -154,7 +154,7 @@ export function VerticalNav({ isOpen, onToggle }: VerticalNavProps) {
             >
               <Link
                 to="/newsletter"
-                className="absolute top-0 left-[22px] right-[95px] bg-[#FF6B5A] text-white font-mono font-bold text-[11px] uppercase tracking-wider py-2 px-4 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border-2 border-[#FF6B5A] shadow-md text-center flex items-center justify-center"
+                className="absolute top-0 left-[19px] right-[81px] bg-[#FF6B5A] text-white font-mono font-bold text-[11px] uppercase tracking-wider py-2 px-4 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border-2 border-[#FF6B5A] shadow-md text-center flex items-center justify-center"
               >
                 NEWSLETTER ·
               </Link>
@@ -172,13 +172,13 @@ export function VerticalNav({ isOpen, onToggle }: VerticalNavProps) {
             >
               <Link
                 to="/reviews"
-                className="absolute top-0 left-[66px] right-[51px] bg-[#FF6B5A] text-white font-mono font-bold text-[11px] uppercase tracking-wider py-2 px-4 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border-2 border-[#FF6B5A] shadow-md text-center flex items-center justify-center"
+                className="absolute top-0 left-[56px] right-[43px] bg-[#FF6B5A] text-white font-mono font-bold text-[11px] uppercase tracking-wider py-2 px-4 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border-2 border-[#FF6B5A] shadow-md text-center flex items-center justify-center"
               >
                 REVIEWS ·
               </Link>
               <Link
                 to="/csr"
-                className="absolute top-[48px] left-[66px] right-[51px] bg-[#FF6B5A] text-white font-mono font-bold text-[11px] uppercase tracking-wider py-2 px-4 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border-2 border-[#FF6B5A] shadow-md text-center flex items-center justify-center"
+                className="absolute top-[48px] left-[56px] right-[43px] bg-[#FF6B5A] text-white font-mono font-bold text-[11px] uppercase tracking-wider py-2 px-4 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border-2 border-[#FF6B5A] shadow-md text-center flex items-center justify-center"
               >
                 CSR ·
               </Link>
@@ -194,34 +194,34 @@ export function VerticalNav({ isOpen, onToggle }: VerticalNavProps) {
               onMouseLeave={handleToursMouseLeave}
               className="sticky top-[260px] w-full pointer-events-auto select-none"
             >
-              {/* TAILOR MADE TOURS - Aligns to Column 4 right edge */}
+              {/* TAILOR MADE TOURS - Aligns to Column 5 (Tours) right edge */}
               <Link
                 to="/tailor-made-tours"
-                className="absolute top-0 right-[71px] bg-[#FF6B5A] text-white font-mono font-bold text-[11px] uppercase tracking-wider py-2 px-4 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border-2 border-[#FF6B5A] shadow-md"
+                className="absolute top-0 right-[25px] bg-[#FF6B5A] text-white font-mono font-bold text-[11px] uppercase tracking-wider py-2 px-4 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border-2 border-[#FF6B5A] shadow-md"
               >
                 TAILOR MADE TOURS
               </Link>
 
-              {/* TOUR PACKAGES - Aligns to Column 4 right edge */}
+              {/* TOUR PACKAGES - Aligns to Column 5 (Tours) right edge */}
               <Link
                 to="/tour-packages"
-                className="absolute top-[48px] right-[71px] bg-[#FF6B5A] text-white font-mono font-bold text-[11px] uppercase tracking-wider py-2 px-4 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border-2 border-[#FF6B5A] shadow-md"
+                className="absolute top-[48px] right-[25px] bg-[#FF6B5A] text-white font-mono font-bold text-[11px] uppercase tracking-wider py-2 px-4 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border-2 border-[#FF6B5A] shadow-md"
               >
                 TOUR PACKAGES
               </Link>
 
-              {/* WORKSHOPS - Aligns to Column 4 right edge */}
+              {/* WORKSHOPS - Aligns to Column 5 (Tours) right edge */}
               <Link
                 to="/architecture-workshops"
-                className="absolute top-[96px] right-[71px] bg-[#FF6B5A] text-white font-mono font-bold text-[11px] uppercase tracking-wider py-2 px-4 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border-2 border-[#FF6B5A] shadow-md"
+                className="absolute top-[96px] right-[25px] bg-[#FF6B5A] text-white font-mono font-bold text-[11px] uppercase tracking-wider py-2 px-4 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border-2 border-[#FF6B5A] shadow-md"
               >
                 WORKSHOPS
               </Link>
 
-              {/* ARCHITECTURE TALKS - Aligns to Column 4 right edge */}
+              {/* ARCHITECTURE TALKS - Aligns to Column 5 (Tours) right edge */}
               <Link
                 to="/architecture-talks"
-                className="absolute top-[144px] right-[71px] bg-[#FF6B5A] text-white font-mono font-bold text-[11px] uppercase tracking-wider py-2 px-4 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border-2 border-[#FF6B5A] shadow-md"
+                className="absolute top-[144px] right-[25px] bg-[#FF6B5A] text-white font-mono font-bold text-[11px] uppercase tracking-wider py-2 px-4 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border-2 border-[#FF6B5A] shadow-md"
               >
                 ARCHITECTURE TALKS
               </Link>

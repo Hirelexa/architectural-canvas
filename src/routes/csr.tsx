@@ -264,19 +264,23 @@ function CSRPage() {
 
                   {/* Thumbnail Row */}
                   {co2Projects.filter(Boolean).length > 0 && (
-                    <div className="flex flex-col gap-2 border-t border-ink/20 pt-4">
+                    <div className="flex flex-col gap-3 border-t border-ink/20 pt-4">
                       <span className="text-[10px] md:text-xs text-graphite font-bold uppercase tracking-wider">
                         Projects we help support
                       </span>
-                      <div className="grid grid-cols-7 gap-1 md:gap-2">
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 md:gap-4">
                         {co2Projects
                           .filter((url): url is string => Boolean(url))
                           .map((imgUrl, idx) => (
-                            <div key={idx} className="aspect-square border border-ink bg-paper overflow-hidden">
+                            <div
+                              key={idx}
+                              className="aspect-[4/3] border-2 border-ink bg-paper overflow-hidden group"
+                            >
                               <img
                                 src={imgUrl}
                                 alt={`Support project thumbnail ${idx + 1}`}
-                                className="w-full h-full object-cover"
+                                loading="lazy"
+                                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                               />
                             </div>
                           ))}
@@ -294,7 +298,7 @@ function CSRPage() {
                 {principles.map((p, i) => (
                   <div key={i} className="p-4 md:p-5 border-b-2 sm:border-b-0 lg:border-b-0 sm:border-r-2 last:border-r-0 lg:last:border-r-0 border-ink flex flex-col gap-2">
                     <span className="font-extrabold uppercase text-ink tracking-wider">{p.t}</span>
-                    <p className="text-graphite text-justify">{p.body}</p>
+                    <p className="text-graphite text-left leading-relaxed">{p.body}</p>
                   </div>
                 ))}
               </div>
