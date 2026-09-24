@@ -13,6 +13,7 @@ import {
 import { Reveal } from "@/components/site/Reveal";
 import { LightboxTrigger } from "@/components/site/Lightbox";
 import { useTours, useBlogPosts, useCmsPage, getCmsSection } from "@/hooks/use-api";
+import { pickDiverseTours } from "@/lib/tour-selection";
 
 import tailorMadeImg from "@/assets/about17.jpeg";
 import tourPackagesImg from "@/assets/about18.jpeg";
@@ -163,9 +164,19 @@ function ToursPage() {
   const talksBadge = talksSection?.title || t("tours.talks_badge");
   const talksDesc = talksSection?.body || t("tours.talks_desc");
 
-  const popularList = useMemo(() => {
+  const RECOMMENDED_COUNT = 16;
+
+  // Without a search term, show a fresh, city-diverse random pick each time
+  // someone lands on the page (source order otherwise clusters many tours
+  // from the same city, e.g. Madrid, together). While searching, search the
+  // full catalogue rather than just that day's random subset.
+  const recommendedSource = useMemo(() => {
     const apiTours = toursQuery.data?.data ?? [];
-    const filtered = apiTours.filter((t) => {
+    return searchTerm ? apiTours : pickDiverseTours(apiTours, RECOMMENDED_COUNT);
+  }, [toursQuery.data, searchTerm]);
+
+  const popularList = useMemo(() => {
+    const filtered = recommendedSource.filter((t) => {
       if (!searchTerm) return true;
       const term = searchTerm.toLowerCase();
       return (
@@ -181,7 +192,7 @@ function ToursPage() {
       image: t.heroImage || "",
       slug: t.slug,
     }));
-  }, [toursQuery.data, searchTerm]);
+  }, [recommendedSource, searchTerm]);
 
   return (
     <Layout>

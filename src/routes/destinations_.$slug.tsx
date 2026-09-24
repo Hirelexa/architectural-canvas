@@ -1,8 +1,8 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Layout } from "@/components/site/Layout";
-import { LoadingState, ErrorState, SectionHeader } from "@/components/site/ui";
+import { LoadingState, ErrorState } from "@/components/site/ui";
 import { LightboxTrigger } from "@/components/site/Lightbox";
-import { DestinationCard } from "@/components/site/DestinationCard";
+import { DestinationCard, getDestinationImageUrl } from "@/components/site/DestinationCard";
 import { TourCard } from "@/components/site/TourCard";
 import { Reveal } from "@/components/site/Reveal";
 import {
@@ -186,14 +186,24 @@ export const Route = createFileRoute("/destinations_/$slug")({
   ),
 });
 
+const GUIDED_TOURS_PREVIEW_COUNT = 6;
+
 function DestinationDetail() {
   const { slug } = Route.useParams();
   const { data: dest } = useDestination(slug);
   const othersQuery = useDestinations({ exclude: slug, limit: 8 });
   const others = othersQuery.data?.data ?? [];
 
-  const toursQuery = useTours({ city: dest?.name }, { enabled: !!dest });
+  // Fetch just one page's worth of tours for this city — `meta.total` still
+  // reflects the full count so we know whether a "See all" link is needed,
+  // without rendering every tour for the destination on one page.
+  const toursQuery = useTours(
+    { city: dest?.name, limit: GUIDED_TOURS_PREVIEW_COUNT },
+    { enabled: !!dest },
+  );
   const tours = toursQuery.data?.data ?? [];
+  const totalToursForCity = toursQuery.data?.meta.total ?? tours.length;
+  const hasMoreTours = totalToursForCity > tours.length;
 
   if (!dest) return null;
 
@@ -226,14 +236,18 @@ function DestinationDetail() {
         {/* Left: Image (60%) */}
         <div className="relative aspect-[4/3] lg:aspect-auto lg:h-full border-b-2 lg:border-b-0 lg:border-r-2 border-ink overflow-hidden">
           <LightboxTrigger
-            src={dest.image}
+            src={getDestinationImageUrl(dest)}
             alt={dest.name}
             caption={`${dest.name}, ${dest.country}`}
           >
             <img
-              src={dest.image}
+              src={getDestinationImageUrl(dest)}
               alt={dest.name}
               className="absolute inset-0 h-full w-full object-cover"
+              onError={(e) => {
+                e.currentTarget.src =
+                  "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=800&auto=format&fit=crop";
+              }}
             />
           </LightboxTrigger>
         </div>
@@ -282,7 +296,18 @@ function DestinationDetail() {
         </div>
       </div>
 
-      <SectionHeader title={`Guided Tours in ${dest.name}`} />
+      <div className="border-b-2 border-ink bg-ink text-paper px-6 md:px-12 py-3 uppercase font-bold text-sm flex items-center justify-between">
+        <h2>· Guided Tours in {dest.name}</h2>
+        {hasMoreTours && (
+          <Link
+            to="/tours-display"
+            search={{ city: dest.name }}
+            className="underline underline-offset-4 hover:text-coral normal-case font-normal text-xs"
+          >
+            See all {totalToursForCity} tours →
+          </Link>
+        )}
+      </div>
       {toursQuery.isLoading ? (
         <LoadingState />
       ) : toursQuery.isError ? (
@@ -293,13 +318,26 @@ function DestinationDetail() {
           the button above.
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border-b-2 border-ink">
-          {tours.map((t, i) => (
-            <Reveal key={t.slug} delay={(i % 3) * 80}>
-              <TourCard tour={t} />
-            </Reveal>
-          ))}
-        </div>
+        <>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border-b-2 border-ink">
+            {tours.map((t, i) => (
+              <Reveal key={t.slug} delay={(i % 3) * 80}>
+                <TourCard tour={t} />
+              </Reveal>
+            ))}
+          </div>
+          {hasMoreTours && (
+            <div className="border-b-2 border-ink px-6 md:px-12 py-6 flex justify-center bg-paper">
+              <Link
+                to="/tours-display"
+                search={{ city: dest.name }}
+                className="border-2 border-ink px-6 py-3 uppercase tracking-wider text-sm font-bold transition-all hover:bg-ink hover:text-paper active:scale-95"
+              >
+                See all {totalToursForCity} tours in {dest.name} →
+              </Link>
+            </div>
+          )}
+        </>
       )}
 
       <div className="border-b-2 border-ink bg-ink text-paper px-6 md:px-12 py-3 uppercase font-bold text-sm flex items-center justify-between">

@@ -6,6 +6,7 @@ import { LightboxTrigger } from "@/components/site/Lightbox";
 import { Reveal } from "@/components/site/Reveal";
 import { TourCard } from "@/components/site/TourCard";
 import { TourBookingModal } from "@/components/site/TourBookingModal";
+import { ExclusiveToursInfo } from "@/components/site/ExclusiveToursInfo";
 import { tourQueryOptions, useTour, useTours } from "@/hooks/use-api";
 import { ApiError } from "@/lib/api/client";
 import { Globe } from "lucide-react";
@@ -203,15 +204,28 @@ function cleanTourDescription(title: string, description: string, cityName: stri
     }
   }
 
-  // 2. Strip trailing "Other tours in <City>" or "Other tours" (case-insensitive)
-  const escapedCity = cityName.replace(/[/\-\\^$*+?.()|[\]{}]/g, "\\$&");
-  const otherToursPattern = new RegExp(
-    `(?:Other\\s+tours\\s+in\\s+${escapedCity}|Other\\s+tours\\s+in\\s+\\w+|Other\\s+tours)\\s*\\.?$`,
-    "i",
-  );
-  body = body.replace(otherToursPattern, "").trim();
+  // 2. Strip base64 encoded blobs (e.g. FareHarbor buttons, WordPress migration artifacts)
+  body = body.replace(/(?:PGN|PGR|Cjx|PGE|PHN)[a-zA-Z0-9+/=]{20,}/g, "");
+  body = body.replace(/[A-Za-z0-9+/=]{50,}/g, "");
 
-  return body;
+  // 3. Strip trailing scraper footers & boilerplate sections
+  body = body.replace(
+    /(?:Other\s+tours\s+in\s+[^\.\n]+|Other\s+tours|Tours\s+in\s+[^\.\n]+|Ask\s+us\s+about\s+tours\s+in\s+[^\.\n]+)[\s\S]*$/i,
+    "",
+  );
+  body = body.replace(/Comments\s+from\s+our\s+clients[\s\S]*$/i, "");
+  body = body.replace(/Leave\s+your\s+feedback[\s\S]*$/i, "");
+  body = body.replace(/Trustpilot[\s\S]*$/i, "");
+  body = body.replace(/Our\s+last\s+posts\s+on\s+our[\s\S]*$/i, "");
+  body = body.replace(/Clients\s+and\s+collaborators\s+in[\s\S]*$/i, "");
+  body = body.replace(/BOOK\s+NOW[\s\S]*$/i, "");
+
+  // 4. Strip residual embed tags if any
+  body = body.replace(/<script[\s\S]*?<\/script>/gi, "");
+  body = body.replace(/<style[\s\S]*?<\/style>/gi, "");
+  body = body.replace(/<center>[\s\S]*?<\/center>/gi, "");
+
+  return body.trim();
 }
 
 function splitTourBodyIntoParagraphs(body: string): string[] {
@@ -295,6 +309,12 @@ function parseTourDescription(rawText: string, title: string, cityName: string):
     /Customizable\s+tour:\s*([^\n\r]+?)(?=\s*(?:Languages|Max\.|recommended|Duration:|DESCRIPTION -|$))/i;
   const groupRegex =
     /(?:Max\.\s+)?recommended\s+group\s+size\s+per\s+guide:\s*([^\n\r]+?)(?=\s*(?:Languages|Customizable|Duration:|DESCRIPTION -|$))/i;
+  // Some migrated tours store group size as separate "Minimum group size" /
+  // "Maximum group size" lines instead of the "recommended ... per guide" phrasing.
+  const minGroupRegex =
+    /Minimum\s+group\s+size:\s*([^\n\r]+?)(?=\s*(?:Maximum\s+group\s+size|Languages|Customizable|Duration:|DESCRIPTION -|$))/i;
+  const maxGroupRegex =
+    /Maximum\s+group\s+size:\s*([^\n\r]+?)(?=\s*(?:Languages|Customizable|Duration:|DESCRIPTION -|$))/i;
   const durationRegex =
     /Duration:\s*([^\n\r]+?)(?=\s*(?:Languages|Customizable|Max\.|recommended|DESCRIPTION -|$))/i;
   const descRegex = /DESCRIPTION\s*-\s*([\s\S]+)$/i;
@@ -302,6 +322,8 @@ function parseTourDescription(rawText: string, title: string, cityName: string):
   const langMatch = rawText.match(langRegex);
   const customMatch = rawText.match(customRegex);
   const groupMatch = rawText.match(groupRegex);
+  const minGroupMatch = rawText.match(minGroupRegex);
+  const maxGroupMatch = rawText.match(maxGroupRegex);
   const durationMatch = rawText.match(durationRegex);
   const descMatch = rawText.match(descRegex);
 
@@ -316,7 +338,11 @@ function parseTourDescription(rawText: string, title: string, cityName: string):
   const meta = {
     languages: langMatch ? langMatch[1].trim() : null,
     customizable: customMatch ? customMatch[1].trim() : null,
-    groupSize: groupMatch ? groupMatch[1].trim() : null,
+    groupSize: groupMatch
+      ? groupMatch[1].trim()
+      : minGroupMatch || maxGroupMatch
+        ? [minGroupMatch?.[1]?.trim(), maxGroupMatch?.[1]?.trim()].filter(Boolean).join("–")
+        : null,
     duration: durationMatch ? durationMatch[1].trim() : null,
   };
 
@@ -441,7 +467,7 @@ function TourDetail() {
     return (
       <Layout>
         <div className="min-h-[60vh] flex items-center justify-center p-10">
-          <LoadingState message="Loading tour details..." />
+          <LoadingState label="Loading tour details..." />
         </div>
       </Layout>
     );
@@ -619,6 +645,7 @@ function TourDetail() {
                 color: var(--graphite) !important;
                 background-color: transparent !important;
                 text-align: justify !important;
+                text-align-last: left !important;
               }
               .tour-description-content a {
                 color: var(--coral) !important;
@@ -683,6 +710,13 @@ function TourDetail() {
           </div>
         </div>
       </Reveal>
+
+      {/* Exclusive & Private Tours info — same content as the Contact page */}
+      <div className="border-b-2 border-ink bg-graphite text-paper px-6 md:px-12 py-8 md:py-10">
+        <div className="max-w-3xl mx-auto w-full">
+          <ExclusiveToursInfo />
+        </div>
+      </div>
 
       {/* Related Tours Section */}
       {hasRelated && (
