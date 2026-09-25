@@ -492,6 +492,10 @@ export interface PublicBookingCreatePayload {
   tourId?: string;
   customAnswers?: Record<string, string>;
   paymentAmountType?: string;
+  // Tour length ("4h" | "8h") — backend prices tours from its matrix with this.
+  tourDuration?: string;
+  // "card" when paid through PayPal's card funding source (adds the card fee).
+  fundingSource?: string;
   // Site language the booking was made from ("en", "es", ...); stored on the booking.
   language?: string;
 }
