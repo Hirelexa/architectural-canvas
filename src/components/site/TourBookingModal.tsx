@@ -461,6 +461,10 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
       // source is a frontend PayPalButtons rendering choice, still captured
       // through the same PayPal order/capture flow.
       paymentMethod: method === "bank" ? "bank" : "paypal",
+      // Lets the backend price the tour from the same matrix used above
+      // (tour length + card fee) — it charges its own total, not ours.
+      tourDuration: selectedPackage,
+      fundingSource: method === "card" ? "card" : undefined,
       departureDate: departureDateIso,
       tourId: tour.id ? String(tour.id) : undefined,
       language: SITE_LANGUAGE_CODES[language],
@@ -505,7 +509,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
   const handlePaypalCreateOrder = async (): Promise<string> => {
     setIsSubmitting(true);
     setPaypalError(null);
-    const ctx = buildBookingContext("paypal");
+    const ctx = buildBookingContext(paymentMethod === "card" ? "card" : "paypal");
     pendingPaypalContextRef.current = ctx;
     // Fire-and-forget CRM inquiry — must not block PayPal order creation.
     createTripInquiry(ctx.inquiryPayload).catch(() => {});
