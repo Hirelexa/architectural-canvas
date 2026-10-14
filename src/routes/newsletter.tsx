@@ -25,7 +25,10 @@ function Page() {
   const { t } = useLanguage();
 
   return (
-    <Layout>
+    <Layout
+      breadcrumbs={[{ label: t("nav.newsletter", "Newsletter") }]}
+      backFallback="/"
+    >
       {/* Custom Mockup Title Section */}
       <div className="px-6 md:px-12 pt-10 pb-6 font-mono">
         <span className="text-xs uppercase text-graphite/60 tracking-wider">

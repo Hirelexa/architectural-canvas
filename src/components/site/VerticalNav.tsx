@@ -56,15 +56,27 @@ export function VerticalNav({ isOpen, onToggle }: VerticalNavProps) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { t } = useLanguage();
   const [isToursHovered, setIsToursHovered] = useState(false);
+  const [isEventsHovered, setIsEventsHovered] = useState(false);
   const [isContactHovered, setIsContactHovered] = useState(false);
   const [isAboutHovered, setIsAboutHovered] = useState(false);
 
   const toursTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const eventsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const contactTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const aboutTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
+  const clearAllSubmenus = () => {
+    setIsToursHovered(false);
+    setIsEventsHovered(false);
+    setIsContactHovered(false);
+    setIsAboutHovered(false);
+  };
+
   const handleToursMouseEnter = () => {
     if (toursTimeoutRef.current) clearTimeout(toursTimeoutRef.current);
+    setIsEventsHovered(false);
+    setIsContactHovered(false);
+    setIsAboutHovered(false);
     setIsToursHovered(true);
   };
 
@@ -74,8 +86,25 @@ export function VerticalNav({ isOpen, onToggle }: VerticalNavProps) {
     }, 200);
   };
 
+  const handleEventsMouseEnter = () => {
+    if (eventsTimeoutRef.current) clearTimeout(eventsTimeoutRef.current);
+    setIsToursHovered(false);
+    setIsContactHovered(false);
+    setIsAboutHovered(false);
+    setIsEventsHovered(true);
+  };
+
+  const handleEventsMouseLeave = () => {
+    eventsTimeoutRef.current = setTimeout(() => {
+      setIsEventsHovered(false);
+    }, 200);
+  };
+
   const handleContactMouseEnter = () => {
     if (contactTimeoutRef.current) clearTimeout(contactTimeoutRef.current);
+    setIsToursHovered(false);
+    setIsEventsHovered(false);
+    setIsAboutHovered(false);
     setIsContactHovered(true);
   };
 
@@ -87,6 +116,9 @@ export function VerticalNav({ isOpen, onToggle }: VerticalNavProps) {
 
   const handleAboutMouseEnter = () => {
     if (aboutTimeoutRef.current) clearTimeout(aboutTimeoutRef.current);
+    setIsToursHovered(false);
+    setIsEventsHovered(false);
+    setIsContactHovered(false);
     setIsAboutHovered(true);
   };
 
@@ -104,20 +136,24 @@ export function VerticalNav({ isOpen, onToggle }: VerticalNavProps) {
             const onMouseEnter =
               tab.label === "TOURS"
                 ? handleToursMouseEnter
-                : tab.label === "CONTACT"
-                  ? handleContactMouseEnter
-                  : tab.label === "ABOUT US"
-                    ? handleAboutMouseEnter
-                    : undefined;
+                : tab.label === "EVENTS"
+                  ? handleEventsMouseEnter
+                  : tab.label === "CONTACT"
+                    ? handleContactMouseEnter
+                    : tab.label === "ABOUT US"
+                      ? handleAboutMouseEnter
+                      : clearAllSubmenus;
 
             const onMouseLeave =
               tab.label === "TOURS"
                 ? handleToursMouseLeave
-                : tab.label === "CONTACT"
-                  ? handleContactMouseLeave
-                  : tab.label === "ABOUT US"
-                    ? handleAboutMouseLeave
-                    : undefined;
+                : tab.label === "EVENTS"
+                  ? handleEventsMouseLeave
+                  : tab.label === "CONTACT"
+                    ? handleContactMouseLeave
+                    : tab.label === "ABOUT US"
+                      ? handleAboutMouseLeave
+                      : undefined;
 
             return (
               <Link
@@ -150,13 +186,13 @@ export function VerticalNav({ isOpen, onToggle }: VerticalNavProps) {
             <div
               onMouseEnter={handleContactMouseEnter}
               onMouseLeave={handleContactMouseLeave}
-              className="sticky top-[260px] w-full pointer-events-auto select-none"
+              className="sticky top-[200px] w-full pointer-events-auto select-none"
             >
               <Link
                 to="/newsletter"
                 className="absolute top-0 left-[19px] right-[81px] bg-[#FF6B5A] text-white font-mono font-bold text-[11px] uppercase tracking-wider py-2 px-4 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border-2 border-[#FF6B5A] shadow-md text-center flex items-center justify-center"
               >
-                NEWSLETTER ·
+                {t("nav.newsletter", "NEWSLETTER ·")}
               </Link>
             </div>
           </div>
@@ -168,62 +204,73 @@ export function VerticalNav({ isOpen, onToggle }: VerticalNavProps) {
             <div
               onMouseEnter={handleAboutMouseEnter}
               onMouseLeave={handleAboutMouseLeave}
-              className="sticky top-[260px] w-full pointer-events-auto select-none"
+              className="sticky top-[200px] w-full pointer-events-auto select-none"
             >
               <Link
                 to="/reviews"
                 className="absolute top-0 left-[56px] right-[43px] bg-[#FF6B5A] text-white font-mono font-bold text-[11px] uppercase tracking-wider py-2 px-4 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border-2 border-[#FF6B5A] shadow-md text-center flex items-center justify-center"
               >
-                REVIEWS ·
+                {t("nav.reviews", "REVIEWS ·")}
               </Link>
               <Link
                 to="/csr"
                 className="absolute top-[48px] left-[56px] right-[43px] bg-[#FF6B5A] text-white font-mono font-bold text-[11px] uppercase tracking-wider py-2 px-4 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border-2 border-[#FF6B5A] shadow-md text-center flex items-center justify-center"
               >
-                CSR ·
+                {t("nav.csr", "CSR ·")}
               </Link>
             </div>
           </div>
         )}
 
-        {/* Coral sub-menu links stacked under columns - Visible on hover and sticky when sidebar is open */}
+        {/* Workshops & Architecture Talks sub-menu (Events hover) - Sticky scroll aligned */}
+        {isOpen && isEventsHovered && (
+          <div className="absolute inset-y-0 left-0 right-[27px] z-20 pointer-events-none">
+            <div
+              onMouseEnter={handleEventsMouseEnter}
+              onMouseLeave={handleEventsMouseLeave}
+              className="sticky top-[200px] w-full pointer-events-auto select-none"
+            >
+              {/* WORKSHOPS - Aligns to Column 4 (Events) right edge */}
+              <Link
+                to="/architecture-workshops"
+                className="absolute top-0 right-[59px] bg-[#FF6B5A] text-white font-mono font-bold text-[11px] uppercase tracking-wider py-2 px-4 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border-2 border-[#FF6B5A] shadow-md text-center flex items-center justify-center"
+              >
+                {t("tours.workshops_badge")}
+              </Link>
+
+              {/* ARCHITECTURE TALKS - Aligns to Column 4 (Events) right edge */}
+              <Link
+                to="/architecture-talks"
+                className="absolute top-[48px] right-[59px] bg-[#FF6B5A] text-white font-mono font-bold text-[11px] uppercase tracking-wider py-2 px-3.5 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border-2 border-[#FF6B5A] shadow-md text-center flex items-center justify-center"
+              >
+                {t("tours.talks_badge")}
+              </Link>
+            </div>
+          </div>
+        )}
+
+        {/* Tour Catalogue & Tailor-Made Tours sub-menu (Tours hover) - Sticky scroll aligned */}
         {isOpen && isToursHovered && (
           <div className="absolute inset-y-0 left-0 right-[27px] z-20 pointer-events-none">
             <div
               onMouseEnter={handleToursMouseEnter}
               onMouseLeave={handleToursMouseLeave}
-              className="sticky top-[260px] w-full pointer-events-auto select-none"
+              className="sticky top-[200px] w-full pointer-events-auto select-none"
             >
+              {/* TOUR CATALOGUE - Positioned before Tailor-Made Tours, aligns to Column 5 (Tours) right edge */}
+              <Link
+                to="/tour-packages"
+                className="absolute top-0 right-[25px] bg-[#FF6B5A] text-white font-mono font-bold text-[11px] uppercase tracking-wider py-2 px-4 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border-2 border-[#FF6B5A] shadow-md text-center flex items-center justify-center"
+              >
+                {t("tours.packages_badge")}
+              </Link>
+
               {/* TAILOR MADE TOURS - Aligns to Column 5 (Tours) right edge */}
               <Link
                 to="/tailor-made-tours"
-                className="absolute top-0 right-[25px] bg-[#FF6B5A] text-white font-mono font-bold text-[11px] uppercase tracking-wider py-2 px-4 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border-2 border-[#FF6B5A] shadow-md"
+                className="absolute top-[48px] right-[25px] bg-[#FF6B5A] text-white font-mono font-bold text-[11px] uppercase tracking-wider py-2 px-4 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border-2 border-[#FF6B5A] shadow-md text-center flex items-center justify-center"
               >
-                TAILOR MADE TOURS
-              </Link>
-
-              {/* TOUR PACKAGES - Aligns to Column 5 (Tours) right edge */}
-              <Link
-                to="/tour-packages"
-                className="absolute top-[48px] right-[25px] bg-[#FF6B5A] text-white font-mono font-bold text-[11px] uppercase tracking-wider py-2 px-4 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border-2 border-[#FF6B5A] shadow-md"
-              >
-                TOUR PACKAGES
-              </Link>
-
-              {/* WORKSHOPS - Aligns to Column 5 (Tours) right edge */}
-              <Link
-                to="/architecture-workshops"
-                className="absolute top-[96px] right-[25px] bg-[#FF6B5A] text-white font-mono font-bold text-[11px] uppercase tracking-wider py-2 px-4 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border-2 border-[#FF6B5A] shadow-md"
-              >
-                WORKSHOPS
-              </Link>
-
-              {/* ARCHITECTURE TALKS - Aligns to Column 5 (Tours) right edge */}
-              <Link
-                to="/architecture-talks"
-                className="absolute top-[144px] right-[25px] bg-[#FF6B5A] text-white font-mono font-bold text-[11px] uppercase tracking-wider py-2 px-4 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border-2 border-[#FF6B5A] shadow-md"
-              >
-                ARCHITECTURE TALKS
+                {t("tours.tailor_made_badge")}
               </Link>
             </div>
           </div>

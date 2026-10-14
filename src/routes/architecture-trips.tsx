@@ -27,7 +27,12 @@ function Page() {
   const { t } = useLanguage();
 
   return (
-    <Layout>
+    <Layout
+      breadcrumbs={[
+        { label: t("nav.architecture_trips", "Architecture Trips") },
+      ]}
+      backFallback="/"
+    >
       <PageTitle eyebrow={t("trips.eyebrow")} title={t("trips.title")} intro={t("trips.intro")} />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 border-b-2 border-ink">

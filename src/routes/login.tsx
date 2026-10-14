@@ -43,7 +43,10 @@ function LoginPage() {
   }
 
   return (
-    <Layout>
+    <Layout
+      breadcrumbs={[{ label: "Log in" }]}
+      backFallback="/"
+    >
       <PageTitle eyebrow="Account" title="Log in" />
       <div className="max-w-md mx-auto px-6 py-12">
         <form onSubmit={handleSubmit} className="grid gap-5">

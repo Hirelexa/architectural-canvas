@@ -17,6 +17,7 @@ import { Route as ReviewsRouteImport } from './routes/reviews'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as NewsletterRouteImport } from './routes/newsletter'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as LegalNoteRouteImport } from './routes/legal-note'
 import { Route as EventsRouteImport } from './routes/events'
 import { Route as DestinationsRouteImport } from './routes/destinations'
 import { Route as CsrRouteImport } from './routes/csr'
@@ -68,6 +69,11 @@ const NewsletterRoute = NewsletterRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalNoteRoute = LegalNoteRouteImport.update({
+  id: '/legal-note',
+  path: '/legal-note',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EventsRoute = EventsRouteImport.update({
@@ -142,6 +148,7 @@ export interface FileRoutesByFullPath {
   '/csr': typeof CsrRoute
   '/destinations': typeof DestinationsRoute
   '/events': typeof EventsRoute
+  '/legal-note': typeof LegalNoteRoute
   '/login': typeof LoginRoute
   '/newsletter': typeof NewsletterRoute
   '/register': typeof RegisterRoute
@@ -164,6 +171,7 @@ export interface FileRoutesByTo {
   '/csr': typeof CsrRoute
   '/destinations': typeof DestinationsRoute
   '/events': typeof EventsRoute
+  '/legal-note': typeof LegalNoteRoute
   '/login': typeof LoginRoute
   '/newsletter': typeof NewsletterRoute
   '/register': typeof RegisterRoute
@@ -187,6 +195,7 @@ export interface FileRoutesById {
   '/csr': typeof CsrRoute
   '/destinations': typeof DestinationsRoute
   '/events': typeof EventsRoute
+  '/legal-note': typeof LegalNoteRoute
   '/login': typeof LoginRoute
   '/newsletter': typeof NewsletterRoute
   '/register': typeof RegisterRoute
@@ -211,6 +220,7 @@ export interface FileRouteTypes {
     | '/csr'
     | '/destinations'
     | '/events'
+    | '/legal-note'
     | '/login'
     | '/newsletter'
     | '/register'
@@ -233,6 +243,7 @@ export interface FileRouteTypes {
     | '/csr'
     | '/destinations'
     | '/events'
+    | '/legal-note'
     | '/login'
     | '/newsletter'
     | '/register'
@@ -255,6 +266,7 @@ export interface FileRouteTypes {
     | '/csr'
     | '/destinations'
     | '/events'
+    | '/legal-note'
     | '/login'
     | '/newsletter'
     | '/register'
@@ -278,6 +290,7 @@ export interface RootRouteChildren {
   CsrRoute: typeof CsrRoute
   DestinationsRoute: typeof DestinationsRoute
   EventsRoute: typeof EventsRoute
+  LegalNoteRoute: typeof LegalNoteRoute
   LoginRoute: typeof LoginRoute
   NewsletterRoute: typeof NewsletterRoute
   RegisterRoute: typeof RegisterRoute
@@ -346,6 +359,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal-note': {
+      id: '/legal-note'
+      path: '/legal-note'
+      fullPath: '/legal-note'
+      preLoaderRoute: typeof LegalNoteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/events': {
@@ -446,6 +466,7 @@ const rootRouteChildren: RootRouteChildren = {
   CsrRoute: CsrRoute,
   DestinationsRoute: DestinationsRoute,
   EventsRoute: EventsRoute,
+  LegalNoteRoute: LegalNoteRoute,
   LoginRoute: LoginRoute,
   NewsletterRoute: NewsletterRoute,
   RegisterRoute: RegisterRoute,
