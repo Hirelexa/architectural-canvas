@@ -1,11 +1,35 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { Link } from "@tanstack/react-router";
+import { format } from "date-fns";
+import {
+  Calendar as CalendarIcon,
+  Phone,
+  Mail,
+  User,
+  Globe,
+  Clock,
+  CheckCircle2,
+  AlertCircle,
+  ShieldCheck,
+  ChevronDown,
+  RotateCcw,
+} from "lucide-react";
 import { CTAButton } from "./ui";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Recaptcha, RECAPTCHA_SITE_KEY, type RecaptchaHandle } from "./Recaptcha";
 import { useCreateInquiry, useCmsForm } from "@/hooks/use-api";
 import { ApiError, createTripInquiry } from "@/lib/api/client";
 import type { FormType, InquiryCreate } from "@/lib/api/types";
 import { useLanguage } from "../../lib/i18n";
+import {
+  COUNTRIES,
+  getLocalizedCountryName,
+  getDefaultCountry,
+  type CountryItem,
+} from "@/lib/country-data";
 
-interface Field {
+export interface Field {
   name: string;
   label: string;
   type?: string;
@@ -15,15 +39,11 @@ interface Field {
   required?: boolean;
   full?: boolean;
   placeholder?: string;
-  /** Backend InquiryCreate key this field maps to, if it differs from `name`. */
   apiField?: string;
-  /** Use `label` verbatim instead of the `form.label.<name>` i18n key — set for
-   * fields sourced from the admin-configurable CMS form builder, which have no
-   * i18n translations. */
   literalLabel?: boolean;
 }
 
-interface ContactFormProps {
+export interface ContactFormProps {
   title?: string;
   fields?: Field[];
   submitLabel?: string;
@@ -33,13 +53,31 @@ interface ContactFormProps {
 }
 
 const DEFAULT_FIELDS: Field[] = [
-  { name: "name", label: "Name", required: true },
+  { name: "firstName", label: "First name", required: true },
+  { name: "lastName", label: "Last name", required: true },
   { name: "email", label: "Email", type: "email", required: true },
-  { name: "city", label: "City" },
+  { name: "phone", label: "Phone", type: "tel" },
+  { name: "destination", label: "Country", required: true },
+  { name: "groupSize", label: "Group size", type: "number", required: true },
+  { name: "date", label: "Preferred date", type: "date" },
   { name: "message", label: "Message", textarea: true, full: true, required: true },
 ];
 
 type Status = "idle" | "submitting" | "success" | "error";
+
+interface SubmittedInquirySummary {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  country: string;
+  date?: string;
+  groupSize?: string;
+  inquiryType?: string;
+  message: string;
+  language: string;
+  subscribeNewsletter: boolean;
+}
 
 export function ContactForm({
   title = "Tell us your architectural tour idea",
@@ -52,12 +90,43 @@ export function ContactForm({
   const [status, setStatus] = useState<Status>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [toast, setToast] = useState<{ type: "success" | "error"; message: string } | null>(null);
-  const { mutate } = useCreateInquiry();
-  const { t } = useLanguage();
+  const [submittedData, setSubmittedData] = useState<SubmittedInquirySummary | null>(null);
 
-  // Admin-configurable field list (Content > Forms in the admin portal). When
-  // present, it fully replaces the hardcoded `fields` prop — add/edit/delete/
-  // reorder in admin reflects here immediately, with no code change needed.
+  const { mutate } = useCreateInquiry();
+  const { t, language } = useLanguage();
+
+  const defaultCountry = getDefaultCountry(language);
+  const [selectedCountry, setSelectedCountry] = useState<string>(
+    defaultValues?.country || defaultValues?.destination || defaultCountry.name,
+  );
+  const [phoneDialCode, setPhoneDialCode] = useState<string>(defaultCountry.dial);
+  const [phoneNumber, setPhoneNumber] = useState<string>(
+    (defaultValues?.phone || "").replace(/^\+\d+\s*/, ""),
+  );
+
+  const initialDate = defaultValues?.date ? new Date(defaultValues.date) : undefined;
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(
+    initialDate && !isNaN(initialDate.getTime()) ? initialDate : undefined,
+  );
+  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+
+  const [consentChecked, setConsentChecked] = useState(false);
+  const [newsletterChecked, setNewsletterChecked] = useState(
+    defaultValues?.subscribeNewsletter === "true" || formType === "newsletter",
+  );
+  const [recaptchaToken, setRecaptchaToken] = useState<string | null>(null);
+  const recaptchaRef = useRef<RecaptchaHandle>(null);
+
+  // Synchronize country and dial code when site language changes if untouched
+  useEffect(() => {
+    if (!defaultValues?.destination && !defaultValues?.country) {
+      const newDef = getDefaultCountry(language);
+      setSelectedCountry(newDef.name);
+      setPhoneDialCode(newDef.dial);
+    }
+  }, [language, defaultValues]);
+
+  // Admin-configurable field list
   const cmsFormQuery = useCmsForm(formType);
   const cmsFields: Field[] | null = cmsFormQuery.data?.fields.length
     ? cmsFormQuery.data.fields.map((f) => ({
@@ -65,7 +134,9 @@ export function ContactForm({
         label: f.label,
         literalLabel: true,
         required: f.required,
-        type: ["text", "email", "tel", "number"].includes(f.field_type) ? f.field_type : undefined,
+        type: ["text", "email", "tel", "number", "date"].includes(f.field_type)
+          ? f.field_type
+          : undefined,
         textarea: f.field_type === "textarea",
         select: f.field_type === "select" || f.field_type === "checkbox",
         options:
@@ -75,13 +146,16 @@ export function ContactForm({
       }))
     : null;
 
-  // Inject preferred language selector dropdown dynamically if not present
-  const resolvedFields = [...(cmsFields ?? fields)];
+  // Resolve active fields
+  const baseFields = cmsFields ?? fields;
+  const resolvedFields = [...baseFields];
+
+  // Inject language preference if not present
   if (!resolvedFields.some((f) => f.name === "language")) {
     const msgIdx = resolvedFields.findIndex((f) => f.textarea);
     const langField: Field = {
       name: "language",
-      label: t("form.label.language"),
+      label: t("form.label.language", "Preferred Language"),
       select: true,
       required: true,
       options: [
@@ -99,269 +173,789 @@ export function ContactForm({
     }
   }
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
+
     if (!form.checkValidity()) {
       form.reportValidity();
       return;
     }
 
+    if (!consentChecked) {
+      setErrorMessage(
+        t(
+          "form.label.consent_required",
+          "Please accept the legal notice and privacy policy to submit.",
+        ),
+      );
+      return;
+    }
+
+    if (RECAPTCHA_SITE_KEY && !recaptchaToken) {
+      setErrorMessage(
+        t("form.label.recaptcha_required", "Please complete the reCAPTCHA verification."),
+      );
+      return;
+    }
+
     const data = new FormData(form);
     const values: Record<string, string> = { formType, source: source ?? formType };
+
     for (const f of resolvedFields) {
-      const value = (data.get(f.name) as string | null)?.trim();
-      if (!value) continue;
-      const key = f.apiField ?? f.name;
-      values[key] = value;
+      const val = (data.get(f.name) as string | null)?.trim();
+      if (val) {
+        const key = f.apiField ?? f.name;
+        values[key] = val;
+      }
+    }
+
+    // Force country selector value into destination & country keys
+    values.country = selectedCountry;
+    values.destination = selectedCountry;
+
+    // Combine phone with dial code if phone entered
+    if (phoneNumber.trim()) {
+      values.phone = `${phoneDialCode} ${phoneNumber.trim()}`;
+    }
+
+    // Serialize calendar picker date if picked
+    if (selectedDate) {
+      values.date = format(selectedDate, "yyyy-MM-dd");
     }
 
     setStatus("submitting");
     setErrorMessage(null);
 
-    const isTripInquiry = !!(values.firstName || values.lastName || values.subscribeNewsletter);
+    // Mapped inquiry type
+    let mappedInquiryType = "Tour Package";
+    if (formType === "contact") {
+      mappedInquiryType = values.inquiryType || "Contact Inquiry";
+    } else if (formType === "tour-package") {
+      mappedInquiryType = "Tour Package";
+    } else if (formType === "tailor-made") {
+      mappedInquiryType = "Tailor Made Tour";
+    } else if (formType === "workshop") {
+      mappedInquiryType = "Architecture Workshop";
+    } else if (formType === "talk") {
+      mappedInquiryType = "Architecture Talk";
+    } else if (formType === "newsletter") {
+      mappedInquiryType = "Newsletter Subscription";
+    }
 
-    if (isTripInquiry) {
-      let mappedInquiryType = "Other";
-      if (formType === "contact") {
-        mappedInquiryType = values.inquiryType || "Other";
-      } else if (formType === "tour-package") {
-        mappedInquiryType = "Tour Package";
-      } else if (formType === "tailor-made") {
-        mappedInquiryType = "Tailor Made Tour";
-      } else if (formType === "workshop") {
-        mappedInquiryType = "Architecture Workshop";
-      } else if (formType === "talk") {
-        mappedInquiryType = "Architecture Talk";
-      } else if (formType === "newsletter") {
-        mappedInquiryType = "Newsletter Subscription";
-      }
+    // Collect extra fields to embed into message
+    const extraNotes: string[] = [];
+    if (values.country) extraNotes.push(`Country: ${values.country}`);
+    if (values.date) extraNotes.push(`Preferred Date: ${values.date}`);
+    if (values.packageType) extraNotes.push(`Package / Option: ${values.packageType}`);
+    if (values.duration) extraNotes.push(`Duration: ${values.duration}`);
+    if (values.interests) extraNotes.push(`Interests: ${values.interests}`);
+    if (values.groupSize) extraNotes.push(`Group Size: ${values.groupSize}`);
+    if (values.language) extraNotes.push(`Preferred Language: ${values.language}`);
 
-      // Collect all extra fields to append to the message
-      const extraFields: string[] = [];
-      if (values.packageType) {
-        extraFields.push(`Package: ${values.packageType}`);
-      }
-      if (values.date) {
-        extraFields.push(`Preferred date/dates: ${values.date}`);
-      }
-      if (values.duration) {
-        extraFields.push(`Duration: ${values.duration}`);
-      }
-      if (values.interests) {
-        extraFields.push(`Interests: ${values.interests}`);
-      }
-      if (values.country) {
-        extraFields.push(`Country: ${values.country}`);
-      }
-      if (values.favorite_destinations) {
-        extraFields.push(`Favorite Destinations: ${values.favorite_destinations}`);
-      }
+    let finalMessage = values.message ?? "";
+    if (extraNotes.length > 0) {
+      const header = `--- Tour & Request Details ---\n${extraNotes.join("\n")}\n------------------------------`;
+      finalMessage = finalMessage ? `${header}\n\nClient Note:\n${finalMessage}` : header;
+    }
 
-      let finalMessage = values.message ?? "";
-      if (extraFields.length > 0) {
-        const header = `--- Inquiry Details ---\n${extraFields.join("\n")}\n----------------------`;
-        finalMessage = finalMessage ? `${header}\n\nMessage:\n${finalMessage}` : header;
-      }
+    const firstName = values.firstName || (values.name ? values.name.split(" ")[0] : "Traveler");
+    const lastName = values.lastName || (values.name ? values.name.split(" ").slice(1).join(" ") : "");
 
-      const tripPayload = {
-        firstName: values.firstName ?? "",
-        lastName: values.lastName ?? "",
-        email: values.email ?? "",
-        phone: values.phone ?? "",
-        destination: values.destination ?? values.city ?? "",
-        groupSize: values.groupSize ? Number(values.groupSize) : undefined,
-        inquiryType: mappedInquiryType,
-        message: finalMessage,
-        language: values.language || "English",
-        subscribeNewsletter: formType === "newsletter" || values.subscribeNewsletter === "true",
-      };
+    const summary: SubmittedInquirySummary = {
+      firstName,
+      lastName,
+      email: values.email || "",
+      phone: values.phone || "",
+      country: selectedCountry,
+      date: values.date,
+      groupSize: values.groupSize,
+      inquiryType: mappedInquiryType,
+      message: values.message || "",
+      language: values.language || "English",
+      subscribeNewsletter: newsletterChecked || values.subscribeNewsletter === "true",
+    };
 
-      createTripInquiry(tripPayload)
-        .then(() => {
-          setStatus("success");
-          setToast({
-            type: "success",
-            message: "Request sent",
-          });
-          form.reset();
-        })
-        .catch((err) => {
-          setStatus("error");
-          let msg = "Something went wrong. Please try again.";
-          if (err instanceof ApiError) {
-            if (err.status === 429) {
-              msg = "Too many requests. Please try again in a minute.";
-            } else if (err.status === 400 && err.fields) {
-              msg = Object.values(err.fields).join(" ");
-            } else {
-              msg = err.message || "Something went wrong. Please try again.";
-            }
-          } else if (err instanceof Error) {
-            msg = err.message;
-          }
-          setErrorMessage(msg);
-          setToast({
-            type: "error",
-            message: msg,
+    const tripPayload = {
+      firstName,
+      lastName,
+      email: values.email || "",
+      phone: values.phone || "",
+      country: selectedCountry,
+      destination: selectedCountry,
+      groupSize: values.groupSize ? Number(values.groupSize) : undefined,
+      inquiryType: mappedInquiryType,
+      message: finalMessage,
+      language: values.language || "English",
+      subscribeNewsletter: summary.subscribeNewsletter,
+      date: values.date,
+      recaptchaToken: recaptchaToken || undefined,
+    };
+
+    try {
+      await createTripInquiry(tripPayload);
+      setSubmittedData(summary);
+      setStatus("success");
+      setToast({
+        type: "success",
+        message: t("form.status.success_title", "Enquiry Sent Successfully"),
+      });
+      form.reset();
+      recaptchaRef.current?.reset();
+    } catch (err: any) {
+      // Fallback try legacy endpoint
+      try {
+        const legacyPayload: InquiryCreate = {
+          formType,
+          name: `${firstName} ${lastName}`.trim(),
+          email: values.email || "",
+          city: selectedCountry,
+          country: selectedCountry,
+          destination: selectedCountry,
+          phone: values.phone,
+          date: values.date,
+          packageType: values.packageType,
+          groupSize: values.groupSize,
+          duration: values.duration,
+          interests: values.interests,
+          message: finalMessage,
+          language: values.language,
+          subscribeNewsletter: summary.subscribeNewsletter,
+          recaptchaToken: recaptchaToken || undefined,
+        };
+        await new Promise((resolve, reject) => {
+          mutate(legacyPayload, {
+            onSuccess: resolve,
+            onError: reject,
           });
         });
-    } else {
-      const payload = values as unknown as InquiryCreate;
-      mutate(payload, {
-        onSuccess: () => {
-          setStatus("success");
-          setToast({
-            type: "success",
-            message: "Request sent",
-          });
-          form.reset();
-        },
-        onError: (err) => {
-          setStatus("error");
-          let msg = "Something went wrong. Please try again.";
-          if (err instanceof ApiError) {
-            if (err.status === 429) {
-              msg = "Too many requests. Please try again in a minute.";
-            } else if (err.status === 400 && err.fields) {
-              msg = Object.values(err.fields).join(" ");
-            } else {
-              msg = err.message || "Something went wrong. Please try again.";
-            }
+        setSubmittedData(summary);
+        setStatus("success");
+        setToast({
+          type: "success",
+          message: t("form.status.success_title", "Enquiry Sent Successfully"),
+        });
+        form.reset();
+        recaptchaRef.current?.reset();
+      } catch (legacyErr: any) {
+        setStatus("error");
+        let msg = "Something went wrong. Please try again.";
+        if (err instanceof ApiError) {
+          if (err.status === 429) {
+            msg = "Too many requests. Please try again in a minute.";
+          } else if (err.status === 400 && err.fields) {
+            msg = Object.values(err.fields).join(" ");
+          } else {
+            msg = err.message || msg;
           }
-          setErrorMessage(msg);
-          setToast({
-            type: "error",
-            message: msg,
-          });
-        },
-      });
+        } else if (err instanceof Error) {
+          msg = err.message;
+        }
+        setErrorMessage(msg);
+        setToast({ type: "error", message: msg });
+        recaptchaRef.current?.reset();
+      }
     }
+  };
+
+  const handleResetForm = () => {
+    setStatus("idle");
+    setSubmittedData(null);
+    setErrorMessage(null);
+    setConsentChecked(false);
+    setSelectedDate(undefined);
+    setRecaptchaToken(null);
+    recaptchaRef.current?.reset();
   };
 
   const submitting = status === "submitting";
 
+  // Sorted countries by active locale name
+  const sortedCountries = [...COUNTRIES].sort((a, b) =>
+    getLocalizedCountryName(a, language).localeCompare(getLocalizedCountryName(b, language)),
+  );
+
   return (
     <>
-      <form
-        onSubmit={handleSubmit}
-        className="border-2 border-ink bg-paper transition-opacity"
-        aria-busy={submitting}
-      >
-        <h2 className="bg-ink text-paper px-5 py-3 uppercase font-bold text-sm tracking-wider">
-          · {title}
-        </h2>
-        <div
-          className={`grid grid-cols-1 md:grid-cols-2 gap-0 transition-opacity duration-300 ${submitting ? "opacity-50" : ""}`}
-        >
-          {resolvedFields.map((f) => (
-            <label
-              key={f.name}
-              className={`group flex flex-col border-2 border-ink -m-[1px] p-4 transition-colors focus-within:bg-neutral-500/10 ${f.full ? "md:col-span-2" : ""}`}
-            >
-              <span className="text-[12px] md:text-[13px] uppercase tracking-[0.2em] text-graphite mb-2 transition-colors group-focus-within:text-coral">
-                {f.literalLabel ? f.label : t("form.label." + f.name)}
-                {f.required ? " *" : ""}
-              </span>
-              {f.textarea ? (
-                <textarea
-                  suppressHydrationWarning
-                  name={f.name}
-                  required={f.required}
-                  disabled={submitting}
-                  defaultValue={defaultValues?.[f.name]}
-                  rows={5}
-                  className="bg-transparent focus:outline-none font-mono text-sm md:text-base resize-none disabled:cursor-not-allowed invalid:text-coral"
-                />
-              ) : f.select ? (
-                <div className="relative w-full flex items-center mt-1">
-                  <select
-                    suppressHydrationWarning
-                    name={f.name}
-                    required={f.required}
-                    disabled={submitting}
-                    defaultValue={
-                      defaultValues?.[f.name] ??
-                      (f.placeholder ? "" : (f.options?.[0]?.value ?? ""))
-                    }
-                    className="bg-transparent focus:outline-none font-mono text-sm md:text-base disabled:cursor-not-allowed border-none outline-none appearance-none cursor-pointer w-full pr-8"
-                    style={{
-                      color: "inherit",
-                      backgroundColor: "transparent",
-                      padding: 0,
-                    }}
-                  >
-                    {f.placeholder && (
-                      <option value="" disabled hidden>
-                        {f.placeholder}
-                      </option>
-                    )}
-                    {f.options?.map((opt) => (
-                      <option
-                        key={opt.value}
-                        value={opt.value}
-                        className="bg-paper text-ink font-mono text-sm md:text-base"
+      <div className="w-full bg-paper border-2 border-ink shadow-sm overflow-hidden font-mono">
+        {/* Header Ribbon */}
+        <div className="bg-ink text-paper px-6 py-4 flex items-center justify-between border-b-2 border-ink">
+          <div className="flex items-center gap-3">
+            <span className="inline-block w-2.5 h-2.5 bg-coral rounded-full animate-pulse" />
+            <h2 className="uppercase font-bold text-sm md:text-base tracking-widest">
+              · {title}
+            </h2>
+          </div>
+          <span className="text-[10px] md:text-xs uppercase tracking-widest text-paper/70 hidden sm:inline">
+            Artchitectours Official Enquiry
+          </span>
+        </div>
+
+        {status === "success" && submittedData ? (
+          /* SUCCESS VIEW & CONFIRMATION SUMMARY */
+          <div className="p-8 md:p-12 space-y-8 animate-in fade-in duration-300">
+            <div className="text-center max-w-xl mx-auto space-y-4">
+              <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto border-2 border-emerald-500 shadow-md">
+                <CheckCircle2 className="w-9 h-9" />
+              </div>
+              <h3 className="text-2xl md:text-3xl font-extrabold text-ink uppercase tracking-wider">
+                {t("form.status.success_title", "Enquiry Sent Successfully")}
+              </h3>
+              <p className="text-sm md:text-base text-graphite leading-relaxed">
+                {t(
+                  "form.status.success_email_sent",
+                  "A confirmation email with a copy of your enquiry has been sent to",
+                )}{" "}
+                <span className="font-bold text-ink underline">{submittedData.email}</span>.
+              </p>
+              <p className="text-xs md:text-sm text-graphite/80 bg-neutral-100 border border-ink/20 p-4 rounded leading-relaxed">
+                <Clock className="w-4 h-4 inline-block mr-1.5 -mt-0.5 text-coral" />
+                {t(
+                  "form.status.reply_time_detailed",
+                  "Our architect-guide team is currently reviewing your request and will follow up with a personalized proposal within 24 to 48 hours.",
+                )}
+              </p>
+            </div>
+
+            {/* Structured Enquiry Copy Summary Card */}
+            <div className="max-w-2xl mx-auto border-2 border-ink bg-paper p-6 md:p-8 space-y-5 rounded shadow-sm">
+              <div className="flex items-center justify-between border-b-2 border-ink pb-3">
+                <span className="text-xs font-bold uppercase tracking-widest text-graphite">
+                  · Summary of your enquiry
+                </span>
+                <span className="text-[11px] uppercase tracking-wider bg-ink text-paper px-2.5 py-0.5 font-bold">
+                  {submittedData.inquiryType}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs md:text-sm">
+                <div>
+                  <span className="text-graphite block uppercase text-[10px] tracking-wider font-semibold">
+                    Contact Name
+                  </span>
+                  <span className="font-bold text-ink">
+                    {submittedData.firstName} {submittedData.lastName}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-graphite block uppercase text-[10px] tracking-wider font-semibold">
+                    Email Address
+                  </span>
+                  <span className="font-bold text-ink">{submittedData.email}</span>
+                </div>
+                {submittedData.phone && (
+                  <div>
+                    <span className="text-graphite block uppercase text-[10px] tracking-wider font-semibold">
+                      Telephone
+                    </span>
+                    <span className="font-bold text-ink">{submittedData.phone}</span>
+                  </div>
+                )}
+                <div>
+                  <span className="text-graphite block uppercase text-[10px] tracking-wider font-semibold">
+                    Selected Country
+                  </span>
+                  <span className="font-bold text-ink flex items-center gap-1.5">
+                    <Globe className="w-3.5 h-3.5 text-coral" />
+                    {submittedData.country}
+                  </span>
+                </div>
+                {submittedData.date && (
+                  <div>
+                    <span className="text-graphite block uppercase text-[10px] tracking-wider font-semibold">
+                      Preferred Date
+                    </span>
+                    <span className="font-bold text-ink">{submittedData.date}</span>
+                  </div>
+                )}
+                {submittedData.groupSize && (
+                  <div>
+                    <span className="text-graphite block uppercase text-[10px] tracking-wider font-semibold">
+                      Group Size
+                    </span>
+                    <span className="font-bold text-ink">{submittedData.groupSize} travelers</span>
+                  </div>
+                )}
+                <div>
+                  <span className="text-graphite block uppercase text-[10px] tracking-wider font-semibold">
+                    Language Preference
+                  </span>
+                  <span className="font-bold text-ink">{submittedData.language}</span>
+                </div>
+                <div>
+                  <span className="text-graphite block uppercase text-[10px] tracking-wider font-semibold">
+                    Newsletter Subscription
+                  </span>
+                  <span className="font-bold text-ink">
+                    {submittedData.subscribeNewsletter ? "Subscribed" : "No"}
+                  </span>
+                </div>
+              </div>
+
+              {submittedData.message && (
+                <div className="border-t border-ink/20 pt-4">
+                  <span className="text-graphite block uppercase text-[10px] tracking-wider font-semibold mb-1">
+                    Enquiry Details &amp; Message
+                  </span>
+                  <p className="text-xs md:text-sm text-ink whitespace-pre-line bg-neutral-50 p-3 border border-ink/20 rounded">
+                    {submittedData.message}
+                  </p>
+                </div>
+              )}
+            </div>
+
+            <div className="text-center pt-2">
+              <button
+                type="button"
+                onClick={handleResetForm}
+                className="inline-flex items-center gap-2 px-6 py-3 border-2 border-ink bg-paper hover:bg-ink hover:text-paper font-bold text-xs uppercase tracking-widest transition-all cursor-pointer shadow-sm active:scale-95"
+              >
+                <RotateCcw className="w-4 h-4" />
+                {t("form.status.send_another", "Send another enquiry")}
+              </button>
+            </div>
+          </div>
+        ) : (
+          /* FORM VIEW */
+          <form
+            onSubmit={handleSubmit}
+            className="p-6 md:p-10 space-y-8"
+            aria-busy={submitting}
+            noValidate={false}
+          >
+            {errorMessage && (
+              <div
+                className="p-4 border-2 border-red-500 bg-red-50 text-red-700 text-xs md:text-sm font-bold uppercase tracking-wider flex items-center gap-3 rounded animate-in fade-in"
+                role="alert"
+              >
+                <AlertCircle className="w-5 h-5 flex-shrink-0" />
+                <span>{errorMessage}</span>
+              </div>
+            )}
+
+            {/* SECTION 1: Personal & Contact Information */}
+            <div className="space-y-4">
+              <div className="flex items-center gap-2 border-b border-ink/30 pb-2">
+                <User className="w-4 h-4 text-coral" />
+                <span className="text-xs uppercase font-extrabold tracking-widest text-ink">
+                  1. Contact Information
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* First name */}
+                <label className="flex flex-col gap-1.5 group">
+                  <span className="text-[11px] md:text-xs uppercase tracking-wider font-bold text-graphite group-focus-within:text-ink">
+                    {t("form.label.firstName", "Nombre")} *
+                  </span>
+                  <div className="relative">
+                    <input
+                      required
+                      type="text"
+                      name="firstName"
+                      disabled={submitting}
+                      defaultValue={defaultValues?.firstName}
+                      placeholder="e.g. Maria / David"
+                      className="w-full border-2 border-ink/70 bg-paper px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-ink focus:ring-2 focus:ring-ink/20 disabled:cursor-not-allowed"
+                    />
+                  </div>
+                </label>
+
+                {/* Last name */}
+                <label className="flex flex-col gap-1.5 group">
+                  <span className="text-[11px] md:text-xs uppercase tracking-wider font-bold text-graphite group-focus-within:text-ink">
+                    {t("form.label.lastName", "Apellidos")} *
+                  </span>
+                  <div className="relative">
+                    <input
+                      required
+                      type="text"
+                      name="lastName"
+                      disabled={submitting}
+                      defaultValue={defaultValues?.lastName}
+                      placeholder="e.g. Garcia / Rossi"
+                      className="w-full border-2 border-ink/70 bg-paper px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-ink focus:ring-2 focus:ring-ink/20 disabled:cursor-not-allowed"
+                    />
+                  </div>
+                </label>
+
+                {/* Email address */}
+                <label className="flex flex-col gap-1.5 group">
+                  <span className="text-[11px] md:text-xs uppercase tracking-wider font-bold text-graphite group-focus-within:text-ink">
+                    {t("form.label.email", "Correo electrónico")} *
+                  </span>
+                  <div className="relative flex items-center">
+                    <input
+                      required
+                      type="email"
+                      name="email"
+                      disabled={submitting}
+                      defaultValue={defaultValues?.email}
+                      placeholder="name@company.com"
+                      className="w-full border-2 border-ink/70 bg-paper pl-3.5 pr-9 py-2.5 text-sm outline-none transition-colors focus:border-ink focus:ring-2 focus:ring-ink/20 disabled:cursor-not-allowed"
+                    />
+                    <Mail className="w-4 h-4 text-graphite/60 absolute right-3 pointer-events-none" />
+                  </div>
+                </label>
+
+                {/* International Phone with Country-Code Selector Covering All Countries */}
+                <div className="flex flex-col gap-1.5 group">
+                  <span className="text-[11px] md:text-xs uppercase tracking-wider font-bold text-graphite group-focus-within:text-ink">
+                    {t("form.label.phone", "Teléfono")}
+                  </span>
+                  <div className="flex border-2 border-ink/70 bg-paper focus-within:border-ink focus-within:ring-2 focus-within:ring-ink/20 transition-colors">
+                    {/* Country calling code dropdown */}
+                    <div className="relative border-r-2 border-ink/40 w-[140px] shrink-0 bg-neutral-50 flex items-center">
+                      <select
+                        value={phoneDialCode}
+                        onChange={(e) => setPhoneDialCode(e.target.value)}
+                        disabled={submitting}
+                        title={t("form.label.phone_country", "Prefijo de país")}
+                        className="w-full bg-transparent px-2.5 py-2.5 text-xs font-mono font-bold text-ink outline-none appearance-none cursor-pointer pr-6"
                       >
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
-                  <div className="absolute right-0 pointer-events-none text-graphite flex items-center pr-1">
-                    <svg
-                      className="h-3 w-3 fill-current"
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 20 20"
-                    >
-                      <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-                    </svg>
+                        {sortedCountries.map((c) => (
+                          <option key={c.code} value={c.dial} className="font-mono text-xs">
+                            {c.flag} {c.dial} ({c.code})
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown className="w-3.5 h-3.5 text-graphite/70 absolute right-1.5 pointer-events-none" />
+                    </div>
+
+                    {/* National phone number input */}
+                    <div className="relative flex-1 flex items-center">
+                      <input
+                        type="tel"
+                        name="phoneNumberInput"
+                        value={phoneNumber}
+                        onChange={(e) => setPhoneNumber(e.target.value)}
+                        disabled={submitting}
+                        placeholder="612 345 678"
+                        className="w-full bg-transparent pl-3 pr-8 py-2.5 text-sm outline-none font-mono"
+                      />
+                      <Phone className="w-3.5 h-3.5 text-graphite/50 absolute right-2.5 pointer-events-none" />
+                    </div>
                   </div>
                 </div>
-              ) : (
-                <input
-                  suppressHydrationWarning
-                  type={f.type ?? "text"}
-                  name={f.name}
-                  required={f.required}
+              </div>
+            </div>
+
+            {/* SECTION 2: Tour & Preferences */}
+            <div className="space-y-4">
+              <div className="flex items-center gap-2 border-b border-ink/30 pb-2">
+                <Globe className="w-4 h-4 text-coral" />
+                <span className="text-xs uppercase font-extrabold tracking-widest text-ink">
+                  2. Tour &amp; Itinerary Preferences
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* Country Selector (Replacing Destination Field) */}
+                <label className="flex flex-col gap-1.5 group">
+                  <span className="text-[11px] md:text-xs uppercase tracking-wider font-bold text-graphite group-focus-within:text-ink">
+                    {t("form.label.country", "País / Destino")} *
+                  </span>
+                  <div className="relative flex items-center border-2 border-ink/70 bg-paper focus-within:border-ink focus-within:ring-2 focus-within:ring-ink/20 transition-colors">
+                    <select
+                      required
+                      name="destination"
+                      value={selectedCountry}
+                      onChange={(e) => setSelectedCountry(e.target.value)}
+                      disabled={submitting}
+                      className="w-full bg-transparent pl-3 pr-8 py-2.5 text-sm font-mono outline-none appearance-none cursor-pointer"
+                    >
+                      <option value="" disabled>
+                        {t("form.label.select_country", "Selecciona un país")}
+                      </option>
+                      {sortedCountries.map((c) => (
+                        <option key={c.code} value={c.name} className="font-mono text-sm">
+                          {c.flag} {getLocalizedCountryName(c, language)} ({c.code})
+                        </option>
+                      ))}
+                      <option value="Other / Multiple countries">
+                        🌐 Other / Multiple countries
+                      </option>
+                    </select>
+                    <ChevronDown className="w-4 h-4 text-graphite/70 absolute right-2.5 pointer-events-none" />
+                  </div>
+                </label>
+
+                {/* Group size */}
+                <label className="flex flex-col gap-1.5 group">
+                  <span className="text-[11px] md:text-xs uppercase tracking-wider font-bold text-graphite group-focus-within:text-ink">
+                    {t("form.label.groupSize", "Tamaño del grupo")} *
+                  </span>
+                  <div className="relative">
+                    <input
+                      required
+                      type="number"
+                      min={1}
+                      max={500}
+                      name="groupSize"
+                      disabled={submitting}
+                      defaultValue={defaultValues?.groupSize || "1"}
+                      placeholder="e.g. 1, 4, 15"
+                      className="w-full border-2 border-ink/70 bg-paper px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-ink focus:ring-2 focus:ring-ink/20 disabled:cursor-not-allowed"
+                    />
+                  </div>
+                </label>
+
+                {/* Date with Interactive Calendar Picker */}
+                <div className="flex flex-col gap-1.5 group">
+                  <span className="text-[11px] md:text-xs uppercase tracking-wider font-bold text-graphite group-focus-within:text-ink">
+                    {t("form.label.date", "Fecha preferida")}
+                  </span>
+                  <input
+                    type="hidden"
+                    name="date"
+                    value={selectedDate ? format(selectedDate, "yyyy-MM-dd") : ""}
+                  />
+                  <div className="flex items-center gap-1.5">
+                    <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
+                      <PopoverTrigger asChild>
+                        <button
+                          type="button"
+                          disabled={submitting}
+                          className="flex-1 flex items-center justify-between border-2 border-ink/70 bg-paper px-3.5 py-2.5 text-sm text-left font-mono outline-none hover:border-ink focus:border-ink focus:ring-2 focus:ring-ink/20 transition-colors cursor-pointer"
+                        >
+                          <span className={selectedDate ? "text-ink font-bold" : "text-graphite/60"}>
+                            {selectedDate
+                              ? format(selectedDate, "PPP")
+                              : t("form.label.select_date", "Seleccionar fecha...")}
+                          </span>
+                          <CalendarIcon className="w-4 h-4 text-coral ml-2 shrink-0" />
+                        </button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-auto p-0 border-2 border-ink bg-paper shadow-xl z-[9999]" align="start">
+                        <Calendar
+                          mode="single"
+                          selected={selectedDate}
+                          onSelect={(d) => {
+                            setSelectedDate(d);
+                            setIsCalendarOpen(false);
+                          }}
+                          disabled={(date) => {
+                            const today = new Date();
+                            today.setHours(0, 0, 0, 0);
+                            return date < today;
+                          }}
+                          initialFocus
+                          className="p-3 font-mono"
+                        />
+                      </PopoverContent>
+                    </Popover>
+
+                    {selectedDate && (
+                      <button
+                        type="button"
+                        onClick={() => setSelectedDate(undefined)}
+                        title={t("form.label.clear_date", "Borrar fecha")}
+                        className="border-2 border-ink/60 bg-paper hover:bg-ink hover:text-paper px-2.5 py-2.5 text-xs font-bold uppercase transition-colors shrink-0 cursor-pointer"
+                      >
+                        ✕
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {/* Remaining specific fields (packageType, duration, inquiryType, language) */}
+                {resolvedFields
+                  .filter(
+                    (f) =>
+                      ![
+                        "firstName",
+                        "lastName",
+                        "name",
+                        "email",
+                        "phone",
+                        "destination",
+                        "country",
+                        "groupSize",
+                        "date",
+                        "message",
+                        "subscribeNewsletter",
+                      ].includes(f.name),
+                  )
+                  .map((f) => (
+                    <label
+                      key={f.name}
+                      className={`flex flex-col gap-1.5 group ${f.full ? "md:col-span-2" : ""}`}
+                    >
+                      <span className="text-[11px] md:text-xs uppercase tracking-wider font-bold text-graphite group-focus-within:text-ink">
+                        {f.literalLabel ? f.label : t("form.label." + f.name, f.label)}
+                        {f.required ? " *" : ""}
+                      </span>
+                      {f.select ? (
+                        <div className="relative flex items-center border-2 border-ink/70 bg-paper focus-within:border-ink focus-within:ring-2 focus-within:ring-ink/20 transition-colors">
+                          <select
+                            name={f.name}
+                            required={f.required}
+                            disabled={submitting}
+                            defaultValue={
+                              defaultValues?.[f.name] ??
+                              (f.placeholder ? "" : (f.options?.[0]?.value ?? ""))
+                            }
+                            className="w-full bg-transparent pl-3 pr-8 py-2.5 text-sm font-mono outline-none appearance-none cursor-pointer"
+                          >
+                            {f.placeholder && (
+                              <option value="" disabled hidden>
+                                {f.placeholder}
+                              </option>
+                            )}
+                            {f.options?.map((opt) => (
+                              <option key={opt.value} value={opt.value} className="font-mono text-sm">
+                                {opt.label}
+                              </option>
+                            ))}
+                          </select>
+                          <ChevronDown className="w-4 h-4 text-graphite/70 absolute right-2.5 pointer-events-none" />
+                        </div>
+                      ) : (
+                        <input
+                          type={f.type ?? "text"}
+                          name={f.name}
+                          required={f.required}
+                          disabled={submitting}
+                          defaultValue={defaultValues?.[f.name]}
+                          placeholder={f.placeholder}
+                          className="w-full border-2 border-ink/70 bg-paper px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-ink focus:ring-2 focus:ring-ink/20 disabled:cursor-not-allowed"
+                        />
+                      )}
+                    </label>
+                  ))}
+              </div>
+            </div>
+
+            {/* SECTION 3: Message & Details */}
+            <div className="space-y-4">
+              <div className="flex items-center gap-2 border-b border-ink/30 pb-2">
+                <span className="text-xs uppercase font-extrabold tracking-widest text-ink">
+                  3. Your Message &amp; Requirements
+                </span>
+              </div>
+
+              <label className="flex flex-col gap-1.5 group">
+                <span className="text-[11px] md:text-xs uppercase tracking-wider font-bold text-graphite group-focus-within:text-ink">
+                  {t("form.label.message", "Tu idea de tour de arquitectura y mensaje")}
+                </span>
+                <textarea
+                  name="message"
+                  rows={4}
                   disabled={submitting}
-                  defaultValue={defaultValues?.[f.apiField ?? f.name] ?? defaultValues?.[f.name]}
-                  className="bg-transparent focus:outline-none font-mono text-sm md:text-base disabled:cursor-not-allowed invalid:text-coral"
+                  defaultValue={defaultValues?.message}
+                  placeholder="Tell us about your group, architectural interests, preferred timings or requirements..."
+                  className="w-full border-2 border-ink/70 bg-paper p-3.5 text-sm font-mono outline-none transition-colors focus:border-ink focus:ring-2 focus:ring-ink/20 resize-y min-h-[100px]"
                 />
-              )}
-            </label>
-          ))}
-        </div>
-        <div className="border-t-2 border-ink p-4 flex items-center justify-between gap-4 flex-wrap min-h-[68px]">
-          <p
-            className={`text-sm uppercase tracking-wider transition-colors ${
-              status === "success"
-                ? "text-coral font-bold"
-                : status === "error"
-                  ? "text-coral"
-                  : "text-graphite"
-            }`}
-            role="status"
-            aria-live="polite"
-          >
-            {status === "success"
-              ? "· " + t("form.status.success")
-              : status === "submitting"
-                ? "· " + t("form.status.submitting")
-                : status === "error"
-                  ? `· ${errorMessage ?? "Something went wrong. Please try again."}`
-                  : "· " + t("form.status.reply_time")}
-          </p>
-          <CTAButton type="submit" disabled={submitting} className="min-w-[168px] justify-center">
-            {submitting ? (
-              <span className="inline-flex items-center gap-2">
-                <span className="h-3.5 w-3.5 rounded-full border-2 border-white/40 border-t-white animate-spin" />
-                Sending…
-              </span>
-            ) : (
-              submitLabel
-            )}
-          </CTAButton>
-        </div>
-      </form>
+              </label>
+            </div>
+
+            {/* SECTION 4: Newsletter & Legal Consent */}
+            <div className="space-y-4 pt-2 border-t-2 border-ink/30">
+              {/* Newsletter Subscription Checkbox */}
+              <label className="flex items-start gap-3 p-3 bg-neutral-50 border border-ink/30 hover:border-ink transition-colors cursor-pointer select-none rounded">
+                <input
+                  type="checkbox"
+                  name="subscribeNewsletter"
+                  value="true"
+                  checked={newsletterChecked}
+                  onChange={(e) => setNewsletterChecked(e.target.checked)}
+                  disabled={submitting}
+                  className="mt-0.5 w-4 h-4 accent-coral rounded cursor-pointer"
+                />
+                <span className="text-xs text-graphite leading-relaxed">
+                  <strong className="text-ink font-bold uppercase tracking-wider block text-[11px]">
+                    {t("form.label.newsletter", "Newsletter")}
+                  </strong>
+                  {t(
+                    "form.label.subscribe_newsletter",
+                    "Yes, I would like to receive the Artchitectours newsletter with news, articles, and upcoming architecture travel updates.",
+                  )}
+                </span>
+              </label>
+
+              {/* GDPR Legal Consent Checkbox */}
+              <label className="flex items-start gap-3 p-3.5 bg-paper border-2 border-ink hover:border-coral transition-colors cursor-pointer select-none rounded">
+                <input
+                  required
+                  type="checkbox"
+                  name="consent"
+                  checked={consentChecked}
+                  onChange={(e) => setConsentChecked(e.target.checked)}
+                  disabled={submitting}
+                  className="mt-0.5 w-4 h-4 accent-ink rounded cursor-pointer"
+                />
+                <span className="text-xs text-ink leading-relaxed font-mono">
+                  {t("form.label.consent_prefix", "He leído y acepto el")}{" "}
+                  <Link
+                    to="/legal-note"
+                    target="_blank"
+                    className="font-bold underline text-coral hover:text-ink transition-colors inline-flex items-center gap-0.5"
+                  >
+                    {t("form.label.consent_legal_link", "Aviso Legal y Política de Privacidad")}
+                  </Link>{" "}
+                  {t(
+                    "form.label.consent_suffix",
+                    "y consiento el tratamiento de mis datos personales para la gestión de mi consulta.",
+                  )}{" "}
+                  <span className="text-coral font-bold">*</span>
+                </span>
+              </label>
+
+              {/* GDPR Disclaimer text */}
+              <div className="text-[10px] md:text-[11px] text-graphite/80 leading-relaxed font-mono bg-neutral-100 p-3 border border-ink/20 rounded">
+                <div className="flex items-center gap-1 font-bold text-ink uppercase tracking-wider mb-1">
+                  <ShieldCheck className="w-3.5 h-3.5 text-coral" />
+                  <span>Privacy Notice</span>
+                </div>
+                {t(
+                  "form.legal.disclaimer",
+                  "Controller: Artchitectours Travel S.L. · Purpose: To respond to your enquiry and provide requested quotes. · Rights: Access, rectification, erasure and objection via info@artchitectours.com.",
+                )}
+              </div>
+
+              {/* Google reCAPTCHA v2 Widget */}
+              <div className="py-2 flex flex-col items-start gap-1">
+                <Recaptcha
+                  lang={language}
+                  onChange={(token) => setRecaptchaToken(token)}
+                  ref={recaptchaRef}
+                />
+              </div>
+            </div>
+
+            {/* FORM FOOTER & SUBMIT BUTTON */}
+            <div className="pt-4 border-t-2 border-ink flex items-center justify-between gap-4 flex-wrap">
+              <p
+                className={`text-xs uppercase tracking-wider transition-colors ${
+                  status === "error" ? "text-coral font-bold" : "text-graphite font-medium"
+                }`}
+                role="status"
+              >
+                {status === "submitting"
+                  ? "· " + t("form.status.submitting", "Enviando tu mensaje...")
+                  : status === "error"
+                    ? `· ${errorMessage ?? "Error sending enquiry."}`
+                    : "· " + t("form.status.reply_time", "Respondemos en un plazo de 24 a 48 horas.")}
+              </p>
+
+              <CTAButton
+                type="submit"
+                disabled={submitting}
+                className="min-w-[200px] justify-center py-3.5 font-bold uppercase tracking-widest text-sm shadow-md"
+              >
+                {submitting ? (
+                  <span className="inline-flex items-center gap-2">
+                    <span className="h-4 w-4 rounded-full border-2 border-white/40 border-t-white animate-spin" />
+                    Sending…
+                  </span>
+                ) : (
+                  submitLabel
+                )}
+              </CTAButton>
+            </div>
+          </form>
+        )}
+      </div>
 
       {toast && <Toast type={toast.type} message={toast.message} onClose={() => setToast(null)} />}
     </>
@@ -387,11 +981,11 @@ function Toast({ type, message, onClose }: ToastProps) {
   return (
     <div
       style={{
-        boxShadow: "0 10px 30px rgba(0, 0, 0, 0.08)",
+        boxShadow: "0 10px 30px rgba(0, 0, 0, 0.12)",
         animation: "toast-in 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards",
       }}
-      className={`fixed top-24 right-6 z-[9999] flex items-start gap-4 bg-white border border-neutral-100 p-4 rounded-xl min-w-[320px] max-w-[420px] border-l-[6px] ${
-        isSuccess ? "border-l-green-500" : "border-l-[#ff5353]"
+      className={`fixed top-24 right-6 z-[9999] flex items-start gap-4 bg-white border border-neutral-200 p-4 rounded-xl min-w-[320px] max-w-[420px] border-l-[6px] ${
+        isSuccess ? "border-l-emerald-500" : "border-l-red-500"
       }`}
       role="alert"
     >
@@ -406,32 +1000,29 @@ function Toast({ type, message, onClose }: ToastProps) {
         }}
       />
 
-      {/* Icon */}
       <div className="flex-shrink-0 mt-0.5">
         {isSuccess ? (
-          <div className="h-6 w-6 rounded-full bg-green-500 text-white flex items-center justify-center font-bold text-sm">
+          <div className="h-6 w-6 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold text-sm">
             ✓
           </div>
         ) : (
-          <div className="h-6 w-6 rounded-full bg-[#ff5353] text-white flex items-center justify-center font-bold text-xs">
+          <div className="h-6 w-6 rounded-full bg-red-500 text-white flex items-center justify-center font-bold text-xs">
             !
           </div>
         )}
       </div>
 
-      {/* Content */}
       <div className="flex-grow pr-2">
         <h4 className="text-[13px] font-extrabold uppercase tracking-wider text-neutral-800">
           {isSuccess ? "SUCCESS" : "ERROR"}
         </h4>
-        <p className="text-[12px] text-neutral-500 mt-1 leading-normal font-medium">{message}</p>
+        <p className="text-[12px] text-neutral-600 mt-1 leading-normal font-medium">{message}</p>
       </div>
 
-      {/* Close button */}
       <button
         suppressHydrationWarning
         onClick={onClose}
-        className="flex-shrink-0 text-neutral-400 hover:text-neutral-700 transition-colors font-light text-base leading-none -mt-0.5"
+        className="flex-shrink-0 text-neutral-400 hover:text-neutral-700 transition-colors font-light text-base leading-none -mt-0.5 cursor-pointer"
         aria-label="Close"
       >
         ✕

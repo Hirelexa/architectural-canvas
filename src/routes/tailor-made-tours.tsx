@@ -90,7 +90,13 @@ function Page() {
   };
 
   return (
-    <Layout>
+    <Layout
+      breadcrumbs={[
+        { label: t("nav.tours", "Tours"), to: "/tours" },
+        { label: t("tours.tailor_made_badge", "Tailor Made Tours") },
+      ]}
+      backFallback="/tours"
+    >
       {/* Page Title (Left Aligned with px-10) */}
       <div className="relative border-b-2 border-ink bg-paper px-6 md:px-10 pt-10 pb-6 md:pb-8">
         <div className="w-full">

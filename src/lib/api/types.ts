@@ -43,6 +43,7 @@ export interface TourListItem {
   slug: string;
   title: string;
   city: string;
+  description?: string | null;
   heroImage: string;
   gallery: string[];
   meta: TourMetaOut[];
@@ -59,11 +60,24 @@ export interface TourListItem {
   pricing_matrix?: Record<string, Record<string, number>>;
   operating_days?: string[];
   departures?: Array<{ date: string; capacity?: number; booked?: number }>;
+  is_recommended?: boolean;
+  is_featured?: boolean;
+  is_new?: boolean;
+  new_tag_override?: "auto" | "always" | "never" | null;
+  languages?: string | null;
+  created_at?: string | null;
+  uploaded_at?: string | null;
+  seo_title?: string | null;
+  seo_description?: string | null;
+  seo_keywords?: string | null;
+  highlights?: string[];
 }
 
 export interface TourDetail extends TourListItem {
   description: string[];
   sourceUrl?: string | null;
+  highlights?: string[];
+  trip_metadata?: any;
 }
 
 export interface TourListResponse {
@@ -167,7 +181,8 @@ export interface StatsResponse {
   clients: number;
 }
 
-export type FormType = "contact" | "tour-package" | "tailor-made" | "talk" | "workshop" | "event" | "newsletter";
+export type FormType =
+  "contact" | "tour-package" | "tailor-made" | "talk" | "workshop" | "event" | "newsletter";
 export type InquiryStatus = "received" | "in_review" | "responded" | "closed";
 
 export interface InquiryCreate {
@@ -175,6 +190,9 @@ export interface InquiryCreate {
   name: string;
   email: string;
   city?: string;
+  country?: string;
+  destination?: string;
+  phone?: string;
   date?: string;
   packageType?: string;
   groupSize?: string;
@@ -182,6 +200,9 @@ export interface InquiryCreate {
   interests?: string;
   message: string;
   source?: string;
+  language?: string;
+  subscribeNewsletter?: boolean;
+  recaptchaToken?: string;
 }
 
 export interface InquiryResponse {

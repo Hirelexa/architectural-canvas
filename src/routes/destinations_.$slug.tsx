@@ -12,6 +12,7 @@ import {
   useTours,
 } from "@/hooks/use-api";
 import { ApiError } from "@/lib/api/client";
+import { useLanguage } from "@/lib/i18n";
 
 function parseDestinationDescription(name: string, description: string) {
   if (!description) return { tagline: "", body: "" };
@@ -189,6 +190,7 @@ export const Route = createFileRoute("/destinations_/$slug")({
 const GUIDED_TOURS_PREVIEW_COUNT = 6;
 
 function DestinationDetail() {
+  const { t } = useLanguage();
   const { slug } = Route.useParams();
   const { data: dest } = useDestination(slug);
   const othersQuery = useDestinations({ exclude: slug, limit: 8 });
@@ -230,7 +232,13 @@ function DestinationDetail() {
   };
 
   return (
-    <Layout>
+    <Layout
+      breadcrumbs={[
+        { label: t("nav.destinations", "Destinations"), to: "/destinations" },
+        { label: dest.name },
+      ]}
+      backFallback="/destinations"
+    >
       {/* Top Row: Split view with Image on Left (60%) and Title/Country on Right (40%) */}
       <div className="grid grid-cols-1 lg:grid-cols-[3fr_2fr] border-b-2 border-ink lg:h-[45vh] lg:min-h-[380px]">
         {/* Left: Image (60%) */}

@@ -4,6 +4,7 @@ import { Layout } from "@/components/site/Layout";
 import { ErrorState } from "@/components/site/ui";
 import { Reveal } from "@/components/site/Reveal";
 import { useCmsPage, getCmsSection } from "@/hooks/use-api";
+import { useLanguage } from "@/lib/i18n";
 
 
 const CSR_URL = "https://architectural-canvas-three.vercel.app/csr";
@@ -25,6 +26,7 @@ export const Route = createFileRoute("/csr")({
 });
 
 function CSRPage() {
+  const { t } = useLanguage();
   const [activeCsrTab, setActiveCsrTab] = useState<"unicef" | "co2">("unicef");
   const cmsPageQuery = useCmsPage("csr");
 
@@ -66,7 +68,10 @@ function CSRPage() {
     : [];
 
   return (
-    <Layout>
+    <Layout
+      breadcrumbs={[{ label: t("nav.csr", "CSR") }]}
+      backFallback="/"
+    >
       {/* Page Title (Left Aligned matching destinations/tours) */}
       <div className="relative border-b-2 border-ink bg-paper px-6 md:px-10 pt-10 pb-6 md:pb-8">
         <div className="w-full">
