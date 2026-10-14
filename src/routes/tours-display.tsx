@@ -5,6 +5,7 @@ import { PageTitle, LoadingState, ErrorState } from "@/components/site/ui";
 import { TourCard } from "@/components/site/TourCard";
 import { Reveal } from "@/components/site/Reveal";
 import { useTours } from "@/hooks/use-api";
+import { useLanguage } from "@/lib/i18n";
 
 const TOURS_DISPLAY_URL = "https://architectural-canvas-three.vercel.app/tours-display";
 
@@ -30,6 +31,7 @@ export const Route = createFileRoute("/tours-display")({
 });
 
 function ToursDisplayPage() {
+  const { t } = useLanguage();
   const { city: cityFromSearch } = Route.useSearch();
   const [q, setQ] = useState("");
   const [city, setCity] = useState(cityFromSearch ?? "");
@@ -52,24 +54,42 @@ function ToursDisplayPage() {
   }, [cityFromSearch, cities]);
 
   const filtered = useMemo(() => {
-    return tours.filter((t) => {
-      const matchQ =
-        t.title.toLowerCase().includes(q.toLowerCase()) ||
-        t.city.toLowerCase().includes(q.toLowerCase());
-      const matchCity = !city || t.city === city;
-      const isBookable = t.is_bookable !== false;
-      const matchLock =
-        lockFilter === "all"
-          ? true
-          : lockFilter === "unlocked"
-          ? isBookable
-          : !isBookable;
-      return matchQ && matchCity && matchLock;
-    });
+    return tours
+      .filter((t) => {
+        const matchQ =
+          t.title.toLowerCase().includes(q.toLowerCase()) ||
+          t.city.toLowerCase().includes(q.toLowerCase());
+        const matchCity = !city || t.city === city;
+        const isBookable = t.is_bookable !== false;
+        const matchLock =
+          lockFilter === "all"
+            ? true
+            : lockFilter === "unlocked"
+            ? isBookable
+            : !isBookable;
+        return matchQ && matchCity && matchLock;
+      })
+      .sort((a, b) => {
+        // Prioritize featured/recommended tours first
+        const aFeat = a.is_featured || a.is_recommended ? 1 : 0;
+        const bFeat = b.is_featured || b.is_recommended ? 1 : 0;
+        if (aFeat !== bFeat) return bFeat - aFeat;
+        return 0;
+      });
   }, [tours, q, city, lockFilter]);
 
   return (
-    <Layout>
+    <Layout
+      breadcrumbs={[
+        { label: t("nav.tours", "Tours"), to: "/tours" },
+        {
+          label: city
+            ? `${t("tours.packages_badge", "Tour Catalogue")} (${city})`
+            : t("tours.packages_badge", "Tour Catalogue"),
+        },
+      ]}
+      backFallback="/tours"
+    >
       <PageTitle
         eyebrow="Catalogue"
         title="All Architecture Tours"

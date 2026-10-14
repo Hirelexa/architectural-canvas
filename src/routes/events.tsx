@@ -65,7 +65,12 @@ function Page() {
     : null;
 
   return (
-    <Layout>
+    <Layout
+      breadcrumbs={[
+        { label: t("nav.events", "Events") },
+      ]}
+      backFallback="/"
+    >
       {/* Top Title Section */}
       <Reveal as="div" className="w-full px-6 md:px-12 py-6 md:py-8 border-b-2 border-ink">
         <div className="max-w-5xl mx-auto w-full">

@@ -1,13 +1,5 @@
+import { useLanguage } from "@/lib/i18n";
 import { useCmsPage, getCmsSection } from "@/hooks/use-api";
-
-const DEFAULT_HEADING = "Exclusive and Private Architecture Tours";
-
-const DEFAULT_PARAGRAPHS = [
-  "Our tours with architects are private and customized for each client. We do not offer programmed tours.",
-  "The proposed itineraries are ideas for routes in each city; we will personalize everything according to your preferences and interests.",
-  "We kindly ask for advance notice, as we're unable to accommodate last-minute requests. This allows us to plan carefully and deliver the best possible experience.",
-  "Contact us to request a quote for your individual tour or for your group.",
-];
 
 interface ExclusiveToursInfoProps {
   className?: string;
@@ -15,15 +7,46 @@ interface ExclusiveToursInfoProps {
 
 /**
  * "Exclusive and private architecture tours" info box — shown on the
- * Contact page and on tour detail pages. Content is CMS-managed (the
- * `contact` page's `exclusive_box` section) with the client-provided copy
- * as a fallback so the box still reads correctly if that section is empty.
+ * Contact page, tour packages page, and tour detail pages. Content is
+ * fully localized across all languages (ENG, ESP, FRA, PORT, CAT).
  */
 export function ExclusiveToursInfo({ className = "" }: ExclusiveToursInfoProps) {
+  const { t, language } = useLanguage();
   const cmsPageQuery = useCmsPage("contact");
   const exclusiveBox = getCmsSection(cmsPageQuery.data, "exclusive_box");
-  const heading = exclusiveBox?.title || DEFAULT_HEADING;
-  const paragraphs = exclusiveBox?.body ? exclusiveBox.body.split("\n\n") : DEFAULT_PARAGRAPHS;
+
+  const isEnglish = !language || language === "ENG";
+
+  const heading =
+    !isEnglish
+      ? t("tours.exclusive_title", "Exclusive and Private Architecture Tours")
+      : exclusiveBox?.title || t("tours.exclusive_title", "Exclusive and Private Architecture Tours");
+
+  const defaultParagraphs = [
+    t(
+      "tours.exclusive_p1",
+      "Our tours with architects are private and customized for each client. We do not offer programmed tours.",
+    ),
+    t(
+      "tours.exclusive_p2",
+      "The proposed itineraries are ideas for routes in each city; we will personalize everything according to your preferences and interests.",
+    ),
+    t(
+      "tours.exclusive_p3",
+      "We kindly ask for advance notice, as we're unable to accommodate last-minute requests. This allows us to plan carefully and deliver the best possible experience.",
+    ),
+    t(
+      "tours.exclusive_p4",
+      "Contact us to request a quote for your individual tour or for your group.",
+    ),
+  ];
+
+  const paragraphs =
+    !isEnglish
+      ? defaultParagraphs
+      : exclusiveBox?.body
+        ? exclusiveBox.body.split("\n\n")
+        : defaultParagraphs;
 
   return (
     <div className={`bg-neutral-100 text-ink border-2 border-ink p-6 space-y-4 ${className}`}>

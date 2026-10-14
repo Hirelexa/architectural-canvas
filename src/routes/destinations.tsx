@@ -118,7 +118,12 @@ function DestinationsPage() {
   }, [destinations, q, country, region]);
 
   return (
-    <Layout>
+    <Layout
+      breadcrumbs={[
+        { label: t("nav.destinations", "Destinations") },
+      ]}
+      backFallback="/"
+    >
       {/* Page Title (Left Aligned with Filters) */}
       <div className="border-b-2 border-ink px-6 md:px-10 py-10 md:py-16 bg-paper">
         <div className="w-full">

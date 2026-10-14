@@ -62,7 +62,10 @@ function RegisterPage() {
   }
 
   return (
-    <Layout>
+    <Layout
+      breadcrumbs={[{ label: "Create an account" }]}
+      backFallback="/"
+    >
       <PageTitle
         eyebrow="Trip Registration"
         title="Create an account"

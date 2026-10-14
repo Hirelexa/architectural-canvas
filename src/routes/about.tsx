@@ -87,7 +87,12 @@ function Page() {
   const isError = isStatsError || cmsPageQuery.isError;
 
   return (
-    <Layout>
+    <Layout
+      breadcrumbs={[
+        { label: t("nav.about", "About Us") },
+      ]}
+      backFallback="/"
+    >
       {/* Page Title (Left Aligned with px-10) */}
       <div className="relative border-b-2 border-ink bg-paper px-6 md:px-10 pt-10 pb-6 md:pb-8">
         <div className="w-full">

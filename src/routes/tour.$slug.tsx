@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate, notFound } from "@tanstack/react-router";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Layout } from "@/components/site/Layout";
 import { SectionHeader, LoadingState, ErrorState } from "@/components/site/ui";
 import { LightboxTrigger } from "@/components/site/Lightbox";
@@ -9,6 +9,7 @@ import { TourBookingModal } from "@/components/site/TourBookingModal";
 import { ExclusiveToursInfo } from "@/components/site/ExclusiveToursInfo";
 import { tourQueryOptions, useTour, useTours } from "@/hooks/use-api";
 import { ApiError } from "@/lib/api/client";
+import { useLanguage } from "@/lib/i18n";
 import { Globe } from "lucide-react";
 
 // Static highlights map for primary tours matching DB slugs
@@ -242,7 +243,7 @@ function splitTourBodyIntoParagraphs(body: string): string[] {
   } else {
     // Split into sentences using a regex that matches period/exclamation/question mark followed by space
     const sentences = body
-      .split(/(?<=[.!?])\s+(?=[A-Z])/)
+      .split(/(?<=[.!?])\s+(?=[A-Z\u00C0-\u017F¿¡])/)
       .map((s) => s.trim())
       .filter(Boolean);
 
@@ -385,20 +386,23 @@ export const Route = createFileRoute("/tour/$slug")({
       .replace(/\s+/g, " ")
       .trim();
     const truncatedDesc =
+      tour.seo_description ||
       cleanDescription.slice(0, 155) + (cleanDescription.length > 155 ? "..." : "");
+    const seoTitle = tour.seo_title || `${tour.title} — Artchitectours`;
     const pageUrl = `https://architectural-canvas-three.vercel.app/tour/${tour.slug}`;
 
     return {
       meta: [
-        { title: `${tour.title} — Artchitectours` },
+        { title: seoTitle },
         { name: "description", content: truncatedDesc },
-        { property: "og:title", content: `${tour.title} — Artchitectours` },
+        ...(tour.seo_keywords ? [{ name: "keywords", content: tour.seo_keywords }] : []),
+        { property: "og:title", content: seoTitle },
         { property: "og:description", content: truncatedDesc },
         { property: "og:image", content: tour.heroImage },
         { property: "og:url", content: pageUrl },
         { property: "og:type", content: "website" },
         { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:title", content: `${tour.title} — Artchitectours` },
+        { name: "twitter:title", content: seoTitle },
         { name: "twitter:description", content: truncatedDesc },
         { name: "twitter:image", content: tour.heroImage },
       ],
@@ -424,11 +428,83 @@ export const Route = createFileRoute("/tour/$slug")({
 });
 
 function TourDetail() {
+  const { t, language } = useLanguage();
   const { slug } = Route.useParams();
-  const { data: tour, isLoading } = useTour(slug);
-  const hasRelated = Boolean(tour?.relatedSlugs.length);
-  const relatedQuery = useTours({ slugs: tour?.relatedSlugs.join(",") }, { enabled: hasRelated });
-  const related = hasRelated ? (relatedQuery.data?.data ?? []) : [];
+  const { data: tour, isLoading } = useTour(slug, language);
+
+  // Dynamically synchronize document title and meta description with Admin Portal SEO settings
+  useEffect(() => {
+    if (!tour) return;
+    const originalTitle = document.title;
+    if (tour.seo_title) {
+      document.title = tour.seo_title;
+    }
+    let metaDesc = document.querySelector('meta[name="description"]');
+    const prevDesc = metaDesc ? metaDesc.getAttribute("content") : null;
+    if (tour.seo_description) {
+      if (!metaDesc) {
+        metaDesc = document.createElement("meta");
+        metaDesc.setAttribute("name", "description");
+        document.head.appendChild(metaDesc);
+      }
+      metaDesc.setAttribute("content", tour.seo_description);
+    }
+    return () => {
+      document.title = originalTitle;
+      if (metaDesc && prevDesc) metaDesc.setAttribute("content", prevDesc);
+    };
+  }, [tour]);
+
+  // Fetch other tours available in the same city
+  const cityToursQuery = useTours(
+    { city: tour?.city },
+    { enabled: Boolean(tour?.city) },
+    language,
+  );
+
+  // Fallback to catalogue tours if no other tours in this city exist
+  const allToursQuery = useTours(
+    { limit: 20 },
+    { enabled: !isLoading && Boolean(tour) },
+    language,
+  );
+
+  const otherCityTours = useMemo(() => {
+    if (!tour) return [];
+    const list = cityToursQuery.data?.data ?? [];
+    return list.filter((t) => t.slug !== tour.slug);
+  }, [cityToursQuery.data, tour]);
+
+  const fallbackTours = useMemo(() => {
+    if (!tour) return [];
+    const list = allToursQuery.data?.data ?? [];
+    return list.filter((t) => t.slug !== tour.slug).slice(0, 4);
+  }, [allToursQuery.data, tour]);
+
+  const displayedOtherTours = otherCityTours.length > 0 ? otherCityTours : fallbackTours;
+  const isSameCity = otherCityTours.length > 0;
+
+  const breadcrumbs = useMemo(() => {
+    if (!tour) return [];
+    return [
+      {
+        label: t("tours.packages_badge", "Tour Catalogue"),
+        to: "/tour-packages",
+      },
+      ...(tour.city
+        ? [
+            {
+              label: tour.city,
+              to: "/tours-display",
+              search: { city: tour.city },
+            },
+          ]
+        : []),
+      {
+        label: tour.title,
+      },
+    ];
+  }, [tour, t]);
 
   const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
 
@@ -467,7 +543,7 @@ function TourDetail() {
     return (
       <Layout>
         <div className="min-h-[60vh] flex items-center justify-center p-10">
-          <LoadingState label="Loading tour details..." />
+          <LoadingState label={t("tours.loading_details", "Loading tour details...")} />
         </div>
       </Layout>
     );
@@ -477,9 +553,9 @@ function TourDetail() {
     return (
       <Layout>
         <div className="p-10 border-b-2 border-ink">
-          <h1 className="text-2xl font-bold uppercase">Tour not found</h1>
+          <h1 className="text-2xl font-bold uppercase">{t("tours.not_found", "Tour not found")}</h1>
           <Link to="/tours" className="underline mt-4 inline-block font-mono">
-            ← Back to all tours
+            ← {t("tours.back_to_tours", "Back to all tours")}
           </Link>
         </div>
       </Layout>
@@ -490,7 +566,7 @@ function TourDetail() {
   const parsedDesc = parseTourDescription(rawDesc, tour.title, tour.city);
 
   return (
-    <Layout>
+    <Layout breadcrumbs={breadcrumbs} backFallback="/tour-packages">
       {/* Top Hero Section */}
       <div className="grid grid-cols-1 lg:grid-cols-2 border-b-2 border-ink">
         {/* Left Side: Hero Image Carousel */}
@@ -576,13 +652,13 @@ function TourDetail() {
             {/* Box 1: Duration */}
             <div className="flex-1 border border-paper/20 rounded-sm p-4 text-center bg-paper/5 flex flex-col justify-center min-h-[90px]">
               <span className="text-[10px] uppercase tracking-widest opacity-60 font-mono">
-                Duration
+                {t("tours.duration", "Duration")}
               </span>
               <span className="mt-2 font-mono font-bold text-sm">
                 {tour.duration
                   ? tour.duration
                   : tour.duration_days && tour.duration_days > 1
-                    ? `${tour.duration_days} Day${tour.duration_days !== 1 ? "s" : ""}`
+                    ? `${tour.duration_days} ${tour.duration_days !== 1 ? t("common.days", "Days") : t("common.day", "Day")}`
                     : parsedDesc.meta?.duration
                       ? parsedDesc.meta.duration.toLowerCase().includes("4 hour")
                         ? "4h"
@@ -594,7 +670,7 @@ function TourDetail() {
             {/* Box 2: Group size */}
             <div className="flex-1 border border-paper/20 rounded-sm p-4 text-center bg-paper/5 flex flex-col justify-center min-h-[90px]">
               <span className="text-[10px] uppercase tracking-widest opacity-60 font-mono">
-                Group size
+                {t("tours.group_size", "Group size")}
               </span>
               <span className="mt-2 font-mono font-bold text-sm">
                 {tour.min_pax || tour.max_pax
@@ -610,19 +686,32 @@ function TourDetail() {
             {/* Box 3: Customizable */}
             <div className="flex-1 border border-paper/20 rounded-sm p-4 text-center bg-paper/5 flex flex-col justify-center min-h-[90px]">
               <span className="text-[10px] uppercase tracking-widest opacity-60 font-mono">
-                Customizable
+                {t("tours.customizable", "Customizable")}
               </span>
               <span className="mt-2 font-mono font-bold text-sm">
                 {tour.customizable !== undefined && tour.customizable !== null
                   ? tour.customizable
-                    ? "Yes"
-                    : "No"
+                    ? t("common.yes", "Yes")
+                    : t("common.no", "No")
                   : parsedDesc.meta?.customizable
                     ? parsedDesc.meta.customizable.toLowerCase() === "yes" ||
                       parsedDesc.meta.customizable.toLowerCase() === "tour"
-                      ? "Yes"
+                      ? t("common.yes", "Yes")
                       : parsedDesc.meta.customizable
-                    : "Yes"}
+                    : t("common.yes", "Yes")}
+              </span>
+            </div>
+          </div>
+
+          {/* Languages Available below Duration, Group size, and Customizable */}
+          <div className="mt-4 border border-paper/20 rounded-sm p-3.5 bg-paper/5 flex items-center gap-3">
+            <Globe className="w-4 h-4 text-[#FF6B5A] shrink-0" />
+            <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 font-mono text-xs">
+              <span className="text-[10px] uppercase tracking-widest opacity-70 font-mono font-bold">
+                {t("tours.languages_available", "Languages Available")}:
+              </span>
+              <span className="font-bold text-sm text-paper">
+                {tour.languages || parsedDesc.meta?.languages || "English, Spanish (others on request)"}
               </span>
             </div>
           </div>
@@ -630,7 +719,7 @@ function TourDetail() {
       </div>
 
       {/* Description Section Header */}
-      <SectionHeader title="Description" />
+      <SectionHeader title={t("tours.description", "Description")} />
 
       {/* Description Body Grid Layout */}
       <Reveal
@@ -653,15 +742,6 @@ function TourDetail() {
             `}} />
             {parsedDesc.paragraphs.length > 0 ? (
               <>
-                {/* Languages line */}
-                {parsedDesc.meta?.languages && (
-                  <div className="flex items-center gap-2 border-b border-ink/10 pb-4 mb-4 font-mono text-xs text-ink">
-                    <Globe className="w-4 h-4 text-[#FF6B5A] shrink-0" />
-                    <span className="font-bold">Languages available:</span>
-                    <span>{parsedDesc.meta.languages}</span>
-                  </div>
-                )}
-
                 {/* Description paragraphs */}
                 {parsedDesc.paragraphs.map((para, i) => {
                   const hasHtml = /<[a-z/][\s\S]*>/i.test(para);
@@ -695,17 +775,18 @@ function TourDetail() {
           {/* Right Column (30%): Highlights List */}
           <div className="md:col-span-3 space-y-4">
             <h3 className="font-mono font-bold text-xs uppercase tracking-wider text-ink border-b border-ink/10 pb-2">
-              Tour Highlights
+              {t("tours.tour_highlights", "Tour Highlights")}
             </h3>
             <ul className="space-y-2 text-sm text-graphite leading-relaxed">
-              {getTourHighlights(tour.slug, tour.city, parsedDesc.paragraphs).map(
-                (highlight, idx) => (
-                  <li key={idx} className="flex items-start gap-2">
-                    <span className="text-[#FF6B5A] font-bold select-none">·</span>
-                    <span>{highlight}</span>
-                  </li>
-                ),
-              )}
+              {(Array.isArray(tour.highlights) && tour.highlights.length > 0
+                ? tour.highlights
+                : getTourHighlights(tour.slug, tour.city, parsedDesc.paragraphs)
+              ).map((highlight, idx) => (
+                <li key={idx} className="flex items-start gap-2">
+                  <span className="text-[#FF6B5A] font-bold select-none">·</span>
+                  <span>{highlight}</span>
+                </li>
+              ))}
             </ul>
           </div>
         </div>
@@ -718,29 +799,47 @@ function TourDetail() {
         </div>
       </div>
 
-      {/* Related Tours Section */}
-      {hasRelated && (
-        <>
-          <h2 className="border-b-2 border-ink bg-ink text-paper px-6 md:px-12 py-3 uppercase font-bold text-sm">
-            · Other tours
-          </h2>
-          {relatedQuery.isLoading ? (
-            <LoadingState />
-          ) : relatedQuery.isError ? (
-            <ErrorState />
-          ) : (
-            related.length > 0 && (
-              <div className="grid grid-cols-2 md:grid-cols-3">
-                {related.map((t, i) => (
-                  <Reveal key={t.slug} delay={(i % 3) * 80}>
-                    <TourCard tour={t} />
-                  </Reveal>
-                ))}
-              </div>
-            )
+      {/* Other Tours in the Same City Section */}
+      <section className="border-t-2 border-ink bg-paper">
+        <div className="bg-ink text-paper px-6 md:px-12 py-3.5 border-b-2 border-ink flex flex-col sm:flex-row sm:items-center justify-between gap-2 uppercase font-bold text-sm tracking-wider">
+          <div className="flex items-center gap-2">
+            <span className="text-[#FF6B5A]">·</span>
+            <h2>
+              {isSameCity
+                ? `${t("breadcrumbs.other_tours_in", "Other tours in")} ${tour.city}`
+                : t("breadcrumbs.more_tours", "More architecture tours")}
+            </h2>
+          </div>
+          {tour.city && (
+            <Link
+              to="/tours-display"
+              search={{ city: tour.city }}
+              className="text-xs normal-case font-normal hover:text-[#FF6B5A] transition-colors underline underline-offset-4"
+            >
+              {t("breadcrumbs.see_all_city", "See all tours in")} {tour.city} →
+            </Link>
           )}
-        </>
-      )}
+        </div>
+
+        {cityToursQuery.isLoading ? (
+          <div className="py-12"><LoadingState /></div>
+        ) : displayedOtherTours.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 border-b-2 border-ink">
+            {displayedOtherTours.map((t, i) => (
+              <Reveal key={t.slug} delay={(i % 4) * 60}>
+                <TourCard tour={t} />
+              </Reveal>
+            ))}
+          </div>
+        ) : (
+          <div className="p-8 md:p-12 text-center text-graphite font-mono text-sm border-b-2 border-ink">
+            {t(
+              "breadcrumbs.no_other_tours_city",
+              "No other tours currently scheduled in this city. Explore other architecture destinations below."
+            )}
+          </div>
+        )}
+      </section>
 
       {/* Floating Action Button for Tour Booking Modal */}
       <div className="fixed bottom-[66px] right-6 md:bottom-[84px] md:right-8 z-50 animate-in fade-in slide-in-from-bottom-5 duration-300">
@@ -748,7 +847,9 @@ function TourDetail() {
           onClick={handleActionClick}
           className="font-mono font-extrabold text-sm md:text-base uppercase tracking-widest py-4 px-8 rounded-[8px] hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 block shadow-2xl cursor-pointer bg-[#FF6B5A] text-white border border-[#FF6B5A]"
         >
-          {tour.is_bookable === false ? "Request Tour By Email" : "Book This Tour"}
+          {tour.is_bookable === false
+            ? t("tours.request_tour_email", "Request Tour By Email")
+            : t("tours.book_this_tour", "Book This Tour")}
         </button>
       </div>
 

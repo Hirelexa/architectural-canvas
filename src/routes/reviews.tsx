@@ -5,9 +5,16 @@ import { useReviews } from "@/hooks/use-api";
 import { useLanguage } from "../lib/i18n";
 import { useState } from "react";
 import googleMapImg from "@/assets/google_map.png";
+import tripadvisorImg from "@/assets/tripadvisor_owl.svg";
 import { Reveal } from "@/components/site/Reveal";
+import { ExternalLink } from "lucide-react";
 
 const REVIEWS_URL = "https://architectural-canvas-three.vercel.app/reviews";
+const GOOGLE_REVIEWS_URL = "https://www.google.com/maps/search/?api=1&query=Artchitectours";
+const TRIPADVISOR_REVIEWS_URL =
+  "https://www.tripadvisor.com/Attraction_Review-g187497-d3916526-Reviews-Artchitectours-Barcelona_Catalonia.html";
+const TRIPADVISOR_ES_URL =
+  "https://www.tripadvisor.es/Attraction_Review-g187497-d3916526-Reviews-Artchitectours-Barcelona_Catalonia.html";
 
 export const Route = createFileRoute("/reviews")({
   head: () => ({
@@ -58,7 +65,14 @@ function StarRating() {
   );
 }
 
-function ReviewCard({ r }: { r: any }) {
+type ReviewItem = {
+  id: string;
+  context?: string;
+  authorName?: string;
+  body: string;
+};
+
+function ReviewCard({ r }: { r: ReviewItem }) {
   return (
     <div className="border-2 border-ink bg-paper p-6 md:p-8 min-h-[360px] flex flex-col justify-between transition-all duration-300 hover:shadow-md font-mono">
       <div>
@@ -85,7 +99,8 @@ function Page() {
   const { data, isLoading, isError } = useReviews();
   const apiReviews = data?.data ?? [];
   const reviews = apiReviews.length > 0 ? apiReviews : DEFAULT_REVIEWS;
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const tripAdvisorUrl = language === "ESP" ? TRIPADVISOR_ES_URL : TRIPADVISOR_REVIEWS_URL;
   const [activeIndex, setActiveIndex] = useState(0);
 
   const handlePrev = () => {
@@ -97,7 +112,7 @@ function Page() {
   };
 
   return (
-    <Layout>
+    <Layout breadcrumbs={[{ label: t("nav.reviews", "Reviews") }]} backFallback="/">
       {/* Title Header (Centered) */}
       <div className="max-w-5xl mx-auto w-full px-6 md:px-12 pt-10 pb-6 font-mono">
         <span className="text-xs uppercase text-graphite/60 tracking-wider">
@@ -116,113 +131,173 @@ function Page() {
 
       {isLoading ? (
         <LoadingState />
-      ) : isError ? (
+      ) : isError && apiReviews.length === 0 && DEFAULT_REVIEWS.length === 0 ? (
         <ErrorState />
       ) : (
-        <>
-          {/* Slider Section (Centered) */}
-          <div className="max-w-5xl mx-auto w-full flex items-center justify-between gap-2 md:gap-4 px-2 md:px-12 py-8 select-none">
-            {/* Left Arrow */}
-            <button
-              onClick={handlePrev}
-              className="text-xl md:text-2xl font-bold text-ink hover:text-coral transition-colors p-2 cursor-pointer"
-              aria-label="Previous reviews"
-            >
-              ←
-            </button>
+        /* Slider Section (Centered) */
+        <div className="max-w-5xl mx-auto w-full flex items-center justify-between gap-2 md:gap-4 px-2 md:px-12 py-8 select-none">
+          {/* Left Arrow */}
+          <button
+            onClick={handlePrev}
+            className="text-xl md:text-2xl font-bold text-ink hover:text-coral transition-colors p-2 cursor-pointer"
+            aria-label="Previous reviews"
+          >
+            ←
+          </button>
 
-            {/* Responsive Cards Row */}
-            <div className="flex flex-row gap-6 w-full justify-center">
-              {/* Card 1: always visible */}
-              <div className="w-full md:w-1/2 lg:w-1/3 max-w-sm flex-1">
-                <ReviewCard r={reviews[activeIndex]} />
-              </div>
-              {/* Card 2: visible on md and up */}
-              <div className="hidden md:block w-1/2 lg:w-1/3 max-w-sm flex-1">
-                <ReviewCard r={reviews[(activeIndex + 1) % reviews.length]} />
-              </div>
-              {/* Card 3: visible on lg and up */}
-              <div className="hidden lg:block w-1/3 max-w-sm flex-1">
-                <ReviewCard r={reviews[(activeIndex + 2) % reviews.length]} />
-              </div>
+          {/* Responsive Cards Row */}
+          <div className="flex flex-row gap-6 w-full justify-center">
+            {/* Card 1: always visible */}
+            <div className="w-full md:w-1/2 lg:w-1/3 max-w-sm flex-1">
+              <ReviewCard r={reviews[activeIndex]} />
             </div>
-
-            {/* Right Arrow */}
-            <button
-              onClick={handleNext}
-              className="text-xl md:text-2xl font-bold text-ink hover:text-coral transition-colors p-2 cursor-pointer"
-              aria-label="Next reviews"
-            >
-              →
-            </button>
+            {/* Card 2: visible on md and up */}
+            <div className="hidden md:block w-1/2 lg:w-1/3 max-w-sm flex-1">
+              <ReviewCard r={reviews[(activeIndex + 1) % reviews.length]} />
+            </div>
+            {/* Card 3: visible on lg and up */}
+            <div className="hidden lg:block w-1/3 max-w-sm flex-1">
+              <ReviewCard r={reviews[(activeIndex + 2) % reviews.length]} />
+            </div>
           </div>
 
-          {/* Bottom Banner */}
-          <div className="bg-ink text-paper py-12 px-6 md:px-12 border-t-2 border-ink font-mono mt-8">
-            <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-              {/* Left Column - Guarantee */}
-              <div className="md:col-span-4 flex flex-col gap-4">
-                <h2 className="text-sm md:text-base font-extrabold tracking-wider text-white uppercase">
-                  Our quality guarantee based on your feedback
-                </h2>
-                <ul className="flex flex-col gap-2 text-xs md:text-sm text-paper/85">
-                  <li className="flex items-center gap-2">
-                    <span>·</span> Continuous itinerary improvement
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span>·</span> Specialized guides
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span>·</span> Tailor-Made experiences
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span>·</span> Expert local knowledge
-                  </li>
-                </ul>
-              </div>
+          {/* Right Arrow */}
+          <button
+            onClick={handleNext}
+            className="text-xl md:text-2xl font-bold text-ink hover:text-coral transition-colors p-2 cursor-pointer"
+            aria-label="Next reviews"
+          >
+            →
+          </button>
+        </div>
+      )}
 
-              {/* Middle Column - Google Rating */}
-              <div className="md:col-span-4 flex flex-col items-center justify-center p-6 border-2 border-paper/20 bg-paper/5 text-center">
-                <div className="flex items-center justify-center gap-2 mb-2">
-                  <img
-                    src={googleMapImg}
-                    alt="Google Maps"
-                    className="w-6 h-6 object-contain flex-shrink-0"
-                  />
-                  <span className="text-xs font-bold tracking-widest text-white uppercase">
-                    Google Reviews
-                  </span>
-                </div>
+      {/* Bottom Banner */}
+      <div className="bg-ink text-paper py-12 px-6 md:px-12 border-t-2 border-ink font-mono mt-8">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 items-stretch">
+          {/* Left Column - Guarantee */}
+          <div className="md:col-span-2 lg:col-span-4 flex flex-col justify-between gap-4">
+            <div>
+              <h2 className="text-sm md:text-base font-extrabold tracking-wider text-white uppercase">
+                Our quality guarantee based on your feedback
+              </h2>
+              <ul className="flex flex-col gap-2.5 text-xs md:text-sm text-paper/85 mt-4">
+                <li className="flex items-center gap-2">
+                  <span className="text-[#FF6B5A] font-bold">·</span> Continuous itinerary
+                  improvement
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="text-[#FF6B5A] font-bold">·</span> Specialized guides
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="text-[#FF6B5A] font-bold">·</span> Tailor-Made experiences
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="text-[#FF6B5A] font-bold">·</span> Expert local knowledge
+                </li>
+              </ul>
+            </div>
 
-                <div className="flex items-baseline justify-center gap-2">
-                  <span className="text-5xl md:text-6xl font-extrabold text-white tracking-tighter">
-                    4.9
-                  </span>
-                  <span className="text-xs text-paper/60 uppercase tracking-widest">/ 5.0</span>
-                </div>
+            <p className="text-xs text-paper/75 leading-relaxed text-justify pt-4 border-t border-paper/15">
+              Verified customer feedback available on our official Google and TripAdvisor profiles.
+              Check our verified reviews to see what architects and travellers say about
+              Artchitectours.
+            </p>
+          </div>
 
-                <div className="flex justify-center gap-1 my-2">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <svg key={i} className="w-5 h-5 text-[#FBBC04] fill-current" viewBox="0 0 24 24">
-                      <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
-                    </svg>
-                  ))}
-                </div>
-
-                <span className="text-[11px] uppercase tracking-wider text-paper/75">
-                  Verified Traveller Rating
+          {/* Middle Column - Google Rating Card */}
+          <a
+            href={GOOGLE_REVIEWS_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="md:col-span-1 lg:col-span-4 flex flex-col justify-between p-6 border-2 border-paper/20 bg-paper/5 hover:border-paper/40 hover:bg-paper/10 transition-all text-center group cursor-pointer"
+            aria-label="View our official Google Reviews"
+          >
+            <div>
+              <div className="flex items-center justify-center gap-2 mb-2">
+                <img
+                  src={googleMapImg}
+                  alt="Google Reviews"
+                  className="w-6 h-6 object-contain flex-shrink-0"
+                />
+                <span className="text-xs font-bold tracking-widest text-white uppercase">
+                  Google Reviews
                 </span>
               </div>
 
-              {/* Right Column - Google Info Text */}
-              <div className="md:col-span-4 text-xs md:text-sm text-paper/85 leading-relaxed text-justify">
-                Verified customer feedback available on our Google profile. Check our verified
-                reviews to see what architects and travellers say about Artchitectours.
+              <div className="flex items-baseline justify-center gap-2">
+                <span className="text-5xl md:text-6xl font-extrabold text-white tracking-tighter">
+                  4.9
+                </span>
+                <span className="text-xs text-paper/60 uppercase tracking-widest">/ 5.0</span>
               </div>
+
+              <div className="flex justify-center gap-1 my-2">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <svg key={i} className="w-5 h-5 text-[#FBBC04] fill-current" viewBox="0 0 24 24">
+                    <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+                  </svg>
+                ))}
+              </div>
+
+              <span className="text-[11px] uppercase tracking-wider text-paper/75 block">
+                Verified Traveller Rating
+              </span>
             </div>
-          </div>
-        </>
-      )}
+
+            <div className="mt-6 pt-3 border-t border-paper/15 flex items-center justify-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#FF6B5A] group-hover:text-white transition-colors">
+              <span>View on Google</span>
+              <ExternalLink className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+            </div>
+          </a>
+
+          {/* Right Column - TripAdvisor Rating Card */}
+          <a
+            href={tripAdvisorUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="md:col-span-1 lg:col-span-4 flex flex-col justify-between p-6 border-2 border-paper/20 bg-paper/5 hover:border-paper/40 hover:bg-paper/10 transition-all text-center group cursor-pointer"
+            aria-label="View our official TripAdvisor Reviews"
+          >
+            <div>
+              <div className="flex items-center justify-center gap-2 mb-2">
+                <img
+                  src={tripadvisorImg}
+                  alt="TripAdvisor Reviews"
+                  className="w-6 h-6 object-contain flex-shrink-0"
+                />
+                <span className="text-xs font-bold tracking-widest text-white uppercase">
+                  TripAdvisor Reviews
+                </span>
+              </div>
+
+              <div className="flex items-baseline justify-center gap-2">
+                <span className="text-5xl md:text-6xl font-extrabold text-white tracking-tighter">
+                  5.0
+                </span>
+                <span className="text-xs text-paper/60 uppercase tracking-widest">/ 5.0</span>
+              </div>
+
+              <div className="flex justify-center gap-1 my-2">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <svg key={i} className="w-5 h-5 text-[#00AA6C] fill-current" viewBox="0 0 24 24">
+                    <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+                  </svg>
+                ))}
+              </div>
+
+              <span className="text-[11px] uppercase tracking-wider text-paper/75 block">
+                Excellent Traveller Rating
+              </span>
+            </div>
+
+            <div className="mt-6 pt-3 border-t border-paper/15 flex items-center justify-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#34E0A1] group-hover:text-white transition-colors">
+              <span>View on TripAdvisor</span>
+              <ExternalLink className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+            </div>
+          </a>
+        </div>
+      </div>
     </Layout>
   );
 }
