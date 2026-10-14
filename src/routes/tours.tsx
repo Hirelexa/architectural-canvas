@@ -209,15 +209,15 @@ function ToursPage() {
   }, [baseRecommended, toursQuery.data, searchTerm]);
 
   const popularList = useMemo(() => {
-    return recommendedSource.map((t) => ({
-      id: t.slug || t.title,
-      title: t.title,
-      city: t.city,
-      lines: formatTitleLines(t.city, t.title),
-      image: t.heroImage || "",
-      slug: t.slug,
-      isNew: Boolean(t.is_new),
-      isRecommended: Boolean(t.is_recommended),
+    return recommendedSource.map((tour) => ({
+      id: tour.slug || tour.title,
+      title: tour.title,
+      city: tour.city,
+      lines: formatTitleLines(tour.city, tour.title),
+      image: tour.heroImage || "",
+      slug: tour.slug,
+      isNew: Boolean(tour.is_new),
+      isRecommended: Boolean(tour.is_recommended),
     }));
   }, [recommendedSource]);
 
@@ -373,16 +373,16 @@ function ToursPage() {
                 style={{ WebkitOverflowScrolling: "touch" }}
               >
                 {popularList.length > 0 ? (
-                  popularList.map((t) => (
+                  popularList.map((tour) => (
                     <Link
-                      key={t.id}
+                      key={tour.id}
                       to="/tour/$slug"
-                      params={{ slug: t.slug }}
+                      params={{ slug: tour.slug }}
                       className="group relative w-[280px] sm:w-[320px] md:w-[360px] shrink-0 aspect-[4/3] border-r-2 border-ink overflow-hidden bg-ink flex items-center justify-center p-3"
                     >
                       <img
-                        src={t.image}
-                        alt={t.title}
+                        src={tour.image}
+                        alt={tour.title}
                         className="absolute inset-0 h-full w-full object-cover opacity-90 transition-transform duration-500 group-hover:scale-105 group-hover:opacity-100"
                         onError={(e) => {
                           e.currentTarget.src =
@@ -391,16 +391,16 @@ function ToursPage() {
                       />
 
                       {/* City pill in Top-Left Corner */}
-                      {t.city && (
+                      {tour.city && (
                         <div className="absolute top-3 left-3 z-20 pointer-events-none">
                           <span className="bg-ink/80 text-paper text-[10px] uppercase tracking-widest px-2 py-1 rounded backdrop-blur-sm border border-paper/20">
-                            {t.city}
+                            {tour.city}
                           </span>
                         </div>
                       )}
 
                       {/* NEW Tag in Top-Right Corner */}
-                      {t.isNew && (
+                      {tour.isNew && (
                         <div className="absolute top-3 right-3 z-20 pointer-events-none">
                           <span className="bg-[#FF6B5A] text-white text-[10px] md:text-[11px] font-black uppercase tracking-wider px-2.5 py-1 rounded-md shadow-md border border-white/30 backdrop-blur-sm">
                             {t("badge.new", "NEW")}
@@ -410,7 +410,7 @@ function ToursPage() {
 
                       {/* Flat Compact Organic Stacked Pill Badge (#FF6B5A) */}
                       <div className="relative z-10 text-center flex flex-col items-center justify-center max-w-[92%] select-none">
-                        {t.lines.map((line, lineIdx) => (
+                        {tour.lines.map((line, lineIdx) => (
                           <span
                             key={lineIdx}
                             className={`bg-[#FF6B5A] text-white text-xs md:text-sm font-bold leading-[1.3] px-[14px] md:px-[16px] py-[6px] rounded-[16px] inline-block w-fit mx-auto shadow-md ${
