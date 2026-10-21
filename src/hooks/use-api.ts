@@ -160,7 +160,7 @@ export function useCmsPage(pageSlug: string) {
   const { language } = useLanguage();
   return useQuery({
     queryKey: [...queryKeys.cmsPage(pageSlug), language],
-    queryFn: () => api.getCmsPage(pageSlug),
+    queryFn: () => api.getCmsPage(pageSlug, language),
     retry: false,
   });
 }

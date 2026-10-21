@@ -439,8 +439,8 @@ export function getPageGallery(pageSlug: string) {
   return apiFetch<PageGalleryOut>(`/page-galleries/${pageSlug}`);
 }
 
-export function getCmsPage(pageSlug: string) {
-  return apiFetch<CmsPageOut>(`/cms/pages/${pageSlug}`);
+export function getCmsPage(pageSlug: string, lang?: string) {
+  return apiFetch<CmsPageOut>(`/cms/pages/${pageSlug}${lang ? `?lang=${lang}` : ""}`);
 }
 
 export function getCmsForm(formKey: string, lang?: string) {
