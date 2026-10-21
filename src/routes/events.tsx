@@ -44,19 +44,23 @@ function Page() {
   const timelineCms = getCmsSection(cmsPageQuery.data, "timeline");
   const introCms = getCmsSection(cmsPageQuery.data, "intro");
   
+  const fallbackIntro = [
+    t("events.intro_p1", EVENTS_INTRO_FALLBACK[0]),
+    t("events.intro_p2", EVENTS_INTRO_FALLBACK[1]),
+  ];
   const introParagraphs = introCms?.body
-    ? introCms.body.split("\n\n")
-    : EVENTS_INTRO_FALLBACK;
+    ? introCms.body.split("\n\n").filter(Boolean)
+    : fallbackIntro;
 
   const timelineNodes = useMemo(() => {
     const nodes = timelineCms?.items.length
-      ? timelineCms.items.map((i) => ({ label: i.title || "", content: (i.body || "").split("\n\n") }))
+      ? timelineCms.items.map((i) => ({ label: i.title || "", content: (i.body || "").split("\n\n").filter(Boolean) }))
       : [];
-    // The "Fairs" copy is client-provided exact wording — override whatever
-    // the CMS currently holds for that node so the page always shows it
-    // verbatim, regardless of what's stored upstream.
+    // Fall back to FAIRS_TEXT only if the node content is empty
     return nodes.map((node) =>
-      node.label.trim().toLowerCase() === "fairs" ? { ...node, content: FAIRS_TEXT } : node,
+      node.label.trim().toLowerCase() === "fairs" && (!node.content || node.content.length === 0)
+        ? { ...node, content: FAIRS_TEXT }
+        : node,
     );
   }, [timelineCms]);
 
@@ -75,7 +79,7 @@ function Page() {
       <Reveal as="div" className="w-full px-6 md:px-12 py-6 md:py-8 border-b-2 border-ink">
         <div className="max-w-5xl mx-auto w-full">
           <h1 className="font-bold text-2xl md:text-3xl uppercase tracking-wider">
-            Architecture Events &amp; Congress Support
+            {introCms?.title || t("events.title", "Architecture Events & Congress Support")}
           </h1>
         </div>
       </Reveal>
@@ -101,7 +105,7 @@ function Page() {
               </div>
             ) : (
               <div className="text-graphite font-mono text-xs italic opacity-40">
-                Select a timeline node to view details
+                {t("events.select_timeline", "Select a timeline node to view details")}
               </div>
             )}
           </div>
