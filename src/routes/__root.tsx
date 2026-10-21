@@ -4,10 +4,11 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
 import { LanguageProvider } from "../lib/i18n";
 
 import appCss from "../styles.css?url";
@@ -128,12 +129,43 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+function WebsiteSeoSync() {
+  const routerState = useRouterState();
+  const pathname = routerState.location.pathname;
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem("artch_website_content_seo");
+      if (!stored) return;
+      const parsed = JSON.parse(stored);
+      const pageSeo = parsed[pathname];
+      if (pageSeo) {
+        if (pageSeo.title) {
+          document.title = pageSeo.title;
+        }
+        if (pageSeo.description) {
+          let meta = document.querySelector('meta[name="description"]');
+          if (!meta) {
+            meta = document.createElement("meta");
+            meta.setAttribute("name", "description");
+            document.head.appendChild(meta);
+          }
+          meta.setAttribute("content", pageSeo.description);
+        }
+      }
+    } catch {}
+  }, [pathname]);
+
+  return null;
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
   return (
     <QueryClientProvider client={queryClient}>
       <LanguageProvider>
+        <WebsiteSeoSync />
         <Outlet />
       </LanguageProvider>
     </QueryClientProvider>

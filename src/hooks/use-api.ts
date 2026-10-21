@@ -35,7 +35,7 @@ export function destinationQueryOptions(slug: string, language: string = "ENG") 
 export function tourQueryOptions(slug: string, language: string = "ENG") {
   return queryOptions({
     queryKey: [...queryKeys.tours.detail(slug), language],
-    queryFn: () => api.getTour(slug),
+    queryFn: () => api.getTour(slug, language),
   });
 }
 
@@ -76,17 +76,23 @@ export function useDestinationRegions() {
   });
 }
 
-export function useTours(params?: api.ToursParams, options?: { enabled?: boolean }) {
-  const { language } = useLanguage();
+export function useTours(
+  params?: api.ToursParams,
+  options?: { enabled?: boolean },
+  overrideLanguage?: string,
+) {
+  const { language: ctxLang } = useLanguage();
+  const language = overrideLanguage || ctxLang;
   return useQuery({
     queryKey: [...queryKeys.tours.list(params), language],
-    queryFn: () => api.getTours(params),
+    queryFn: () => api.getTours(params, language),
     enabled: options?.enabled,
   });
 }
 
-export function useTour(slug: string) {
-  const { language } = useLanguage();
+export function useTour(slug: string, overrideLanguage?: string) {
+  const { language: ctxLang } = useLanguage();
+  const language = overrideLanguage || ctxLang;
   return useQuery(tourQueryOptions(slug, language));
 }
 

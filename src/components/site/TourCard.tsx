@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import type { TourListItem } from "@/lib/api/types";
 import { CoralBadge } from "./ui";
 import { LightboxTrigger } from "./Lightbox";
+import { useLanguage } from "@/lib/i18n";
 
 interface TourCardProps {
   tour: TourListItem;
@@ -10,6 +11,7 @@ interface TourCardProps {
 }
 
 export function TourCard({ tour, className = "" }: TourCardProps) {
+  const { t } = useLanguage();
   const images = useMemo(() => {
     const galleryImages = (tour.gallery || []).filter(Boolean);
     return galleryImages.length > 0 ? galleryImages : [tour.heroImage];
@@ -91,6 +93,14 @@ export function TourCard({ tour, className = "" }: TourCardProps) {
           </span>
         </div>
 
+        {tour.is_new && (
+          <div className="pointer-events-none absolute top-3 right-3 z-20">
+            <span className="bg-[#FF6B5A] text-white text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded shadow-md border border-white/30 backdrop-blur-sm">
+              {t("badge.new", "NEW")}
+            </span>
+          </div>
+        )}
+
         <div className="absolute inset-x-0 bottom-4 flex justify-center px-3 max-w-full z-10">
           <Link
             to="/tour/$slug"
@@ -162,7 +172,17 @@ export function TourCard({ tour, className = "" }: TourCardProps) {
         </span>
       </div>
 
-      <div className="absolute top-3 right-3 flex gap-1 z-10 bg-ink/40 px-2 py-1 rounded-full backdrop-blur-sm pointer-events-none">
+      {tour.is_new && (
+        <div className="pointer-events-none absolute top-3 right-3 z-20">
+          <span className="bg-[#FF6B5A] text-white text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded shadow-md border border-white/30 backdrop-blur-sm">
+            {t("badge.new", "NEW")}
+          </span>
+        </div>
+      )}
+
+      <div
+        className={`absolute top-3 ${tour.is_new ? "right-16" : "right-3"} flex gap-1 z-10 bg-ink/40 px-2 py-1 rounded-full backdrop-blur-sm pointer-events-none transition-all`}
+      >
         {images.map((_, idx) => (
           <div
             key={idx}

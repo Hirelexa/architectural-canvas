@@ -71,7 +71,12 @@ function Page() {
     : DEFAULT_PHONES;
 
   return (
-    <Layout>
+    <Layout
+      breadcrumbs={[
+        { label: t("nav.contact", "Contact") },
+      ]}
+      backFallback="/"
+    >
       {/* Page Title & Top Section with Reach Us and Social Media */}
       <div className="relative border-b-2 border-ink bg-paper px-6 md:px-10 pt-10 pb-8">
         <div className="w-full">

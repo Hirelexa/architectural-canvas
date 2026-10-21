@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef, useCallback } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Search } from "lucide-react";
+import { Search, ChevronLeft, ChevronRight } from "lucide-react";
 import { Layout } from "@/components/site/Layout";
 import { useLanguage } from "@/lib/i18n";
 import {
@@ -42,7 +42,7 @@ export const Route = createFileRoute("/tours")({
       {
         name: "description",
         content:
-          "Guided architecture tours by local architects worldwide. Explore Tailor-Made Tours, Tour Packages, Architecture Workshops, and Architecture Talks.",
+          "Guided architecture tours by local architects worldwide. Explore Tour Catalogue, Tailor-Made Tours, Architecture Workshops, and Architecture Talks.",
       },
       { property: "og:url", content: TOURS_URL },
     ],
@@ -157,7 +157,10 @@ function ToursPage() {
   const pageIntro = heroSection?.body || t("tours.page_intro");
   const tailorMadeBadge = tailorMadeSection?.title || t("tours.tailor_made_badge");
   const tailorMadeDesc = tailorMadeSection?.body || t("tours.tailor_made_desc");
-  const packagesBadge = packagesSection?.title || t("tours.packages_badge");
+  const packagesBadge =
+    packagesSection?.title && !/package/i.test(packagesSection.title)
+      ? packagesSection.title
+      : t("tours.packages_badge");
   const packagesDesc = packagesSection?.body || t("tours.packages_desc");
   const workshopsBadge = workshopsSection?.title || t("tours.workshops_badge");
   const workshopsDesc = workshopsSection?.body || t("tours.workshops_desc");
@@ -166,41 +169,101 @@ function ToursPage() {
 
   const RECOMMENDED_COUNT = 16;
 
-  // Without a search term, show a fresh, city-diverse random pick each time
-  // someone lands on the page (source order otherwise clusters many tours
-  // from the same city, e.g. Madrid, together). While searching, search the
-  // full catalogue rather than just that day's random subset.
+  // Use administrator selections when marked; otherwise fall back to diverse selection.
+  const baseRecommended = useMemo(() => {
+    const apiTours = toursQuery.data?.data ?? [];
+    const adminSelected = apiTours.filter((t) => Boolean(t.is_recommended));
+    return adminSelected.length > 0 ? adminSelected : pickDiverseTours(apiTours, RECOMMENDED_COUNT);
+  }, [toursQuery.data]);
+
+  // When a search term is present, match against all tours while prioritizing recommended ones,
+  // ensuring the user can find any city without breaking recommended list order when not searching.
   const recommendedSource = useMemo(() => {
     const apiTours = toursQuery.data?.data ?? [];
-    return searchTerm ? apiTours : pickDiverseTours(apiTours, RECOMMENDED_COUNT);
-  }, [toursQuery.data, searchTerm]);
-
-  const popularList = useMemo(() => {
-    const filtered = recommendedSource.filter((t) => {
-      if (!searchTerm) return true;
-      const term = searchTerm.toLowerCase();
-      return (
+    if (!searchTerm.trim()) {
+      return baseRecommended;
+    }
+    const term = searchTerm.trim().toLowerCase();
+    const inRecommended = baseRecommended.filter(
+      (t) =>
         t.title.toLowerCase().includes(term) ||
         t.city.toLowerCase().includes(term) ||
-        ((t as any).description && String((t as any).description).toLowerCase().includes(term))
-      );
-    });
-    return filtered.map((t) => ({
-      id: t.slug || t.title,
-      title: t.title,
-      lines: formatTitleLines(t.city, t.title),
-      image: t.heroImage || "",
-      slug: t.slug,
+        Boolean(t.description && t.description.toLowerCase().includes(term)),
+    );
+    const inAll = apiTours.filter(
+      (t) =>
+        t.title.toLowerCase().includes(term) ||
+        t.city.toLowerCase().includes(term) ||
+        Boolean(t.description && t.description.toLowerCase().includes(term)),
+    );
+    const seen = new Set<string>();
+    const combined: typeof apiTours = [];
+    for (const t of [...inRecommended, ...inAll]) {
+      const key = t.slug || t.title;
+      if (!seen.has(key)) {
+        seen.add(key);
+        combined.push(t);
+      }
+    }
+    return combined;
+  }, [baseRecommended, toursQuery.data, searchTerm]);
+
+  const popularList = useMemo(() => {
+    return recommendedSource.map((tour) => ({
+      id: tour.slug || tour.title,
+      title: tour.title,
+      city: tour.city,
+      lines: formatTitleLines(tour.city, tour.title),
+      image: tour.heroImage || "",
+      slug: tour.slug,
+      isNew: Boolean(tour.is_new),
+      isRecommended: Boolean(tour.is_recommended),
     }));
-  }, [recommendedSource, searchTerm]);
+  }, [recommendedSource]);
+
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+
+  const updateScrollState = useCallback(() => {
+    const el = scrollContainerRef.current;
+    if (!el) return;
+    setCanScrollLeft(el.scrollLeft > 10);
+    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 10);
+  }, []);
+
+  useEffect(() => {
+    updateScrollState();
+    const el = scrollContainerRef.current;
+    if (!el) return;
+    const onResize = () => updateScrollState();
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [popularList, updateScrollState]);
+
+  // Keep scroll position at start when search changes so first results are always accessible
+  useEffect(() => {
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollTo({ left: 0, behavior: "smooth" });
+    }
+  }, [searchTerm]);
+
+  const handleScroll = (distance: number) => {
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollBy({ left: distance, behavior: "smooth" });
+    }
+  };
 
   return (
-    <Layout>
+    <Layout
+      breadcrumbs={[
+        { label: t("nav.tours", "Tours") },
+      ]}
+      backFallback="/"
+    >
       <div className="relative border-b-2 border-ink bg-paper px-6 md:px-10 pt-10 pb-6 md:pb-3">
         <div className="w-full">
-          <p className="uppercase tracking-[0.2em] text-xs text-graphite mb-4">
-            · Tours
-          </p>
+          <p className="uppercase tracking-[0.2em] text-xs text-graphite mb-4">· Tours</p>
           <h1 className="uppercase font-bold tracking-tight text-3xl md:text-5xl lg:text-6xl leading-[1.05] text-ink">
             {pageTitle}
           </h1>
@@ -214,74 +277,152 @@ function ToursPage() {
           <div className="relative w-full max-w-xs md:max-w-sm">
             <input
               type="text"
-              placeholder="Search a tour"
+              placeholder={t("tours.search_placeholder", "Search by tour name or destination...")}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full bg-paper text-ink border-2 border-ink rounded-full px-5 py-2 pr-10 font-mono text-sm focus:outline-none focus:ring-0 placeholder:text-ink/40"
+              className="w-full bg-paper text-ink border-2 border-ink rounded-full px-5 py-2 pr-10 font-mono text-sm focus:outline-none focus:border-coral placeholder:text-ink/40 transition-colors"
             />
-            <Search className="absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-ink" />
+            <Search className="absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-ink pointer-events-none" />
+            {searchTerm && (
+              <button
+                type="button"
+                onClick={() => setSearchTerm("")}
+                className="absolute right-9 top-1/2 -translate-y-1/2 text-sm font-bold text-ink hover:text-coral px-1 cursor-pointer"
+                title="Clear search"
+              >
+                ×
+              </button>
+            )}
           </div>
         </div>
       </div>
 
-      {/* Recommended Tours Section matching Client Screenshot */}
+      {/* Recommended Tours Section matching Client Requirements */}
       <Reveal as="div">
         <div className="border-b-2 border-ink bg-paper pt-2 pb-4 font-mono">
-          <div className="px-6 md:px-10 mb-3">
-            <h2 className="font-bold text-sm md:text-base text-ink">{t("tours.popular")}</h2>
+          <div className="px-6 md:px-10 mb-3 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <h2 className="font-bold text-sm md:text-base text-ink">{t("tours.popular")}</h2>
+              {popularList.length > 0 && (
+                <span className="text-xs text-graphite font-mono">
+                  ({popularList.length}{" "}
+                  {popularList.length === 1 ? t("tours.tour", "tour") : t("tours.tours", "tours")})
+                </span>
+              )}
+            </div>
+
+            {/* Desktop Horizontal Scroll Controls */}
+            {popularList.length > 0 && (
+              <div className="hidden sm:flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleScroll(-380)}
+                  disabled={!canScrollLeft}
+                  className="w-8 h-8 rounded-full border-2 border-ink bg-paper flex items-center justify-center text-ink hover:bg-ink hover:text-paper disabled:opacity-30 disabled:cursor-not-allowed transition-all shadow-sm"
+                  aria-label="Scroll left"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleScroll(380)}
+                  disabled={!canScrollRight}
+                  className="w-8 h-8 rounded-full border-2 border-ink bg-paper flex items-center justify-center text-ink hover:bg-ink hover:text-paper disabled:opacity-30 disabled:cursor-not-allowed transition-all shadow-sm"
+                  aria-label="Scroll right"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            )}
           </div>
 
-          <div className="relative bg-paper overflow-hidden flex flex-row items-stretch border-y-2 border-ink">
+          <div className="relative bg-paper flex flex-row items-stretch border-y-2 border-ink group/scroller">
+            {/* Mobile / Quick Left Overlay Button */}
+            {canScrollLeft && (
+              <button
+                type="button"
+                onClick={() => handleScroll(-320)}
+                className="sm:hidden absolute left-2 top-1/2 -translate-y-1/2 z-30 w-9 h-9 rounded-full bg-ink/80 text-white flex items-center justify-center shadow-lg backdrop-blur-sm active:scale-95 transition-transform"
+                aria-label="Scroll left"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+            )}
+
+            {/* Mobile / Quick Right Overlay Button */}
+            {canScrollRight && (
+              <button
+                type="button"
+                onClick={() => handleScroll(320)}
+                className="sm:hidden absolute right-2 top-1/2 -translate-y-1/2 z-30 w-9 h-9 rounded-full bg-ink/80 text-white flex items-center justify-center shadow-lg backdrop-blur-sm active:scale-95 transition-transform"
+                aria-label="Scroll right"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+            )}
+
             {toursQuery.isLoading ? (
               <div className="p-12 w-full flex justify-center">
                 <LoadingState label="Loading Recommended tours…" />
               </div>
             ) : (
               <div
-                className={`flex-1 flex flex-row items-stretch ${popularList.length >= 4 ? "overflow-hidden" : "overflow-x-auto"}`}
+                ref={scrollContainerRef}
+                onScroll={updateScrollState}
+                className="flex-1 flex flex-row items-stretch overflow-x-auto scroll-smooth select-none"
+                style={{ WebkitOverflowScrolling: "touch" }}
               >
                 {popularList.length > 0 ? (
-                  <div
-                    className={`flex flex-row items-stretch gap-0 ${popularList.length >= 4 ? "marquee-track hover:[animation-play-state:paused]" : ""}`}
-                    style={
-                      popularList.length >= 4
-                        ? { animationDuration: `${popularList.length * 15}s` }
-                        : undefined
-                    }
-                  >
-                    {(popularList.length >= 4 ? popularList.concat(popularList) : popularList).map(
-                      (t, idx) => (
-                        <Link
-                          key={t.id + "-" + idx}
-                          to="/tour/$slug"
-                          params={{ slug: t.slug }}
-                          className="group relative w-[280px] md:w-[360px] shrink-0 aspect-[4/3] border-r-2 border-ink overflow-hidden bg-ink flex items-center justify-center p-3"
-                        >
-                          <img
-                            src={t.image}
-                            alt={t.title}
-                            className="absolute inset-0 h-full w-full object-cover opacity-90 transition-transform duration-500 group-hover:scale-105 group-hover:opacity-100"
-                            onError={(e) => {
-                              e.currentTarget.src = "";
-                            }}
-                          />
-                          {/* Flat Compact Organic Stacked Pill Badge (#FF6B5A) */}
-                          <div className="relative z-10 text-center flex flex-col items-center justify-center max-w-[92%] select-none">
-                            {t.lines.map((line, lineIdx) => (
-                              <span
-                                key={lineIdx}
-                                className={`bg-[#FF6B5A] text-white text-xs md:text-sm font-bold leading-[1.3] px-[14px] md:px-[16px] py-[6px] rounded-[16px] inline-block w-fit mx-auto ${
-                                  lineIdx > 0 ? "-mt-[5px]" : ""
-                                }`}
-                              >
-                                {line}
-                              </span>
-                            ))}
-                          </div>
-                        </Link>
-                      ),
-                    )}
-                  </div>
+                  popularList.map((tour) => (
+                    <Link
+                      key={tour.id}
+                      to="/tour/$slug"
+                      params={{ slug: tour.slug }}
+                      className="group relative w-[280px] sm:w-[320px] md:w-[360px] shrink-0 aspect-[4/3] border-r-2 border-ink overflow-hidden bg-ink flex items-center justify-center p-3"
+                    >
+                      <img
+                        src={tour.image}
+                        alt={tour.title}
+                        className="absolute inset-0 h-full w-full object-cover opacity-90 transition-transform duration-500 group-hover:scale-105 group-hover:opacity-100"
+                        onError={(e) => {
+                          e.currentTarget.src =
+                            "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=800&auto=format&fit=crop";
+                        }}
+                      />
+
+                      {/* City pill in Top-Left Corner */}
+                      {tour.city && (
+                        <div className="absolute top-3 left-3 z-20 pointer-events-none">
+                          <span className="bg-ink/80 text-paper text-[10px] uppercase tracking-widest px-2 py-1 rounded backdrop-blur-sm border border-paper/20">
+                            {tour.city}
+                          </span>
+                        </div>
+                      )}
+
+                      {/* NEW Tag in Top-Right Corner */}
+                      {tour.isNew && (
+                        <div className="absolute top-3 right-3 z-20 pointer-events-none">
+                          <span className="bg-[#FF6B5A] text-white text-[10px] md:text-[11px] font-black uppercase tracking-wider px-2.5 py-1 rounded-md shadow-md border border-white/30 backdrop-blur-sm">
+                            {t("badge.new", "NEW")}
+                          </span>
+                        </div>
+                      )}
+
+                      {/* Flat Compact Organic Stacked Pill Badge (#FF6B5A) */}
+                      <div className="relative z-10 text-center flex flex-col items-center justify-center max-w-[92%] select-none">
+                        {tour.lines.map((line, lineIdx) => (
+                          <span
+                            key={lineIdx}
+                            className={`bg-[#FF6B5A] text-white text-xs md:text-sm font-bold leading-[1.3] px-[14px] md:px-[16px] py-[6px] rounded-[16px] inline-block w-fit mx-auto shadow-md ${
+                              lineIdx > 0 ? "-mt-[5px]" : ""
+                            }`}
+                          >
+                            {line}
+                          </span>
+                        ))}
+                      </div>
+                    </Link>
+                  ))
                 ) : (
                   <div className="w-full py-12 text-center text-graphite/65 uppercase tracking-wider font-mono text-xs">
                     No Recommended tours found
@@ -350,7 +491,7 @@ function ToursPage() {
             </div>
           </div>
 
-          {/* COLUMN 2: Standard Intro & Tour Packages (White Container) */}
+          {/* COLUMN 2: Standard Intro & Tour Catalogue (White Container) */}
           <div className="border-b-2 lg:border-b-0 border-r-0 lg:border-r-2 border-ink bg-paper text-ink flex flex-col justify-between">
             {/* Top: Text + Link */}
             <div className="p-5 flex-1 flex flex-col justify-between items-center text-center">
@@ -380,7 +521,7 @@ function ToursPage() {
               >
                 <img
                   src={getSectionImage(packagesSection?.image_url, tourPackagesImg)}
-                  alt="Tour Packages"
+                  alt="Tour Catalogue"
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
               </Link>

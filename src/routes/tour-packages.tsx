@@ -1,23 +1,23 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Layout } from "@/components/site/Layout";
 import { ContactForm } from "@/components/site/ContactForm";
 import { Reveal } from "@/components/site/Reveal";
 import { ExclusiveToursInfo } from "@/components/site/ExclusiveToursInfo";
 import { useLanguage } from "../lib/i18n";
 import { useCmsPage, getCmsSection, useTours } from "@/hooks/use-api";
-import { pickDiverseTours } from "@/lib/tour-selection";
+import { Search } from "lucide-react";
 
 const TOUR_PACKAGES_URL = "https://architectural-canvas-three.vercel.app/tour-packages";
 
 export const Route = createFileRoute("/tour-packages")({
   head: () => ({
     meta: [
-      { title: "Architecture Tour Packages: 4h–3 Days · Artchitectours" },
+      { title: "Architecture Tour Catalogue: 4h–3 Days · Artchitectours" },
       {
         name: "description",
         content:
-          "Choose a 4-hour, 8-hour, 2-day or 3-day guided architecture tour package led by local architects, tailored to your interests and schedule.",
+          "Choose a 4-hour, 8-hour, 2-day or 3-day guided architecture tour from our catalogue led by local architects, tailored to your interests and schedule.",
       },
       { property: "og:url", content: TOUR_PACKAGES_URL },
     ],
@@ -26,28 +26,136 @@ export const Route = createFileRoute("/tour-packages")({
   component: Page,
 });
 
-const ITINERARY_SLOT_COUNT = 5;
+const CURATED_FEATURED_ITINERARIES = [
+  {
+    slug: "hamburg---iba-international-building-exhibition-14561",
+    title: "Hamburg - IBA (International Building Exhibition)",
+    city: "Hamburg",
+    heroImage:
+      "https://www.artchitectours.com/wp-content/uploads/2020/02/IBA_Hamburg_Copyright_Wikimedia_NordNordWest.jpg",
+  },
+  {
+    slug: "chandigarh---the-chandigarhs-monumental-modernism-10749",
+    title: "Chandigarh - The Chandigarh's Monumental Modernism",
+    city: "Chandigarh",
+    heroImage:
+      "https://www.artchitectours.com/wp-content/uploads/2018/12/modernism-chandigarh-06.jpg",
+  },
+  {
+    slug: "venice---carlo-scarpa-tour-11160",
+    title: "Venice - Carlo Scarpa Tour",
+    city: "Venice",
+    heroImage:
+      "https://www.artchitectours.com/wp-content/uploads/2019/01/venice-carlo-scarpa-001.jpg",
+  },
+  {
+    slug: "são-paulo---modernism-11222",
+    title: "São Paulo - Modernism",
+    city: "São Paulo",
+    heroImage:
+      "https://www.artchitectours.com/wp-content/uploads/2019/01/são-paulo-modernism-001.jpg",
+  },
+  {
+    slug: "lyon-confluence-phase-1-14436",
+    title: "Lyon – Confluence Phase 1",
+    city: "Lyon",
+    heroImage:
+      "https://www.artchitectours.com/wp-content/uploads/2020/01/Lyon_Confluence_Phase_1_RICIOTTI-OFFICES.jpg",
+  },
+];
+
+function formatTourTitle(tour: { title: string; city?: string }) {
+  const city = (tour.city || "").trim();
+  let title = (tour.title || "").trim();
+
+  if (city) {
+    const cityRegex = new RegExp(`^${city}\\s*[-:–—]\\s*`, "i");
+    if (cityRegex.test(title)) {
+      title = title.replace(cityRegex, `${city.toUpperCase()} - `);
+      return title.toUpperCase();
+    }
+    if (title.toLowerCase().startsWith(city.toLowerCase())) {
+      const rest = title.slice(city.length).replace(/^[-:–—\s]+/, "");
+      return rest ? `${city.toUpperCase()} - ${rest.toUpperCase()}` : title.toUpperCase();
+    }
+    return `${city.toUpperCase()} - ${title.toUpperCase()}`;
+  }
+
+  return title.toUpperCase();
+}
 
 function Page() {
   const { t } = useLanguage();
+  const [searchTerm, setSearchTerm] = useState("");
   const cmsPageQuery = useCmsPage("tour-packages");
-  // Fetch the full catalogue, then pick a handful spread across different
-  // cities — the raw API order tends to cluster many tours from the same
-  // city (e.g. Madrid) together, which previously made every card show
-  // the same destination.
-  const toursQuery = useTours();
-  const tours = useMemo(
-    () => pickDiverseTours(toursQuery.data?.data ?? [], ITINERARY_SLOT_COUNT),
-    [toursQuery.data],
-  );
+
+  const toursQuery = useTours({ limit: 1000 });
+  const allTours = useMemo(() => toursQuery.data?.data ?? [], [toursQuery.data]);
+
+  // Curated featured itinerary set matching the design (Hamburg, Chandigarh, Venice, São Paulo, Lyon)
+  const defaultItineraries = useMemo(() => {
+    if (allTours.length === 0) return CURATED_FEATURED_ITINERARIES;
+    return CURATED_FEATURED_ITINERARIES.map((curated) => {
+      const match = allTours.find(
+        (t) => t.slug === curated.slug || t.title.toLowerCase() === curated.title.toLowerCase(),
+      );
+      return match
+        ? {
+            ...curated,
+            ...match,
+            heroImage: match.heroImage || curated.heroImage,
+          }
+        : curated;
+    });
+  }, [allTours]);
+
+  // 9 slots for 3x3 checkerboard:
+  // Row 0: [Tour 0] [Empty]  [Tour 1]
+  // Row 1: [Empty]  [Tour 2] [Empty]
+  // Row 2: [Tour 3] [Empty]  [Tour 4]
+  const checkerboardSlots = useMemo(() => {
+    return [
+      { id: "slot-0", tour: defaultItineraries[0] },
+      { id: "slot-1", tour: null },
+      { id: "slot-2", tour: defaultItineraries[1] },
+      { id: "slot-3", tour: null },
+      { id: "slot-4", tour: defaultItineraries[2] },
+      { id: "slot-5", tour: null },
+      { id: "slot-6", tour: defaultItineraries[3] },
+      { id: "slot-7", tour: null },
+      { id: "slot-8", tour: defaultItineraries[4] },
+    ];
+  }, [defaultItineraries]);
+
+  // Filter tours by tour name or destination when user types in the search bar
+  const isSearching = Boolean(searchTerm.trim());
+  const filteredTours = useMemo(() => {
+    if (!isSearching) {
+      return defaultItineraries;
+    }
+    const term = searchTerm.toLowerCase().trim();
+    return allTours.filter(
+      (t) =>
+        t.title.toLowerCase().includes(term) ||
+        t.city.toLowerCase().includes(term) ||
+        Boolean(t.description && t.description.toLowerCase().includes(term)),
+    );
+  }, [allTours, defaultItineraries, isSearching, searchTerm]);
+
   const introCms = getCmsSection(cmsPageQuery.data, "intro");
-  const heading = introCms?.title || "Tour Packages";
+  const heading =
+    introCms?.title && !/package/i.test(introCms.title)
+      ? introCms.title
+      : t("packages.heading", t("tours.packages_badge", "Tour Catalogue"));
   const intro =
     introCms?.body ||
-    "We offer a selection of carefully designed architecture tour itineraries with standard durations of 4 or 8 hours. Each tour can be tailored to your group's size, interests, and schedule, ensuring a personalized experience. For longer stays, our itineraries can also be combined to create multi-day architecture journeys.";
+    t(
+      "packages.intro",
+      "We offer a selection of carefully designed architecture tour itineraries with standard durations of 4 or 8 hours. Each tour can be tailored to your group's size, interests, and schedule, ensuring a personalized experience. For longer stays, our itineraries can also be combined to create multi-day architecture journeys.",
+    );
 
   return (
-    <Layout>
+    <Layout breadcrumbs={[{ label: t("tours.packages_badge", "Tour Catalogue") }]} backFallback="/">
       {/* Page Title & Description */}
       <Reveal as="div" className="w-full px-6 md:px-12 py-6 md:py-8 border-b-2 border-ink">
         <div className="max-w-5xl mx-auto w-full">
@@ -60,9 +168,42 @@ function Page() {
         </div>
       </Reveal>
 
+      {/* Search Bar: find tours by tour name or destination */}
+      <div className="bg-paper border-b-2 border-ink px-6 md:px-12 py-4 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono">
+        <div className="relative w-full max-w-md">
+          <input
+            type="text"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder={t("tours.search_placeholder", "Search by tour name or destination...")}
+            className="w-full bg-paper text-ink border-2 border-ink rounded-full px-5 py-2.5 pr-10 font-mono text-sm focus:outline-none focus:border-coral placeholder:text-ink/40 transition-colors"
+          />
+          <Search className="absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-ink pointer-events-none" />
+          {searchTerm && (
+            <button
+              type="button"
+              onClick={() => setSearchTerm("")}
+              className="absolute right-9 top-1/2 -translate-y-1/2 text-sm font-bold text-ink hover:text-coral px-1 cursor-pointer"
+              title="Clear search"
+            >
+              ×
+            </button>
+          )}
+        </div>
+        <div className="text-xs font-bold text-graphite uppercase tracking-wider self-end sm:self-center">
+          {isSearching
+            ? `${filteredTours.length} ${filteredTours.length === 1 ? t("tours.tour", "tour") : t("tours.tours", "tours")} ${t("found", "found")}`
+            : t("tours.featured_itineraries", "Featured Itineraries")}
+        </div>
+      </div>
+
       {/* Itineraries Header Banner */}
       <div className="bg-ink text-paper px-6 md:px-10 py-3.5 border-b-2 border-ink flex items-center justify-between uppercase font-bold text-sm tracking-wider w-full">
-        <h2>Itineraries</h2>
+        <h2>
+          {isSearching
+            ? `Search Results (${filteredTours.length})`
+            : t("tours.featured_itineraries", "Featured Itineraries")}
+        </h2>
         <Link
           to="/tours-display"
           className="hover:text-coral transition-colors flex items-center gap-1.5"
@@ -71,34 +212,71 @@ function Page() {
         </Link>
       </div>
 
-      {/* Checkerboard Grid */}
+      {/* Tours Grid (Checkerboard for Itineraries / Search Results) */}
       <div className="border-b-2 border-ink bg-paper w-full overflow-hidden">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-0 w-full">
-          {[
-            { type: "tour", index: 0 },
-            { type: "empty" },
-            { type: "tour", index: 1 },
-            { type: "empty" },
-            { type: "tour", index: 2 },
-            { type: "empty" },
-            { type: "tour", index: 3 },
-            { type: "empty" },
-            { type: "tour", index: 4 },
-          ].map((cell, idx) => {
-            if (cell.type === "tour" && cell.index !== undefined) {
-              const tour = tours[cell.index];
-              if (!tour) {
+        {isSearching && filteredTours.length === 0 ? (
+          <div className="px-6 md:px-12 py-16 text-center font-mono">
+            <p className="text-base font-bold uppercase tracking-wider text-ink">
+              {t("tours.no_search_results", "No tours match your search.")}
+            </p>
+            <p className="mt-2 text-xs md:text-sm text-graphite">
+              Try searching by a different city (e.g. Barcelona, Tokyo, Copenhagen) or keyword.
+            </p>
+            <button
+              type="button"
+              onClick={() => setSearchTerm("")}
+              className="mt-6 border-2 border-ink px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider hover:bg-ink hover:text-paper transition-colors"
+            >
+              Clear Search ×
+            </button>
+          </div>
+        ) : isSearching ? (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-0 w-full">
+            {filteredTours.map((tour, idx) => (
+              <div
+                key={tour.slug || `tour-${idx}`}
+                className="relative aspect-[3/2] w-full border-2 border-ink -m-[1px] bg-paper overflow-hidden"
+              >
+                <Link
+                  to="/tour/$slug"
+                  params={{ slug: tour.slug }}
+                  className="group relative block h-full w-full cursor-pointer overflow-hidden text-left"
+                >
+                  <img
+                    src={tour.heroImage}
+                    alt={tour.title}
+                    className="absolute inset-0 h-full w-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+                    onError={(e) => {
+                      e.currentTarget.src =
+                        "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=800&auto=format&fit=crop";
+                    }}
+                  />
+                  <div className="absolute inset-0 flex items-center justify-center p-4 md:p-6">
+                    <span className="bg-[#FF6B5A] text-white font-mono text-xs sm:text-sm font-bold px-4 py-2.5 md:px-5 md:py-3 uppercase tracking-wider text-center max-w-[88%] leading-snug rounded-lg shadow-md group-hover:brightness-105 group-hover:scale-[1.02] transition-all">
+                      {formatTourTitle(tour)}
+                    </span>
+                  </div>
+                </Link>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-0 w-full">
+            {checkerboardSlots.map((slot) => {
+              if (!slot.tour) {
                 return (
                   <div
-                    key={`empty-${idx}`}
-                    className="relative aspect-[4/3] w-full border-2 border-ink -m-[1px] bg-paper"
+                    key={slot.id}
+                    className="hidden md:block relative aspect-[3/2] w-full border-2 border-ink -m-[1px] bg-paper"
                   />
                 );
               }
+
+              const tour = slot.tour;
               return (
                 <div
-                  key={tour.slug}
-                  className="relative aspect-[4/3] w-full border-2 border-ink -m-[1px] bg-paper"
+                  key={tour.slug || slot.id}
+                  className="relative aspect-[3/2] w-full border-2 border-ink -m-[1px] bg-paper overflow-hidden"
                 >
                   <Link
                     to="/tour/$slug"
@@ -108,30 +286,23 @@ function Page() {
                     <img
                       src={tour.heroImage}
                       alt={tour.title}
-                      className="absolute inset-0 h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      className="absolute inset-0 h-full w-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
                       onError={(e) => {
                         e.currentTarget.src =
                           "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=800&auto=format&fit=crop";
                       }}
                     />
-                    <div className="absolute inset-0 flex items-center justify-center p-4">
-                      <span className="bg-coral text-white font-mono text-[9px] md:text-xs font-bold px-3 py-2 uppercase tracking-wider text-center max-w-[90%] leading-snug rounded shadow-md whitespace-pre-line">
-                        {tour.title}
+                    <div className="absolute inset-0 flex items-center justify-center p-4 md:p-6">
+                      <span className="bg-[#FF6B5A] text-white font-mono text-xs sm:text-sm font-bold px-4 py-2.5 md:px-5 md:py-3 uppercase tracking-wider text-center max-w-[88%] leading-snug rounded-lg shadow-md group-hover:brightness-105 group-hover:scale-[1.02] transition-all">
+                        {formatTourTitle(tour)}
                       </span>
                     </div>
                   </Link>
                 </div>
               );
-            } else {
-              return (
-                <div
-                  key={`empty-${idx}`}
-                  className="relative aspect-[4/3] w-full border-2 border-ink -m-[1px] bg-paper"
-                />
-              );
-            }
-          })}
-        </div>
+            })}
+          </div>
+        )}
       </div>
 
       {/* Contact Form Section */}
@@ -147,7 +318,11 @@ function Page() {
               { name: "phone", label: "Phone", type: "tel" },
               { name: "destination", label: "City / destination", required: true },
               { name: "groupSize", label: "Group size", type: "number", required: true },
-              { name: "packageType", label: "Package (4h / 8h / 2d / 3d)", required: true },
+              {
+                name: "packageType",
+                label: "Catalogue option (4h / 8h / 2d / 3d)",
+                required: true,
+              },
               { name: "date", label: "Preferred date", type: "date" },
               { name: "message", label: "Anything else?", textarea: true, full: true },
               {
@@ -176,7 +351,7 @@ function Page() {
                 ],
               },
             ]}
-            submitLabel="Request package"
+            submitLabel={t("packages.submit", "Request catalogue tour")}
           />
         </div>
       </Reveal>

@@ -1,8 +1,13 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { createTripInquiry, createPublicBooking } from "@/lib/api/client";
+import { PayPalScriptProvider, PayPalButtons, FUNDING } from "@paypal/react-paypal-js";
+import { createTripInquiry, createPublicBooking, confirmPaypalOrder, fetchBankTransferSettings, type BankTransferSettings } from "@/lib/api/client";
+import { TourBankPaymentStatus, bankReturnUrl, readBankBookingParam } from "./TourBankPaymentStatus";
 import { useLanguage, type Language } from "@/lib/i18n";
-import { MapPin, Building2, ChevronLeft, Check } from "lucide-react";
+import { COUNTRIES, getLocalizedCountryName } from "@/lib/country-data";
+import { MapPin, Building2, ChevronLeft, Check, Landmark, Zap } from "lucide-react";
+
+const PAYPAL_CLIENT_ID = import.meta.env.VITE_PAYPAL_CLIENT_ID as string;
 
 const LANGUAGES: { code: Language; label: string }[] = [
   { code: "ENG", label: "English" },
@@ -30,9 +35,15 @@ export interface TourBookingModalProps {
   };
 }
 
+// Booking language code sent to the backend (shown in the admin Payments page).
+const SITE_LANGUAGE_CODES: Record<Language, string> = { ENG: "en", ESP: "es", FRA: "fr", PORT: "pt", CAT: "ca" };
+
 type Step = 1 | 2 | 3 | 4;
-type PaymentMethod = "card" | "bank" | "paypal";
-type SubStep3 = "method" | "card_form" | "bank_info";
+// "card" pays by credit/debit card without a PayPal account, via PayPal's card
+// funding source (PayPalButtons fundingSource={FUNDING.CARD}) — still processed
+// entirely through PayPal, not Stripe.
+type PaymentMethod = "openbank" | "bank" | "paypal" | "card";
+type SubStep3 = "method" | "bank_info" | "paypal_pay" | "bank_status";
 
 const GLOBAL_PRICING_MATRIX: Record<string, { vat_rate: number; tiers: Record<string, { "4h": number; "8h": number }> }> = {
   spain: {
@@ -157,12 +168,17 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
   const [subStep3, setSubStep3] = useState<SubStep3>("method");
 
   // Step 1 State
+  const today = new Date();
   const [selectedDate, setSelectedDate] = useState<number | null>(null); // null until user selects a date
-  const [currentMonth, setCurrentMonth] = useState<number>(8); // September (0-indexed: 8)
-  const [currentYear, setCurrentYear] = useState<number>(2026);
+  const [currentMonth, setCurrentMonth] = useState<number>(() => today.getMonth());
+  const [currentYear, setCurrentYear] = useState<number>(() => today.getFullYear());
   const [hoveredDate, setHoveredDate] = useState<number | null>(null);
   const [numPeople, setNumPeople] = useState<number>(2);
   const [selectedPackage, setSelectedPackage] = useState<"4h" | "8h">("4h");
+
+  // Requirement 7: Schedule (morning/afternoon) and starting time
+  const [preferredSchedule, setPreferredSchedule] = useState<"morning" | "afternoon">("morning");
+  const [startingTime, setStartingTime] = useState<string>("10:00");
 
   // Step 2 State (Customer Details)
   const [fullName, setFullName] = useState("");
@@ -172,21 +188,30 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
   const [comments, setComments] = useState("");
 
   // Step 3 State (Payment & Billing Details)
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("card");
-  const [cardHolder, setCardHolder] = useState("");
-  const [cardNumber, setCardNumber] = useState("");
-  const [cardExpiry, setCardExpiry] = useState("");
-  const [cardCvc, setCardCvc] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("openbank");
+  const [bankTransferMode, setBankTransferMode] = useState<"instant" | "manual">("instant");
+  const [bankBookingId, setBankBookingId] = useState<string | null>(null);
+  const [bankRedirecting, setBankRedirecting] = useState(false);
   const [billingAddress, setBillingAddress] = useState("");
   const [vatNumber, setVatNumber] = useState("");
   const [passportNumber, setPassportNumber] = useState("");
+  const [paypalError, setPaypalError] = useState<string | null>(null);
+  const pendingPaypalContextRef = useRef<ReturnType<typeof buildBookingContext> | null>(null);
 
   // Step 4 Confirmation State
   const [bookingId, setBookingId] = useState("G000025");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [bankSettings, setBankSettings] = useState<BankTransferSettings | undefined>(undefined);
 
   useEffect(() => {
     setMounted(true);
+    fetchBankTransferSettings().then((s) => s && setBankSettings(s));
+    const paramId = readBankBookingParam();
+    if (paramId) {
+      setBankBookingId(paramId);
+      setStep(3);
+      setSubStep3("bank_status");
+    }
   }, []);
 
   useEffect(() => {
@@ -213,40 +238,132 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
   }
 
   const tierKey = getPaxTier(numPeople);
-  const tierPricing = (tour.pricing_matrix && tour.pricing_matrix[tierKey]) || countryData.tiers[tierKey] || countryData.tiers["1-4"];
+  const defaultTierPricing = countryData.tiers[tierKey] || countryData.tiers["1-4"];
+  const customTierPricing = tour.pricing_matrix && tour.pricing_matrix[tierKey];
+
+  let price4h = customTierPricing?.["4h"];
+  let price8h = customTierPricing?.["8h"];
+
+  if (price4h === undefined) {
+    if (tierKey === "1-4" && tour.base_price_4h) {
+      price4h = tour.base_price_4h;
+    } else if (tour.base_price_4h && countryData.tiers["1-4"]?.["4h"]) {
+      const ratio = defaultTierPricing["4h"] / countryData.tiers["1-4"]["4h"];
+      price4h = Math.round(tour.base_price_4h * ratio);
+    } else {
+      price4h = defaultTierPricing["4h"];
+    }
+  }
+
+  if (price8h === undefined) {
+    if (tierKey === "1-4" && tour.base_price_8h) {
+      price8h = tour.base_price_8h;
+    } else if (tour.base_price_8h && countryData.tiers["1-4"]?.["8h"]) {
+      const ratio = defaultTierPricing["8h"] / countryData.tiers["1-4"]["8h"];
+      price8h = Math.round(tour.base_price_8h * ratio);
+    } else {
+      price8h = defaultTierPricing["8h"];
+    }
+  }
+
+  const tierPricing = { "4h": price4h, "8h": price8h };
   const basePrice = selectedPackage === "4h" ? tierPricing["4h"] : tierPricing["8h"];
 
   // Audio system addon for group size >= 20 pax
   const audioAddon = numPeople >= 20 ? numPeople * 6 : 0;
   const subtotal = basePrice + audioAddon;
 
-  // Tax calculation
+  // Requirement 5: Tax calculation and Total before card commissions from beginning of booking
   const vatRate = tour.vat_rate !== undefined ? tour.vat_rate : countryData.vat_rate;
   const vatAmount = (subtotal * vatRate) / 100;
-  const processingFee = paymentMethod === "card" ? subtotal * 0.022 : 0;
-  const totalPrice = subtotal + vatAmount + processingFee;
+  const totalPriceBeforeFees = subtotal + vatAmount;
+  const processingFee = paymentMethod === "card" ? totalPriceBeforeFees * 0.022 : 0;
+  const totalPrice = totalPriceBeforeFees + processingFee;
 
-  // Check date availability based on admin scheduled departures and operating days
+  // Requirement 6: Maximum of two available tours/guides per tour
+  const MAX_GUIDES = 2;
+
+  const getBookedGuidesForDate = (dateStr: string): number => {
+    let count = 0;
+    try {
+      const existingStr = localStorage.getItem("artch_tour_bookings");
+      if (existingStr) {
+        const list = JSON.parse(existingStr);
+        if (Array.isArray(list)) {
+          count += list.filter((b: any) => {
+            const matchTour = String(b.tourId) === String(tour.id) || b.tourTitle === tour.title;
+            const matchDate = b.departureDateIso === dateStr || (b.date && b.date.includes(dateStr));
+            return matchTour && matchDate;
+          }).length;
+        }
+      }
+    } catch {
+      /* ignore */
+    }
+
+    if (tour.departures && tour.departures.length > 0) {
+      const dep = tour.departures.find((d) => {
+        if (!d.date) return false;
+        if (d.date === dateStr) return true;
+        const parts = d.date.split("/");
+        if (parts.length === 3) {
+          return `${parts[2]}-${parts[0].padStart(2, "0")}-${parts[1].padStart(2, "0")}` === dateStr;
+        }
+        return false;
+      });
+      if (dep && typeof dep.booked === "number") {
+        count = Math.max(count, dep.booked);
+      }
+    }
+
+    return Math.min(MAX_GUIDES, count);
+  };
+
+  // Check date availability based on admin schedule, operating days, and max 2 guides
   const isDateAvailable = (dayNum: number) => {
+    const dateObj = new Date(currentYear, currentMonth, dayNum);
+    const todayMidnight = new Date();
+    todayMidnight.setHours(0, 0, 0, 0);
+
+    // Past dates cannot be booked
+    if (dateObj < todayMidnight) {
+      return false;
+    }
+
     const monthStr = String(currentMonth + 1).padStart(2, "0");
     const dayStr = String(dayNum).padStart(2, "0");
     const dateFormatted = `${currentYear}-${monthStr}-${dayStr}`;
 
     // 1. If specific departure dates were configured by admin in Manage Tour > Schedule
     if (tour.departures && tour.departures.length > 0) {
-      return tour.departures.some((d) => d.date === dateFormatted);
+      const hasDep = tour.departures.some((d) => {
+        if (!d.date) return false;
+        if (d.date === dateFormatted) return true;
+        const parts = d.date.split("/");
+        if (parts.length === 3) {
+          return `${parts[2]}-${parts[0].padStart(2, "0")}-${parts[1].padStart(2, "0")}` === dateFormatted;
+        }
+        return false;
+      });
+      if (!hasDep) return false;
     }
 
     // 2. Check operating days of week configured by admin in Manage Tour > Schedule
-    const dateObj = new Date(currentYear, currentMonth, dayNum);
-    const dayKeys = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
-    const dayKey = dayKeys[dateObj.getDay()];
-
     if (Array.isArray(tour.operating_days) && tour.operating_days.length > 0) {
-      return tour.operating_days.includes(dayKey);
+      const dayKeys = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+      const dayKey = dayKeys[dateObj.getDay()];
+      if (!tour.operating_days.includes(dayKey)) {
+        return false;
+      }
     }
 
-    return false;
+    // 3. Respect client's maximum of 2 available tours/guides per tour
+    const booked = getBookedGuidesForDate(dateFormatted);
+    if (booked >= MAX_GUIDES) {
+      return false;
+    }
+
+    return true;
   };
 
   const monthNames = [
@@ -254,16 +371,15 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
     "July", "August", "September", "October", "November", "December"
   ];
 
+  const getOrdinal = (n: number) => {
+    if (n === 1 || n === 21 || n === 31) return "st";
+    if (n === 2 || n === 22) return "nd";
+    if (n === 3 || n === 23) return "rd";
+    return "th";
+  };
+
   const formattedSelectedDate = selectedDate
-    ? `${monthNames[currentMonth]} ${selectedDate}${
-        selectedDate === 1 || selectedDate === 21 || selectedDate === 31
-          ? "st"
-          : selectedDate === 2 || selectedDate === 22
-          ? "nd"
-          : selectedDate === 3 || selectedDate === 23
-          ? "rd"
-          : "th"
-      } ${currentYear}`
+    ? `${monthNames[currentMonth]} ${selectedDate}${getOrdinal(selectedDate)} ${currentYear}`
     : "";
 
   const formattedTourTitle = (tour.title || "").toLowerCase().startsWith((tour.city || "").toLowerCase())
@@ -274,30 +390,46 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
     ? `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}-${String(selectedDate).padStart(2, "0")}`
     : null;
 
-  const selectedDeparture = selectedDateFormatted && tour.departures
-    ? tour.departures.find((d) => {
-        if (!d.date) return false;
-        if (d.date === selectedDateFormatted) return true;
-        const parts = d.date.split("/");
-        if (parts.length === 3) {
-          const m = parts[0].padStart(2, "0");
-          const day = parts[1].padStart(2, "0");
-          const y = parts[2];
-          return `${y}-${m}-${day}` === selectedDateFormatted;
-        }
-        return false;
-      })
-    : null;
+  // Requirement 6: Available tours/guides count (max 2)
+  const bookedGuides = selectedDateFormatted ? getBookedGuidesForDate(selectedDateFormatted) : 0;
+  const availableGuides = Math.max(0, MAX_GUIDES - bookedGuides);
+  const isFullyBooked = availableGuides <= 0;
+  const isExceedingGroupLimit = numPeople > 40;
 
-  const dateMaxCapacity = selectedDeparture?.capacity ?? 40;
-  const dateBookedSlots = selectedDeparture?.booked ?? 0;
-  const dateAvailableSlots = Math.max(0, dateMaxCapacity - dateBookedSlots);
+  // Fixed arrows navigation logic
+  const isPrevMonthDisabled =
+    currentYear < today.getFullYear() ||
+    (currentYear === today.getFullYear() && currentMonth <= today.getMonth());
 
-  const isExceedingCapacity = numPeople > dateAvailableSlots || numPeople > 40;
+  const handlePrevMonth = () => {
+    if (isPrevMonthDisabled) return;
+    setCurrentMonth((prev) => {
+      if (prev === 0) {
+        setCurrentYear((y) => y - 1);
+        return 11;
+      }
+      return prev - 1;
+    });
+    setSelectedDate(null);
+  };
+
+  const handleNextMonth = () => {
+    setCurrentMonth((prev) => {
+      if (prev === 11) {
+        setCurrentYear((y) => y + 1);
+        return 0;
+      }
+      return prev + 1;
+    });
+    setSelectedDate(null);
+  };
+
+  const MORNING_TIMES = ["09:00", "09:30", "10:00", "10:30", "11:00"];
+  const AFTERNOON_TIMES = ["14:00", "14:30", "15:00", "15:30", "16:00"];
 
   const handleStep1Submit = () => {
     if (!selectedDate) return;
-    if (isExceedingCapacity) {
+    if (isFullyBooked || isExceedingGroupLimit) {
       onClose();
       navigate({
         to: "/contact",
@@ -305,7 +437,10 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
           tour: tour.title,
           city: tour.city,
           groupSize: String(numPeople),
-          message: `Hello, I would like to request a custom quote for the tour "${tour.title}" in ${tour.city} on ${formattedSelectedDate} for ${numPeople} travelers. (Scheduled date slot capacity is ${dateAvailableSlots} pax).`,
+          date: formattedSelectedDate,
+          message: isFullyBooked
+            ? `Hello, I would like to request availability for the tour "${tour.title}" in ${tour.city} on ${formattedSelectedDate} (${preferredSchedule.toUpperCase()} at ${startingTime}) for ${numPeople} travelers as the scheduled guide slots are fully booked.`
+            : `Hello, I would like to request a custom quote for the tour "${tour.title}" in ${tour.city} on ${formattedSelectedDate} for a large group of ${numPeople} travelers.`,
         },
       });
       return;
@@ -321,12 +456,14 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
   };
 
   const handleProceedToPaymentMethod = () => {
-    if (paymentMethod === "card") {
-      setSubStep3("card_form");
-    } else if (paymentMethod === "bank") {
+    if (paymentMethod === "openbank" || paymentMethod === "bank") {
+      setBankTransferMode(paymentMethod === "openbank" ? "instant" : "manual");
       setSubStep3("bank_info");
     } else {
-      handleFinalizeBooking();
+      // Both "paypal" and "card" render the same PayPalButtons widget — "card"
+      // just requests the FUNDING.CARD button so guests can pay by credit/debit
+      // card without a PayPal account, still processed entirely through PayPal.
+      setSubStep3("paypal_pay");
     }
   };
 
@@ -375,11 +512,8 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
     }
   };
 
-  const handleFinalizeBooking = async () => {
-    setIsSubmitting(true);
-
+  function buildBookingContext(method: PaymentMethod) {
     const newBookingId = `G${String(Math.floor(100000 + Math.random() * 900000))}`;
-    setBookingId(newBookingId);
 
     const inquiryDetails = [
       `--- TOUR BOOKING DETAILS ---`,
@@ -387,17 +521,14 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
       `Tour ID: ${tour.id || ""}`,
       `Tour: ${formattedTourTitle}`,
       `Date: ${formattedSelectedDate}`,
+      `Schedule: ${preferredSchedule === "morning" ? "Morning" : "Afternoon"} at ${startingTime}`,
       `Duration Package: ${selectedPackage === "4h" ? "4 Hours" : "8 Hours"}`,
       `People: ${numPeople}`,
-      `Payment Method: ${
-        paymentMethod === "card"
-          ? "Credit Card (+2.2% fee)"
-          : paymentMethod === "bank"
-          ? "Bank Transfer"
-          : "PayPal"
-      }`,
-      `Subtotal: €${basePrice}`,
-      `Processing Fee: €${processingFee.toFixed(2)}`,
+      `Payment Method: ${method === "openbank" ? "Pay by Instant Transfer (Global Payments)" : method === "bank" ? "Manual Bank Wire" : method === "card" ? "Credit/Debit Card (via PayPal, +2.2% fee)" : "PayPal"}`,
+      `Base Price: €${subtotal.toFixed(2)}`,
+      ...(vatRate > 0 ? [`VAT (${vatRate}%): €${vatAmount.toFixed(2)}`] : []),
+      `Total Before Card Fees: €${totalPriceBeforeFees.toFixed(2)}`,
+      ...(method === "card" ? [`Processing Fee: €${processingFee.toFixed(2)}`] : []),
       `Total Amount Paid/Due: €${totalPrice.toFixed(2)}`,
       `Billing Address: ${billingAddress || "N/A"}`,
       `VAT Number: ${vatNumber || "N/A"}`,
@@ -409,13 +540,19 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
       ? `${inquiryDetails}\n\nCustomer Comments:\n${comments}`
       : inquiryDetails;
 
-    // Save booking object for local sync
+    const monthStr = String(currentMonth + 1).padStart(2, "0");
+    const dayStr = String(selectedDate).padStart(2, "0");
+    const departureDateIso = `${currentYear}-${monthStr}-${dayStr}`;
+
     const newBookingObj = {
       id: newBookingId,
       tourId: tour.id ? String(tour.id) : "",
       tourTitle: tour.title,
       tourCity: tour.city,
       date: formattedSelectedDate,
+      departureDateIso: departureDateIso,
+      schedule: preferredSchedule,
+      startTime: startingTime,
       package: `${selectedPackage === "4h" ? "4h" : "8h"} Tour`,
       packageType: selectedPackage,
       numPeople: numPeople,
@@ -423,40 +560,30 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
       email: email,
       phone: `${countryCode} ${phone}`.trim(),
       comments: comments,
-      paymentMethod: paymentMethod,
-      subtotal: basePrice,
+      paymentMethod: method,
+      subtotal: subtotal,
+      vatRate: vatRate,
+      vatAmount: vatAmount,
+      totalPriceBeforeFees: totalPriceBeforeFees,
       fee: processingFee,
       totalPrice: totalPrice,
-      depositPaid: paymentMethod === "bank" ? 0 : totalPrice,
-      balanceDue: paymentMethod === "bank" ? totalPrice : 0,
-      status: paymentMethod === "bank" ? "pending" : "confirmed",
+      depositPaid: (method === "bank" || method === "openbank") ? 0 : totalPrice,
+      balanceDue: (method === "bank" || method === "openbank") ? totalPrice : 0,
+      status: (method === "bank" || method === "openbank") ? "pending" : "confirmed",
       billingAddress: billingAddress,
       vatNumber: vatNumber,
       passportNumber: passportNumber,
       createdAt: new Date().toISOString(),
     };
 
-    try {
-      const existingStr = localStorage.getItem("artch_tour_bookings");
-      const existing = existingStr ? JSON.parse(existingStr) : [];
-      localStorage.setItem("artch_tour_bookings", JSON.stringify([newBookingObj, ...existing]));
-      window.dispatchEvent(new Event("storage"));
-    } catch {
-      /* ignore storage errors */
-    }
-
-    const monthStr = String(currentMonth + 1).padStart(2, "0");
-    const dayStr = String(selectedDate).padStart(2, "0");
-    const departureDateIso = `${currentYear}-${monthStr}-${dayStr}`;
-
-    const payload = {
+    const inquiryPayload = {
       firstName: fullName.split(" ")[0] || fullName,
       lastName: fullName.split(" ").slice(1).join(" ") || "",
       email: email,
       phone: `${countryCode} ${phone}`.trim(),
       destination: tour.city,
       groupSize: numPeople,
-      inquiryType: `Tour Booking (${selectedPackage.toUpperCase()})`,
+      inquiryType: `Tour Booking (${selectedPackage.toUpperCase()} - ${preferredSchedule === "morning" ? "Morning" : "Afternoon"} ${startingTime})`,
       message: fullMessage,
       language: "English",
       subscribeNewsletter: false,
@@ -468,27 +595,108 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
       email: email,
       phone: `${countryCode} ${phone}`.trim(),
       travelers: numPeople,
-      paymentMethod: paymentMethod,
+      paymentMethod: method === "openbank" ? "openbank" : method === "bank" ? "bank" : "paypal",
+      tourDuration: selectedPackage,
+      fundingSource: method === "card" ? "card" : undefined,
       departureDate: departureDateIso,
       tourId: tour.id ? String(tour.id) : undefined,
+      language: SITE_LANGUAGE_CODES[language],
+      bank_return_url: (method === "openbank" || method === "bank") ? bankReturnUrl() : undefined,
     };
 
+    return { newBookingObj, inquiryPayload, bookingPayload, departureDateIso };
+  }
+
+  const handleOpenbankSubmit = async () => {
+    setIsSubmitting(true);
+    setBankRedirecting(true);
+    setPaypalError(null);
+    const ctx = buildBookingContext("openbank");
+    createTripInquiry(ctx.inquiryPayload).catch(() => {});
     try {
-      await Promise.allSettled([
-        createTripInquiry(payload),
-        createPublicBooking(bookingPayload),
-      ]);
-      if (tour.departures) {
-        const match = tour.departures.find(d => d.date === departureDateIso);
-        if (match) {
-          match.booked = (match.booked || 0) + numPeople;
-        }
+      const res = await createPublicBooking(ctx.bookingPayload);
+      if (res.bank_redirect_url) {
+        window.location.href = res.bank_redirect_url;
+        return;
       }
-      setStep(4);
-    } catch {
-      setStep(4);
+      setBankBookingId(res.id);
+      setSubStep3("bank_status");
+    } catch (err) {
+      setPaypalError(err instanceof Error ? err.message : "Could not start instant bank payment.");
     } finally {
       setIsSubmitting(false);
+      setBankRedirecting(false);
+    }
+  };
+
+
+  function finalizeLocally(newBookingObj: ReturnType<typeof buildBookingContext>["newBookingObj"], departureDateIso: string) {
+    setBookingId(newBookingObj.id);
+    try {
+      const existingStr = localStorage.getItem("artch_tour_bookings");
+      const existing = existingStr ? JSON.parse(existingStr) : [];
+      localStorage.setItem("artch_tour_bookings", JSON.stringify([newBookingObj, ...existing]));
+      window.dispatchEvent(new Event("storage"));
+    } catch {
+      /* ignore storage errors */
+    }
+    if (tour.departures) {
+      const match = tour.departures.find(d => d.date === departureDateIso);
+      if (match) {
+        match.booked = (match.booked || 0) + 1;
+      }
+    }
+    setStep(4);
+  }
+
+  const handleFinalizeBooking = async () => {
+    setIsSubmitting(true);
+    const { newBookingObj, inquiryPayload, bookingPayload, departureDateIso } = buildBookingContext("bank");
+    try {
+      await Promise.allSettled([
+        createTripInquiry(inquiryPayload),
+        createPublicBooking(bookingPayload),
+      ]);
+    } finally {
+      finalizeLocally(newBookingObj, departureDateIso);
+      setIsSubmitting(false);
+    }
+  };
+
+  const handlePaypalCreateOrder = async (): Promise<string> => {
+    setIsSubmitting(true);
+    setPaypalError(null);
+    const ctx = buildBookingContext(paymentMethod === "card" ? "card" : "paypal");
+    pendingPaypalContextRef.current = ctx;
+    // Fire-and-forget CRM inquiry — must not block PayPal order creation.
+    createTripInquiry(ctx.inquiryPayload).catch(() => {});
+    try {
+      const booking = await createPublicBooking(ctx.bookingPayload);
+      if (!booking.paypalOrderId) {
+        throw new Error("PayPal payment is currently unavailable. Please try bank transfer.");
+      }
+      return booking.paypalOrderId;
+    } catch (err) {
+      setIsSubmitting(false);
+      setPaypalError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+      throw err;
+    }
+  };
+
+  const handlePaypalApprove = async (orderId: string) => {
+    try {
+      await confirmPaypalOrder(orderId);
+      const ctx = pendingPaypalContextRef.current;
+      if (ctx) {
+        finalizeLocally(ctx.newBookingObj, ctx.departureDateIso);
+      } else {
+        setStep(4);
+      }
+    } catch (err) {
+      setPaypalError(err instanceof Error ? err.message : "Payment confirmation failed.");
+    } finally {
+      setIsSubmitting(false);
+      pendingPaypalContextRef.current = null;
     }
   };
 
@@ -526,8 +734,23 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
           boxSizing: "border-box"
         }}
       >
+        <style>{`
+          @media (max-width: 768px) {
+            .booking-modal-grid {
+              grid-template-columns: 1fr !important;
+              gap: 20px !important;
+            }
+            .booking-modal-header h2 {
+              font-size: 1.25rem !important;
+            }
+            .booking-modal-body {
+              padding: 16px 14px !important;
+            }
+          }
+        `}</style>
+
         {/* Top Header */}
-        <div style={{ padding: "20px 28px 16px 28px", borderBottom: "1px solid #E5E7EB", background: "#F4F4F4", flexShrink: 0 }}>
+        <div className="booking-modal-header" style={{ padding: "20px 28px 16px 28px", borderBottom: "1px solid #E5E7EB", background: "#F4F4F4", flexShrink: 0 }}>
           <div style={{ position: "relative", width: "100%", textAlign: "center" }}>
             {/* Increased font size for BOOK YOUR ARCHITECTURE TOUR */}
             <h2 style={{ margin: 0, fontSize: "1.85rem", fontWeight: 900, textTransform: "uppercase", letterSpacing: "0.15em", color: "#000" }}>
@@ -628,13 +851,13 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
           {/* Step 3 & 4 Breadcrumb banner */}
           {step >= 3 && (
             <div style={{ marginTop: "12px", paddingTop: "8px", borderTop: "1px solid #E5E7EB", fontSize: "0.92rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.06em", textAlign: "center", color: "#000" }}>
-              {tour.city} · {tour.title} · {selectedPackage.toUpperCase()} TOUR · {numPeople} PEOPLE · {selectedDate}TH {monthNames[currentMonth].toUpperCase()} {currentYear}
+              {tour.city} · {tour.title} · {selectedPackage.toUpperCase()} TOUR · {numPeople} PEOPLE · {selectedDate}{getOrdinal(selectedDate || 1).toUpperCase()} {monthNames[currentMonth].toUpperCase()} {currentYear} · {preferredSchedule.toUpperCase()} ({startingTime})
             </div>
           )}
         </div>
 
         {/* Scrollable Modal Content Body */}
-        <div style={{ padding: "22px 28px", overflowY: "auto", flex: 1, boxSizing: "border-box" }}>
+        <div className="booking-modal-body" style={{ padding: "22px 28px", overflowY: "auto", flex: 1, boxSizing: "border-box" }}>
           {/* STEP 1: SELECT TOUR & DATE OR LOCKED ENQUIRY */}
           {step === 1 && (
             isLocked ? (
@@ -644,7 +867,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                   onClick={onClose}
                   style={{ display: "inline-flex", alignItems: "center", gap: "6px", background: "none", border: "none", fontSize: "1.05rem", fontWeight: 800, color: "#000", cursor: "pointer", marginBottom: "16px", padding: 0, fontFamily: "inherit" }}
                 >
-                  ← <span style={{ fontWeight: 800 }}>Back to tour page</span>
+                  ← <span style={{ fontWeight: 800 }}>Back to tour description</span>
                 </button>
 
                 <div style={{ background: "#FEF2F2", border: "1.5px solid #F87171", borderRadius: "10px", padding: "16px", marginBottom: "20px" }}>
@@ -656,7 +879,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                   </div>
                 </div>
 
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "24px" }}>
+                <div className="booking-modal-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "24px" }}>
                   <div>
                     <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "12px" }}>
                       <MapPin style={{ width: 18, height: 18, color: "#000" }} />
@@ -692,16 +915,29 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                       />
                     </div>
 
-                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+                    <div style={{ display: "grid", gridTemplateColumns: "1.3fr 0.7fr", gap: "10px" }}>
                       <div>
                         <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 800, textTransform: "uppercase", marginBottom: "4px" }}>Phone</label>
-                        <input
-                          type="text"
-                          value={phone}
-                          onChange={(e) => setPhone(e.target.value)}
-                          placeholder="+1 555-0199"
-                          style={{ width: "100%", padding: "8px 12px", border: "1.5px solid #000", borderRadius: "6px", fontFamily: "inherit", fontWeight: 600, fontSize: "0.88rem" }}
-                        />
+                        <div style={{ display: "flex", gap: "6px" }}>
+                          <select
+                            value={countryCode}
+                            onChange={(e) => setCountryCode(e.target.value)}
+                            style={{ width: "115px", padding: "8px 6px", border: "1.5px solid #000", borderRadius: "6px", fontFamily: "inherit", fontWeight: 700, fontSize: "0.75rem", background: "#fff", cursor: "pointer" }}
+                          >
+                            {COUNTRIES.map((c) => (
+                              <option key={c.code} value={c.dialCode}>
+                                {c.flag} {c.dialCode}
+                              </option>
+                            ))}
+                          </select>
+                          <input
+                            type="tel"
+                            value={phone}
+                            onChange={(e) => setPhone(e.target.value)}
+                            placeholder="555-0199"
+                            style={{ flex: 1, padding: "8px 12px", border: "1.5px solid #000", borderRadius: "6px", fontFamily: "inherit", fontWeight: 600, fontSize: "0.88rem" }}
+                          />
+                        </div>
                       </div>
                       <div>
                         <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 800, textTransform: "uppercase", marginBottom: "4px" }}>Estimated Pax</label>
@@ -738,17 +974,18 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
               </form>
             ) : (
             <div>
-              {/* Back button with arrow and bold text */}
+              {/* Back button with arrow and bold text (Requirement 2) */}
               <button
+                type="button"
                 onClick={onClose}
                 style={{ display: "inline-flex", alignItems: "center", gap: "6px", background: "none", border: "none", fontSize: "1.05rem", fontWeight: 800, color: "#000", cursor: "pointer", marginBottom: "16px", padding: 0, fontFamily: "inherit" }}
               >
-                ← <span style={{ fontWeight: 800 }}>Back to tour selection</span>
+                ← <span style={{ fontWeight: 800 }}>Back to tour description</span>
               </button>
 
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "28px", alignItems: "start" }}>
-                {/* Left Column: Destination, Tour, Image, Date Specs & Package Cards */}
-                <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+              <div className="booking-modal-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "28px", alignItems: "start" }}>
+                {/* Left Column: Destination, Tour, Image, Date Specs, Schedule, Package Cards & Pricing Breakdown */}
+                <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
                   <div style={{ display: "flex", alignItems: "flex-start", gap: "8px", fontSize: "0.88rem" }}>
                     <MapPin style={{ width: 18, height: 18, color: "#000", flexShrink: 0, marginTop: 2 }} />
                     <div style={{ fontSize: "0.88rem" }}>
@@ -766,7 +1003,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                   </div>
 
                   {/* Rectangular Tour Image */}
-                  <div style={{ width: "100%", height: "170px", borderRadius: "8px", border: "1.5px solid #000", overflow: "hidden", background: "#E5E7EB" }}>
+                  <div style={{ width: "100%", height: "160px", borderRadius: "8px", border: "1.5px solid #000", overflow: "hidden", background: "#E5E7EB" }}>
                     <img
                       src={tour.heroImage}
                       alt={tour.title}
@@ -774,30 +1011,30 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                     />
                   </div>
 
-                  {/* Show Date, Availability, Number of people & Package cards ONLY after user selects an available date */}
+                  {/* Show Date, Availability, Schedule & Package cards ONLY after user selects an available date */}
                   {selectedDate !== null && (
                     <>
-                      {/* Date, Availability & People selector in same size and font */}
+                      {/* Date, Availability (Req 6) & People selector */}
                       <div style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "0.88rem", color: "#000" }}>
                         <div>
-                          <span style={{ fontWeight: 800 }}>Date:</span> <span style={{ fontWeight: 400, color: "#374151" }}>{formattedSelectedDate}</span>
+                          <span style={{ fontWeight: 800 }}>Date:</span> <span style={{ fontWeight: 500, color: "#374151" }}>{formattedSelectedDate}</span>
                         </div>
                         <div>
                           <span style={{ fontWeight: 800 }}>Availability:</span>{" "}
-                          {isExceedingCapacity ? (
-                            <span style={{ color: "#DC2626", fontWeight: 700 }}>
-                              {dateAvailableSlots > 0
-                                ? `Exceeds capacity (${dateAvailableSlots} slots available on this date)`
-                                : "Fully Booked"}
+                          {availableGuides > 0 ? (
+                            <span style={{ color: "#059669", fontWeight: 800 }}>
+                              {availableGuides === 2
+                                ? "2 tours/guides available"
+                                : "1 tour/guide available (Last spot!)"}
                             </span>
                           ) : (
-                            <span style={{ color: "#059669", fontWeight: 700 }}>
-                              In stock ({dateAvailableSlots} slots available)
+                            <span style={{ color: "#DC2626", fontWeight: 800 }}>
+                              Fully booked (0 tours/guides available)
                             </span>
                           )}
                         </div>
                         <div style={{ display: "flex", alignItems: "center", gap: "10px", marginTop: "2px" }}>
-                          <span style={{ fontWeight: 800 }}>Number of people</span>
+                          <span style={{ fontWeight: 800 }}>Number of people:</span>
                           <input
                             type="number"
                             min={1}
@@ -812,179 +1049,407 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                             }}
                             style={{ width: "70px", padding: "3px 8px", borderRadius: "4px", border: "1.5px solid #000", background: "#fff", fontFamily: "inherit", fontWeight: 800, fontSize: "0.88rem", outline: "none", textAlign: "center" }}
                           />
-                          {isExceedingCapacity ? (
-                            <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "#DC2626" }}>
-                              (Exceeds {dateAvailableSlots} slots — Enquiry required)
-                            </span>
-                          ) : numPeople > 40 ? (
+                          {numPeople > 40 && (
                             <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "#FF6B5A" }}>(Large Group)</span>
-                          ) : null}
+                          )}
                         </div>
                       </div>
 
-                      {/* Package Cards with bold content */}
-                      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px", marginTop: "4px" }}>
-                        {/* 4h Package Card */}
-                        <div
-                          onClick={() => setSelectedPackage("4h")}
-                          style={{
-                            border: "2px solid #000",
-                            padding: "12px 14px",
-                            borderRadius: "10px",
-                            cursor: "pointer",
-                            background: selectedPackage === "4h" ? "#ffffff" : "#F3F4F6",
-                            transition: "all 0.15s ease",
-                            display: "flex",
-                            flexDirection: "column",
-                            justifyContent: "space-between"
-                          }}
-                        >
-                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                            <span style={{ fontWeight: 800, fontSize: "0.95rem", color: "#000" }}>4h Tour</span>
-                            {/* Radio indicator */}
-                            <div style={{ width: 18, height: 18, borderRadius: "50%", border: "2px solid #000", display: "flex", alignItems: "center", justifyContent: "center", background: "#fff" }}>
-                              {selectedPackage === "4h" && <div style={{ width: 10, height: 10, borderRadius: "50%", background: "#000" }} />}
-                            </div>
+                      {/* Requirement 7: Preferred Schedule (Morning/Afternoon) & Starting Time */}
+                      <div style={{ display: "flex", flexDirection: "column", gap: "8px", marginTop: "2px", padding: "10px 12px", background: "#fff", border: "1.5px solid #000", borderRadius: "8px" }}>
+                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
+                          <span style={{ fontWeight: 800, fontSize: "0.82rem", textTransform: "uppercase" }}>Schedule:</span>
+                          <div style={{ display: "flex", gap: "6px" }}>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setPreferredSchedule("morning");
+                                if (!MORNING_TIMES.includes(startingTime)) setStartingTime("10:00");
+                              }}
+                              style={{
+                                padding: "5px 12px",
+                                borderRadius: "6px",
+                                border: "1.5px solid #000",
+                                background: preferredSchedule === "morning" ? "#FF6B5A" : "#fff",
+                                color: "#000",
+                                fontFamily: "inherit",
+                                fontWeight: 800,
+                                fontSize: "0.78rem",
+                                cursor: "pointer",
+                                transition: "all 0.15s ease",
+                              }}
+                            >
+                              ☀️ Morning
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setPreferredSchedule("afternoon");
+                                if (!AFTERNOON_TIMES.includes(startingTime)) setStartingTime("15:00");
+                              }}
+                              style={{
+                                padding: "5px 12px",
+                                borderRadius: "6px",
+                                border: "1.5px solid #000",
+                                background: preferredSchedule === "afternoon" ? "#FF6B5A" : "#fff",
+                                color: "#000",
+                                fontFamily: "inherit",
+                                fontWeight: 800,
+                                fontSize: "0.78rem",
+                                cursor: "pointer",
+                                transition: "all 0.15s ease",
+                              }}
+                            >
+                              🌤️ Afternoon
+                            </button>
                           </div>
-                          <div style={{ marginTop: "12px", fontSize: "0.88rem", fontWeight: 800, color: "#000" }}>{tierPricing["4h"]} €</div>
-                          <div style={{ fontSize: "0.78rem", fontWeight: 800, color: "#000" }}>({numPeople > 40 ? `${numPeople} pax` : `${tierKey} pax`})</div>
                         </div>
 
-                        {/* 8h Package Card */}
-                        <div
-                          onClick={() => setSelectedPackage("8h")}
-                          style={{
-                            border: "2px solid #000",
-                            padding: "12px 14px",
-                            borderRadius: "10px",
-                            cursor: "pointer",
-                            background: selectedPackage === "8h" ? "#ffffff" : "#F3F4F6",
-                            transition: "all 0.15s ease",
-                            display: "flex",
-                            flexDirection: "column",
-                            justifyContent: "space-between"
-                          }}
-                        >
-                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                            <span style={{ fontWeight: 800, fontSize: "0.95rem", color: "#000" }}>8h Tour</span>
-                            {/* Radio indicator */}
-                            <div style={{ width: 18, height: 18, borderRadius: "50%", border: "2px solid #000", display: "flex", alignItems: "center", justifyContent: "center", background: "#fff" }}>
-                              {selectedPackage === "8h" && <div style={{ width: 10, height: 10, borderRadius: "50%", background: "#000" }} />}
+                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
+                          <span style={{ fontWeight: 800, fontSize: "0.82rem" }}>Starting Time:</span>
+                          <select
+                            value={startingTime}
+                            onChange={(e) => setStartingTime(e.target.value)}
+                            style={{
+                              padding: "4px 10px",
+                              borderRadius: "6px",
+                              border: "1.5px solid #000",
+                              background: "#fff",
+                              color: "#000",
+                              fontFamily: "inherit",
+                              fontWeight: 800,
+                              fontSize: "0.82rem",
+                              cursor: "pointer",
+                            }}
+                          >
+                            {(preferredSchedule === "morning" ? MORNING_TIMES : AFTERNOON_TIMES).map((t) => (
+                              <option key={t} value={t}>
+                                {t} {preferredSchedule === "morning" ? "AM" : "PM"}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      </div>
+
+                      {/* Package Cards with 21% VAT and Total (Requirement 5) */}
+                      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", marginTop: "2px" }}>
+                        {/* 4h Package Card */}
+                        {(() => {
+                          const base4h = tierPricing["4h"];
+                          const vat4h = (base4h * vatRate) / 100;
+                          const total4h = base4h + vat4h;
+                          return (
+                            <div
+                              onClick={() => setSelectedPackage("4h")}
+                              style={{
+                                border: "2px solid #000",
+                                padding: "10px 12px",
+                                borderRadius: "8px",
+                                cursor: "pointer",
+                                background: selectedPackage === "4h" ? "#ffffff" : "#F3F4F6",
+                                transition: "all 0.15s ease",
+                                display: "flex",
+                                flexDirection: "column",
+                                justifyContent: "space-between"
+                              }}
+                            >
+                              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                                <span style={{ fontWeight: 800, fontSize: "0.92rem", color: "#000" }}>4h Tour</span>
+                                <div style={{ width: 16, height: 16, borderRadius: "50%", border: "2px solid #000", display: "flex", alignItems: "center", justifyContent: "center", background: "#fff" }}>
+                                  {selectedPackage === "4h" && <div style={{ width: 8, height: 8, borderRadius: "50%", background: "#000" }} />}
+                                </div>
+                              </div>
+                              {vatRate > 0 ? (
+                                <div style={{ marginTop: "6px" }}>
+                                  <div style={{ fontSize: "0.78rem", fontWeight: 700, color: "#4B5563" }}>
+                                    Base: {base4h} €
+                                  </div>
+                                  <div style={{ fontSize: "0.72rem", fontWeight: 700, color: "#6B7280" }}>
+                                    + {vat4h.toFixed(2).replace(".", ",")} € ({vatRate}% VAT)
+                                  </div>
+                                  <div style={{ marginTop: "2px", fontSize: "0.92rem", fontWeight: 900, color: "#000" }}>
+                                    Total: {total4h.toFixed(2).replace(".", ",")} €
+                                  </div>
+                                  <div style={{ fontSize: "0.72rem", fontWeight: 700, color: "#4B5563" }}>
+                                    ({numPeople > 40 ? `${numPeople} pax` : `${tierKey} pax`})
+                                  </div>
+                                </div>
+                              ) : (
+                                <div style={{ marginTop: "10px" }}>
+                                  <div style={{ fontSize: "0.92rem", fontWeight: 900, color: "#000" }}>{base4h} €</div>
+                                  <div style={{ fontSize: "0.75rem", fontWeight: 800, color: "#4B5563" }}>({numPeople > 40 ? `${numPeople} pax` : `${tierKey} pax`})</div>
+                                </div>
+                              )}
                             </div>
+                          );
+                        })()}
+
+                        {/* 8h Package Card */}
+                        {(() => {
+                          const base8h = tierPricing["8h"];
+                          const vat8h = (base8h * vatRate) / 100;
+                          const total8h = base8h + vat8h;
+                          return (
+                            <div
+                              onClick={() => setSelectedPackage("8h")}
+                              style={{
+                                border: "2px solid #000",
+                                padding: "10px 12px",
+                                borderRadius: "8px",
+                                cursor: "pointer",
+                                background: selectedPackage === "8h" ? "#ffffff" : "#F3F4F6",
+                                transition: "all 0.15s ease",
+                                display: "flex",
+                                flexDirection: "column",
+                                justifyContent: "space-between"
+                              }}
+                            >
+                              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                                <span style={{ fontWeight: 800, fontSize: "0.92rem", color: "#000" }}>8h Tour</span>
+                                <div style={{ width: 16, height: 16, borderRadius: "50%", border: "2px solid #000", display: "flex", alignItems: "center", justifyContent: "center", background: "#fff" }}>
+                                  {selectedPackage === "8h" && <div style={{ width: 8, height: 8, borderRadius: "50%", background: "#000" }} />}
+                                </div>
+                              </div>
+                              {vatRate > 0 ? (
+                                <div style={{ marginTop: "6px" }}>
+                                  <div style={{ fontSize: "0.78rem", fontWeight: 700, color: "#4B5563" }}>
+                                    Base: {base8h} €
+                                  </div>
+                                  <div style={{ fontSize: "0.72rem", fontWeight: 700, color: "#6B7280" }}>
+                                    + {vat8h.toFixed(2).replace(".", ",")} € ({vatRate}% VAT)
+                                  </div>
+                                  <div style={{ marginTop: "2px", fontSize: "0.92rem", fontWeight: 900, color: "#000" }}>
+                                    Total: {total8h.toFixed(2).replace(".", ",")} €
+                                  </div>
+                                  <div style={{ fontSize: "0.72rem", fontWeight: 700, color: "#4B5563" }}>
+                                    ({numPeople > 40 ? `${numPeople} pax` : `${tierKey} pax`})
+                                  </div>
+                                </div>
+                              ) : (
+                                <div style={{ marginTop: "10px" }}>
+                                  <div style={{ fontSize: "0.92rem", fontWeight: 900, color: "#000" }}>{base8h} €</div>
+                                  <div style={{ fontSize: "0.75rem", fontWeight: 800, color: "#4B5563" }}>({numPeople > 40 ? `${numPeople} pax` : `${tierKey} pax`})</div>
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })()}
+                      </div>
+
+                      {/* Requirement 5: Price breakdown showing VAT and Total before card commissions from beginning */}
+                      <div style={{ background: "#ffffff", border: "1.5px solid #000", borderRadius: "8px", padding: "10px 14px", marginTop: "4px", display: "flex", flexDirection: "column", gap: "4px" }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.82rem", fontWeight: 700 }}>
+                          <span style={{ color: "#4B5563" }}>Base price:</span>
+                          <span style={{ color: "#000" }}>{subtotal} €</span>
+                        </div>
+                        {vatRate > 0 && (
+                          <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.82rem", fontWeight: 700 }}>
+                            <span style={{ color: "#4B5563" }}>VAT ({vatRate}%):</span>
+                            <span style={{ color: "#000" }}>+{vatAmount.toFixed(2).replace(".", ",")} €</span>
                           </div>
-                          <div style={{ marginTop: "12px", fontSize: "0.88rem", fontWeight: 800, color: "#000" }}>{tierPricing["8h"]} €</div>
-                          <div style={{ fontSize: "0.78rem", fontWeight: 800, color: "#000" }}>({numPeople > 40 ? `${numPeople} pax` : `${tierKey} pax`})</div>
+                        )}
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", fontSize: "0.95rem", fontWeight: 900, borderTop: "1.5px solid #E5E7EB", paddingTop: "5px", marginTop: "2px" }}>
+                          <span>Total (before card fee):</span>
+                          <span style={{ color: "#000", fontSize: "1.05rem" }}>
+                            {totalPriceBeforeFees.toFixed(2).replace(".", ",")} €
+                          </span>
+                        </div>
+                        <div style={{ fontSize: "0.68rem", color: "#6B7280", textAlign: "right" }}>
+                          (pre-commission price)
                         </div>
                       </div>
                     </>
                   )}
                 </div>
 
-                {/* Right Column: Thicker Bordered Rectangular Calendar Grid & Updated Button */}
+                {/* Right Column: Month Navigation with Fixed Arrows & Rectangular Calendar Grid */}
                 <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", height: "100%" }}>
                   <div>
-                    {/* Month Navigation */}
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "20px", marginBottom: "12px" }}>
+                    {/* Requirement 4: Fixed position arrows for previous/next month navigation */}
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", marginBottom: "12px", padding: "0 2px" }}>
                       <button
-                        onClick={() => setCurrentMonth((prev) => (prev === 0 ? 11 : prev - 1))}
-                        style={{ background: "none", border: "none", fontSize: "1.1rem", fontWeight: 800, cursor: "pointer", padding: "2px 6px" }}
+                        type="button"
+                        onClick={handlePrevMonth}
+                        disabled={isPrevMonthDisabled}
+                        aria-label="Previous month"
+                        style={{
+                          width: "36px",
+                          height: "36px",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          background: "#fff",
+                          border: "1.5px solid #000",
+                          borderRadius: "6px",
+                          fontSize: "1.15rem",
+                          fontWeight: 800,
+                          cursor: isPrevMonthDisabled ? "not-allowed" : "pointer",
+                          opacity: isPrevMonthDisabled ? 0.35 : 1,
+                          flexShrink: 0,
+                          fontFamily: "inherit",
+                          transition: "all 0.15s ease",
+                        }}
                       >
                         ←
                       </button>
-                      <span style={{ fontSize: "1.2rem", fontWeight: 800, letterSpacing: "0.04em", color: "#000" }}>
+                      <span style={{ fontSize: "1.15rem", fontWeight: 900, letterSpacing: "0.04em", color: "#000", textAlign: "center", textTransform: "uppercase", flex: 1 }}>
                         {monthNames[currentMonth]} {currentYear}
                       </span>
                       <button
-                        onClick={() => setCurrentMonth((prev) => (prev === 11 ? 0 : prev + 1))}
-                        style={{ background: "none", border: "none", fontSize: "1.1rem", fontWeight: 800, cursor: "pointer", padding: "2px 6px" }}
+                        type="button"
+                        onClick={handleNextMonth}
+                        aria-label="Next month"
+                        style={{
+                          width: "36px",
+                          height: "36px",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          background: "#fff",
+                          border: "1.5px solid #000",
+                          borderRadius: "6px",
+                          fontSize: "1.15rem",
+                          fontWeight: 800,
+                          cursor: "pointer",
+                          flexShrink: 0,
+                          fontFamily: "inherit",
+                          transition: "all 0.15s ease",
+                        }}
                       >
                         →
                       </button>
                     </div>
 
-                    {/* Rectangular Calendar Table Grid with Thicker Outer and Inner Borders */}
-                    <div style={{ border: "2px solid #000", borderRadius: "0px", overflow: "hidden", background: "#fff" }}>
-                      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", borderBottom: "2px solid #000", textAlign: "center", fontSize: "0.68rem", fontWeight: 800, background: "#fff", padding: "8px 0", color: "#000" }}>
-                        <div>Monday</div>
-                        <div>Tuesday</div>
-                        <div>Wednesday</div>
-                        <div>Thursday</div>
-                        <div>Friday</div>
-                        <div>Saturday</div>
-                        <div>Sunday</div>
-                      </div>
+                    {/* Requirements 1 & 3: Rectangular Calendar with Exact Days and Monday-Start Alignment */}
+                    {(() => {
+                      const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+                      const startOffset = (new Date(currentYear, currentMonth, 1).getDay() + 6) % 7;
+                      const totalCells = startOffset + daysInMonth;
+                      const trailingOffset = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
 
-                      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", textAlign: "center" }}>
-                        {/* Sept 1 2026 starts on Tuesday (offset 1) */}
-                        <div style={{ aspectRatio: "1.1", borderRight: "1.5px solid #000", borderBottom: "1.5px solid #000", background: "#ffffff" }} />
+                      return (
+                        <div style={{ border: "2px solid #000", borderRadius: "0px", overflow: "hidden", background: "#fff" }}>
+                          <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", borderBottom: "2px solid #000", textAlign: "center", fontSize: "0.72rem", fontWeight: 800, background: "#fff", padding: "8px 0", color: "#000" }}>
+                            <div>Mon</div>
+                            <div>Tue</div>
+                            <div>Wed</div>
+                            <div>Thu</div>
+                            <div>Fri</div>
+                            <div>Sat</div>
+                            <div>Sun</div>
+                          </div>
 
-                        {Array.from({ length: 30 }, (_, i) => i + 1).map((dayNum) => {
-                          const isAvailable = isDateAvailable(dayNum);
-                          const isSelected = selectedDate === dayNum;
+                          <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", textAlign: "center" }}>
+                            {/* Empty leading cells for Monday-first alignment */}
+                            {Array.from({ length: startOffset }, (_, i) => (
+                              <div
+                                key={`empty-start-${i}`}
+                                style={{ aspectRatio: "1.1", borderRight: "1.5px solid #000", borderBottom: "1.5px solid #000", background: "#FAFAFA" }}
+                              />
+                            ))}
 
-                          return (
-                            <div
-                              key={dayNum}
-                              onMouseEnter={() => setHoveredDate(dayNum)}
-                              onMouseLeave={() => setHoveredDate(null)}
-                              onClick={() => {
-                                if (isAvailable) {
-                                  setSelectedDate(dayNum);
-                                }
-                              }}
-                              style={{
-                                position: "relative",
-                                aspectRatio: "1.1",
-                                borderRight: "1.5px solid #000",
-                                borderBottom: "1.5px solid #000",
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                fontSize: "0.88rem",
-                                fontWeight: isSelected ? 900 : 800,
-                                background: isAvailable ? "#FF6B5A" : "#ffffff",
-                                color: isAvailable ? "#ffffff" : "#000000",
-                                cursor: isAvailable ? "pointer" : "not-allowed",
-                                transition: "all 0.15s ease"
-                              }}
-                            >
-                              {dayNum}
+                            {/* Correct number of days for this month (Requirement 3) */}
+                            {Array.from({ length: daysInMonth }, (_, i) => i + 1).map((dayNum) => {
+                              const isAvailable = isDateAvailable(dayNum);
+                              const isSelected = selectedDate === dayNum;
+                              const dayDateFormatted = `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}-${String(dayNum).padStart(2, "0")}`;
+                              const dayBooked = getBookedGuidesForDate(dayDateFormatted);
+                              const dayAvailableGuides = Math.max(0, MAX_GUIDES - dayBooked);
 
-                              {/* Hover Tooltip for unavailable dates */}
-                              {!isAvailable && hoveredDate === dayNum && (
-                                <div style={{
-                                  position: "absolute",
-                                  zIndex: 50,
-                                  bottom: "100%",
-                                  left: "50%",
-                                  transform: "translateX(-50%)",
-                                  marginBottom: "8px",
-                                  width: "190px",
-                                  padding: "8px 10px",
-                                  background: "#383838",
-                                  color: "#ffffff",
-                                  fontSize: "0.7rem",
-                                  borderRadius: "6px",
-                                  boxShadow: "0 10px 25px rgba(0,0,0,0.25)",
-                                  pointerEvents: "none",
-                                  textAlign: "left",
-                                  lineHeight: 1.3
-                                }}>
-                                  <div style={{ fontWeight: 700, borderBottom: "1px solid #6B7280", paddingBottom: "3px", marginBottom: "3px" }}>
-                                    {monthNames[currentMonth]} {dayNum}th {currentYear}:
-                                  </div>
-                                  <div>No tours available.</div>
-                                  <div>Contact us for more info.</div>
+                              return (
+                                <div
+                                  key={`day-${dayNum}`}
+                                  onMouseEnter={() => setHoveredDate(dayNum)}
+                                  onMouseLeave={() => setHoveredDate(null)}
+                                  onClick={() => {
+                                    if (isAvailable) {
+                                      setSelectedDate(dayNum);
+                                    }
+                                  }}
+                                  style={{
+                                    position: "relative",
+                                    aspectRatio: "1.1",
+                                    borderRight: "1.5px solid #000",
+                                    borderBottom: "1.5px solid #000",
+                                    display: "flex",
+                                    alignItems: "center",
+                                    justifyContent: "center",
+                                    fontSize: "0.88rem",
+                                    fontWeight: isSelected ? 900 : 800,
+                                    background: isSelected
+                                      ? "#000000"
+                                      : isAvailable
+                                      ? "#FF6B5A"
+                                      : "#ffffff",
+                                    color: isSelected
+                                      ? "#ffffff"
+                                      : isAvailable
+                                      ? "#ffffff"
+                                      : "#9CA3AF",
+                                    cursor: isAvailable ? "pointer" : "not-allowed",
+                                    transition: "all 0.15s ease",
+                                  }}
+                                >
+                                  {dayNum}
+
+                                  {/* Hover Tooltip (Requirement 6: Shows available tours/guides) */}
+                                  {hoveredDate === dayNum && (
+                                    <div
+                                      style={{
+                                        position: "absolute",
+                                        zIndex: 50,
+                                        bottom: "100%",
+                                        left: "50%",
+                                        transform: "translateX(-50%)",
+                                        marginBottom: "8px",
+                                        width: "200px",
+                                        padding: "8px 10px",
+                                        background: "#1E1E1E",
+                                        color: "#ffffff",
+                                        fontSize: "0.72rem",
+                                        borderRadius: "6px",
+                                        boxShadow: "0 10px 25px rgba(0,0,0,0.3)",
+                                        pointerEvents: "none",
+                                        textAlign: "left",
+                                        lineHeight: 1.35,
+                                      }}
+                                    >
+                                      <div style={{ fontWeight: 800, borderBottom: "1px solid #4B5563", paddingBottom: "3px", marginBottom: "3px" }}>
+                                        {monthNames[currentMonth]} {dayNum}, {currentYear}:
+                                      </div>
+                                      {isAvailable ? (
+                                        <div style={{ color: "#34D399", fontWeight: 700 }}>
+                                          ✓ {dayAvailableGuides} tour{dayAvailableGuides === 1 ? "" : "s"}/guide{dayAvailableGuides === 1 ? "" : "s"} available
+                                        </div>
+                                      ) : (
+                                        <div style={{ color: "#F87171" }}>
+                                          {new Date(currentYear, currentMonth, dayNum) < today
+                                            ? "Past date (not bookable)"
+                                            : dayAvailableGuides <= 0
+                                            ? "Fully booked (0 guides available)"
+                                            : "No tours scheduled on this date"}
+                                        </div>
+                                      )}
+                                    </div>
+                                  )}
                                 </div>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
+                              );
+                            })}
+
+                            {/* Trailing empty cells to fill the grid neatly */}
+                            {Array.from({ length: trailingOffset }, (_, i) => (
+                              <div
+                                key={`empty-end-${i}`}
+                                style={{ aspectRatio: "1.1", borderRight: "1.5px solid #000", borderBottom: "1.5px solid #000", background: "#FAFAFA" }}
+                              />
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })()}
 
                     <p style={{ textAlign: "center", fontSize: "0.75rem", fontWeight: 700, color: "#4B5563", marginTop: "12px" }}>
-                      Select a date to browse availability
+                      Select an available date (highlighted in orange) to book
                     </p>
                   </div>
 
@@ -992,6 +1457,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                   {selectedDate !== null && (
                     <div style={{ marginTop: "20px", textAlign: "right" }}>
                       <button
+                        type="button"
                         onClick={handleStep1Submit}
                         style={{
                           background: "#FF6B5A",
@@ -1009,14 +1475,15 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                           transition: "all 0.15s ease"
                         }}
                       >
-                        {isExceedingCapacity ? "SEND ENQUIRY BY EMAIL ✉️" : "BOOK THIS TOUR"}
+                        {isFullyBooked ? "SEND ENQUIRY BY EMAIL ✉️" : isExceedingGroupLimit ? "REQUEST LARGE GROUP QUOTE ✉️" : "BOOK THIS TOUR"}
                       </button>
                     </div>
                   )}
                 </div>
               </div>
             </div>
-          ))}
+          )
+        )}
 
           {/* STEP 2: ENTER YOUR DETAILS */}
           {step === 2 && (
@@ -1028,7 +1495,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                 ← <span style={{ fontWeight: 800 }}>Back to date selection</span>
               </button>
 
-              <div style={{ display: "grid", gridTemplateColumns: "5fr 7fr", gap: "28px", alignItems: "start" }}>
+              <div className="booking-modal-grid" style={{ display: "grid", gridTemplateColumns: "5fr 7fr", gap: "28px", alignItems: "start" }}>
                 {/* Left Side: Summary Card */}
                 <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
                   <div style={{ display: "flex", alignItems: "flex-start", gap: "8px", fontSize: "0.88rem" }}>
@@ -1053,9 +1520,36 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
 
                   <div style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "0.88rem", fontWeight: 700, paddingTop: "6px", borderTop: "1px solid #D1D5DB" }}>
                     <div><span style={{ fontWeight: 800 }}>Date:</span> <span style={{ color: "#374151", fontWeight: 400 }}>{formattedSelectedDate}</span></div>
+                    <div><span style={{ fontWeight: 800 }}>Schedule:</span> <span style={{ color: "#374151", fontWeight: 800 }}>{preferredSchedule === "morning" ? "Morning" : "Afternoon"} ({startingTime})</span></div>
+                    <div>
+                      <span style={{ fontWeight: 800 }}>Availability:</span>{" "}
+                      <span style={{ color: "#059669", fontWeight: 800 }}>
+                        {availableGuides} tour{availableGuides === 1 ? "" : "s"}/guide{availableGuides === 1 ? "" : "s"} available
+                      </span>
+                    </div>
                     <div><span style={{ fontWeight: 800 }}>Number of people:</span> <span style={{ color: "#374151", fontWeight: 800 }}>{numPeople}</span></div>
-                    <div><span style={{ fontWeight: 800 }}>Tour length:</span> <span style={{ color: "#374151", fontWeight: 800 }}>{selectedPackage}</span></div>
-                    <div><span style={{ fontWeight: 800 }}>Price:</span> <span style={{ color: "#374151", fontWeight: 800 }}>{basePrice}€</span></div>
+                    <div><span style={{ fontWeight: 800 }}>Tour length:</span> <span style={{ color: "#374151", fontWeight: 800 }}>{selectedPackage === "4h" ? "4 Hours" : "8 Hours"}</span></div>
+                    {vatRate > 0 ? (
+                      <div style={{ borderTop: "1px dashed #D1D5DB", paddingTop: "6px", marginTop: "4px", display: "flex", flexDirection: "column", gap: "4px" }}>
+                        <div style={{ display: "flex", justifyContent: "space-between" }}>
+                          <span style={{ fontWeight: 800 }}>Base Price:</span>
+                          <span style={{ color: "#374151", fontWeight: 800 }}>{basePrice} €</span>
+                        </div>
+                        <div style={{ display: "flex", justifyContent: "space-between" }}>
+                          <span style={{ fontWeight: 800 }}>VAT ({vatRate}%):</span>
+                          <span style={{ color: "#374151", fontWeight: 800 }}>{vatAmount.toFixed(2).replace(".", ",")} €</span>
+                        </div>
+                        <div style={{ display: "flex", justifyContent: "space-between", borderTop: "1px solid #000", paddingTop: "4px", marginTop: "2px" }}>
+                          <span style={{ fontWeight: 900, color: "#000" }}>Total (pre-fees):</span>
+                          <span style={{ color: "#000", fontWeight: 900 }}>{totalPriceBeforeFees.toFixed(2).replace(".", ",")} €</span>
+                        </div>
+                      </div>
+                    ) : (
+                      <div style={{ display: "flex", justifyContent: "space-between", borderTop: "1px dashed #D1D5DB", paddingTop: "6px", marginTop: "4px" }}>
+                        <span style={{ fontWeight: 800 }}>Price:</span>
+                        <span style={{ color: "#374151", fontWeight: 800 }}>{basePrice} €</span>
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -1084,15 +1578,13 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                         <select
                           value={countryCode}
                           onChange={(e) => setCountryCode(e.target.value)}
-                          style={{ background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "9px 12px", borderRadius: "9999px", border: "1px solid #000", outline: "none", fontSize: "0.75rem", cursor: "pointer" }}
+                          style={{ background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "9px 12px", borderRadius: "9999px", border: "1px solid #000", outline: "none", fontSize: "0.75rem", cursor: "pointer", maxWidth: "150px" }}
                         >
-                          <option value="+1">🇺🇸 +1</option>
-                          <option value="+44">🇬🇧 +44</option>
-                          <option value="+34">🇪🇸 +34</option>
-                          <option value="+33">🇫🇷 +33</option>
-                          <option value="+49">🇩🇪 +49</option>
-                          <option value="+971">🇦🇪 +971</option>
-                          <option value="+91">🇮🇳 +91</option>
+                          {COUNTRIES.map((c) => (
+                            <option key={c.code} value={c.dialCode}>
+                              {c.flag} {c.dialCode} ({getLocalizedCountryName(c, language)})
+                            </option>
+                          ))}
                         </select>
                         <input
                           type="tel"
@@ -1154,7 +1646,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                     ← <span style={{ fontWeight: 800 }}>Back to details</span>
                   </button>
 
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "28px", alignItems: "start" }}>
+                  <div className="booking-modal-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "28px", alignItems: "start" }}>
                     {/* Left Dark Card: Payment Method Selection */}
                     <div style={{ background: "#383838", color: "#fff", padding: "26px 30px", borderRadius: "12px", border: "2px solid #000", boxShadow: "0 20px 40px rgba(0,0,0,0.2)" }}>
                       <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 900, letterSpacing: "0.1em", textAlign: "center", textTransform: "uppercase", borderBottom: "1px solid #4B5563", paddingBottom: "10px", marginBottom: "18px" }}>
@@ -1162,6 +1654,42 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                       </h3>
 
                       <div style={{ display: "flex", flexDirection: "column", gap: "12px", fontWeight: 700 }}>
+                        <div
+                          onClick={() => { setPaymentMethod("openbank"); setBankTransferMode("instant"); }}
+                          style={{
+                            display: "flex", alignItems: "center", gap: "12px", padding: "12px 14px", borderRadius: "8px", border: "1px solid #4B5563", cursor: "pointer",
+                            background: paymentMethod === "openbank" ? "#ffffff" : "#2d2d2d",
+                            color: paymentMethod === "openbank" ? "#000000" : "#ffffff",
+                            transition: "all 0.15s ease"
+                          }}
+                        >
+                          <div style={{ width: 18, height: 18, borderRadius: "50%", border: "2px solid #000", display: "flex", alignItems: "center", justifyContent: "center", background: paymentMethod === "openbank" ? "#FF6B5A" : "#fff" }}>
+                            {paymentMethod === "openbank" && <Check style={{ width: 12, height: 12, color: "#000" }} />}
+                          </div>
+                          <div>
+                            <div style={{ fontSize: "0.88rem" }}>Pay by instant transfer</div>
+                            <div style={{ fontSize: "0.72rem", color: paymentMethod === "openbank" ? "#4B5563" : "#9CA3AF", fontWeight: 400 }}>Global Payments Open Banking</div>
+                          </div>
+                        </div>
+
+                        <div
+                          onClick={() => { setPaymentMethod("bank"); setBankTransferMode("manual"); }}
+                          style={{
+                            display: "flex", alignItems: "center", gap: "12px", padding: "12px 14px", borderRadius: "8px", border: "1px solid #4B5563", cursor: "pointer",
+                            background: paymentMethod === "bank" ? "#ffffff" : "#2d2d2d",
+                            color: paymentMethod === "bank" ? "#000000" : "#ffffff",
+                            transition: "all 0.15s ease"
+                          }}
+                        >
+                          <div style={{ width: 18, height: 18, borderRadius: "50%", border: "2px solid #000", display: "flex", alignItems: "center", justifyContent: "center", background: paymentMethod === "bank" ? "#FF6B5A" : "#fff" }}>
+                            {paymentMethod === "bank" && <Check style={{ width: 12, height: 12, color: "#000" }} />}
+                          </div>
+                          <div>
+                            <div style={{ fontSize: "0.88rem" }}>Manual bank wire transfer</div>
+                            <div style={{ fontSize: "0.72rem", color: paymentMethod === "bank" ? "#4B5563" : "#9CA3AF", fontWeight: 400 }}>Direct transfer to CaixaBank</div>
+                          </div>
+                        </div>
+
                         <div
                           onClick={() => setPaymentMethod("card")}
                           style={{
@@ -1174,22 +1702,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                           <div style={{ width: 18, height: 18, borderRadius: "50%", border: "2px solid #000", display: "flex", alignItems: "center", justifyContent: "center", background: paymentMethod === "card" ? "#FF6B5A" : "#fff" }}>
                             {paymentMethod === "card" && <Check style={{ width: 12, height: 12, color: "#000" }} />}
                           </div>
-                          <span>Credit card (+2.2% fee)</span>
-                        </div>
-
-                        <div
-                          onClick={() => setPaymentMethod("bank")}
-                          style={{
-                            display: "flex", alignItems: "center", gap: "12px", padding: "12px 14px", borderRadius: "8px", border: "1px solid #4B5563", cursor: "pointer",
-                            background: paymentMethod === "bank" ? "#ffffff" : "#2d2d2d",
-                            color: paymentMethod === "bank" ? "#000000" : "#ffffff",
-                            transition: "all 0.15s ease"
-                          }}
-                        >
-                          <div style={{ width: 18, height: 18, borderRadius: "50%", border: "2px solid #000", display: "flex", alignItems: "center", justifyContent: "center", background: paymentMethod === "bank" ? "#FF6B5A" : "#fff" }}>
-                            {paymentMethod === "bank" && <Check style={{ width: 12, height: 12, color: "#000" }} />}
-                          </div>
-                          <span>Bank transfer</span>
+                          <span>Credit / Debit card (+2.2% fee)</span>
                         </div>
 
                         <div
@@ -1204,33 +1717,60 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                           <div style={{ width: 18, height: 18, borderRadius: "50%", border: "2px solid #000", display: "flex", alignItems: "center", justifyContent: "center", background: paymentMethod === "paypal" ? "#FF6B5A" : "#fff" }}>
                             {paymentMethod === "paypal" && <Check style={{ width: 12, height: 12, color: "#000" }} />}
                           </div>
-                          <span>Paypal</span>
+                          <span>PayPal</span>
                         </div>
                       </div>
                     </div>
 
                     {/* Right Side: Pricing Calculation Breakdown & Action Button */}
                     <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", height: "100%", gap: "20px" }}>
-                      <div style={{ display: "flex", flexDirection: "column", gap: "14px", textAlign: "right", fontWeight: 700 }}>
-                        <div>
-                          <div style={{ display: "inline-block", background: "#fff", color: "#000", border: "2px solid #000", padding: "8px 24px", borderRadius: "9999px", fontSize: "1.1rem", marginBottom: "4px" }}>
-                            {basePrice} €
+                      <div style={{ display: "flex", flexDirection: "column", gap: "12px", textAlign: "right", fontWeight: 700 }}>
+                        {vatRate > 0 ? (
+                          <>
+                            <div>
+                              <div style={{ display: "inline-block", background: "#fff", color: "#000", border: "2px solid #000", padding: "6px 22px", borderRadius: "9999px", fontSize: "1.05rem", marginBottom: "3px" }}>
+                                {basePrice} €
+                              </div>
+                              <div style={{ fontSize: "0.72rem", textTransform: "uppercase", color: "#4B5563", fontWeight: 700 }}>BASE PRICE</div>
+                            </div>
+
+                            <div>
+                              <div style={{ display: "inline-block", background: "#fff", color: "#000", border: "2px solid #000", padding: "6px 22px", borderRadius: "9999px", fontSize: "1.05rem", marginBottom: "3px" }}>
+                                {vatAmount.toFixed(2).replace(".", ",")} €
+                              </div>
+                              <div style={{ fontSize: "0.72rem", textTransform: "uppercase", color: "#4B5563", fontWeight: 700 }}>VAT ({vatRate}%)</div>
+                            </div>
+
+                            <div>
+                              <div style={{ display: "inline-block", background: "#F3F4F6", color: "#000", border: "2px solid #000", padding: "6px 22px", borderRadius: "9999px", fontSize: "1.05rem", fontWeight: 800, marginBottom: "3px" }}>
+                                {totalPriceBeforeFees.toFixed(2).replace(".", ",")} €
+                              </div>
+                              <div style={{ fontSize: "0.72rem", textTransform: "uppercase", color: "#1F2937", fontWeight: 800 }}>TOTAL (BEFORE CARD COMMISSIONS)</div>
+                            </div>
+                          </>
+                        ) : (
+                          <div>
+                            <div style={{ display: "inline-block", background: "#fff", color: "#000", border: "2px solid #000", padding: "8px 24px", borderRadius: "9999px", fontSize: "1.1rem", marginBottom: "4px" }}>
+                              {basePrice} €
+                            </div>
+                            <div style={{ fontSize: "0.72rem", textTransform: "uppercase", color: "#4B5563", fontWeight: 700 }}>SUBTOTAL</div>
                           </div>
-                          <div style={{ fontSize: "0.72rem", textTransform: "uppercase", color: "#4B5563", fontWeight: 700 }}>SUBTOTAL</div>
-                        </div>
+                        )}
+
+                        {paymentMethod === "card" && (
+                          <div>
+                            <div style={{ display: "inline-block", background: "#fff", color: "#000", border: "2px solid #000", padding: "6px 22px", borderRadius: "9999px", fontSize: "1.05rem", marginBottom: "3px" }}>
+                              {processingFee.toFixed(2).replace(".", ",")} €
+                            </div>
+                            <div style={{ fontSize: "0.72rem", textTransform: "uppercase", color: "#4B5563", fontWeight: 700 }}>CARD PROCESSING FEE (+2.2%)</div>
+                          </div>
+                        )}
 
                         <div>
-                          <div style={{ display: "inline-block", background: "#fff", color: "#000", border: "2px solid #000", padding: "8px 24px", borderRadius: "9999px", fontSize: "1.1rem", marginBottom: "4px" }}>
-                            {processingFee.toFixed(2).replace(".", ",")} €
-                          </div>
-                          <div style={{ fontSize: "0.72rem", textTransform: "uppercase", color: "#4B5563", fontWeight: 700 }}>PROCESSING FEE</div>
-                        </div>
-
-                        <div>
-                          <div style={{ display: "inline-block", background: "#fff", color: "#000", border: "2px solid #000", padding: "8px 24px", borderRadius: "9999px", fontSize: "1.2rem", fontWeight: 900, marginBottom: "4px" }}>
+                          <div style={{ display: "inline-block", background: "#fff", color: "#000", border: "2px solid #000", padding: "8px 24px", borderRadius: "9999px", fontSize: "1.25rem", fontWeight: 900, marginBottom: "4px" }}>
                             {totalPrice.toFixed(2).replace(".", ",")} €
                           </div>
-                          <div style={{ fontSize: "0.72rem", textTransform: "uppercase", color: "#4B5563", fontWeight: 700 }}>TOTAL</div>
+                          <div style={{ fontSize: "0.72rem", textTransform: "uppercase", color: "#4B5563", fontWeight: 700 }}>TOTAL AMOUNT DUE</div>
                         </div>
                       </div>
 
@@ -1247,8 +1787,8 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                 </div>
               )}
 
-              {/* SubStep 3B-1: Credit Card Form View */}
-              {subStep3 === "card_form" && (
+              {/* SubStep 3B-1: PayPal Payment View */}
+              {subStep3 === "paypal_pay" && (
                 <div>
                   <button
                     onClick={() => setSubStep3("method")}
@@ -1257,68 +1797,37 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                     ← <span style={{ fontWeight: 800 }}>Back to payment method</span>
                   </button>
 
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "28px", alignItems: "start" }}>
-                    {/* Left Dark Card: Credit Card Form */}
+                  <div className="booking-modal-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "28px", alignItems: "start" }}>
+                    {/* Left Dark Card: PayPal Checkout */}
                     <div style={{ background: "#383838", color: "#fff", padding: "26px 30px", borderRadius: "12px", border: "2px solid #000", boxShadow: "0 20px 40px rgba(0,0,0,0.2)", display: "flex", flexDirection: "column", gap: "14px" }}>
                       <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 900, letterSpacing: "0.1em", textAlign: "center", textTransform: "uppercase", borderBottom: "1px solid #4B5563", paddingBottom: "10px" }}>
-                        CREDIT CARD PAYMENT
+                        {paymentMethod === "card" ? "CREDIT / DEBIT CARD" : "PAYPAL CHECKOUT"}
                       </h3>
+                      <p style={{ fontSize: "0.8rem", textAlign: "center", color: "#D1D5DB", margin: 0 }}>
+                        {paymentMethod === "card"
+                          ? "Pay securely by card — no PayPal account required. Processed by PayPal."
+                          : "You'll be redirected to PayPal to complete your payment securely."}
+                      </p>
 
-                      <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-                        <div>
-                          <label style={{ display: "block", fontSize: "0.72rem", fontWeight: 700, textTransform: "uppercase", marginBottom: "4px" }}>Cardholder's name</label>
-                          <input
-                            type="text"
-                            value={cardHolder}
-                            onChange={(e) => setCardHolder(e.target.value)}
-                            placeholder="John Smith"
-                            style={{ width: "100%", background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "8px 14px", borderRadius: "9999px", border: "1px solid #000", outline: "none", fontSize: "0.85rem", boxSizing: "border-box" }}
+                      <div style={{ paddingTop: "6px" }}>
+                        <PayPalScriptProvider options={{ clientId: PAYPAL_CLIENT_ID, currency: "EUR", intent: "capture" }}>
+                          <PayPalButtons
+                            fundingSource={paymentMethod === "card" ? FUNDING.CARD : FUNDING.PAYPAL}
+                            style={{ layout: "horizontal", height: 45 }}
+                            disabled={isSubmitting}
+                            forceReRender={[totalPrice, numPeople, selectedPackage, paymentMethod]}
+                            createOrder={handlePaypalCreateOrder}
+                            onApprove={async (data) => handlePaypalApprove(data.orderID)}
+                            onCancel={() => setIsSubmitting(false)}
+                            onError={() => {
+                              setPaypalError("Payment failed. Please try again.");
+                              setIsSubmitting(false);
+                            }}
                           />
-                        </div>
-
-                        <div>
-                          <label style={{ display: "block", fontSize: "0.72rem", fontWeight: 700, textTransform: "uppercase", marginBottom: "4px" }}>Card number</label>
-                          <input
-                            type="text"
-                            value={cardNumber}
-                            onChange={(e) => setCardNumber(e.target.value)}
-                            placeholder="4242 4242 4242 4242"
-                            style={{ width: "100%", background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "8px 14px", borderRadius: "9999px", border: "1px solid #000", outline: "none", fontSize: "0.85rem", boxSizing: "border-box" }}
-                          />
-                        </div>
-
-                        <div>
-                          <label style={{ display: "block", fontSize: "0.72rem", fontWeight: 700, textTransform: "uppercase", marginBottom: "4px" }}>Expiry date</label>
-                          <input
-                            type="text"
-                            value={cardExpiry}
-                            onChange={(e) => setCardExpiry(e.target.value)}
-                            placeholder="MM / YY"
-                            style={{ width: "100%", background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "8px 14px", borderRadius: "9999px", border: "1px solid #000", outline: "none", fontSize: "0.85rem", boxSizing: "border-box" }}
-                          />
-                        </div>
-
-                        <div>
-                          <label style={{ display: "block", fontSize: "0.72rem", fontWeight: 700, textTransform: "uppercase", marginBottom: "4px" }}>CVV/CVC security code</label>
-                          <input
-                            type="password"
-                            maxLength={4}
-                            value={cardCvc}
-                            onChange={(e) => setCardCvc(e.target.value)}
-                            placeholder="123"
-                            style={{ width: "100%", background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "8px 14px", borderRadius: "9999px", border: "1px solid #000", outline: "none", fontSize: "0.85rem", boxSizing: "border-box" }}
-                          />
-                        </div>
-                      </div>
-
-                      <div style={{ paddingTop: "10px", textAlign: "center" }}>
-                        <button
-                          onClick={handleFinalizeBooking}
-                          disabled={isSubmitting}
-                          style={{ background: "#FF6B5A", color: "#000", fontFamily: "inherit", fontWeight: 900, fontSize: "1.25rem", textTransform: "uppercase", letterSpacing: "0.08em", padding: "14px 44px", borderRadius: "10px", border: "1px solid #FF6B5A", cursor: "pointer", boxShadow: "0 4px 14px rgba(255,107,90,0.3)", opacity: isSubmitting ? 0.5 : 1 }}
-                        >
-                          {isSubmitting ? "PROCESSING..." : "CONFIRM PAYMENT"}
-                        </button>
+                        </PayPalScriptProvider>
+                        {paypalError && (
+                          <p style={{ color: "#FF6B5A", fontSize: "0.78rem", marginTop: "10px", fontWeight: 700 }}>{paypalError}</p>
+                        )}
                       </div>
                     </div>
 
@@ -1378,7 +1887,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                 </div>
               )}
 
-              {/* SubStep 3B-2: Bank Transfer Info View */}
+              {/* SubStep 3B-2: Bank Transfer View (Instant vs Manual) */}
               {subStep3 === "bank_info" && (
                 <div>
                   <button
@@ -1388,37 +1897,91 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                     ← <span style={{ fontWeight: 800 }}>Back to payment method</span>
                   </button>
 
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "28px", alignItems: "start" }}>
-                    {/* Left Dark Card: Bank Account Details */}
+                  {/* Mode Selector Tabs */}
+                  <div style={{ display: "flex", gap: "10px", marginBottom: "18px" }}>
+                    <button
+                      type="button"
+                      onClick={() => { setBankTransferMode("instant"); setPaymentMethod("openbank"); }}
+                      style={{
+                        flex: 1, padding: "10px 16px", borderRadius: "8px", border: "2px solid #000", fontWeight: 800, fontSize: "0.88rem", textTransform: "uppercase", cursor: "pointer",
+                        background: bankTransferMode === "instant" ? "#FF6B5A" : "#fff",
+                        color: "#000",
+                        boxShadow: bankTransferMode === "instant" ? "2px 2px 0 0 #000" : "none",
+                      }}
+                    >
+                      ⚡ Pay by Instant Transfer (Global Payments)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { setBankTransferMode("manual"); setPaymentMethod("bank"); }}
+                      style={{
+                        flex: 1, padding: "10px 16px", borderRadius: "8px", border: "2px solid #000", fontWeight: 800, fontSize: "0.88rem", textTransform: "uppercase", cursor: "pointer",
+                        background: bankTransferMode === "manual" ? "#FF6B5A" : "#fff",
+                        color: "#000",
+                        boxShadow: bankTransferMode === "manual" ? "2px 2px 0 0 #000" : "none",
+                      }}
+                    >
+                      🏦 Manual Bank Wire
+                    </button>
+                  </div>
+
+                  <div className="booking-modal-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "28px", alignItems: "start" }}>
+                    {/* Left Dark Card: Bank Transfer Details */}
                     <div style={{ background: "#383838", color: "#fff", padding: "26px 30px", borderRadius: "12px", border: "2px solid #000", boxShadow: "0 20px 40px rgba(0,0,0,0.2)", display: "flex", flexDirection: "column", gap: "14px" }}>
-                      <div>
-                        <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 900, letterSpacing: "0.1em", textAlign: "center", textTransform: "uppercase", borderBottom: "1px solid #4B5563", paddingBottom: "8px" }}>
-                          BANK ACCOUNT INFORMATION
-                        </h3>
-                        <p style={{ fontSize: "0.75rem", textAlign: "center", color: "#D1D5DB", marginTop: "6px", marginBottom: "14px" }}>
-                          Your booking will be confirmed upon receipt of payment
-                        </p>
+                      {bankTransferMode === "instant" ? (
+                        <div>
+                          <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 900, letterSpacing: "0.1em", textAlign: "center", textTransform: "uppercase", borderBottom: "1px solid #4B5563", paddingBottom: "8px" }}>
+                            INSTANT BANK TRANSFER
+                          </h3>
+                          <p style={{ fontSize: "0.8rem", textAlign: "center", color: "#D1D5DB", marginTop: "8px", marginBottom: "14px" }}>
+                            Authorise payment directly from your bank account via Global Payments Open Banking. Instant, secure, and automatically verified.
+                          </p>
+                          <div style={{ padding: "12px", background: "#2d2d2d", borderRadius: "8px", border: "1px solid #4B5563", fontSize: "0.78rem", color: "#9CA3AF" }}>
+                            ✓ Secure redirect to your online bank app/site<br />
+                            ✓ Instant confirmation without manual wire delays<br />
+                            ✓ No additional card processing fees
+                          </div>
 
-                        <div style={{ display: "flex", flexDirection: "column", gap: "5px", fontSize: "0.75rem", borderTop: "1px solid #4B5563", borderBottom: "1px solid #4B5563", padding: "10px 0", lineHeight: 1.4 }}>
-                          <div><span style={{ fontWeight: 700 }}>Bank:</span> CAIXABANK</div>
-                          <div><span style={{ fontWeight: 700 }}>Holder's name:</span> Arquitectura Lúdica S.L.</div>
-                          <div><span style={{ fontWeight: 700 }}>Account Number:</span> 2100 0888 11 0200401845</div>
-                          <div><span style={{ fontWeight: 700 }}>IBAN:</span> IBAN ES93 2100 0888 1102 0040 1845</div>
-                          <div><span style={{ fontWeight: 700 }}>BIC (SWIFT):</span> CAIXESBBXXX</div>
-                          <div><span style={{ fontWeight: 700 }}>Address:</span> C/ Via augusta 236 08021 Barcelona. Spain</div>
-                          <div style={{ fontStyle: "italic", color: "#FF6B5A", paddingTop: "4px" }}>DO NOT CHARGE BANK TRANSFER EXPENSES</div>
+                          <div style={{ paddingTop: "18px", textAlign: "center" }}>
+                            <button
+                              onClick={handleOpenbankSubmit}
+                              disabled={isSubmitting || bankRedirecting}
+                              style={{ background: "#FF6B5A", color: "#000", fontFamily: "inherit", fontWeight: 900, fontSize: "1.1rem", textTransform: "uppercase", letterSpacing: "0.08em", padding: "14px 32px", borderRadius: "10px", border: "1px solid #FF6B5A", cursor: "pointer", boxShadow: "0 4px 14px rgba(255,107,90,0.3)", opacity: (isSubmitting || bankRedirecting) ? 0.5 : 1 }}
+                            >
+                              {bankRedirecting ? "REDIRECTING TO BANK..." : isSubmitting ? "PROCESSING..." : "PAY BY INSTANT TRANSFER"}
+                            </button>
+                          </div>
                         </div>
-                      </div>
+                      ) : (
+                        <div>
+                          <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 900, letterSpacing: "0.1em", textAlign: "center", textTransform: "uppercase", borderBottom: "1px solid #4B5563", paddingBottom: "8px" }}>
+                            BANK ACCOUNT INFORMATION
+                          </h3>
+                          <p style={{ fontSize: "0.75rem", textAlign: "center", color: "#D1D5DB", marginTop: "6px", marginBottom: "14px" }}>
+                            Your booking will be confirmed upon receipt of payment
+                          </p>
 
-                      <div style={{ paddingTop: "10px", textAlign: "center" }}>
-                        <button
-                          onClick={handleFinalizeBooking}
-                          disabled={isSubmitting}
-                          style={{ background: "#FF6B5A", color: "#000", fontFamily: "inherit", fontWeight: 900, fontSize: "1.25rem", textTransform: "uppercase", letterSpacing: "0.08em", padding: "14px 44px", borderRadius: "10px", border: "1px solid #FF6B5A", cursor: "pointer", boxShadow: "0 4px 14px rgba(255,107,90,0.3)", opacity: isSubmitting ? 0.5 : 1 }}
-                        >
-                          {isSubmitting ? "PROCESSING..." : "CONFIRM BOOKING"}
-                        </button>
-                      </div>
+                          <div style={{ display: "flex", flexDirection: "column", gap: "5px", fontSize: "0.75rem", borderTop: "1px solid #4B5563", borderBottom: "1px solid #4B5563", padding: "10px 0", lineHeight: 1.4 }}>
+                            <div><span style={{ fontWeight: 700 }}>Bank:</span> {bankSettings?.bank_name || bankSettings?.bankName || "CAIXABANK"}</div>
+                            <div><span style={{ fontWeight: 700 }}>Holder's name:</span> {bankSettings?.account_holder || bankSettings?.bankAccountHolder || "Arquitectura Lúdica S.L."}</div>
+                            <div><span style={{ fontWeight: 700 }}>Account Number:</span> {bankSettings?.iban || bankSettings?.bankIban || "2100 0888 11 0200401845"}</div>
+                            <div><span style={{ fontWeight: 700 }}>IBAN:</span> {bankSettings?.iban || bankSettings?.bankIban || "ES93 2100 0888 1102 0040 1845"}</div>
+                            <div><span style={{ fontWeight: 700 }}>BIC (SWIFT):</span> {bankSettings?.swift_bic || bankSettings?.bankSwift || "CAIXESBBXXX"}</div>
+                            <div><span style={{ fontWeight: 700 }}>Address:</span> {bankSettings?.address || "C/ Via augusta 236 08021 Barcelona. Spain"}</div>
+                            <div style={{ fontStyle: "italic", color: "#FF6B5A", paddingTop: "4px" }}>DO NOT CHARGE BANK TRANSFER EXPENSES</div>
+                          </div>
+
+                          <div style={{ paddingTop: "10px", textAlign: "center" }}>
+                            <button
+                              onClick={handleFinalizeBooking}
+                              disabled={isSubmitting}
+                              style={{ background: "#FF6B5A", color: "#000", fontFamily: "inherit", fontWeight: 900, fontSize: "1.1rem", textTransform: "uppercase", letterSpacing: "0.08em", padding: "14px 32px", borderRadius: "10px", border: "1px solid #FF6B5A", cursor: "pointer", boxShadow: "0 4px 14px rgba(255,107,90,0.3)", opacity: isSubmitting ? 0.5 : 1 }}
+                            >
+                              {isSubmitting ? "PROCESSING..." : "CONFIRM BOOKING (MANUAL WIRE)"}
+                            </button>
+                          </div>
+                        </div>
+                      )}
                     </div>
 
                     {/* Right Panel: Billing Information */}
@@ -1469,11 +2032,24 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                       <div style={{ textAlign: "right", paddingTop: "12px", display: "flex", alignItems: "center", justifyContent: "flex-end", gap: "14px" }}>
                         <span style={{ fontSize: "0.9rem", textTransform: "uppercase", fontWeight: 800, color: "#1F2937", letterSpacing: "0.05em" }}>TOTAL</span>
                         <span style={{ background: "#fff", color: "#000", border: "2px solid #000", fontWeight: 900, fontSize: "1.35rem", padding: "10px 28px", borderRadius: "9999px", display: "inline-block", boxShadow: "0 2px 8px rgba(0,0,0,0.08)" }}>
-                          {basePrice} €
+                          {totalPrice.toFixed(2).replace(".", ",")} €
                         </span>
                       </div>
                     </div>
                   </div>
+                </div>
+              )}
+
+              {/* SubStep 3C: Live Open Banking Status View */}
+              {subStep3 === "bank_status" && bankBookingId && (
+                <div>
+                  <button
+                    onClick={() => setSubStep3("bank_info")}
+                    style={{ display: "inline-flex", alignItems: "center", gap: "6px", background: "none", border: "none", fontSize: "1.05rem", fontWeight: 800, color: "#000", cursor: "pointer", marginBottom: "18px", padding: 0, fontFamily: "inherit" }}
+                  >
+                    ← <span style={{ fontWeight: 800 }}>Back to payment</span>
+                  </button>
+                  <TourBankPaymentStatus bookingId={bankBookingId} onPaid={() => setStep(4)} />
                 </div>
               )}
             </div>
@@ -1502,6 +2078,11 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                   </div>
 
                   <div>
+                    <span style={{ fontWeight: 700 }}>Date & Schedule:</span>{" "}
+                    {formattedSelectedDate} ({preferredSchedule === "morning" ? "Morning" : "Afternoon"} at {startingTime})
+                  </div>
+
+                  <div>
                     <span style={{ fontWeight: 700 }}>Duration:</span> {selectedPackage === "4h" ? "4 Hours" : "8 Hours"}
                   </div>
 
@@ -1509,13 +2090,15 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                     <span style={{ fontWeight: 700 }}>People:</span> {numPeople}
                   </div>
 
+                  {vatRate > 0 && (
+                    <div>
+                      <span style={{ fontWeight: 700 }}>VAT ({vatRate}% included):</span> €{vatAmount.toFixed(2).replace(".", ",")}
+                    </div>
+                  )}
+
                   <div>
                     <span style={{ fontWeight: 700 }}>Paid via:</span>{" "}
-                    {paymentMethod === "card"
-                      ? "Credit Card (Visa ending 4242)"
-                      : paymentMethod === "bank"
-                      ? "Bank Transfer (CaixaBank)"
-                      : "PayPal"}
+                    {paymentMethod === "bank" ? "Bank Transfer (CaixaBank)" : paymentMethod === "card" ? "Credit/Debit Card (via PayPal)" : "PayPal"}
                   </div>
 
                   <div>

@@ -9,105 +9,31 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as ToursDisplayRouteImport } from './routes/tours-display'
-import { Route as ToursRouteImport } from './routes/tours'
-import { Route as TourPackagesRouteImport } from './routes/tour-packages'
-import { Route as TailorMadeToursRouteImport } from './routes/tailor-made-tours'
-import { Route as ReviewsRouteImport } from './routes/reviews'
-import { Route as RegisterRouteImport } from './routes/register'
-import { Route as NewsletterRouteImport } from './routes/newsletter'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as EventsRouteImport } from './routes/events'
-import { Route as DestinationsRouteImport } from './routes/destinations'
-import { Route as CsrRouteImport } from './routes/csr'
-import { Route as ContactRouteImport } from './routes/contact'
-import { Route as BlogRouteImport } from './routes/blog'
-import { Route as ArchitectureWorkshopsRouteImport } from './routes/architecture-workshops'
-import { Route as ArchitectureTripsRouteImport } from './routes/architecture-trips'
-import { Route as ArchitectureTalksRouteImport } from './routes/architecture-talks'
-import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as TourSlugRouteImport } from './routes/tour.$slug'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as ArchitectureTalksRouteImport } from './routes/architecture-talks'
+import { Route as ArchitectureTripsRouteImport } from './routes/architecture-trips'
+import { Route as ArchitectureWorkshopsRouteImport } from './routes/architecture-workshops'
+import { Route as BlogRouteImport } from './routes/blog'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as CsrRouteImport } from './routes/csr'
+import { Route as DestinationsRouteImport } from './routes/destinations'
+import { Route as EventsRouteImport } from './routes/events'
+import { Route as LegalNoteRouteImport } from './routes/legal-note'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as NewsletterRouteImport } from './routes/newsletter'
+import { Route as RegisterRouteImport } from './routes/register'
+import { Route as ReviewsRouteImport } from './routes/reviews'
+import { Route as TailorMadeToursRouteImport } from './routes/tailor-made-tours'
+import { Route as TourPackagesRouteImport } from './routes/tour-packages'
+import { Route as ToursRouteImport } from './routes/tours'
+import { Route as ToursDisplayRouteImport } from './routes/tours-display'
 import { Route as DestinationsSlugRouteImport } from './routes/destinations_.$slug'
+import { Route as TourSlugRouteImport } from './routes/tour.$slug'
 
-const ToursDisplayRoute = ToursDisplayRouteImport.update({
-  id: '/tours-display',
-  path: '/tours-display',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ToursRoute = ToursRouteImport.update({
-  id: '/tours',
-  path: '/tours',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TourPackagesRoute = TourPackagesRouteImport.update({
-  id: '/tour-packages',
-  path: '/tour-packages',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TailorMadeToursRoute = TailorMadeToursRouteImport.update({
-  id: '/tailor-made-tours',
-  path: '/tailor-made-tours',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ReviewsRoute = ReviewsRouteImport.update({
-  id: '/reviews',
-  path: '/reviews',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RegisterRoute = RegisterRouteImport.update({
-  id: '/register',
-  path: '/register',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const NewsletterRoute = NewsletterRouteImport.update({
-  id: '/newsletter',
-  path: '/newsletter',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EventsRoute = EventsRouteImport.update({
-  id: '/events',
-  path: '/events',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DestinationsRoute = DestinationsRouteImport.update({
-  id: '/destinations',
-  path: '/destinations',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CsrRoute = CsrRouteImport.update({
-  id: '/csr',
-  path: '/csr',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ContactRoute = ContactRouteImport.update({
-  id: '/contact',
-  path: '/contact',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BlogRoute = BlogRouteImport.update({
-  id: '/blog',
-  path: '/blog',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ArchitectureWorkshopsRoute = ArchitectureWorkshopsRouteImport.update({
-  id: '/architecture-workshops',
-  path: '/architecture-workshops',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ArchitectureTripsRoute = ArchitectureTripsRouteImport.update({
-  id: '/architecture-trips',
-  path: '/architecture-trips',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ArchitectureTalksRoute = ArchitectureTalksRouteImport.update({
-  id: '/architecture-talks',
-  path: '/architecture-talks',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -115,19 +41,99 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const ArchitectureTalksRoute = ArchitectureTalksRouteImport.update({
+  id: '/architecture-talks',
+  path: '/architecture-talks',
   getParentRoute: () => rootRouteImport,
 } as any)
-const TourSlugRoute = TourSlugRouteImport.update({
-  id: '/tour/$slug',
-  path: '/tour/$slug',
+const ArchitectureTripsRoute = ArchitectureTripsRouteImport.update({
+  id: '/architecture-trips',
+  path: '/architecture-trips',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArchitectureWorkshopsRoute = ArchitectureWorkshopsRouteImport.update({
+  id: '/architecture-workshops',
+  path: '/architecture-workshops',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogRoute = BlogRouteImport.update({
+  id: '/blog',
+  path: '/blog',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CsrRoute = CsrRouteImport.update({
+  id: '/csr',
+  path: '/csr',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DestinationsRoute = DestinationsRouteImport.update({
+  id: '/destinations',
+  path: '/destinations',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EventsRoute = EventsRouteImport.update({
+  id: '/events',
+  path: '/events',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalNoteRoute = LegalNoteRouteImport.update({
+  id: '/legal-note',
+  path: '/legal-note',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NewsletterRoute = NewsletterRouteImport.update({
+  id: '/newsletter',
+  path: '/newsletter',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegisterRoute = RegisterRouteImport.update({
+  id: '/register',
+  path: '/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReviewsRoute = ReviewsRouteImport.update({
+  id: '/reviews',
+  path: '/reviews',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TailorMadeToursRoute = TailorMadeToursRouteImport.update({
+  id: '/tailor-made-tours',
+  path: '/tailor-made-tours',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TourPackagesRoute = TourPackagesRouteImport.update({
+  id: '/tour-packages',
+  path: '/tour-packages',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ToursRoute = ToursRouteImport.update({
+  id: '/tours',
+  path: '/tours',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ToursDisplayRoute = ToursDisplayRouteImport.update({
+  id: '/tours-display',
+  path: '/tours-display',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DestinationsSlugRoute = DestinationsSlugRouteImport.update({
   id: '/destinations_/$slug',
   path: '/destinations/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TourSlugRoute = TourSlugRouteImport.update({
+  id: '/tour/$slug',
+  path: '/tour/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -142,6 +148,7 @@ export interface FileRoutesByFullPath {
   '/csr': typeof CsrRoute
   '/destinations': typeof DestinationsRoute
   '/events': typeof EventsRoute
+  '/legal-note': typeof LegalNoteRoute
   '/login': typeof LoginRoute
   '/newsletter': typeof NewsletterRoute
   '/register': typeof RegisterRoute
@@ -164,6 +171,7 @@ export interface FileRoutesByTo {
   '/csr': typeof CsrRoute
   '/destinations': typeof DestinationsRoute
   '/events': typeof EventsRoute
+  '/legal-note': typeof LegalNoteRoute
   '/login': typeof LoginRoute
   '/newsletter': typeof NewsletterRoute
   '/register': typeof RegisterRoute
@@ -187,6 +195,7 @@ export interface FileRoutesById {
   '/csr': typeof CsrRoute
   '/destinations': typeof DestinationsRoute
   '/events': typeof EventsRoute
+  '/legal-note': typeof LegalNoteRoute
   '/login': typeof LoginRoute
   '/newsletter': typeof NewsletterRoute
   '/register': typeof RegisterRoute
@@ -211,6 +220,7 @@ export interface FileRouteTypes {
     | '/csr'
     | '/destinations'
     | '/events'
+    | '/legal-note'
     | '/login'
     | '/newsletter'
     | '/register'
@@ -233,6 +243,7 @@ export interface FileRouteTypes {
     | '/csr'
     | '/destinations'
     | '/events'
+    | '/legal-note'
     | '/login'
     | '/newsletter'
     | '/register'
@@ -255,6 +266,7 @@ export interface FileRouteTypes {
     | '/csr'
     | '/destinations'
     | '/events'
+    | '/legal-note'
     | '/login'
     | '/newsletter'
     | '/register'
@@ -278,6 +290,7 @@ export interface RootRouteChildren {
   CsrRoute: typeof CsrRoute
   DestinationsRoute: typeof DestinationsRoute
   EventsRoute: typeof EventsRoute
+  LegalNoteRoute: typeof LegalNoteRoute
   LoginRoute: typeof LoginRoute
   NewsletterRoute: typeof NewsletterRoute
   RegisterRoute: typeof RegisterRoute
@@ -292,116 +305,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/tours-display': {
-      id: '/tours-display'
-      path: '/tours-display'
-      fullPath: '/tours-display'
-      preLoaderRoute: typeof ToursDisplayRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/tours': {
-      id: '/tours'
-      path: '/tours'
-      fullPath: '/tours'
-      preLoaderRoute: typeof ToursRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/tour-packages': {
-      id: '/tour-packages'
-      path: '/tour-packages'
-      fullPath: '/tour-packages'
-      preLoaderRoute: typeof TourPackagesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/tailor-made-tours': {
-      id: '/tailor-made-tours'
-      path: '/tailor-made-tours'
-      fullPath: '/tailor-made-tours'
-      preLoaderRoute: typeof TailorMadeToursRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/reviews': {
-      id: '/reviews'
-      path: '/reviews'
-      fullPath: '/reviews'
-      preLoaderRoute: typeof ReviewsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/register': {
-      id: '/register'
-      path: '/register'
-      fullPath: '/register'
-      preLoaderRoute: typeof RegisterRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/newsletter': {
-      id: '/newsletter'
-      path: '/newsletter'
-      fullPath: '/newsletter'
-      preLoaderRoute: typeof NewsletterRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/events': {
-      id: '/events'
-      path: '/events'
-      fullPath: '/events'
-      preLoaderRoute: typeof EventsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/destinations': {
-      id: '/destinations'
-      path: '/destinations'
-      fullPath: '/destinations'
-      preLoaderRoute: typeof DestinationsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/csr': {
-      id: '/csr'
-      path: '/csr'
-      fullPath: '/csr'
-      preLoaderRoute: typeof CsrRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/contact': {
-      id: '/contact'
-      path: '/contact'
-      fullPath: '/contact'
-      preLoaderRoute: typeof ContactRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/blog': {
-      id: '/blog'
-      path: '/blog'
-      fullPath: '/blog'
-      preLoaderRoute: typeof BlogRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/architecture-workshops': {
-      id: '/architecture-workshops'
-      path: '/architecture-workshops'
-      fullPath: '/architecture-workshops'
-      preLoaderRoute: typeof ArchitectureWorkshopsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/architecture-trips': {
-      id: '/architecture-trips'
-      path: '/architecture-trips'
-      fullPath: '/architecture-trips'
-      preLoaderRoute: typeof ArchitectureTripsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/architecture-talks': {
-      id: '/architecture-talks'
-      path: '/architecture-talks'
-      fullPath: '/architecture-talks'
-      preLoaderRoute: typeof ArchitectureTalksRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about': {
@@ -411,18 +319,123 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/architecture-talks': {
+      id: '/architecture-talks'
+      path: '/architecture-talks'
+      fullPath: '/architecture-talks'
+      preLoaderRoute: typeof ArchitectureTalksRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/tour/$slug': {
-      id: '/tour/$slug'
-      path: '/tour/$slug'
-      fullPath: '/tour/$slug'
-      preLoaderRoute: typeof TourSlugRouteImport
+    '/architecture-trips': {
+      id: '/architecture-trips'
+      path: '/architecture-trips'
+      fullPath: '/architecture-trips'
+      preLoaderRoute: typeof ArchitectureTripsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/architecture-workshops': {
+      id: '/architecture-workshops'
+      path: '/architecture-workshops'
+      fullPath: '/architecture-workshops'
+      preLoaderRoute: typeof ArchitectureWorkshopsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog': {
+      id: '/blog'
+      path: '/blog'
+      fullPath: '/blog'
+      preLoaderRoute: typeof BlogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/csr': {
+      id: '/csr'
+      path: '/csr'
+      fullPath: '/csr'
+      preLoaderRoute: typeof CsrRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/destinations': {
+      id: '/destinations'
+      path: '/destinations'
+      fullPath: '/destinations'
+      preLoaderRoute: typeof DestinationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/events': {
+      id: '/events'
+      path: '/events'
+      fullPath: '/events'
+      preLoaderRoute: typeof EventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal-note': {
+      id: '/legal-note'
+      path: '/legal-note'
+      fullPath: '/legal-note'
+      preLoaderRoute: typeof LegalNoteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/newsletter': {
+      id: '/newsletter'
+      path: '/newsletter'
+      fullPath: '/newsletter'
+      preLoaderRoute: typeof NewsletterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/register': {
+      id: '/register'
+      path: '/register'
+      fullPath: '/register'
+      preLoaderRoute: typeof RegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reviews': {
+      id: '/reviews'
+      path: '/reviews'
+      fullPath: '/reviews'
+      preLoaderRoute: typeof ReviewsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tailor-made-tours': {
+      id: '/tailor-made-tours'
+      path: '/tailor-made-tours'
+      fullPath: '/tailor-made-tours'
+      preLoaderRoute: typeof TailorMadeToursRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tour-packages': {
+      id: '/tour-packages'
+      path: '/tour-packages'
+      fullPath: '/tour-packages'
+      preLoaderRoute: typeof TourPackagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tours': {
+      id: '/tours'
+      path: '/tours'
+      fullPath: '/tours'
+      preLoaderRoute: typeof ToursRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tours-display': {
+      id: '/tours-display'
+      path: '/tours-display'
+      fullPath: '/tours-display'
+      preLoaderRoute: typeof ToursDisplayRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/destinations_/$slug': {
@@ -430,6 +443,13 @@ declare module '@tanstack/react-router' {
       path: '/destinations/$slug'
       fullPath: '/destinations/$slug'
       preLoaderRoute: typeof DestinationsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tour/$slug': {
+      id: '/tour/$slug'
+      path: '/tour/$slug'
+      fullPath: '/tour/$slug'
+      preLoaderRoute: typeof TourSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -446,6 +466,7 @@ const rootRouteChildren: RootRouteChildren = {
   CsrRoute: CsrRoute,
   DestinationsRoute: DestinationsRoute,
   EventsRoute: EventsRoute,
+  LegalNoteRoute: LegalNoteRoute,
   LoginRoute: LoginRoute,
   NewsletterRoute: NewsletterRoute,
   RegisterRoute: RegisterRoute,

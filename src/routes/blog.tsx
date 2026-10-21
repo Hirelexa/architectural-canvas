@@ -118,7 +118,10 @@ function Page() {
   }, [posts]);
 
   return (
-    <Layout>
+    <Layout
+      breadcrumbs={[{ label: t("nav.blog", "Blog") }]}
+      backFallback="/"
+    >
       <PageTitle title={t("blog.title")} intro={t("blog.intro")} />
       {isLoading ? (
         <LoadingState />

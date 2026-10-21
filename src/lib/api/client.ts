@@ -19,6 +19,7 @@ import type {
   CmsPageOut,
   CmsFormOut,
 } from "./types";
+import { normalizeLangCode, translateTourData } from "../translator";
 
 export const BACKEND_URL = import.meta.env.VITE_BACKEND_URL ?? "";
 
@@ -40,9 +41,7 @@ export const WE_TRAVEL_API_BASE_URL =
 export const WE_TRAVEL_ADMIN_API_BASE_URL =
   import.meta.env.VITE_WE_TRAVEL_ADMIN_API_URL ??
   import.meta.env.VITE_API_BASE_URL ??
-  (BACKEND_URL
-    ? `${BACKEND_URL}/we-travel/api/v1`
-    : "http://localhost:8000/we-travel/api/v1");
+  (BACKEND_URL ? `${BACKEND_URL}/we-travel/api/v1` : "http://localhost:8000/we-travel/api/v1");
 
 export class ApiError extends Error {
   status: number;
@@ -124,7 +123,7 @@ export interface DestinationsParams {
 // destination, placeholder content, etc.) and should never appear publicly.
 // Keep this list in sync with any backend content clean-up; once the
 // underlying records are removed/fixed in we_travel_service this can shrink.
-const EXCLUDED_DESTINATION_SLUGS = new Set<string>(["17230-palam-s-girona"]);
+const EXCLUDED_DESTINATION_SLUGS = new Set<string>(["17230-palam-s-girona", "hyb"]);
 
 // Fetch destinations from the database-backed we_travel_service
 export async function getDestinations(
@@ -187,27 +186,47 @@ function firstNumber(...values: unknown[]): number | null {
   return null;
 }
 
-function rawTripToTourListItem(trip: any): TourListItem {
+function rawTripToTourListItem(trip: any, language?: string): TourListItem {
   let meta: any = {};
   if (trip.trip_metadata) {
     try {
-      meta = typeof trip.trip_metadata === "string" ? JSON.parse(trip.trip_metadata) : trip.trip_metadata;
+      meta =
+        typeof trip.trip_metadata === "string"
+          ? JSON.parse(trip.trip_metadata)
+          : trip.trip_metadata;
     } catch {}
   }
 
-  const isBookable = meta.is_bookable !== undefined ? Boolean(meta.is_bookable) : (trip.is_bookable !== false);
-  const city = trip.destination || trip.city || "";
-  const isSpain = (city.toLowerCase().includes("spain") || ["barcelona", "madrid", "seville", "valencia", "bilbao"].some((c) => city.toLowerCase().includes(c)));
-  const vatRate = isSpain ? 21 : 0;
+  const langKey = normalizeLangCode(language);
+  const translation: any =
+    langKey !== "en" && meta.translations && typeof meta.translations === "object"
+      ? meta.translations[langKey]
+      : null;
+
+  const isBookable =
+    meta.is_bookable !== undefined ? Boolean(meta.is_bookable) : trip.is_bookable !== false;
+  const rawCity = trip.destination || trip.city || "";
+  const city = translation?.city || translation?.destination || rawCity;
+  const isSpain =
+    city.toLowerCase().includes("spain") ||
+    ["barcelona", "madrid", "seville", "valencia", "bilbao"].some((c) =>
+      city.toLowerCase().includes(c),
+    );
   const gallery = (meta.gallery || []).filter(Boolean);
-  const heroImage = trip.cover_image || gallery[0] || "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=800&auto=format&fit=crop";
+  const heroImage =
+    trip.cover_image ||
+    gallery[0] ||
+    "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=800&auto=format&fit=crop";
 
   let slug = trip.slug;
   if (!slug) {
-    slug = (trip.title || "tour")
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/(^-|-$)/g, "") + "-" + (trip.id || "0");
+    slug =
+      (trip.title || "tour")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/(^-|-$)/g, "") +
+      "-" +
+      (trip.id || "0");
   }
 
   // Structured group-size / duration / customizable fields, when the source
@@ -238,10 +257,86 @@ function rawTripToTourListItem(trip: any): TourListItem {
   const customizable =
     customizableRaw === undefined || customizableRaw === null ? null : Boolean(customizableRaw);
 
+  const isRecommended =
+    meta.is_recommended !== undefined
+      ? Boolean(meta.is_recommended)
+      : meta.recommended !== undefined
+        ? Boolean(meta.recommended)
+        : trip.is_recommended !== undefined
+          ? Boolean(trip.is_recommended)
+          : false;
+
+  const newTagOverride =
+    meta.new_tag_override ??
+    trip.new_tag_override ??
+    (meta.is_new !== undefined ? (meta.is_new ? "always" : "never") : null);
+
+  const createdAt = trip.created_at || meta.created_at || meta.uploaded_at || null;
+
+  let isNew = false;
+  if (newTagOverride === "always" || meta.is_new === true) {
+    isNew = true;
+  } else if (newTagOverride === "never" || meta.is_new === false) {
+    isNew = false;
+  } else if (createdAt) {
+    const createdTime = new Date(createdAt).getTime();
+    if (!isNaN(createdTime)) {
+      const SIXTY_DAYS_MS = 60 * 24 * 60 * 60 * 1000;
+      isNew = Date.now() - createdTime >= 0 && Date.now() - createdTime <= SIXTY_DAYS_MS;
+    }
+  }
+
+  const isFeatured =
+    meta.is_featured !== undefined
+      ? Boolean(meta.is_featured)
+      : meta.featured !== undefined
+        ? Boolean(meta.featured)
+        : trip.is_featured !== undefined
+          ? Boolean(trip.is_featured)
+          : false;
+
+  const languages =
+    meta.languages ||
+    meta.languages_available ||
+    trip.languages ||
+    trip.languages_available ||
+    null;
+
+  const customVatRate =
+    meta.vat_rate !== undefined
+      ? Number(meta.vat_rate)
+      : trip.vat_rate !== undefined
+        ? Number(trip.vat_rate)
+        : null;
+  const vatRate = customVatRate !== null ? customVatRate : isSpain ? 21 : 0;
+  const basePrice4h = firstNumber(
+    meta.base_price_4h,
+    meta.price_4h,
+    trip.base_price_4h,
+    trip.price_4h,
+  );
+  const basePrice8h = firstNumber(
+    meta.base_price_8h,
+    meta.price_8h,
+    trip.base_price_8h,
+    trip.price_8h,
+  );
+  const pricingMatrix = meta.pricing_matrix || trip.pricing_matrix || undefined;
+  const seoTitle = translation?.seo_title || meta.seo_title || trip.seo_title || null;
+  const seoDescription = translation?.seo_description || meta.seo_description || trip.seo_description || null;
+  const seoKeywords = meta.seo_keywords || trip.seo_keywords || null;
+
+  const highlights = Array.isArray(translation?.highlights) && translation.highlights.length > 0
+    ? translation.highlights
+    : Array.isArray(meta.highlights) && meta.highlights.length > 0
+      ? meta.highlights
+      : undefined;
+
   return {
     slug,
-    title: trip.title || "",
+    title: translation?.title || trip.title || "",
     city: city,
+    description: translation?.description || trip.description || null,
     heroImage,
     gallery,
     meta: [],
@@ -253,8 +348,30 @@ function rawTripToTourListItem(trip: any): TourListItem {
     customizable,
     is_bookable: isBookable,
     vat_rate: vatRate,
-    departures: Array.isArray(meta.departures) ? meta.departures : (Array.isArray(trip.departures) ? trip.departures : []),
-    operating_days: Array.isArray(meta.operating_days) ? meta.operating_days : (Array.isArray(trip.operating_days) ? trip.operating_days : []),
+    base_price_4h: basePrice4h !== null ? basePrice4h : undefined,
+    base_price_8h: basePrice8h !== null ? basePrice8h : undefined,
+    pricing_matrix: pricingMatrix,
+    seo_title: seoTitle,
+    seo_description: seoDescription,
+    seo_keywords: seoKeywords,
+    highlights,
+    departures: Array.isArray(meta.departures)
+      ? meta.departures
+      : Array.isArray(trip.departures)
+        ? trip.departures
+        : [],
+    operating_days: Array.isArray(meta.operating_days)
+      ? meta.operating_days
+      : Array.isArray(trip.operating_days)
+        ? trip.operating_days
+        : [],
+    is_recommended: isRecommended,
+    is_featured: isFeatured,
+    is_new: isNew,
+    new_tag_override: newTagOverride,
+    languages: languages,
+    created_at: createdAt,
+    uploaded_at: meta.uploaded_at || createdAt,
   };
 }
 
@@ -276,10 +393,10 @@ async function fetchAllRawTrips(): Promise<any[]> {
   return Array.isArray(rawResponse)
     ? rawResponse
     : Array.isArray(rawResponse?.data)
-    ? rawResponse.data
-    : Array.isArray(rawResponse?.items)
-    ? rawResponse.items
-    : [];
+      ? rawResponse.data
+      : Array.isArray(rawResponse?.items)
+        ? rawResponse.items
+        : [];
 }
 
 function filterBookableTripType(rawTrips: any[]): any[] {
@@ -289,7 +406,8 @@ function filterBookableTripType(rawTrips: any[]): any[] {
     let tripType = "";
     if (t.trip_metadata) {
       try {
-        const meta = typeof t.trip_metadata === "string" ? JSON.parse(t.trip_metadata) : t.trip_metadata;
+        const meta =
+          typeof t.trip_metadata === "string" ? JSON.parse(t.trip_metadata) : t.trip_metadata;
         tripType = (meta.tripType || "").toLowerCase();
       } catch {}
     }
@@ -297,11 +415,11 @@ function filterBookableTripType(rawTrips: any[]): any[] {
   });
 }
 
-export async function getTours(params?: ToursParams): Promise<TourListResponse> {
+export async function getTours(params?: ToursParams, language?: string): Promise<TourListResponse> {
   const rawTrips = await fetchAllRawTrips();
   const filtered = filterBookableTripType(rawTrips);
 
-  let items = filtered.map(rawTripToTourListItem).filter(isPublicTourItem);
+  let items = filtered.map((t) => rawTripToTourListItem(t, language)).filter(isPublicTourItem);
 
   // De-duplicate by slug (migrated content occasionally has repeated records).
   const seenSlugs = new Set<string>();
@@ -342,7 +460,7 @@ export async function getTours(params?: ToursParams): Promise<TourListResponse> 
   };
 }
 
-export async function getTour(slug: string): Promise<TourDetail> {
+export async function getTour(slug: string, language?: string): Promise<TourDetail> {
   if (EXCLUDED_TOUR_SLUGS.has(slug.toLowerCase())) {
     throw new ApiError(404, "Tour not found");
   }
@@ -358,7 +476,7 @@ export async function getTour(slug: string): Promise<TourDetail> {
     throw new ApiError(404, "Tour not found");
   }
 
-  const baseItem = rawTripToTourListItem(matched);
+  const baseItem = rawTripToTourListItem(matched, language);
   if (!isPublicTourItem(baseItem)) {
     throw new ApiError(404, "Tour not found");
   }
@@ -366,17 +484,67 @@ export async function getTour(slug: string): Promise<TourDetail> {
   let meta: any = {};
   if (matched.trip_metadata) {
     try {
-      meta = typeof matched.trip_metadata === "string" ? JSON.parse(matched.trip_metadata) : matched.trip_metadata;
+      meta =
+        typeof matched.trip_metadata === "string"
+          ? JSON.parse(matched.trip_metadata)
+          : matched.trip_metadata;
     } catch {}
   }
 
-  const descRaw = matched.description || meta.description || "";
-  const description = Array.isArray(descRaw) ? descRaw : [String(descRaw)];
+  const langKey = normalizeLangCode(language);
+  const translation = langKey !== "en" && meta.translations ? meta.translations[langKey] : null;
+
+  let descRaw = translation?.description || matched.description || meta.description || "";
+  let highlights = Array.isArray(translation?.highlights) && translation.highlights.length > 0
+    ? translation.highlights
+    : Array.isArray(meta.highlights) && meta.highlights.length > 0
+      ? meta.highlights
+      : undefined;
+
+  let title = translation?.title || baseItem.title;
+  let city = translation?.city || translation?.destination || baseItem.city;
+
+  // If language is not English and no saved translation existed for this tour,
+  // dynamically translate the content on-the-fly as a graceful fallback.
+  if (langKey !== "en" && !translation) {
+    try {
+      const dynamicTrans = await translateTourData({
+        title: baseItem.title,
+        city: baseItem.city,
+        description: descRaw,
+        highlights: highlights || [],
+      }, langKey);
+
+      if (dynamicTrans.title) title = dynamicTrans.title;
+      if (dynamicTrans.city) city = dynamicTrans.city;
+      if (dynamicTrans.description && dynamicTrans.description.length > 0) {
+        descRaw = dynamicTrans.description;
+      }
+      if (dynamicTrans.highlights && dynamicTrans.highlights.length > 0) {
+        highlights = dynamicTrans.highlights;
+      }
+    } catch {
+      // Graceful fallback to original content
+    }
+  }
+
+  let description: string[];
+  if (Array.isArray(descRaw)) {
+    description = descRaw;
+  } else if (typeof descRaw === "string" && descRaw.includes("\n\n")) {
+    description = descRaw.split("\n\n").map((s) => s.trim()).filter(Boolean);
+  } else {
+    description = [String(descRaw)];
+  }
 
   return {
     ...baseItem,
+    title,
+    city,
     description,
+    highlights,
     sourceUrl: meta.sourceUrl || null,
+    trip_metadata: meta,
   };
 }
 
@@ -461,6 +629,8 @@ export interface TripInquiryCreate {
   interests?: string;
   country?: string;
   favorite_destinations?: string;
+  date?: string;
+  recaptchaToken?: string;
 }
 
 export const TRIP_API_BASE_URL =
@@ -489,10 +659,33 @@ export interface PublicBookingCreatePayload {
   tourId?: string;
   customAnswers?: Record<string, string>;
   paymentAmountType?: string;
+  // Tour length ("4h" | "8h") — backend prices tours from its matrix with this.
+  tourDuration?: string;
+  // "card" when paid through PayPal's card funding source (adds the card fee).
+  fundingSource?: string;
+  // Site language the booking was made from ("en", "es", ...); stored on the booking.
+  language?: string;
+  bank_return_url?: string;
+}
+
+export interface PublicBookingResult {
+  id: string;
+  status: string;
+  message: string;
+  paypalOrderId?: string | null;
+  bank_redirect_url?: string | null;
+  bank_transaction_id?: string | null;
+  bank_return_reachable?: boolean | null;
+  payment_status?: string | null;
+  currency?: string | null;
+  grand_total?: number | null;
+  due_now?: number | null;
+  pending_balance?: number | null;
+  reference?: string | null;
 }
 
 export function createPublicBooking(payload: PublicBookingCreatePayload) {
-  return apiFetch<{ id: string; status: string; message: string }>(
+  return apiFetch<PublicBookingResult>(
     `/bookings`,
     {
       method: "POST",
@@ -500,4 +693,64 @@ export function createPublicBooking(payload: PublicBookingCreatePayload) {
     },
     WE_TRAVEL_API_BASE_URL,
   );
+}
+
+export function confirmPaypalOrder(orderId: string) {
+  return apiFetch<{ status: string }>(
+    `/bookings/confirm-payment`,
+    {
+      method: "POST",
+      body: JSON.stringify({ orderId }),
+    },
+    WE_TRAVEL_API_BASE_URL,
+  );
+}
+
+export async function fetchPublicBankPaymentStatus(
+  bookingId: string,
+): Promise<PublicBookingResult> {
+  return apiFetch<PublicBookingResult>(
+    `/bookings/${encodeURIComponent(bookingId)}/bank-status`,
+    { method: "POST" },
+    WE_TRAVEL_API_BASE_URL,
+  );
+}
+
+export async function retryPublicBankPayment(
+  bookingId: string,
+  returnUrl: string,
+): Promise<{
+  bank_transaction_id: string;
+  bank_redirect_url: string;
+  bank_return_reachable: boolean;
+}> {
+  return apiFetch<{
+    bank_transaction_id: string;
+    bank_redirect_url: string;
+    bank_return_reachable: boolean;
+  }>(
+    `/bookings/${encodeURIComponent(bookingId)}/bank-retry`,
+    { method: "POST", body: JSON.stringify({ bank_return_url: returnUrl }) },
+    WE_TRAVEL_API_BASE_URL,
+  );
+}
+
+export interface BankTransferSettings {
+  account_holder?: string | null;
+  bankAccountHolder?: string | null;
+  bank_name?: string | null;
+  bankName?: string | null;
+  iban?: string | null;
+  bankIban?: string | null;
+  swift_bic?: string | null;
+  bankSwift?: string | null;
+  address?: string | null;
+}
+
+export function fetchBankTransferSettings(): Promise<BankTransferSettings | undefined> {
+  return apiFetch<BankTransferSettings>(
+    "/settings/bank-transfer",
+    {},
+    WE_TRAVEL_API_BASE_URL,
+  ).catch(() => undefined);
 }
