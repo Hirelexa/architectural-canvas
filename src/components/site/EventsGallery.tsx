@@ -22,6 +22,8 @@ import intbau27 from "@/assets/events/intbau.BMA-27 London.jpg";
 import intbau28 from "@/assets/events/intbau.BMA-28 London.jpg";
 import intbau7 from "@/assets/events/intbau.BMA-7.jpg";
 
+import { useLanguage } from "@/lib/i18n";
+
 export interface EventPhoto {
   src: string;
   title: string;
@@ -82,6 +84,7 @@ export const EVENT_PHOTOS: EventPhoto[] = [
 ];
 
 export function EventsGallery() {
+  const { t } = useLanguage();
   const [api, setApi] = useState<CarouselApi>();
   const [current, setCurrent] = useState(0);
   const [count, setCount] = useState(0);
@@ -103,10 +106,10 @@ export function EventsGallery() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 pb-4 border-b-2 border-ink gap-4">
           <div>
             <p className="text-xs uppercase tracking-[0.2em] text-graphite font-mono">
-              · EVENT GALLERY
+              {t("events.gallery_eyebrow", "· EVENT GALLERY")}
             </p>
             <h2 className="font-bold text-xl md:text-2xl uppercase tracking-wider mt-1">
-              From our congresses &amp; architecture events
+              {t("events.gallery_heading", "From our congresses & architecture events")}
             </h2>
           </div>
           {count > 0 && (

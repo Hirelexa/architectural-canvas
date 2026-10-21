@@ -84,13 +84,14 @@ const HERO_SUBTITLE_FALLBACK =
   "Private architecture tours, events, talks and workshops led by local architects.";
 
 function Index() {
+  const { t } = useLanguage();
   const featuredQuery = useDestinations({
     slugs: FEATURED_SLUGS.join(","),
   });
   const cmsPageQuery = useCmsPage("home");
   const heroSection = getCmsSection(cmsPageQuery.data, "hero");
-  const heroTitle = heroSection?.title || HERO_TITLE_FALLBACK;
-  const heroSubtitle = heroSection?.subtitle || HERO_SUBTITLE_FALLBACK;
+  const heroTitle = heroSection?.title || t("home.hero_title", HERO_TITLE_FALLBACK);
+  const heroSubtitle = heroSection?.subtitle || t("home.hero_subtitle", HERO_SUBTITLE_FALLBACK);
   const heroVideosSection = getCmsSection(cmsPageQuery.data, "hero_videos");
   const eventsSection = getCmsSection(cmsPageQuery.data, "events");
   const toursSection = getCmsSection(cmsPageQuery.data, "tours");
@@ -100,9 +101,20 @@ function Index() {
   const blogSection = getCmsSection(cmsPageQuery.data, "blog");
   const faqSection = getCmsSection(cmsPageQuery.data, "faq");
 
-  const faqTitle = faqSection?.title || "Frequently Asked Questions";
+  const faqTitle = faqSection?.title || t("home.faq_title", "Frequently Asked Questions");
 
-  const LANGUAGES_FAQ = FAQ_ITEMS[FAQ_ITEMS.length - 1];
+  const localizedFaqItems = useMemo(() => [
+    { question: t("faq.q1", FAQ_ITEMS[0].question), answer: t("faq.a1", FAQ_ITEMS[0].answer) },
+    { question: t("faq.q2", FAQ_ITEMS[1].question), answer: t("faq.a2", FAQ_ITEMS[1].answer) },
+    { question: t("faq.q3", FAQ_ITEMS[2].question), answer: t("faq.a3", FAQ_ITEMS[2].answer) },
+    { question: t("faq.q4", FAQ_ITEMS[3].question), answer: t("faq.a4", FAQ_ITEMS[3].answer) },
+    { question: t("faq.q5", FAQ_ITEMS[4].question), answer: t("faq.a5", FAQ_ITEMS[4].answer) },
+    { question: t("faq.q6", FAQ_ITEMS[5].question), answer: t("faq.a6", FAQ_ITEMS[5].answer) },
+    { question: t("faq.q7", FAQ_ITEMS[6].question), answer: t("faq.a7", FAQ_ITEMS[6].answer) },
+    { question: t("faq.q8", FAQ_ITEMS[7].question), answer: t("faq.a8", FAQ_ITEMS[7].answer) },
+  ], [t]);
+
+  const languagesFaq = localizedFaqItems[localizedFaqItems.length - 1];
 
   const dynamicFaqs = useMemo(() => {
     const base =
@@ -111,21 +123,21 @@ function Index() {
             question: item.title || "",
             answer: item.body || "",
           }))
-        : FAQ_ITEMS;
+        : localizedFaqItems;
 
     // Guarantee the client's requested "what languages" FAQ is present even
     // if the CMS-managed set (when populated) predates this request.
     const alreadyHasLanguagesFaq = base.some((item) =>
-      item.question.toLowerCase().includes("language"),
+      item.question.toLowerCase().includes("language") ||
+      item.question.toLowerCase().includes("idioma") ||
+      item.question.toLowerCase().includes("langue"),
     );
-    return alreadyHasLanguagesFaq ? base : [...base, LANGUAGES_FAQ];
-  }, [faqSection]);
+    return alreadyHasLanguagesFaq ? base : [...base, languagesFaq];
+  }, [faqSection, localizedFaqItems, languagesFaq]);
   const reviewsQuery = useReviews({ limit: 2 });
   const reviews = reviewsQuery.data?.data ?? [];
   const blogPostsQuery = useBlogPosts({ limit: 2 });
   const blogPosts = blogPostsQuery.data?.data ?? [];
-
-  const { t } = useLanguage();
 
   const bySlug = useMemo(
     () => new Map((featuredQuery.data?.data ?? []).map((d) => [d.slug, d])),
@@ -282,12 +294,9 @@ function Index() {
 
       {/* DESTINATIONS GRID */}
       <section className="border-b-2 border-ink">
-        <SectionHeader title="Architecture Tours in the World's Most Design-Forward Cities" />
+        <SectionHeader title={t("home.destinations_title", "Architecture Tours in the World's Most Design-Forward Cities")} />
         <p className="px-6 md:px-12 py-6 text-sm md:text-base text-graphite leading-relaxed text-justify w-full">
-          Every itinerary is built around buildings, not sightseeing checklists. Our
-          architecture tours are guided by local architects who know each city's design
-          history, current projects, and the studios worth visiting — from Copenhagen's
-          modernist housing to Tokyo's experimental residential architecture.
+          {t("home.destinations_intro", "Every itinerary is built around buildings, not sightseeing checklists. Our architecture tours are guided by local architects who know each city's design history, current projects, and the studios worth visiting — from Copenhagen's modernist housing to Tokyo's experimental residential architecture.")}
         </p>
         <Reveal>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-0">
@@ -327,7 +336,7 @@ function Index() {
                           params={{ slug: activeDest.slug }}
                           className="inline-block text-xs uppercase tracking-wider font-bold text-coral hover:underline"
                         >
-                          Read More →
+                          {t("read_more", "Read More")} →
                         </Link>
                       </div>
                     </div>
@@ -392,18 +401,16 @@ function Index() {
 
       {/* SERVICES GRID */}
       <section className="border-b-2 border-ink">
-        <SectionHeader title="Guided Architecture Tours, Events & Corporate Trips" />
+        <SectionHeader title={t("home.services_title", "Guided Architecture Tours, Events & Corporate Trips")} />
         <p className="px-6 md:px-12 py-6 text-sm md:text-base text-graphite leading-relaxed text-justify w-full">
-          Whether you're traveling solo, planning a study trip for your team, or organizing
-          a congress, we design architecture-focused travel around your group's interests —
-          public tours, private events, and fully managed corporate trips.
+          {t("home.services_intro", "Whether you're traveling solo, planning a study trip for your team, or organizing a congress, we design architecture-focused travel around your group's interests — public tours, private events, and fully managed corporate trips.")}
         </p>
         <Reveal>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-0">
             {/* Row 1 */}
             <div className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-10 flex flex-col items-center justify-center text-center aspect-[4/3] h-full w-full">
               <h3 className="mb-3 text-xs md:text-sm font-bold uppercase tracking-wider">
-                Architecture Events &amp; Guided Talks
+                {t("home.events_talks_title", "Architecture Events & Guided Talks")}
               </h3>
               <p className="max-w-md text-xs md:text-sm font-mono leading-relaxed">
                 {eventsSection?.body || t("guides.description")}
@@ -435,10 +442,10 @@ function Index() {
             </Link>
             <div className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-10 flex flex-col items-center justify-center text-center aspect-[4/3] h-full w-full">
               <h3 className="mb-3 text-xs md:text-sm font-bold uppercase tracking-wider">
-                Corporate Study Trips
+                {t("home.study_trips_title", "Corporate Study Trips")}
               </h3>
               <p className="max-w-md text-xs md:text-sm font-mono leading-relaxed">
-                {toursSection?.body || "Organize your study trip to update your team or as an incentive for your clients or suppliers. We adapt the contents according to the interests of your company or institution. Delegate the success of your trips to our professionals and get the best possible performance to your budget."}
+                {toursSection?.body || t("home.study_trips_desc", "Organize your study trip to update your team or as an incentive for your clients or suppliers. We adapt the contents according to the interests of your company or institution. Delegate the success of your trips to our professionals and get the best possible performance to your budget.")}
               </p>
             </div>
             <div className="group relative border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden h-full w-full">
@@ -467,14 +474,14 @@ function Index() {
               to="/architecture-trips"
               className="relative border-2 border-ink -m-[1px] aspect-[4/3] bg-paper flex items-center justify-center transition-colors hover:bg-neutral-500/10 h-full w-full"
             >
-              <CoralBadge>Trips</CoralBadge>
+              <CoralBadge>{t("nav.trips", "Trips")}</CoralBadge>
             </Link>
             <div className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-10 flex flex-col items-center justify-center text-center aspect-[4/3] h-full w-full">
               <h3 className="mb-3 text-xs md:text-sm font-bold uppercase tracking-wider">
-                Congresses &amp; Group Trips
+                {t("home.congresses_title", "Congresses & Group Trips")}
               </h3>
               <p className="max-w-md text-xs md:text-sm font-mono leading-relaxed">
-                {tripsSection?.body || "As experts in architecture we will find the best location for your congress, hotels with an interest in design and architecture, the thematic activities best suited to your target or group, the best speakers, routes, guide-architects, services and caterings."}
+                {tripsSection?.body || t("home.congresses_desc", "As experts in architecture we will find the best location for your congress, hotels with an interest in design and architecture, the thematic activities best suited to your target or group, the best speakers, routes, guide-architects, services and caterings.")}
               </p>
             </div>
           </div>
@@ -483,11 +490,9 @@ function Index() {
 
       {/* REVIEWS / INSTAGRAM / BLOG */}
       <section className="border-b-2 border-ink">
-        <SectionHeader title="Traveler Reviews, Instagram & Architecture Stories" />
+        <SectionHeader title={t("home.stories_title", "Traveler Reviews, Instagram & Architecture Stories")} />
         <p className="px-6 md:px-12 py-6 text-sm md:text-base text-graphite leading-relaxed text-justify w-full">
-          See what past travelers say about touring with local architects, follow along on
-          Instagram, and read our latest architecture and travel stories from cities around
-          the world.
+          {t("home.stories_intro", "See what past travelers say about touring with local architects, follow along on Instagram, and read our latest architecture and travel stories from cities around the world.")}
         </p>
         <Reveal>
           <div className="flex flex-col gap-0 border-t-2 border-ink">
@@ -506,7 +511,7 @@ function Index() {
                   />
                 )}
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <CoralBadge>Reviews</CoralBadge>
+                  <CoralBadge>{t("nav.reviews", "Reviews")}</CoralBadge>
                 </div>
               </Link>
               <div className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-8 flex items-center text-center justify-center w-full h-full overflow-y-auto aspect-[4/3] md:aspect-auto scrollbar-hide">
@@ -543,7 +548,7 @@ function Index() {
                   />
                 )}
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <CoralBadge>Instagram</CoralBadge>
+                  <CoralBadge>{t("home.instagram", "Instagram")}</CoralBadge>
                 </div>
               </a>
               <div className="border-2 border-ink -m-[1px] bg-paper w-full h-full aspect-[4/3] md:aspect-auto" />
@@ -564,7 +569,7 @@ function Index() {
                   />
                 )}
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <CoralBadge>Blog</CoralBadge>
+                  <CoralBadge>{t("nav.blog", "Blog")}</CoralBadge>
                 </div>
               </Link>
               <Link
