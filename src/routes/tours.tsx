@@ -425,7 +425,7 @@ function ToursPage() {
                   ))
                 ) : (
                   <div className="w-full py-12 text-center text-graphite/65 uppercase tracking-wider font-mono text-xs">
-                    No Recommended tours found
+                    {t("tours.no_recommended_found", "No Recommended tours found")}
                   </div>
                 )}
               </div>
@@ -437,13 +437,13 @@ function ToursPage() {
               to="/destinations"
               className="hover:text-coral transition-colors flex items-center gap-1"
             >
-              ← View all destinations
+              ← {t("tours.view_all_destinations", "View all destinations")}
             </Link>
             <Link
               to="/tours-display"
               className="hover:text-coral transition-colors flex items-center gap-1"
             >
-              View all tours →
+              {t("tours.view_all_tours", "View all tours")} →
             </Link>
           </div>
         </div>
@@ -483,9 +483,7 @@ function ToursPage() {
                   to="/contact"
                   className="inline-block bg-[#FF5A50] text-white text-[11px] md:text-[12px] font-bold tracking-wide px-3.5 py-2 rounded-2xl border border-white shadow transition-transform duration-200 hover:scale-105 hover:brightness-95 active:scale-95 text-center leading-snug"
                 >
-                  Contact us and request
-                  <br />
-                  your tailor made tour!
+                  {t("tours.tailor_cta_btn", "Contact us and request your tailor made tour!")}
                 </Link>
               </div>
             </div>
@@ -501,7 +499,7 @@ function ToursPage() {
                   to="/destinations"
                   className="underline font-bold text-[12px] uppercase tracking-wider hover:text-coral transition-colors"
                 >
-                  View all destinations
+                  {t("tours.view_all_destinations", "View all destinations")}
                 </Link>
               </div>
             </div>
@@ -592,7 +590,7 @@ function ToursPage() {
       <Reveal as="div">
         <div className="border-b-2 border-ink bg-paper pt-2 pb-4 font-mono">
           <div className="px-6 md:px-10 mb-3">
-            <h2 className="font-bold text-sm md:text-base text-ink">Recommended Blog Posts</h2>
+            <h2 className="font-bold text-sm md:text-base text-ink">{t("tours.recommended_blog_posts", "Recommended Blog Posts")}</h2>
           </div>
 
           {blogQuery.isLoading ? (
@@ -622,7 +620,7 @@ function ToursPage() {
 
       <div className="p-8 md:p-12 flex items-center justify-center">
         <Link to="/contact" className="transition-transform hover:scale-105 active:scale-95">
-          <CoralBadge>Book your architecture tour</CoralBadge>
+          <CoralBadge>{t("tours.book_your_architecture_tour", "Book your architecture tour")}</CoralBadge>
         </Link>
       </div>
     </Layout>

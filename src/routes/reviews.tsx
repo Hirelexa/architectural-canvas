@@ -179,29 +179,26 @@ function Page() {
           <div className="md:col-span-2 lg:col-span-4 flex flex-col justify-between gap-4">
             <div>
               <h2 className="text-sm md:text-base font-extrabold tracking-wider text-white uppercase">
-                Our quality guarantee based on your feedback
+                {t("reviews.guarantee_title", "Our quality guarantee based on your feedback")}
               </h2>
               <ul className="flex flex-col gap-2.5 text-xs md:text-sm text-paper/85 mt-4">
                 <li className="flex items-center gap-2">
-                  <span className="text-[#FF6B5A] font-bold">·</span> Continuous itinerary
-                  improvement
+                  <span className="text-[#FF6B5A] font-bold">·</span> {t("reviews.guarantee_item1", "Continuous itinerary improvement")}
                 </li>
                 <li className="flex items-center gap-2">
-                  <span className="text-[#FF6B5A] font-bold">·</span> Specialized guides
+                  <span className="text-[#FF6B5A] font-bold">·</span> {t("reviews.guarantee_item2", "Specialized guides")}
                 </li>
                 <li className="flex items-center gap-2">
-                  <span className="text-[#FF6B5A] font-bold">·</span> Tailor-Made experiences
+                  <span className="text-[#FF6B5A] font-bold">·</span> {t("reviews.guarantee_item3", "Tailor-Made experiences")}
                 </li>
                 <li className="flex items-center gap-2">
-                  <span className="text-[#FF6B5A] font-bold">·</span> Expert local knowledge
+                  <span className="text-[#FF6B5A] font-bold">·</span> {t("reviews.guarantee_item4", "Expert local knowledge")}
                 </li>
               </ul>
             </div>
 
             <p className="text-xs text-paper/75 leading-relaxed text-justify pt-4 border-t border-paper/15">
-              Verified customer feedback available on our official Google and TripAdvisor profiles.
-              Check our verified reviews to see what architects and travellers say about
-              Artchitectours.
+              {t("reviews.guarantee_p", "Verified customer feedback available on our official Google and TripAdvisor profiles. Check our verified reviews to see what architects and travellers say about Artchitectours.")}
             </p>
           </div>
 
@@ -221,7 +218,7 @@ function Page() {
                   className="w-6 h-6 object-contain flex-shrink-0"
                 />
                 <span className="text-xs font-bold tracking-widest text-white uppercase">
-                  Google Reviews
+                  {t("reviews.google_reviews", "Google Reviews")}
                 </span>
               </div>
 
@@ -241,12 +238,12 @@ function Page() {
               </div>
 
               <span className="text-[11px] uppercase tracking-wider text-paper/75 block">
-                Verified Traveller Rating
+                {t("reviews.verified_rating", "Verified Traveller Rating")}
               </span>
             </div>
 
             <div className="mt-6 pt-3 border-t border-paper/15 flex items-center justify-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#FF6B5A] group-hover:text-white transition-colors">
-              <span>View on Google</span>
+              <span>{t("reviews.view_on_google", "View on Google")}</span>
               <ExternalLink className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
             </div>
           </a>
@@ -267,7 +264,7 @@ function Page() {
                   className="w-6 h-6 object-contain flex-shrink-0"
                 />
                 <span className="text-xs font-bold tracking-widest text-white uppercase">
-                  TripAdvisor Reviews
+                  {t("reviews.tripadvisor_reviews", "TripAdvisor Reviews")}
                 </span>
               </div>
 
@@ -287,12 +284,12 @@ function Page() {
               </div>
 
               <span className="text-[11px] uppercase tracking-wider text-paper/75 block">
-                Excellent Traveller Rating
+                {t("reviews.excellent_rating", "Excellent Traveller Rating")}
               </span>
             </div>
 
             <div className="mt-6 pt-3 border-t border-paper/15 flex items-center justify-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#34E0A1] group-hover:text-white transition-colors">
-              <span>View on TripAdvisor</span>
+              <span>{t("reviews.view_on_tripadvisor", "View on TripAdvisor")}</span>
               <ExternalLink className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
             </div>
           </a>

@@ -146,7 +146,7 @@ function Page() {
             {/* Social Media icons below Reach Us information */}
             <div className="mt-8 pt-6 border-t border-ink/20 flex flex-col items-center">
               <h4 className="text-[11px] uppercase tracking-[0.2em] font-bold text-ink mb-4">
-                Follow our journey
+                {t("contact.follow_our_journey", "Follow our journey")}
               </h4>
               <div className="flex justify-center gap-4 md:gap-6">
                 <a

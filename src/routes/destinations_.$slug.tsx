@@ -175,16 +175,19 @@ export const Route = createFileRoute("/destinations_/$slug")({
       <div className="p-10 text-sm">{error.message}</div>
     </Layout>
   ),
-  notFoundComponent: () => (
-    <Layout>
-      <div className="p-10">
-        <h1 className="text-2xl font-bold uppercase">Destination not found</h1>
-        <Link to="/destinations" className="underline mt-4 inline-block">
-          ← Back to destinations
-        </Link>
-      </div>
-    </Layout>
-  ),
+  notFoundComponent: function DestinationNotFound() {
+    const { t } = useLanguage();
+    return (
+      <Layout>
+        <div className="p-10 font-mono">
+          <h1 className="text-2xl font-bold uppercase">{t("destinations.not_found", "Destination not found")}</h1>
+          <Link to="/destinations" className="underline mt-4 inline-block font-bold">
+            ← {t("destinations.back_to_destinations", "Back to destinations")}
+          </Link>
+        </div>
+      </Layout>
+    );
+  },
 });
 
 const GUIDED_TOURS_PREVIEW_COUNT = 6;

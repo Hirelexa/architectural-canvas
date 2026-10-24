@@ -1,7 +1,9 @@
 import { usePageGallery } from "@/hooks/use-api";
 import { LightboxTrigger } from "./Lightbox";
+import { useLanguage } from "@/lib/i18n";
 
 export function ReferenceGallery({ pageSlug }: { pageSlug: string }) {
+  const { t } = useLanguage();
   const { data } = usePageGallery(pageSlug);
   const images = data?.images ?? [];
 
@@ -11,7 +13,7 @@ export function ReferenceGallery({ pageSlug }: { pageSlug: string }) {
     <div className="border-b-2 border-ink px-6 md:px-12 py-10 md:py-12 bg-neutral-100/50">
       <div className="max-w-4xl mx-auto">
         <h3 className="font-mono text-xs uppercase tracking-wider text-ink/50 border-b border-ink/10 pb-2 mb-6 text-center">
-          Reference Gallery
+          {t("gallery.reference_title", "Reference Gallery")}
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
           {images.map((url, index) => (

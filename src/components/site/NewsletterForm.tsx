@@ -151,7 +151,7 @@ export function NewsletterForm() {
           {/* Header black bar */}
           <div className="h-10 bg-ink w-full px-4 flex items-center justify-between text-paper text-xs uppercase font-bold tracking-wider">
             <span>· {t("form.label.inquiry_news", "Newsletter Subscription")}</span>
-            <span className="text-[10px] text-paper/70 hidden sm:inline">Artchitectours Community</span>
+            <span className="text-[10px] text-paper/70 hidden sm:inline">{t("form.community", "Artchitectours Community")}</span>
           </div>
 
           <div className="p-6 md:p-8 space-y-6">
@@ -318,11 +318,11 @@ export function NewsletterForm() {
                     onChange={(e) => setForm((p) => ({ ...p, language: e.target.value }))}
                     className="w-full bg-transparent pl-3 pr-8 py-2.5 text-sm font-mono outline-none appearance-none cursor-pointer"
                   >
-                    <option value="English">English</option>
-                    <option value="Spanish">Spanish</option>
-                    <option value="French">French</option>
-                    <option value="Portuguese">Portuguese</option>
-                    <option value="Catalan">Catalan</option>
+                    <option value="English">{t("lang.english", "English")}</option>
+                    <option value="Spanish">{t("lang.spanish", "Spanish")}</option>
+                    <option value="French">{t("lang.french", "French")}</option>
+                    <option value="Portuguese">{t("lang.portuguese", "Portuguese")}</option>
+                    <option value="Catalan">{t("lang.catalan", "Catalan")}</option>
                   </select>
                   <ChevronDown className="w-4 h-4 text-graphite/70 absolute right-2.5 pointer-events-none" />
                 </div>
@@ -339,7 +339,7 @@ export function NewsletterForm() {
                 value={form.message}
                 onChange={(e) => setForm((p) => ({ ...p, message: e.target.value }))}
                 rows={3}
-                placeholder="Optional notes or destinations you are most curious about..."
+                placeholder={t("form.placeholder.newsletter_notes", "Optional notes or destinations you are most curious about...")}
                 className="w-full border-2 border-ink/70 bg-paper p-3 text-sm font-mono outline-none transition-colors focus:border-ink focus:ring-2 focus:ring-ink/20 resize-y"
               />
             </label>
@@ -375,7 +375,7 @@ export function NewsletterForm() {
               <div className="text-[10px] md:text-[11px] text-graphite/80 leading-relaxed font-mono bg-neutral-100 p-3 border border-ink/20 rounded">
                 <div className="flex items-center gap-1 font-bold text-ink uppercase tracking-wider mb-1">
                   <ShieldCheck className="w-3.5 h-3.5 text-coral" />
-                  <span>Privacy Notice</span>
+                  <span>{t("form.privacy_notice", "Privacy Notice")}</span>
                 </div>
                 {t(
                   "form.legal.disclaimer",

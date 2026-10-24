@@ -201,14 +201,14 @@ function Page() {
       <div className="bg-ink text-paper px-6 md:px-10 py-3.5 border-b-2 border-ink flex items-center justify-between uppercase font-bold text-sm tracking-wider w-full">
         <h2>
           {isSearching
-            ? `Search Results (${filteredTours.length})`
+            ? `${t("tours.search_results", "Search Results")} (${filteredTours.length})`
             : t("tours.featured_itineraries", "Featured Itineraries")}
         </h2>
         <Link
           to="/tours-display"
           className="hover:text-coral transition-colors flex items-center gap-1.5"
         >
-          See All <span className="text-base">→</span>
+          {t("tours.see_all", "See All")} <span className="text-base">→</span>
         </Link>
       </div>
 
@@ -220,14 +220,14 @@ function Page() {
               {t("tours.no_search_results", "No tours match your search.")}
             </p>
             <p className="mt-2 text-xs md:text-sm text-graphite">
-              Try searching by a different city (e.g. Barcelona, Tokyo, Copenhagen) or keyword.
+              {t("tours.try_different_city", "Try searching by a different city (e.g. Barcelona, Tokyo, Copenhagen) or keyword.")}
             </p>
             <button
               type="button"
               onClick={() => setSearchTerm("")}
               className="mt-6 border-2 border-ink px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider hover:bg-ink hover:text-paper transition-colors"
             >
-              Clear Search ×
+              {t("common.clear_search", "Clear Search ×")}
             </button>
           </div>
         ) : isSearching ? (

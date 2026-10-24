@@ -54,10 +54,10 @@ function LegalNotePage() {
         <div className="max-w-5xl mx-auto space-y-4">
           <div className="flex items-center gap-2 text-xs md:text-sm font-bold uppercase tracking-widest text-[#FF6B5A]">
             <ShieldCheck className="w-4 h-4" />
-            <span>Official Information &amp; Legal Terms</span>
+            <span>{t("legal.official_info", "Official Information & Legal Terms")}</span>
           </div>
           <h1 className="text-3xl md:text-5xl font-black uppercase tracking-tight leading-tight">
-            Legal Note &amp; Notice
+            {t("legal.notice_title", "Legal Note & Notice")}
           </h1>
           <p className="text-sm md:text-base text-neutral-300 max-w-3xl leading-relaxed">
             In compliance with information society services and electronic commerce regulations,
@@ -107,18 +107,18 @@ function LegalNotePage() {
               <div className="flex items-start gap-3 p-4 rounded-lg bg-neutral-50 border border-neutral-200">
                 <MapPin className="w-5 h-5 text-[#FF6B5A] flex-shrink-0 mt-0.5" />
                 <div>
-                  <span className="font-bold block text-black">Registered Headquarters</span>
+                  <span className="font-bold block text-black">{t("legal.registered_hq", "Registered Headquarters")}</span>
                   <span className="text-neutral-600">
-                    Calle Aribau 240, 7º 2ª, 08006 Barcelona, Spain
+                    C/ Trafalgar 10, 2º Piso 2C, 08010 Barcelona, {t("common.spain", "Spain")}
                   </span>
                 </div>
               </div>
               <div className="flex items-start gap-3 p-4 rounded-lg bg-neutral-50 border border-neutral-200">
                 <Mail className="w-5 h-5 text-[#FF6B5A] flex-shrink-0 mt-0.5" />
                 <div>
-                  <span className="font-bold block text-black">Direct Contact</span>
+                  <span className="font-bold block text-black">{t("legal.direct_contact", "Direct Contact")}</span>
                   <span className="text-neutral-600">
-                    info@artchitectours.com · +34 934 141 572
+                    info@artchitectours.com · +34 935 196 690
                   </span>
                 </div>
               </div>

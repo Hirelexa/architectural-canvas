@@ -113,11 +113,11 @@ export function Footer() {
                   <span>{t("footer.inquire_now", "Inquire Now")}</span>
                 </Link>
                 <a
-                  href="tel:+34934141572"
+                  href="tel:+34935196690"
                   className="px-5 py-2.5 rounded-lg border-2 border-neutral-800 hover:border-neutral-600 text-neutral-200 hover:text-white font-bold text-sm tracking-wide transition-all flex items-center gap-2 shadow-sm"
                 >
                   <Phone className="w-4 h-4 text-[#FF6B5A]" />
-                  <span>+34 934 141 572</span>
+                  <span>+34 935 196 690</span>
                 </a>
               </div>
             </div>
@@ -224,16 +224,27 @@ export function Footer() {
                     "Artchitectours is a licensed international travel agency curating specialized architecture tours led by practicing architects worldwide.",
                   )}
                 </p>
-                <div className="space-y-2.5 pt-1 text-xs md:text-sm text-neutral-200">
+                <div className="space-y-3 pt-1 text-xs md:text-sm text-neutral-200">
                   <div className="flex items-start gap-2.5">
                     <MapPin className="w-4 h-4 text-[#FF6B5A] flex-shrink-0 mt-0.5" />
-                    <span>Calle Aribau 240, 7º 2ª, 08006 Barcelona, Spain</span>
+                    <div className="flex flex-col">
+                      <span className="font-semibold text-neutral-400 text-[11px] uppercase tracking-wider">
+                        {t("footer.address_label", "Address:")}
+                      </span>
+                      <span>C/ Trafalgar 10, 2º Piso 2C</span>
+                      <span>08010 Barcelona, {t("common.spain", "Spain")}</span>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2.5">
-                    <Phone className="w-4 h-4 text-[#FF6B5A] flex-shrink-0" />
-                    <a href="tel:+34934141572" className="hover:text-[#FF6B5A] transition-colors">
-                      +34 934 141 572
-                    </a>
+                  <div className="flex items-start gap-2.5">
+                    <Phone className="w-4 h-4 text-[#FF6B5A] flex-shrink-0 mt-0.5" />
+                    <div className="flex flex-col">
+                      <span className="font-semibold text-neutral-400 text-[11px] uppercase tracking-wider">
+                        {t("footer.phone_label", "Phone:")}
+                      </span>
+                      <a href="tel:+34935196690" className="hover:text-[#FF6B5A] transition-colors font-medium">
+                        +34 935 196 690
+                      </a>
+                    </div>
                   </div>
                   <div className="flex items-center gap-2.5">
                     <Mail className="w-4 h-4 text-[#FF6B5A] flex-shrink-0" />
@@ -244,9 +255,15 @@ export function Footer() {
                       info@artchitectours.com
                     </a>
                   </div>
-                  <div className="flex items-center gap-2.5">
-                    <Clock className="w-4 h-4 text-[#FF6B5A] flex-shrink-0" />
-                    <span>{t("footer.col1_hours", "Mon – Fri: 09:30 – 18:00 CET")}</span>
+                  <div className="flex items-start gap-2.5">
+                    <Clock className="w-4 h-4 text-[#FF6B5A] flex-shrink-0 mt-0.5" />
+                    <div className="flex flex-col">
+                      <span className="font-semibold text-neutral-400 text-[11px] uppercase tracking-wider">
+                        {t("footer.schedule_label", "Schedule:")}
+                      </span>
+                      <span>{t("footer.schedule_mon_thu", "Monday–Thursday: 9.30h–18.00h")}</span>
+                      <span>{t("footer.schedule_fri", "Friday: 9.30h–15.00h")}</span>
+                    </div>
                   </div>
                 </div>
               </div>

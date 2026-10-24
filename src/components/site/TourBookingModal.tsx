@@ -168,7 +168,7 @@ function getMinBookingDate(): Date {
 export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProps) {
   const navigate = useNavigate();
   const isLocked = tour.is_bookable === false;
-  const { language, setLanguage } = useLanguage();
+  const { language, setLanguage, t } = useLanguage();
   const [isLangOpen, setIsLangOpen] = useState(false);
   const langDropdownRef = useRef<HTMLDivElement>(null);
 
@@ -378,20 +378,28 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
     return true;
   };
 
+  const localeMap: Record<Language, string> = {
+    ENG: "en-US",
+    ESP: "es-ES",
+    FRA: "fr-FR",
+    PORT: "pt-PT",
+    CAT: "ca-ES",
+  };
+  const activeLocale = localeMap[language] || "en-US";
+
   const monthNames = [
     "January", "February", "March", "April", "May", "June",
     "July", "August", "September", "October", "November", "December"
   ];
 
-  const getOrdinal = (n: number) => {
-    if (n === 1 || n === 21 || n === 31) return "st";
-    if (n === 2 || n === 22) return "nd";
-    if (n === 3 || n === 23) return "rd";
-    return "th";
-  };
+  const currentMonthName = new Date(currentYear, currentMonth).toLocaleDateString(activeLocale, { month: "long" });
 
   const formattedSelectedDate = selectedDate
-    ? `${monthNames[currentMonth]} ${selectedDate}${getOrdinal(selectedDate)} ${currentYear}`
+    ? new Date(currentYear, currentMonth, selectedDate).toLocaleDateString(activeLocale, {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      })
     : "";
 
   const formattedTourTitle = (tour.title || "").toLowerCase().startsWith((tour.city || "").toLowerCase())
@@ -530,7 +538,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
     const newBookingId = `G${String(Math.floor(100000 + Math.random() * 900000))}`;
 
     const inquiryDetails = [
-      `--- TOUR BOOKING DETAILS ---`,
+      `--- TOUR {t("booking.step2_title", "Customer Information")} ---`,
       `Booking ID: ${newBookingId}`,
       `Tour ID: ${tour.id || ""}`,
       `Tour: ${formattedTourTitle}`,
@@ -776,21 +784,21 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
           <div style={{ position: "relative", width: "100%", textAlign: "center" }}>
             {/* Increased font size for BOOK YOUR ARCHITECTURE TOUR */}
             <h2 style={{ margin: 0, fontSize: "1.85rem", fontWeight: 900, textTransform: "uppercase", letterSpacing: "0.15em", color: "#000" }}>
-              BOOK YOUR ARCHITECTURE TOUR
+              {t("booking.modal_title", "BOOK YOUR ARCHITECTURE TOUR")}
             </h2>
 
             {/* Step indicator */}
             <div style={{ marginTop: "6px", fontSize: "0.85rem", fontWeight: 600, letterSpacing: "0.03em", display: "flex", alignItems: "center", justifyContent: "center", gap: "6px" }}>
               <span style={{ color: step === 1 ? "#FF6B5A" : "#6B7280", fontWeight: step === 1 ? 800 : 500 }}>
-                Select tour & date
+                {t("booking.step1_label", "Select tour & date")}
               </span>
               <span style={{ color: "#9CA3AF" }}>→</span>
               <span style={{ color: step === 2 ? "#FF6B5A" : "#6B7280", fontWeight: step === 2 ? 800 : 500 }}>
-                Enter your details
+                {t("booking.step2_label", "Enter your details")}
               </span>
               <span style={{ color: "#9CA3AF" }}>→</span>
               <span style={{ color: step >= 3 ? "#FF6B5A" : "#6B7280", fontWeight: step >= 3 ? 800 : 500 }}>
-                Review & confirm
+                {t("booking.step3_label", "Review & confirm")}
               </span>
             </div>
 
@@ -889,15 +897,15 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                   onClick={onClose}
                   style={{ display: "inline-flex", alignItems: "center", gap: "6px", background: "none", border: "none", fontSize: "1.05rem", fontWeight: 800, color: "#000", cursor: "pointer", marginBottom: "16px", padding: 0, fontFamily: "inherit" }}
                 >
-                  ← <span style={{ fontWeight: 800 }}>Back to tour description</span>
+                  ← <span style={{ fontWeight: 800 }}>{t("booking.back_to_tour", "Back to tour description")}</span>
                 </button>
 
                 <div style={{ background: "#FEF2F2", border: "1.5px solid #F87171", borderRadius: "10px", padding: "16px", marginBottom: "20px" }}>
                   <div style={{ fontWeight: 900, fontSize: "1rem", color: "#991B1B", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "4px" }}>
-                    🔒 TOUR AVAILABLE UPON REQUEST
+                    🔒 {t("booking.locked_title", "Direct Online Booking On Request")}
                   </div>
                   <div style={{ fontSize: "0.85rem", color: "#7F1D1D", lineHeight: "1.4" }}>
-                    Direct online booking is locked for this tour as guide availability must be confirmed. Please submit your enquiry below and our local architect coordinator in <strong>{tour.city}</strong> will send a custom proposal & quotation within 24–48 hours.
+                    {t("booking.locked_desc_prefix", "Direct online booking is locked for this tour as guide availability must be confirmed. Please submit your enquiry below and our local architect coordinator in")} <strong>{tour.city}</strong> {t("booking.locked_desc_suffix", "will send a custom proposal & quotation within 24–48 hours.")}
                   </div>
                 </div>
 
@@ -914,7 +922,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
 
                   <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
                     <div>
-                      <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 800, textTransform: "uppercase", marginBottom: "4px" }}>Full Name *</label>
+                      <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 800, textTransform: "uppercase", marginBottom: "4px" }}>{t("booking.full_name_req", "Full Name *")}</label>
                       <input
                         type="text"
                         required
@@ -926,7 +934,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                     </div>
 
                     <div>
-                      <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 800, textTransform: "uppercase", marginBottom: "4px" }}>Email Address *</label>
+                      <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 800, textTransform: "uppercase", marginBottom: "4px" }}>{t("booking.email_address_req", "Email Address *")}</label>
                       <input
                         type="email"
                         required
@@ -939,7 +947,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
 
                     <div style={{ display: "grid", gridTemplateColumns: "1.3fr 0.7fr", gap: "10px" }}>
                       <div>
-                        <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 800, textTransform: "uppercase", marginBottom: "4px" }}>Phone</label>
+                        <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 800, textTransform: "uppercase", marginBottom: "4px" }}>{t("booking.phone", "Phone")}</label>
                         <div style={{ display: "flex", gap: "6px" }}>
                           <select
                             value={countryCode}
@@ -962,24 +970,24 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                         </div>
                       </div>
                       <div>
-                        <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 800, textTransform: "uppercase", marginBottom: "4px" }}>Estimated Pax</label>
+                        <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 800, textTransform: "uppercase", marginBottom: "4px" }}>{t("booking.estimated_pax", "Estimated Pax")}</label>
                         <select
                           value={numPeople}
                           onChange={(e) => setNumPeople(Number(e.target.value))}
                           style={{ width: "100%", padding: "8px 12px", border: "1.5px solid #000", borderRadius: "6px", fontFamily: "inherit", fontWeight: 800, fontSize: "0.88rem" }}
                         >
-                          {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 30].map(n => <option key={n} value={n}>{n} People</option>)}
+                          {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 30].map(n => <option key={n} value={n}>{n} {t("booking.people_unit", "People")}</option>)}
                         </select>
                       </div>
                     </div>
 
                     <div>
-                      <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 800, textTransform: "uppercase", marginBottom: "4px" }}>Notes / Special Requests</label>
+                      <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 800, textTransform: "uppercase", marginBottom: "4px" }}>{t("booking.notes_special_requests", "Notes / Special Requests")}</label>
                       <textarea
                         rows={3}
                         value={comments}
                         onChange={(e) => setComments(e.target.value)}
-                        placeholder="Specify preferred dates, language preferences, or specific architectural interests..."
+                        placeholder={t("booking.locked_placeholder", "Specify preferred dates, language preferences, or specific architectural interests...")}
                         style={{ width: "100%", padding: "8px 12px", border: "1.5px solid #000", borderRadius: "6px", fontFamily: "inherit", fontWeight: 500, fontSize: "0.82rem", resize: "none" }}
                       />
                     </div>
@@ -989,7 +997,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                       disabled={isSubmitting}
                       style={{ width: "100%", marginTop: "8px", background: "#FF6B5A", color: "#fff", border: "1.5px solid #FF6B5A", padding: "12px", borderRadius: "8px", fontWeight: 900, textTransform: "uppercase", letterSpacing: "0.08em", fontSize: "0.95rem", cursor: "pointer" }}
                     >
-                      {isSubmitting ? "Submitting Enquiry..." : "SEND ENQUIRY BY EMAIL ✉️"}
+                      {isSubmitting ? t("form.sending", "Submitting Enquiry...") : t("booking.submit_inquiry", "SEND ENQUIRY BY EMAIL ✉️")}
                     </button>
                   </div>
                 </div>
@@ -1002,7 +1010,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                 onClick={onClose}
                 style={{ display: "inline-flex", alignItems: "center", gap: "6px", background: "none", border: "none", fontSize: "1.05rem", fontWeight: 800, color: "#000", cursor: "pointer", marginBottom: "16px", padding: 0, fontFamily: "inherit" }}
               >
-                ← <span style={{ fontWeight: 800 }}>Back to tour description</span>
+                ← <span style={{ fontWeight: 800 }}>{t("booking.back_to_tour", "Back to tour description")}</span>
               </button>
 
               <div className="booking-modal-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "28px", alignItems: "start" }}>
@@ -1011,7 +1019,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                   <div style={{ display: "flex", alignItems: "flex-start", gap: "8px", fontSize: "0.88rem" }}>
                     <MapPin style={{ width: 18, height: 18, color: "#000", flexShrink: 0, marginTop: 2 }} />
                     <div style={{ fontSize: "0.88rem" }}>
-                      <span style={{ textTransform: "uppercase", fontWeight: 800, color: "#000" }}>DESTINATION:</span>{" "}
+                      <span style={{ textTransform: "uppercase", fontWeight: 800, color: "#000" }}>{t("booking.destination_label", "DESTINATION:")}</span>{" "}
                       <span style={{ fontWeight: 400, color: "#000" }}>{tour.city}</span>
                     </div>
                   </div>
@@ -1019,7 +1027,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                   <div style={{ display: "flex", alignItems: "flex-start", gap: "8px", fontSize: "0.88rem" }}>
                     <Building2 style={{ width: 18, height: 18, color: "#000", flexShrink: 0, marginTop: 2 }} />
                     <div style={{ fontSize: "0.88rem" }}>
-                      <span style={{ textTransform: "uppercase", fontWeight: 800, color: "#000" }}>TOUR:</span>{" "}
+                      <span style={{ textTransform: "uppercase", fontWeight: 800, color: "#000" }}>{t("booking.tour_label", "TOUR:")}</span>{" "}
                       <span style={{ fontWeight: 400, color: "#000", lineHeight: 1.3 }}>{formattedTourTitle}</span>
                     </div>
                   </div>
@@ -1039,24 +1047,24 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                       {/* Date, Availability (Req 6) & People selector */}
                       <div style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "0.88rem", color: "#000" }}>
                         <div>
-                          <span style={{ fontWeight: 800 }}>Date:</span> <span style={{ fontWeight: 500, color: "#374151" }}>{formattedSelectedDate}</span>
+                          <span style={{ fontWeight: 800 }}>{t("booking.date_label", "Date:")}</span> <span style={{ fontWeight: 500, color: "#374151" }}>{formattedSelectedDate}</span>
                         </div>
                         <div>
-                          <span style={{ fontWeight: 800 }}>Availability:</span>{" "}
+                          <span style={{ fontWeight: 800 }}>{t("booking.availability_label", "Availability:")}</span>{" "}
                           {availableGuides > 0 ? (
                             <span style={{ color: "#059669", fontWeight: 800 }}>
                               {availableGuides === 2
-                                ? "2 tours/guides available"
-                                : "1 tour/guide available (Last spot!)"}
+                                ? t("booking.avail_2", "2 tours/guides available")
+                                : t("booking.avail_1", "1 tour/guide available (Last spot!)")}
                             </span>
                           ) : (
                             <span style={{ color: "#DC2626", fontWeight: 800 }}>
-                              Fully booked (0 tours/guides available)
+                              {t("booking.fully_booked", "Fully booked (0 tours/guides available)")}
                             </span>
                           )}
                         </div>
                         <div style={{ display: "flex", alignItems: "center", gap: "10px", marginTop: "2px" }}>
-                          <span style={{ fontWeight: 800 }}>Number of people:</span>
+                          <span style={{ fontWeight: 800 }}>{t("booking.num_people", "Number of people:")}</span>
                           <input
                             type="number"
                             min={1}
@@ -1072,7 +1080,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                             style={{ width: "70px", padding: "3px 8px", borderRadius: "4px", border: "1.5px solid #000", background: "#fff", fontFamily: "inherit", fontWeight: 800, fontSize: "0.88rem", outline: "none", textAlign: "center" }}
                           />
                           {numPeople > 40 && (
-                            <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "#FF6B5A" }}>(Large Group)</span>
+                            <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "#FF6B5A" }}>{t("booking.large_group", "(Large Group)")}</span>
                           )}
                         </div>
                       </div>
@@ -1080,7 +1088,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                       {/* Requirement 7: Preferred Schedule (Morning/Afternoon) & Starting Time */}
                       <div style={{ display: "flex", flexDirection: "column", gap: "8px", marginTop: "2px", padding: "10px 12px", background: "#fff", border: "1.5px solid #000", borderRadius: "8px" }}>
                         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
-                          <span style={{ fontWeight: 800, fontSize: "0.82rem", textTransform: "uppercase" }}>Schedule:</span>
+                          <span style={{ fontWeight: 800, fontSize: "0.82rem", textTransform: "uppercase" }}>{t("booking.schedule_label", "Schedule:")}</span>
                           <div style={{ display: "flex", gap: "6px" }}>
                             <button
                               type="button"
@@ -1101,7 +1109,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                                 transition: "all 0.15s ease",
                               }}
                             >
-                              ☀️ Morning
+                              ☀️ {t("booking.schedule_morning", "Morning")}
                             </button>
                             <button
                               type="button"
@@ -1122,13 +1130,13 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                                 transition: "all 0.15s ease",
                               }}
                             >
-                              🌤️ Afternoon
+                              🌤️ {t("booking.schedule_afternoon", "Afternoon")}
                             </button>
                           </div>
                         </div>
 
                         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
-                          <span style={{ fontWeight: 800, fontSize: "0.82rem" }}>Starting Time:</span>
+                          <span style={{ fontWeight: 800, fontSize: "0.82rem" }}>{t("booking.starting_time", "Starting Time:")}</span>
                           <select
                             value={startingTime}
                             onChange={(e) => setStartingTime(e.target.value)}
@@ -1176,7 +1184,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                               }}
                             >
                               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                                <span style={{ fontWeight: 800, fontSize: "0.92rem", color: "#000" }}>4h Tour</span>
+                                <span style={{ fontWeight: 800, fontSize: "0.92rem", color: "#000" }}>{t("booking.tour_4h", "4h Tour")}</span>
                                 <div style={{ width: 16, height: 16, borderRadius: "50%", border: "2px solid #000", display: "flex", alignItems: "center", justifyContent: "center", background: "#fff" }}>
                                   {selectedPackage === "4h" && <div style={{ width: 8, height: 8, borderRadius: "50%", background: "#000" }} />}
                                 </div>
@@ -1227,7 +1235,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                               }}
                             >
                               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                                <span style={{ fontWeight: 800, fontSize: "0.92rem", color: "#000" }}>8h Tour</span>
+                                <span style={{ fontWeight: 800, fontSize: "0.92rem", color: "#000" }}>{t("booking.tour_8h", "8h Tour")}</span>
                                 <div style={{ width: 16, height: 16, borderRadius: "50%", border: "2px solid #000", display: "flex", alignItems: "center", justifyContent: "center", background: "#fff" }}>
                                   {selectedPackage === "8h" && <div style={{ width: 8, height: 8, borderRadius: "50%", background: "#000" }} />}
                                 </div>
@@ -1261,23 +1269,23 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                       {/* Requirement 5: Price breakdown showing VAT and Total before card commissions from beginning */}
                       <div style={{ background: "#ffffff", border: "1.5px solid #000", borderRadius: "8px", padding: "10px 14px", marginTop: "4px", display: "flex", flexDirection: "column", gap: "4px" }}>
                         <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.82rem", fontWeight: 700 }}>
-                          <span style={{ color: "#4B5563" }}>Base price:</span>
+                          <span style={{ color: "#4B5563" }}>{t("booking.base_price", "Base price:")}</span>
                           <span style={{ color: "#000" }}>{subtotal} €</span>
                         </div>
                         {vatRate > 0 && (
                           <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.82rem", fontWeight: 700 }}>
-                            <span style={{ color: "#4B5563" }}>VAT ({vatRate}%):</span>
+                            <span style={{ color: "#4B5563" }}>{t("booking.vat_label", "VAT")} ({vatRate}%):</span>
                             <span style={{ color: "#000" }}>+{vatAmount.toFixed(2).replace(".", ",")} €</span>
                           </div>
                         )}
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", fontSize: "0.95rem", fontWeight: 900, borderTop: "1.5px solid #E5E7EB", paddingTop: "5px", marginTop: "2px" }}>
-                          <span>Total (before card fee):</span>
+                          <span>{t("booking.total_before_card_fee", "Total (before card fee):")}</span>
                           <span style={{ color: "#000", fontSize: "1.05rem" }}>
                             {totalPriceBeforeFees.toFixed(2).replace(".", ",")} €
                           </span>
                         </div>
                         <div style={{ fontSize: "0.68rem", color: "#6B7280", textAlign: "right" }}>
-                          (pre-commission price)
+                          {t("booking.pre_commission_price", "(pre-commission price)")}
                         </div>
                       </div>
                     </>
@@ -1315,7 +1323,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                         ←
                       </button>
                       <span style={{ fontSize: "1.15rem", fontWeight: 900, letterSpacing: "0.04em", color: "#000", textAlign: "center", textTransform: "uppercase", flex: 1 }}>
-                        {monthNames[currentMonth]} {currentYear}
+                        {currentMonthName} {currentYear}
                       </span>
                       <button
                         type="button"
@@ -1352,13 +1360,13 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                       return (
                         <div style={{ border: "2px solid #000", borderRadius: "0px", overflow: "hidden", background: "#fff" }}>
                           <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", borderBottom: "2px solid #000", textAlign: "center", fontSize: "0.72rem", fontWeight: 800, background: "#fff", padding: "8px 0", color: "#000" }}>
-                            <div>Mon</div>
-                            <div>Tue</div>
-                            <div>Wed</div>
-                            <div>Thu</div>
-                            <div>Fri</div>
-                            <div>Sat</div>
-                            <div>Sun</div>
+                            <div>{t("booking.mon", "Mon")}</div>
+                            <div>{t("booking.tue", "Tue")}</div>
+                            <div>{t("booking.wed", "Wed")}</div>
+                            <div>{t("booking.thu", "Thu")}</div>
+                            <div>{t("booking.fri", "Fri")}</div>
+                            <div>{t("booking.sat", "Sat")}</div>
+                            <div>{t("booking.sun", "Sun")}</div>
                           </div>
 
                           <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", textAlign: "center" }}>
@@ -1471,7 +1479,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                     })()}
 
                     <p style={{ textAlign: "center", fontSize: "0.75rem", fontWeight: 700, color: "#4B5563", marginTop: "12px" }}>
-                      Select an available date (highlighted in orange) to book
+                      {t("booking.select_date_hint", "Select an available date (highlighted in orange) to book")}
                     </p>
                   </div>
 
@@ -1497,7 +1505,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                           transition: "all 0.15s ease"
                         }}
                       >
-                        {isFullyBooked ? "SEND ENQUIRY BY EMAIL ✉️" : isExceedingGroupLimit ? "REQUEST LARGE GROUP QUOTE ✉️" : "BOOK THIS TOUR"}
+                        {isFullyBooked ? t("booking.submit_inquiry", "SEND ENQUIRY BY EMAIL ✉️") : isExceedingGroupLimit ? t("booking.submit_inquiry", "REQUEST LARGE GROUP QUOTE ✉️") : t("tours.book_this_tour", "BOOK THIS TOUR")}
                       </button>
                     </div>
                   )}
@@ -1514,7 +1522,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                 onClick={() => setStep(1)}
                 style={{ display: "inline-flex", alignItems: "center", gap: "6px", background: "none", border: "none", fontSize: "1.05rem", fontWeight: 800, color: "#000", cursor: "pointer", marginBottom: "18px", padding: 0, fontFamily: "inherit" }}
               >
-                ← <span style={{ fontWeight: 800 }}>Back to date selection</span>
+                ← <span style={{ fontWeight: 800 }}>{t("booking.back_to_date", "Back to date selection")}</span>
               </button>
 
               <div className="booking-modal-grid" style={{ display: "grid", gridTemplateColumns: "5fr 7fr", gap: "28px", alignItems: "start" }}>
@@ -1523,7 +1531,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                   <div style={{ display: "flex", alignItems: "flex-start", gap: "8px", fontSize: "0.88rem" }}>
                     <MapPin style={{ width: 18, height: 18, color: "#000", flexShrink: 0, marginTop: 2 }} />
                     <div style={{ fontSize: "0.88rem" }}>
-                      <span style={{ textTransform: "uppercase", fontWeight: 800, color: "#000" }}>DESTINATION:</span>{" "}
+                      <span style={{ textTransform: "uppercase", fontWeight: 800, color: "#000" }}>{t("booking.destination_label", "DESTINATION:")}</span>{" "}
                       <span style={{ fontWeight: 400, color: "#000" }}>{tour.city}</span>
                     </div>
                   </div>
@@ -1531,7 +1539,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                   <div style={{ display: "flex", alignItems: "flex-start", gap: "8px", fontSize: "0.88rem" }}>
                     <Building2 style={{ width: 18, height: 18, color: "#000", flexShrink: 0, marginTop: 2 }} />
                     <div style={{ fontSize: "0.88rem" }}>
-                      <span style={{ textTransform: "uppercase", fontWeight: 800, color: "#000" }}>TOUR:</span>{" "}
+                      <span style={{ textTransform: "uppercase", fontWeight: 800, color: "#000" }}>{t("booking.tour_label", "TOUR:")}</span>{" "}
                       <span style={{ fontWeight: 400, color: "#000", lineHeight: 1.3 }}>{formattedTourTitle}</span>
                     </div>
                   </div>
@@ -1541,20 +1549,29 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                   </div>
 
                   <div style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "0.88rem", fontWeight: 700, paddingTop: "6px", borderTop: "1px solid #D1D5DB" }}>
-                    <div><span style={{ fontWeight: 800 }}>Date:</span> <span style={{ color: "#374151", fontWeight: 400 }}>{formattedSelectedDate}</span></div>
-                    <div><span style={{ fontWeight: 800 }}>Schedule:</span> <span style={{ color: "#374151", fontWeight: 800 }}>{preferredSchedule === "morning" ? "Morning" : "Afternoon"} ({startingTime})</span></div>
+                    <div><span style={{ fontWeight: 800 }}>{t("booking.date_label", "Date:")}</span> <span style={{ color: "#374151", fontWeight: 400 }}>{formattedSelectedDate}</span></div>
                     <div>
-                      <span style={{ fontWeight: 800 }}>Availability:</span>{" "}
-                      <span style={{ color: "#059669", fontWeight: 800 }}>
-                        {availableGuides} tour{availableGuides === 1 ? "" : "s"}/guide{availableGuides === 1 ? "" : "s"} available
+                      <span style={{ fontWeight: 800 }}>{t("booking.schedule_label", "Schedule:")}</span>{" "}
+                      <span style={{ color: "#374151", fontWeight: 800 }}>
+                        {preferredSchedule === "morning" ? t("booking.schedule_morning", "Morning") : t("booking.schedule_afternoon", "Afternoon")} ({startingTime})
                       </span>
                     </div>
-                    <div><span style={{ fontWeight: 800 }}>Number of people:</span> <span style={{ color: "#374151", fontWeight: 800 }}>{numPeople}</span></div>
-                    <div><span style={{ fontWeight: 800 }}>Tour length:</span> <span style={{ color: "#374151", fontWeight: 800 }}>{selectedPackage === "4h" ? "4 Hours" : "8 Hours"}</span></div>
+                    <div>
+                      <span style={{ fontWeight: 800 }}>{t("booking.availability_label", "Availability:")}</span>{" "}
+                      <span style={{ color: availableGuides > 0 ? "#059669" : "#DC2626", fontWeight: 800 }}>
+                        {availableGuides === 2
+                          ? t("booking.avail_2", "2 tours/guides available")
+                          : availableGuides === 1
+                            ? t("booking.avail_1", "1 tour/guide available (Last spot!)")
+                            : t("booking.fully_booked", "Fully booked (0 tours/guides available)")}
+                      </span>
+                    </div>
+                    <div><span style={{ fontWeight: 800 }}>{t("booking.num_people", "Number of people:")}</span> <span style={{ color: "#374151", fontWeight: 800 }}>{numPeople}</span></div>
+                    <div><span style={{ fontWeight: 800 }}>{t("booking.tour_length", "Tour length:")}</span> <span style={{ color: "#374151", fontWeight: 800 }}>{selectedPackage === "4h" ? "4 Hours" : "8 Hours"}</span></div>
                     {vatRate > 0 ? (
                       <div style={{ borderTop: "1px dashed #D1D5DB", paddingTop: "6px", marginTop: "4px", display: "flex", flexDirection: "column", gap: "4px" }}>
                         <div style={{ display: "flex", justifyContent: "space-between" }}>
-                          <span style={{ fontWeight: 800 }}>Base Price:</span>
+                          <span style={{ fontWeight: 800 }}>{t("booking.base_price", "Base price:")}</span>
                           <span style={{ color: "#374151", fontWeight: 800 }}>{basePrice} €</span>
                         </div>
                         <div style={{ display: "flex", justifyContent: "space-between" }}>
@@ -1562,13 +1579,13 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                           <span style={{ color: "#374151", fontWeight: 800 }}>{vatAmount.toFixed(2).replace(".", ",")} €</span>
                         </div>
                         <div style={{ display: "flex", justifyContent: "space-between", borderTop: "1px solid #000", paddingTop: "4px", marginTop: "2px" }}>
-                          <span style={{ fontWeight: 900, color: "#000" }}>Total (pre-fees):</span>
+                          <span style={{ fontWeight: 900, color: "#000" }}>{t("booking.total_pre_fees", "Total (pre-fees):")}</span>
                           <span style={{ color: "#000", fontWeight: 900 }}>{totalPriceBeforeFees.toFixed(2).replace(".", ",")} €</span>
                         </div>
                       </div>
                     ) : (
                       <div style={{ display: "flex", justifyContent: "space-between", borderTop: "1px dashed #D1D5DB", paddingTop: "6px", marginTop: "4px" }}>
-                        <span style={{ fontWeight: 800 }}>Price:</span>
+                        <span style={{ fontWeight: 800 }}>{t("booking.price", "Price:")}</span>
                         <span style={{ color: "#374151", fontWeight: 800 }}>{basePrice} €</span>
                       </div>
                     )}
@@ -1579,11 +1596,11 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                 <div style={{ background: "#383838", color: "#fff", padding: "26px 30px", borderRadius: "12px", border: "2px solid #000", boxShadow: "0 20px 40px rgba(0,0,0,0.2)" }}>
                   <form onSubmit={handleStep2Submit} style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
                     <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 900, letterSpacing: "0.1em", textAlign: "center", textTransform: "uppercase", borderBottom: "1px solid #4B5563", paddingBottom: "10px" }}>
-                      BOOKING DETAILS
+                      {t("booking.step2_title", "Customer Information")}
                     </h3>
 
                     <div>
-                      <label style={{ display: "block", fontSize: "0.72rem", fontWeight: 700, textTransform: "uppercase", marginBottom: "4px" }}>First and last name</label>
+                      <label style={{ display: "block", fontSize: "0.72rem", fontWeight: 700, textTransform: "uppercase", marginBottom: "4px" }}>{t("booking.full_name", "First and last name")}</label>
                       <input
                         type="text"
                         required
@@ -1595,7 +1612,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                     </div>
 
                     <div>
-                      <label style={{ display: "block", fontSize: "0.72rem", fontWeight: 700, textTransform: "uppercase", marginBottom: "4px" }}>Phone number</label>
+                      <label style={{ display: "block", fontSize: "0.72rem", fontWeight: 700, textTransform: "uppercase", marginBottom: "4px" }}>{t("booking.phone_number", "Phone number")}</label>
                       <div style={{ display: "flex", gap: "8px" }}>
                         <select
                           value={countryCode}
@@ -1620,7 +1637,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                     </div>
 
                     <div>
-                      <label style={{ display: "block", fontSize: "0.72rem", fontWeight: 700, textTransform: "uppercase", marginBottom: "4px" }}>Email address</label>
+                      <label style={{ display: "block", fontSize: "0.72rem", fontWeight: 700, textTransform: "uppercase", marginBottom: "4px" }}>{t("booking.email_address", "Email address")}</label>
                       <input
                         type="email"
                         required
@@ -1632,12 +1649,12 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                     </div>
 
                     <div>
-                      <label style={{ display: "block", fontSize: "0.72rem", fontWeight: 700, textTransform: "uppercase", marginBottom: "4px" }}>Additional comments for the guide</label>
+                      <label style={{ display: "block", fontSize: "0.72rem", fontWeight: 700, textTransform: "uppercase", marginBottom: "4px" }}>{t("booking.additional_comments", "Additional comments for the guide")}</label>
                       <textarea
                         rows={3}
                         value={comments}
                         onChange={(e) => setComments(e.target.value)}
-                        placeholder="Any special requests or pickup notes..."
+                        placeholder={t("booking.comments_placeholder", "Any special requests or pickup notes...")}
                         style={{ width: "100%", background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "10px 16px", borderRadius: "14px", border: "1px solid #000", outline: "none", fontSize: "0.85rem", resize: "none", boxSizing: "border-box" }}
                       />
                     </div>
@@ -1647,7 +1664,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                         type="submit"
                         style={{ background: "#FF6B5A", color: "#000", fontFamily: "inherit", fontWeight: 900, fontSize: "1.2rem", textTransform: "uppercase", letterSpacing: "0.08em", padding: "14px 42px", borderRadius: "10px", border: "1px solid #FF6B5A", cursor: "pointer", boxShadow: "0 4px 14px rgba(255,107,90,0.3)" }}
                       >
-                        REVIEW AND CHECKOUT
+                        {t("booking.review_checkout", "REVIEW AND CHECKOUT")}
                       </button>
                     </div>
                   </form>
@@ -1656,7 +1673,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
             </div>
           )}
 
-          {/* STEP 3: REVIEW & PAYMENT METHOD */}
+          {/* STEP 3: REVIEW & {t("booking.payment_method", "PAYMENT METHOD")} */}
           {step === 3 && (
             <div>
               {subStep3 === "method" && (
@@ -1665,14 +1682,14 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                     onClick={() => setStep(2)}
                     style={{ display: "inline-flex", alignItems: "center", gap: "6px", background: "none", border: "none", fontSize: "1.05rem", fontWeight: 800, color: "#000", cursor: "pointer", marginBottom: "18px", padding: 0, fontFamily: "inherit" }}
                   >
-                    ← <span style={{ fontWeight: 800 }}>Back to details</span>
+                    ← <span style={{ fontWeight: 800 }}>{t("booking.back_to_details", "Back to details")}</span>
                   </button>
 
                   <div className="booking-modal-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "28px", alignItems: "start" }}>
                     {/* Left Dark Card: Payment Method Selection */}
                     <div style={{ background: "#383838", color: "#fff", padding: "26px 30px", borderRadius: "12px", border: "2px solid #000", boxShadow: "0 20px 40px rgba(0,0,0,0.2)" }}>
                       <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 900, letterSpacing: "0.1em", textAlign: "center", textTransform: "uppercase", borderBottom: "1px solid #4B5563", paddingBottom: "10px", marginBottom: "18px" }}>
-                        PAYMENT METHOD
+                        {t("booking.payment_method", "PAYMENT METHOD")}
                       </h3>
 
                       <div style={{ display: "flex", flexDirection: "column", gap: "12px", fontWeight: 700 }}>
@@ -1689,8 +1706,8 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                             {paymentMethod === "openbank" && <Check style={{ width: 12, height: 12, color: "#000" }} />}
                           </div>
                           <div>
-                            <div style={{ fontSize: "0.88rem" }}>Pay by instant transfer</div>
-                            <div style={{ fontSize: "0.72rem", color: paymentMethod === "openbank" ? "#4B5563" : "#9CA3AF", fontWeight: 400 }}>Global Payments Open Banking</div>
+                            <div style={{ fontSize: "0.88rem" }}>{t("booking.pay_openbank", "Pay by instant transfer")}</div>
+                            <div style={{ fontSize: "0.72rem", color: paymentMethod === "openbank" ? "#4B5563" : "#9CA3AF", fontWeight: 400 }}>{t("booking.openbank_desc", "Global Payments Open Banking")}</div>
                           </div>
                         </div>
 
@@ -1707,8 +1724,8 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                             {paymentMethod === "bank" && <Check style={{ width: 12, height: 12, color: "#000" }} />}
                           </div>
                           <div>
-                            <div style={{ fontSize: "0.88rem" }}>Manual bank wire transfer</div>
-                            <div style={{ fontSize: "0.72rem", color: paymentMethod === "bank" ? "#4B5563" : "#9CA3AF", fontWeight: 400 }}>Direct transfer to CaixaBank</div>
+                            <div style={{ fontSize: "0.88rem" }}>{t("booking.pay_bank", "Manual bank wire transfer")}</div>
+                            <div style={{ fontSize: "0.72rem", color: paymentMethod === "bank" ? "#4B5563" : "#9CA3AF", fontWeight: 400 }}>{t("booking.bank_desc", "Direct transfer to CaixaBank")}</div>
                           </div>
                         </div>
 
@@ -1724,7 +1741,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                           <div style={{ width: 18, height: 18, borderRadius: "50%", border: "2px solid #000", display: "flex", alignItems: "center", justifyContent: "center", background: paymentMethod === "card" ? "#FF6B5A" : "#fff" }}>
                             {paymentMethod === "card" && <Check style={{ width: 12, height: 12, color: "#000" }} />}
                           </div>
-                          <span>Credit / Debit card (+2.2% fee)</span>
+                          <span>{t("booking.pay_card", "Credit / Debit card (+2.2% fee)")}</span>
                         </div>
 
                         <div
@@ -1739,7 +1756,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                           <div style={{ width: 18, height: 18, borderRadius: "50%", border: "2px solid #000", display: "flex", alignItems: "center", justifyContent: "center", background: paymentMethod === "paypal" ? "#FF6B5A" : "#fff" }}>
                             {paymentMethod === "paypal" && <Check style={{ width: 12, height: 12, color: "#000" }} />}
                           </div>
-                          <span>PayPal</span>
+                          <span>{t("booking.pay_paypal", "PayPal")}</span>
                         </div>
                       </div>
                     </div>
@@ -1753,7 +1770,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                               <div style={{ display: "inline-block", background: "#fff", color: "#000", border: "2px solid #000", padding: "6px 22px", borderRadius: "9999px", fontSize: "1.05rem", marginBottom: "3px" }}>
                                 {basePrice} €
                               </div>
-                              <div style={{ fontSize: "0.72rem", textTransform: "uppercase", color: "#4B5563", fontWeight: 700 }}>BASE PRICE</div>
+                              <div style={{ fontSize: "0.72rem", textTransform: "uppercase", color: "#4B5563", fontWeight: 700 }}>{t("booking.base_price", "BASE PRICE")}</div>
                             </div>
 
                             <div>
@@ -1767,7 +1784,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                               <div style={{ display: "inline-block", background: "#F3F4F6", color: "#000", border: "2px solid #000", padding: "6px 22px", borderRadius: "9999px", fontSize: "1.05rem", fontWeight: 800, marginBottom: "3px" }}>
                                 {totalPriceBeforeFees.toFixed(2).replace(".", ",")} €
                               </div>
-                              <div style={{ fontSize: "0.72rem", textTransform: "uppercase", color: "#1F2937", fontWeight: 800 }}>TOTAL (BEFORE CARD COMMISSIONS)</div>
+                              <div style={{ fontSize: "0.72rem", textTransform: "uppercase", color: "#1F2937", fontWeight: 800 }}>{t("booking.total_before_card_commissions", "TOTAL (BEFORE CARD COMMISSIONS)")}</div>
                             </div>
                           </>
                         ) : (
@@ -1775,7 +1792,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                             <div style={{ display: "inline-block", background: "#fff", color: "#000", border: "2px solid #000", padding: "8px 24px", borderRadius: "9999px", fontSize: "1.1rem", marginBottom: "4px" }}>
                               {basePrice} €
                             </div>
-                            <div style={{ fontSize: "0.72rem", textTransform: "uppercase", color: "#4B5563", fontWeight: 700 }}>SUBTOTAL</div>
+                            <div style={{ fontSize: "0.72rem", textTransform: "uppercase", color: "#4B5563", fontWeight: 700 }}>{t("booking.subtotal", "SUBTOTAL")}</div>
                           </div>
                         )}
 
@@ -1784,7 +1801,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                             <div style={{ display: "inline-block", background: "#fff", color: "#000", border: "2px solid #000", padding: "6px 22px", borderRadius: "9999px", fontSize: "1.05rem", marginBottom: "3px" }}>
                               {processingFee.toFixed(2).replace(".", ",")} €
                             </div>
-                            <div style={{ fontSize: "0.72rem", textTransform: "uppercase", color: "#4B5563", fontWeight: 700 }}>CARD PROCESSING FEE (+2.2%)</div>
+                            <div style={{ fontSize: "0.72rem", textTransform: "uppercase", color: "#4B5563", fontWeight: 700 }}>{t("booking.card_fee", "CARD PROCESSING FEE (+2.2%)")}</div>
                           </div>
                         )}
 
@@ -1792,7 +1809,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                           <div style={{ display: "inline-block", background: "#fff", color: "#000", border: "2px solid #000", padding: "8px 24px", borderRadius: "9999px", fontSize: "1.25rem", fontWeight: 900, marginBottom: "4px" }}>
                             {totalPrice.toFixed(2).replace(".", ",")} €
                           </div>
-                          <div style={{ fontSize: "0.72rem", textTransform: "uppercase", color: "#4B5563", fontWeight: 700 }}>TOTAL AMOUNT DUE</div>
+                          <div style={{ fontSize: "0.72rem", textTransform: "uppercase", color: "#4B5563", fontWeight: 700 }}>{t("booking.total_amount_due", "TOTAL AMOUNT DUE")}</div>
                         </div>
                       </div>
 
@@ -1801,7 +1818,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                           onClick={handleProceedToPaymentMethod}
                           style={{ background: "#FF6B5A", color: "#000", fontFamily: "inherit", fontWeight: 900, fontSize: "1.2rem", textTransform: "uppercase", letterSpacing: "0.08em", padding: "14px 42px", borderRadius: "10px", border: "1px solid #FF6B5A", cursor: "pointer", boxShadow: "0 4px 14px rgba(255,107,90,0.3)" }}
                         >
-                          PROCEED TO PAYMENT
+                          {t("booking.proceed_payment", "PROCEED TO PAYMENT")}
                         </button>
                       </div>
                     </div>
@@ -1816,7 +1833,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                     onClick={() => setSubStep3("method")}
                     style={{ display: "inline-flex", alignItems: "center", gap: "6px", background: "none", border: "none", fontSize: "1.05rem", fontWeight: 800, color: "#000", cursor: "pointer", marginBottom: "18px", padding: 0, fontFamily: "inherit" }}
                   >
-                    ← <span style={{ fontWeight: 800 }}>Back to payment method</span>
+                    ← <span style={{ fontWeight: 800 }}>{t("booking.back_to_payment", "Back to payment method")}</span>
                   </button>
 
                   <div className="booking-modal-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "28px", alignItems: "start" }}>
@@ -1857,23 +1874,23 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                     <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", height: "100%", gap: "14px" }}>
                       <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
                         <h4 style={{ margin: 0, fontSize: "0.92rem", fontWeight: 800, color: "#1F2937", textTransform: "uppercase" }}>
-                          Please enter your information for billing purposes
+                          {t("booking.billing_info_title", "Please enter your information for billing purposes")}
                         </h4>
 
                         <div>
-                          <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 800, textTransform: "uppercase", marginBottom: "4px", color: "#374151" }}>Billing address</label>
+                          <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 800, textTransform: "uppercase", marginBottom: "4px", color: "#374151" }}>{t("booking.billing_address", "Billing address")}</label>
                           <input
                             type="text"
                             value={billingAddress}
                             onChange={(e) => setBillingAddress(e.target.value)}
-                            placeholder="Street Address, City, Postal Code"
+                            placeholder={t("booking.address_placeholder", "Street Address, City, Postal Code")}
                             style={{ width: "100%", background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "9px 16px", borderRadius: "9999px", border: "1.5px solid #9CA3AF", outline: "none", fontSize: "0.9rem", boxSizing: "border-box" }}
                           />
                         </div>
 
                         <div>
                           <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 800, textTransform: "uppercase", marginBottom: "4px", color: "#374151" }}>
-                            VAT number if paying as a company
+                            {t("booking.vat_company", "VAT number if paying as a company")}
                           </label>
                           <input
                             type="text"
@@ -1886,7 +1903,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
 
                         <div>
                           <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 800, textTransform: "uppercase", marginBottom: "4px", color: "#374151" }}>
-                            Passport number if paying as an individual
+                            {t("booking.passport_individual", "Passport number if paying as an individual")}
                           </label>
                           <input
                             type="text"
@@ -1899,7 +1916,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                       </div>
 
                       <div style={{ textAlign: "right", paddingTop: "12px", display: "flex", alignItems: "center", justifyContent: "flex-end", gap: "14px" }}>
-                        <span style={{ fontSize: "0.9rem", textTransform: "uppercase", fontWeight: 800, color: "#1F2937", letterSpacing: "0.05em" }}>TOTAL</span>
+                        <span style={{ fontSize: "0.9rem", textTransform: "uppercase", fontWeight: 800, color: "#1F2937", letterSpacing: "0.05em" }}>{t("booking.total", "TOTAL")}</span>
                         <span style={{ background: "#fff", color: "#000", border: "2px solid #000", fontWeight: 900, fontSize: "1.35rem", padding: "10px 28px", borderRadius: "9999px", display: "inline-block", boxShadow: "0 2px 8px rgba(0,0,0,0.08)" }}>
                           {totalPrice.toFixed(2).replace(".", ",")} €
                         </span>
@@ -1916,7 +1933,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                     onClick={() => setSubStep3("method")}
                     style={{ display: "inline-flex", alignItems: "center", gap: "6px", background: "none", border: "none", fontSize: "1.05rem", fontWeight: 800, color: "#000", cursor: "pointer", marginBottom: "18px", padding: 0, fontFamily: "inherit" }}
                   >
-                    ← <span style={{ fontWeight: 800 }}>Back to payment method</span>
+                    ← <span style={{ fontWeight: 800 }}>{t("booking.back_to_payment", "Back to payment method")}</span>
                   </button>
 
                   {/* Mode Selector Tabs */}
@@ -1931,7 +1948,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                         boxShadow: bankTransferMode === "instant" ? "2px 2px 0 0 #000" : "none",
                       }}
                     >
-                      ⚡ Pay by Instant Transfer (Global Payments)
+                      ⚡ {t("booking.pay_instant_btn", "Pay by Instant Transfer (Global Payments)")}
                     </button>
                     <button
                       type="button"
@@ -1943,7 +1960,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                         boxShadow: bankTransferMode === "manual" ? "2px 2px 0 0 #000" : "none",
                       }}
                     >
-                      🏦 Manual Bank Wire
+                      🏦 {t("booking.manual_bank_btn", "Manual Bank Wire")}
                     </button>
                   </div>
 
@@ -1953,15 +1970,15 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                       {bankTransferMode === "instant" ? (
                         <div>
                           <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 900, letterSpacing: "0.1em", textAlign: "center", textTransform: "uppercase", borderBottom: "1px solid #4B5563", paddingBottom: "8px" }}>
-                            INSTANT BANK TRANSFER
+                            {t("booking.instant_bank_title", "INSTANT BANK TRANSFER")}
                           </h3>
                           <p style={{ fontSize: "0.8rem", textAlign: "center", color: "#D1D5DB", marginTop: "8px", marginBottom: "14px" }}>
-                            Authorise payment directly from your bank account via Global Payments Open Banking. Instant, secure, and automatically verified.
+                            {t("booking.instant_bank_desc", "Authorise payment directly from your bank account via Global Payments Open Banking. Instant, secure, and automatically verified.")}
                           </p>
                           <div style={{ padding: "12px", background: "#2d2d2d", borderRadius: "8px", border: "1px solid #4B5563", fontSize: "0.78rem", color: "#9CA3AF" }}>
-                            ✓ Secure redirect to your online bank app/site<br />
-                            ✓ Instant confirmation without manual wire delays<br />
-                            ✓ No additional card processing fees
+                            {t("booking.instant_bank_bullet1", "✓ Secure redirect to your online bank app/site")}<br />
+                            {t("booking.instant_bank_bullet2", "✓ Instant confirmation without manual wire delays")}<br />
+                            {t("booking.instant_bank_bullet3", "✓ No additional card processing fees")}
                           </div>
 
                           <div style={{ paddingTop: "18px", textAlign: "center" }}>
@@ -1970,27 +1987,27 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                               disabled={isSubmitting || bankRedirecting}
                               style={{ background: "#FF6B5A", color: "#000", fontFamily: "inherit", fontWeight: 900, fontSize: "1.1rem", textTransform: "uppercase", letterSpacing: "0.08em", padding: "14px 32px", borderRadius: "10px", border: "1px solid #FF6B5A", cursor: "pointer", boxShadow: "0 4px 14px rgba(255,107,90,0.3)", opacity: (isSubmitting || bankRedirecting) ? 0.5 : 1 }}
                             >
-                              {bankRedirecting ? "REDIRECTING TO BANK..." : isSubmitting ? "PROCESSING..." : "PAY BY INSTANT TRANSFER"}
+                              {bankRedirecting ? t("booking.redirecting_to_bank", "REDIRECTING TO BANK...") : isSubmitting ? t("booking.processing_btn", "PROCESSING...") : t("booking.pay_instant_action", "PAY BY INSTANT TRANSFER")}
                             </button>
                           </div>
                         </div>
                       ) : (
                         <div>
                           <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 900, letterSpacing: "0.1em", textAlign: "center", textTransform: "uppercase", borderBottom: "1px solid #4B5563", paddingBottom: "8px" }}>
-                            BANK ACCOUNT INFORMATION
+                            {t("booking.bank_info_title", "BANK ACCOUNT INFORMATION")}
                           </h3>
                           <p style={{ fontSize: "0.75rem", textAlign: "center", color: "#D1D5DB", marginTop: "6px", marginBottom: "14px" }}>
-                            Your booking will be confirmed upon receipt of payment
+                            {t("booking.bank_receipt_notice", "Your booking will be confirmed upon receipt of payment")}
                           </p>
 
                           <div style={{ display: "flex", flexDirection: "column", gap: "5px", fontSize: "0.75rem", borderTop: "1px solid #4B5563", borderBottom: "1px solid #4B5563", padding: "10px 0", lineHeight: 1.4 }}>
-                            <div><span style={{ fontWeight: 700 }}>Bank:</span> {bankSettings?.bank_name || bankSettings?.bankName || "CAIXABANK"}</div>
-                            <div><span style={{ fontWeight: 700 }}>Holder's name:</span> {bankSettings?.account_holder || bankSettings?.bankAccountHolder || "Arquitectura Lúdica S.L."}</div>
-                            <div><span style={{ fontWeight: 700 }}>Account Number:</span> {bankSettings?.iban || bankSettings?.bankIban || "2100 0888 11 0200401845"}</div>
-                            <div><span style={{ fontWeight: 700 }}>IBAN:</span> {bankSettings?.iban || bankSettings?.bankIban || "ES93 2100 0888 1102 0040 1845"}</div>
-                            <div><span style={{ fontWeight: 700 }}>BIC (SWIFT):</span> {bankSettings?.swift_bic || bankSettings?.bankSwift || "CAIXESBBXXX"}</div>
-                            <div><span style={{ fontWeight: 700 }}>Address:</span> {bankSettings?.address || "C/ Via augusta 236 08021 Barcelona. Spain"}</div>
-                            <div style={{ fontStyle: "italic", color: "#FF6B5A", paddingTop: "4px" }}>DO NOT CHARGE BANK TRANSFER EXPENSES</div>
+                            <div><span style={{ fontWeight: 700 }}>{t("booking.bank_label", "Bank:")}</span> {bankSettings?.bank_name || bankSettings?.bankName || "CAIXABANK"}</div>
+                            <div><span style={{ fontWeight: 700 }}>{t("booking.holder_name", "Holder's name:")}</span> {bankSettings?.account_holder || bankSettings?.bankAccountHolder || "Arquitectura Lúdica S.L."}</div>
+                            <div><span style={{ fontWeight: 700 }}>{t("booking.account_number", "Account Number:")}</span> {bankSettings?.iban || bankSettings?.bankIban || "2100 0888 11 0200401845"}</div>
+                            <div><span style={{ fontWeight: 700 }}>{t("booking.iban", "IBAN:")}</span> {bankSettings?.iban || bankSettings?.bankIban || "ES93 2100 0888 1102 0040 1845"}</div>
+                            <div><span style={{ fontWeight: 700 }}>{t("booking.swift", "BIC (SWIFT):")}</span> {bankSettings?.swift_bic || bankSettings?.bankSwift || "CAIXESBBXXX"}</div>
+                            <div><span style={{ fontWeight: 700 }}>{t("booking.address_label", "Address:")}</span> {bankSettings?.address || "C/ Via augusta 236 08021 Barcelona. Spain"}</div>
+                            <div style={{ fontStyle: "italic", color: "#FF6B5A", paddingTop: "4px" }}>{t("booking.no_bank_expenses", "DO NOT CHARGE BANK TRANSFER EXPENSES")}</div>
                           </div>
 
                           <div style={{ paddingTop: "10px", textAlign: "center" }}>
@@ -1999,7 +2016,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                               disabled={isSubmitting}
                               style={{ background: "#FF6B5A", color: "#000", fontFamily: "inherit", fontWeight: 900, fontSize: "1.1rem", textTransform: "uppercase", letterSpacing: "0.08em", padding: "14px 32px", borderRadius: "10px", border: "1px solid #FF6B5A", cursor: "pointer", boxShadow: "0 4px 14px rgba(255,107,90,0.3)", opacity: isSubmitting ? 0.5 : 1 }}
                             >
-                              {isSubmitting ? "PROCESSING..." : "CONFIRM BOOKING (MANUAL WIRE)"}
+                              {isSubmitting ? t("booking.processing_btn", "PROCESSING...") : t("booking.confirm_manual_wire", "CONFIRM BOOKING (MANUAL WIRE)")}
                             </button>
                           </div>
                         </div>
@@ -2010,23 +2027,23 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                     <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", height: "100%", gap: "14px" }}>
                       <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
                         <h4 style={{ margin: 0, fontSize: "0.92rem", fontWeight: 800, color: "#1F2937", textTransform: "uppercase" }}>
-                          Please enter your information for billing purposes
+                          {t("booking.billing_info_title", "Please enter your information for billing purposes")}
                         </h4>
 
                         <div>
-                          <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 800, textTransform: "uppercase", marginBottom: "4px", color: "#374151" }}>Billing address</label>
+                          <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 800, textTransform: "uppercase", marginBottom: "4px", color: "#374151" }}>{t("booking.billing_address", "Billing address")}</label>
                           <input
                             type="text"
                             value={billingAddress}
                             onChange={(e) => setBillingAddress(e.target.value)}
-                            placeholder="Street Address, City, Postal Code"
+                            placeholder={t("booking.address_placeholder", "Street Address, City, Postal Code")}
                             style={{ width: "100%", background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "9px 16px", borderRadius: "9999px", border: "1.5px solid #9CA3AF", outline: "none", fontSize: "0.9rem", boxSizing: "border-box" }}
                           />
                         </div>
 
                         <div>
                           <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 800, textTransform: "uppercase", marginBottom: "4px", color: "#374151" }}>
-                            VAT number if paying as a company
+                            {t("booking.vat_company", "VAT number if paying as a company")}
                           </label>
                           <input
                             type="text"
@@ -2039,7 +2056,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
 
                         <div>
                           <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 800, textTransform: "uppercase", marginBottom: "4px", color: "#374151" }}>
-                            Passport number if paying as an individual
+                            {t("booking.passport_individual", "Passport number if paying as an individual")}
                           </label>
                           <input
                             type="text"
@@ -2052,7 +2069,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                       </div>
 
                       <div style={{ textAlign: "right", paddingTop: "12px", display: "flex", alignItems: "center", justifyContent: "flex-end", gap: "14px" }}>
-                        <span style={{ fontSize: "0.9rem", textTransform: "uppercase", fontWeight: 800, color: "#1F2937", letterSpacing: "0.05em" }}>TOTAL</span>
+                        <span style={{ fontSize: "0.9rem", textTransform: "uppercase", fontWeight: 800, color: "#1F2937", letterSpacing: "0.05em" }}>{t("booking.total", "TOTAL")}</span>
                         <span style={{ background: "#fff", color: "#000", border: "2px solid #000", fontWeight: 900, fontSize: "1.35rem", padding: "10px 28px", borderRadius: "9999px", display: "inline-block", boxShadow: "0 2px 8px rgba(0,0,0,0.08)" }}>
                           {totalPrice.toFixed(2).replace(".", ",")} €
                         </span>
@@ -2069,7 +2086,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                     onClick={() => setSubStep3("bank_info")}
                     style={{ display: "inline-flex", alignItems: "center", gap: "6px", background: "none", border: "none", fontSize: "1.05rem", fontWeight: 800, color: "#000", cursor: "pointer", marginBottom: "18px", padding: 0, fontFamily: "inherit" }}
                   >
-                    ← <span style={{ fontWeight: 800 }}>Back to payment</span>
+                    ← <span style={{ fontWeight: 800 }}>{t("booking.back_to_payment", "Back to payment")}</span>
                   </button>
                   <TourBankPaymentStatus bookingId={bankBookingId} onPaid={() => setStep(4)} />
                 </div>
@@ -2082,66 +2099,66 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
             <div style={{ padding: "12px 0", maxWidth: "680px", margin: "0 auto", display: "flex", flexDirection: "column", gap: "20px", color: "#000" }}>
               <div style={{ background: "#fff", padding: "26px 30px", borderRadius: "12px", border: "2px solid #000", boxShadow: "0 10px 30px rgba(0,0,0,0.1)", display: "flex", flexDirection: "column", gap: "14px" }}>
                 <h3 style={{ margin: 0, fontSize: "1.15rem", fontWeight: 900, textTransform: "uppercase", letterSpacing: "0.1em", borderBottom: "2px solid #000", paddingBottom: "8px" }}>
-                  CONFIRMATION DETAILS
+                  {t("booking.confirm_title", "Booking Confirmed!")}
                 </h3>
 
                 <div style={{ display: "flex", flexDirection: "column", gap: "8px", fontSize: "0.88rem", lineHeight: 1.45 }}>
                   <div>
-                    <span style={{ fontWeight: 700 }}>Booking ID:</span>{" "}
+                    <span style={{ fontWeight: 700 }}>{t("booking.booking_id", "Booking ID:")}</span>{" "}
                     <span style={{ fontWeight: 900, fontSize: "1.05rem", color: "#FF6B5A" }}>{bookingId}</span>
                   </div>
 
                   <div>
-                    <span style={{ fontWeight: 700 }}>Email Confirmation:</span> A confirmation email with your detailed itinerary and receipt has been sent to email address: <span style={{ textDecoration: "underline", fontWeight: 700 }}>{email || "j.smith@email.com"}</span>
+                    <span style={{ fontWeight: 700 }}>{t("booking.email_confirmation", "Email Confirmation:")}</span> {t("booking.email_confirm_text", "A confirmation email with your detailed itinerary and receipt has been sent to email address:")} <span style={{ textDecoration: "underline", fontWeight: 700 }}>{email || "j.smith@email.com"}</span>
                   </div>
 
                   <div>
-                    <span style={{ fontWeight: 700 }}>Tour:</span> {formattedTourTitle}
+                    <span style={{ fontWeight: 700 }}>{t("booking.tour_label", "Tour:")}</span> {formattedTourTitle}
                   </div>
 
                   <div>
-                    <span style={{ fontWeight: 700 }}>Date & Schedule:</span>{" "}
-                    {formattedSelectedDate} ({preferredSchedule === "morning" ? "Morning" : "Afternoon"} at {startingTime})
+                    <span style={{ fontWeight: 700 }}>{t("booking.date_schedule", "Date & Schedule:")}</span>{" "}
+                    {formattedSelectedDate} ({preferredSchedule === "morning" ? t("booking.schedule_morning", "Morning") : t("booking.schedule_afternoon", "Afternoon")} {t("booking.at_time", "at")} {startingTime})
                   </div>
 
                   <div>
-                    <span style={{ fontWeight: 700 }}>Duration:</span> {selectedPackage === "4h" ? "4 Hours" : "8 Hours"}
+                    <span style={{ fontWeight: 700 }}>{t("booking.duration", "Duration:")}</span> {selectedPackage === "4h" ? t("booking.duration_4h", "4 Hours") : t("booking.duration_8h", "8 Hours")}
                   </div>
 
                   <div>
-                    <span style={{ fontWeight: 700 }}>People:</span> {numPeople}
+                    <span style={{ fontWeight: 700 }}>{t("booking.people", "People:")}</span> {numPeople}
                   </div>
 
                   {vatRate > 0 && (
                     <div>
-                      <span style={{ fontWeight: 700 }}>VAT ({vatRate}% included):</span> €{vatAmount.toFixed(2).replace(".", ",")}
+                      <span style={{ fontWeight: 700 }}>{t("booking.vat_label", "VAT")} ({vatRate}% {t("booking.vat_included", "included")}):</span> €{vatAmount.toFixed(2).replace(".", ",")}
                     </div>
                   )}
 
                   <div>
-                    <span style={{ fontWeight: 700 }}>Paid via:</span>{" "}
-                    {paymentMethod === "bank" ? "Bank Transfer (CaixaBank)" : paymentMethod === "card" ? "Credit/Debit Card (via PayPal)" : "PayPal"}
+                    <span style={{ fontWeight: 700 }}>{t("booking.paid_via", "Paid via:")}</span>{" "}
+                    {paymentMethod === "bank" ? t("booking.paid_via_bank", "Bank Transfer (CaixaBank)") : paymentMethod === "card" ? t("booking.paid_via_card", "Credit/Debit Card (via PayPal)") : "PayPal"}
                   </div>
 
                   <div>
-                    <span style={{ fontWeight: 700 }}>Total Amount Paid:</span> €{totalPrice.toFixed(2).replace(".", ",")}
+                    <span style={{ fontWeight: 700 }}>{t("booking.total_paid", "Total Amount Paid:")}</span> €{totalPrice.toFixed(2).replace(".", ",")}
                   </div>
 
                   <p style={{ paddingTop: "6px", fontSize: "0.75rem", color: "#4B5563", fontWeight: 700, fontStyle: "italic", margin: 0 }}>
-                    We will contact you shortly by email to confirm all the details.
+                    {t("booking.confirm_contact_shortly", "We will contact you shortly by email to confirm all the details.")}
                   </p>
                 </div>
               </div>
 
               <div style={{ textAlign: "center", paddingTop: "8px" }}>
                 <h2 style={{ margin: 0, fontSize: "1.4rem", fontWeight: 900, textTransform: "uppercase", letterSpacing: "0.12em", color: "#000" }}>
-                  THANK YOU FOR YOUR BOOKING!
+                  {t("booking.thank_you_title", "THANK YOU FOR YOUR BOOKING!")}
                 </h2>
                 <button
                   onClick={onClose}
                   style={{ marginTop: "16px", background: "#FF6B5A", color: "#000", fontFamily: "inherit", fontWeight: 900, fontSize: "0.95rem", textTransform: "uppercase", letterSpacing: "0.08em", padding: "12px 32px", borderRadius: "10px", border: "1px solid #FF6B5A", cursor: "pointer", boxShadow: "0 4px 10px rgba(255,107,90,0.25)" }}
                 >
-                  Close & Return to Tour
+                  {t("booking.close", "Close")}
                 </button>
               </div>
             </div>

@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import type { ReactNode, ComponentPropsWithoutRef } from "react";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 import { useCountUp } from "@/hooks/useCountUp";
+import { useLanguage } from "@/lib/i18n";
 
 export function CoralBadge({
   children,
@@ -129,9 +130,10 @@ export function ErrorState({
 }: {
   label?: string;
 }) {
+  const { t } = useLanguage();
   return (
     <div className="px-6 md:px-12 py-20 text-center">
-      <p className="text-lg font-bold uppercase tracking-wider">Unable to load content</p>
+      <p className="text-lg font-bold uppercase tracking-wider">{t("error.unable_to_load", "Unable to load content")}</p>
       <p className="mt-2 text-sm text-graphite">{label}</p>
     </div>
   );

@@ -405,7 +405,7 @@ export function ContactForm({
             </h2>
           </div>
           <span className="text-[10px] md:text-xs uppercase tracking-widest text-paper/70 hidden sm:inline">
-            Artchitectours Official Enquiry
+            {t("form.official_enquiry", "Artchitectours Official Enquiry")}
           </span>
         </div>
 
@@ -439,7 +439,7 @@ export function ContactForm({
             <div className="max-w-2xl mx-auto border-2 border-ink bg-paper p-6 md:p-8 space-y-5 rounded shadow-sm">
               <div className="flex items-center justify-between border-b-2 border-ink pb-3">
                 <span className="text-xs font-bold uppercase tracking-widest text-graphite">
-                  · Summary of your enquiry
+                  · {t("form.summary.title", "Summary of your enquiry")}
                 </span>
                 <span className="text-[11px] uppercase tracking-wider bg-ink text-paper px-2.5 py-0.5 font-bold">
                   {submittedData.inquiryType}
@@ -449,7 +449,7 @@ export function ContactForm({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs md:text-sm">
                 <div>
                   <span className="text-graphite block uppercase text-[10px] tracking-wider font-semibold">
-                    Contact Name
+                    {t("form.summary.contact_name", "Contact Name")}
                   </span>
                   <span className="font-bold text-ink">
                     {submittedData.firstName} {submittedData.lastName}
@@ -457,21 +457,21 @@ export function ContactForm({
                 </div>
                 <div>
                   <span className="text-graphite block uppercase text-[10px] tracking-wider font-semibold">
-                    Email Address
+                    {t("form.summary.email", "Email Address")}
                   </span>
                   <span className="font-bold text-ink">{submittedData.email}</span>
                 </div>
                 {submittedData.phone && (
                   <div>
                     <span className="text-graphite block uppercase text-[10px] tracking-wider font-semibold">
-                      Telephone
+                      {t("form.summary.phone", "Telephone")}
                     </span>
                     <span className="font-bold text-ink">{submittedData.phone}</span>
                   </div>
                 )}
                 <div>
                   <span className="text-graphite block uppercase text-[10px] tracking-wider font-semibold">
-                    Selected Country
+                    {t("form.summary.country", "Selected Country")}
                   </span>
                   <span className="font-bold text-ink flex items-center gap-1.5">
                     <Globe className="w-3.5 h-3.5 text-coral" />
@@ -481,7 +481,7 @@ export function ContactForm({
                 {submittedData.date && (
                   <div>
                     <span className="text-graphite block uppercase text-[10px] tracking-wider font-semibold">
-                      Preferred Date
+                      {t("form.summary.date", "Preferred Date")}
                     </span>
                     <span className="font-bold text-ink">{submittedData.date}</span>
                   </div>
@@ -489,23 +489,23 @@ export function ContactForm({
                 {submittedData.groupSize && (
                   <div>
                     <span className="text-graphite block uppercase text-[10px] tracking-wider font-semibold">
-                      Group Size
+                      {t("form.summary.group_size", "Group Size")}
                     </span>
-                    <span className="font-bold text-ink">{submittedData.groupSize} travelers</span>
+                    <span className="font-bold text-ink">{submittedData.groupSize} {t("form.summary.travelers", "travelers")}</span>
                   </div>
                 )}
                 <div>
                   <span className="text-graphite block uppercase text-[10px] tracking-wider font-semibold">
-                    Language Preference
+                    {t("form.summary.language", "Language Preference")}
                   </span>
                   <span className="font-bold text-ink">{submittedData.language}</span>
                 </div>
                 <div>
                   <span className="text-graphite block uppercase text-[10px] tracking-wider font-semibold">
-                    Newsletter Subscription
+                    {t("form.summary.newsletter", "Newsletter Subscription")}
                   </span>
                   <span className="font-bold text-ink">
-                    {submittedData.subscribeNewsletter ? "Subscribed" : "No"}
+                    {submittedData.subscribeNewsletter ? t("form.summary.subscribed", "Subscribed") : t("common.no", "No")}
                   </span>
                 </div>
               </div>
@@ -513,7 +513,7 @@ export function ContactForm({
               {submittedData.message && (
                 <div className="border-t border-ink/20 pt-4">
                   <span className="text-graphite block uppercase text-[10px] tracking-wider font-semibold mb-1">
-                    Enquiry Details &amp; Message
+                    {t("form.summary.message", "Enquiry Details & Message")}
                   </span>
                   <p className="text-xs md:text-sm text-ink whitespace-pre-line bg-neutral-50 p-3 border border-ink/20 rounded">
                     {submittedData.message}
@@ -556,7 +556,7 @@ export function ContactForm({
               <div className="flex items-center gap-2 border-b border-ink/30 pb-2">
                 <User className="w-4 h-4 text-coral" />
                 <span className="text-xs uppercase font-extrabold tracking-widest text-ink">
-                  1. Contact Information
+                  {t("form.section.contact_info", "1. Contact Information")}
                 </span>
               </div>
 
@@ -663,7 +663,7 @@ export function ContactForm({
               <div className="flex items-center gap-2 border-b border-ink/30 pb-2">
                 <Globe className="w-4 h-4 text-coral" />
                 <span className="text-xs uppercase font-extrabold tracking-widest text-ink">
-                  2. Tour &amp; Itinerary Preferences
+                  {t("form.section.preferences", "2. Tour & Itinerary Preferences")}
                 </span>
               </div>
 
@@ -691,7 +691,7 @@ export function ContactForm({
                         </option>
                       ))}
                       <option value="Other / Multiple countries">
-                        🌐 Other / Multiple countries
+                        {t("form.other_multiple_countries", "🌐 Other / Multiple countries")}
                       </option>
                     </select>
                     <ChevronDown className="w-4 h-4 text-graphite/70 absolute right-2.5 pointer-events-none" />
@@ -849,7 +849,7 @@ export function ContactForm({
             <div className="space-y-4">
               <div className="flex items-center gap-2 border-b border-ink/30 pb-2">
                 <span className="text-xs uppercase font-extrabold tracking-widest text-ink">
-                  3. Your Message &amp; Requirements
+                  {t("form.section.message", "3. Your Message & Requirements")}
                 </span>
               </div>
 
@@ -862,7 +862,7 @@ export function ContactForm({
                   rows={4}
                   disabled={submitting}
                   defaultValue={defaultValues?.message}
-                  placeholder="Tell us about your group, architectural interests, preferred timings or requirements..."
+                  placeholder={t("form.placeholder.message_requirements", "Tell us about your group, architectural interests, preferred timings or requirements...")}
                   className="w-full border-2 border-ink/70 bg-paper p-3.5 text-sm font-mono outline-none transition-colors focus:border-ink focus:ring-2 focus:ring-ink/20 resize-y min-h-[100px]"
                 />
               </label>
@@ -924,7 +924,7 @@ export function ContactForm({
               <div className="text-[10px] md:text-[11px] text-graphite/80 leading-relaxed font-mono bg-neutral-100 p-3 border border-ink/20 rounded">
                 <div className="flex items-center gap-1 font-bold text-ink uppercase tracking-wider mb-1">
                   <ShieldCheck className="w-3.5 h-3.5 text-coral" />
-                  <span>Privacy Notice</span>
+                  <span>{t("form.privacy_notice", "Privacy Notice")}</span>
                 </div>
                 {t(
                   "form.legal.disclaimer",
