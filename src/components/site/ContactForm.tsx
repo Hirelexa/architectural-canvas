@@ -243,6 +243,24 @@ export function ContactForm({
       mappedInquiryType = "Newsletter Subscription";
     }
 
+    // Enforce 20-day advance booking notice if date is provided
+    if (values.date) {
+      const chosen = new Date(values.date);
+      const minDate = new Date();
+      minDate.setHours(0, 0, 0, 0);
+      minDate.setDate(minDate.getDate() + 20);
+      if (chosen < minDate) {
+        setErrorMessage(
+          t(
+            "form.error.date_advance",
+            "Bookings and tour requests must be made at least 20 days in advance."
+          )
+        );
+        setStatus("error");
+        return;
+      }
+    }
+
     // Collect extra fields to embed into message
     const extraNotes: string[] = [];
     if (values.country) extraNotes.push(`Country: ${values.country}`);
@@ -735,9 +753,10 @@ export function ContactForm({
                             setIsCalendarOpen(false);
                           }}
                           disabled={(date) => {
-                            const today = new Date();
-                            today.setHours(0, 0, 0, 0);
-                            return date < today;
+                            const minDate = new Date();
+                            minDate.setHours(0, 0, 0, 0);
+                            minDate.setDate(minDate.getDate() + 20);
+                            return date < minDate;
                           }}
                           initialFocus
                           className="p-3 font-mono"

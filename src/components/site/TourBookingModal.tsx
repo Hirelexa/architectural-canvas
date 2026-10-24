@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { PayPalScriptProvider, PayPalButtons, FUNDING } from "@paypal/react-paypal-js";
 import { createTripInquiry, createPublicBooking, confirmPaypalOrder, fetchBankTransferSettings, type BankTransferSettings } from "@/lib/api/client";
@@ -29,6 +29,8 @@ export interface TourBookingModalProps {
     is_bookable?: boolean;
     country?: string;
     vat_rate?: number;
+    base_price_4h?: number;
+    base_price_8h?: number;
     pricing_matrix?: Record<string, Record<string, number>>;
     operating_days?: string[];
     departures?: Array<{ date: string; capacity?: number; booked?: number }>;
@@ -156,6 +158,13 @@ function getPaxTier(pax: number): string {
   return "30-40";
 }
 
+function getMinBookingDate(): Date {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() + 20);
+  return d;
+}
+
 export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProps) {
   const navigate = useNavigate();
   const isLocked = tour.is_bookable === false;
@@ -167,11 +176,16 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
   const [step, setStep] = useState<Step>(1);
   const [subStep3, setSubStep3] = useState<SubStep3>("method");
 
-  // Step 1 State
-  const today = new Date();
+  // Step 1 State - Enforce minimum 20-day advance booking requirement
+  const minBookingDate = useMemo(() => getMinBookingDate(), []);
+  const today = useMemo(() => {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d;
+  }, []);
   const [selectedDate, setSelectedDate] = useState<number | null>(null); // null until user selects a date
-  const [currentMonth, setCurrentMonth] = useState<number>(() => today.getMonth());
-  const [currentYear, setCurrentYear] = useState<number>(() => today.getFullYear());
+  const [currentMonth, setCurrentMonth] = useState<number>(() => minBookingDate.getMonth());
+  const [currentYear, setCurrentYear] = useState<number>(() => minBookingDate.getFullYear());
   const [hoveredDate, setHoveredDate] = useState<number | null>(null);
   const [numPeople, setNumPeople] = useState<number>(2);
   const [selectedPackage, setSelectedPackage] = useState<"4h" | "8h">("4h");
@@ -319,14 +333,12 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
     return Math.min(MAX_GUIDES, count);
   };
 
-  // Check date availability based on admin schedule, operating days, and max 2 guides
+  // Check date availability based on admin schedule, operating days, max 2 guides, and 20-day advance notice
   const isDateAvailable = (dayNum: number) => {
     const dateObj = new Date(currentYear, currentMonth, dayNum);
-    const todayMidnight = new Date();
-    todayMidnight.setHours(0, 0, 0, 0);
 
-    // Past dates cannot be booked
-    if (dateObj < todayMidnight) {
+    // Enforce minimum 20-day advance booking requirement (dates within 19 days or past are unavailable)
+    if (dateObj < minBookingDate) {
       return false;
     }
 
@@ -396,10 +408,10 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
   const isFullyBooked = availableGuides <= 0;
   const isExceedingGroupLimit = numPeople > 40;
 
-  // Fixed arrows navigation logic
+  // Fixed arrows navigation logic: disable navigating before earliest available booking month
   const isPrevMonthDisabled =
-    currentYear < today.getFullYear() ||
-    (currentYear === today.getFullYear() && currentMonth <= today.getMonth());
+    currentYear < minBookingDate.getFullYear() ||
+    (currentYear === minBookingDate.getFullYear() && currentMonth <= minBookingDate.getMonth());
 
   const handlePrevMonth = () => {
     if (isPrevMonthDisabled) return;
@@ -429,6 +441,8 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
 
   const handleStep1Submit = () => {
     if (!selectedDate) return;
+    const selectedDateObj = new Date(currentYear, currentMonth, selectedDate);
+    if (selectedDateObj < minBookingDate) return;
     if (isFullyBooked || isExceedingGroupLimit) {
       onClose();
       navigate({
@@ -441,7 +455,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
           message: isFullyBooked
             ? `Hello, I would like to request availability for the tour "${tour.title}" in ${tour.city} on ${formattedSelectedDate} (${preferredSchedule.toUpperCase()} at ${startingTime}) for ${numPeople} travelers as the scheduled guide slots are fully booked.`
             : `Hello, I would like to request a custom quote for the tour "${tour.title}" in ${tour.city} on ${formattedSelectedDate} for a large group of ${numPeople} travelers.`,
-        },
+        } as any,
       });
       return;
     }
@@ -543,6 +557,14 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
     const monthStr = String(currentMonth + 1).padStart(2, "0");
     const dayStr = String(selectedDate).padStart(2, "0");
     const departureDateIso = `${currentYear}-${monthStr}-${dayStr}`;
+
+    if (!selectedDate) {
+      throw new Error("Please select a date before proceeding.");
+    }
+    const selectedDateObj = new Date(currentYear, currentMonth, selectedDate);
+    if (selectedDateObj < minBookingDate) {
+      throw new Error("Bookings require at least 20 days advance notice.");
+    }
 
     const newBookingObj = {
       id: newBookingId,
@@ -925,8 +947,8 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                             style={{ width: "115px", padding: "8px 6px", border: "1.5px solid #000", borderRadius: "6px", fontFamily: "inherit", fontWeight: 700, fontSize: "0.75rem", background: "#fff", cursor: "pointer" }}
                           >
                             {COUNTRIES.map((c) => (
-                              <option key={c.code} value={c.dialCode}>
-                                {c.flag} {c.dialCode}
+                              <option key={c.code} value={c.dial}>
+                                {c.flag} {c.dial}
                               </option>
                             ))}
                           </select>
@@ -1423,8 +1445,8 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                                         </div>
                                       ) : (
                                         <div style={{ color: "#F87171" }}>
-                                          {new Date(currentYear, currentMonth, dayNum) < today
-                                            ? "Past date (not bookable)"
+                                          {new Date(currentYear, currentMonth, dayNum) < minBookingDate
+                                            ? `Requires at least 20 days advance notice (earliest available: ${minBookingDate.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })})`
                                             : dayAvailableGuides <= 0
                                             ? "Fully booked (0 guides available)"
                                             : "No tours scheduled on this date"}
@@ -1581,8 +1603,8 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                           style={{ background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "9px 12px", borderRadius: "9999px", border: "1px solid #000", outline: "none", fontSize: "0.75rem", cursor: "pointer", maxWidth: "150px" }}
                         >
                           {COUNTRIES.map((c) => (
-                            <option key={c.code} value={c.dialCode}>
-                              {c.flag} {c.dialCode} ({getLocalizedCountryName(c, language)})
+                            <option key={c.code} value={c.dial}>
+                              {c.flag} {c.dial} ({getLocalizedCountryName(c, language)})
                             </option>
                           ))}
                         </select>
