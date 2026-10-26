@@ -113,9 +113,11 @@ export function useReviews(params?: api.ReviewsParams) {
 }
 
 export function useTestimonials(params?: api.TestimonialsParams) {
+  const { language } = useLanguage();
+  const mergedParams = { ...params, lang: params?.lang || language };
   return useQuery({
-    queryKey: queryKeys.testimonials(params),
-    queryFn: () => api.getTestimonials(params),
+    queryKey: [...queryKeys.testimonials(params), language],
+    queryFn: () => api.getTestimonials(mergedParams),
   });
 }
 
@@ -135,10 +137,12 @@ export function useNews(params?: api.NewsParams) {
   });
 }
 
-export function useEventsInfo(lang?: string) {
+export function useEventsInfo(overrideLang?: string) {
+  const { language } = useLanguage();
+  const effectiveLang = overrideLang || language;
   return useQuery({
-    queryKey: queryKeys.eventsInfo(lang),
-    queryFn: () => api.getEventsInfo(lang),
+    queryKey: queryKeys.eventsInfo(effectiveLang),
+    queryFn: () => api.getEventsInfo(effectiveLang),
   });
 }
 

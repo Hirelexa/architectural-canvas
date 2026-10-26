@@ -151,3 +151,17 @@ export function getDefaultCountry(lang: string = "ENG"): CountryItem {
   }
   return COUNTRIES.find((c) => c.code === "US") || COUNTRIES[0];
 }
+
+export function getCountryFlagEmoji(countryCode: string): string {
+  if (!countryCode || countryCode.length !== 2) return "??";
+  const code = countryCode.toUpperCase();
+  return String.fromCodePoint(
+    127397 + code.charCodeAt(0),
+    127397 + code.charCodeAt(1)
+  );
+}
+
+export function getCountryFlagUrl(countryCode: string): string {
+  if (!countryCode || countryCode.length !== 2) return "";
+  return `https://flagcdn.com/w40/${countryCode.toLowerCase()}.png`;
+}

@@ -5,6 +5,7 @@ import {
   retryPublicBankPayment,
   type PublicBookingResult,
 } from "@/lib/api/client";
+import { useLanguage } from "@/lib/i18n";
 
 const POLL_MS = 3000;
 const POLL_WINDOW_MS = 3 * 60 * 1000;
@@ -58,6 +59,7 @@ export function TourBankPaymentStatus({
   onPaid?: (resp: PublicBookingResult) => void;
   onSettled?: () => void;
 }) {
+  const { t } = useLanguage();
   const [phase, setPhase] = useState<Phase>("checking");
   const [booking, setBooking] = useState<PublicBookingResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -153,9 +155,9 @@ export function TourBankPaymentStatus({
           <>
             <div className="flex items-center gap-3 text-lg font-bold uppercase tracking-wider">
               <Loader2 className="w-6 h-6 animate-spin text-[#FF6B5A] shrink-0" aria-hidden />
-              <span>{COPY.checkingTitle}</span>
+              <span>{t("booking.bank_status.checking_title", COPY.checkingTitle)}</span>
             </div>
-            <p className="text-sm text-gray-700">{COPY.checkingBody}</p>
+            <p className="text-sm text-gray-700">{t("booking.bank_status.checking_body", COPY.checkingBody)}</p>
           </>
         )}
 
@@ -163,22 +165,22 @@ export function TourBankPaymentStatus({
           <>
             <div className="flex items-center gap-3 text-lg font-bold uppercase tracking-wider text-[#047857]">
               <CheckCircle2 className="w-6 h-6 shrink-0" aria-hidden />
-              <span>{COPY.paidTitle}</span>
+              <span>{t("booking.bank_status.paid_title", COPY.paidTitle)}</span>
             </div>
             <p className="text-sm text-gray-800">{COPY.paidBody(ref)}</p>
             <div className="grid sm:grid-cols-2 gap-3 text-sm">
               <div className="p-3 bg-gray-50 border border-black/20">
-                <span className="text-[10px] uppercase font-bold tracking-wider text-gray-500 block mb-1">{COPY.paidNow}</span>
+                <span className="text-[10px] uppercase font-bold tracking-wider text-gray-500 block mb-1">{t("booking.bank_status.paid_now", COPY.paidNow)}</span>
                 <span className="font-bold">{money(paidNow, ccy)}</span>
               </div>
               <div className="p-3 bg-gray-50 border border-black/20">
-                <span className="text-[10px] uppercase font-bold tracking-wider text-gray-500 block mb-1">{COPY.balance}</span>
+                <span className="text-[10px] uppercase font-bold tracking-wider text-gray-500 block mb-1">{t("booking.bank_status.balance", COPY.balance)}</span>
                 <span className="font-bold">{money(booking.pending_balance || 0, ccy)}</span>
               </div>
             </div>
             <div className="flex items-center gap-2 text-xs text-[#185983] bg-[#E6F4FF] border border-[#185983]/30 p-3">
               <Mail className="w-4 h-4 shrink-0" aria-hidden />
-              <span>{COPY.emailSent}</span>
+              <span>{t("booking.bank_status.email_sent", COPY.emailSent)}</span>
             </div>
           </>
         )}
@@ -187,11 +189,11 @@ export function TourBankPaymentStatus({
           <>
             <div className="flex items-center gap-3 text-lg font-bold uppercase tracking-wider text-[#b45309]">
               <Clock className="w-6 h-6 shrink-0" aria-hidden />
-              <span>{COPY.pendingTitle}</span>
+              <span>{t("booking.bank_status.pending_title", COPY.pendingTitle)}</span>
             </div>
             <p className="text-sm text-gray-800">{COPY.pendingBody(ref)}</p>
             <button type="button" className={btnGhost} onClick={checkAgain}>
-              {COPY.checkAgain}
+              {t("booking.bank_status.check_again", COPY.checkAgain)}
             </button>
           </>
         )}
@@ -200,14 +202,14 @@ export function TourBankPaymentStatus({
           <>
             <div className="flex items-center gap-3 text-lg font-bold uppercase tracking-wider text-[#FF6B5A]">
               <AlertCircle className="w-6 h-6 shrink-0" aria-hidden />
-              <span>{COPY.failedTitle}</span>
+              <span>{t("booking.bank_status.failed_title", COPY.failedTitle)}</span>
             </div>
-            <p className="text-sm text-gray-800">{COPY.failedBody}</p>
+            <p className="text-sm text-gray-800">{t("booking.bank_status.failed_body", COPY.failedBody)}</p>
             <div className="flex flex-wrap gap-3">
               <button type="button" className={btn} onClick={retry} disabled={retrying}>
                 <span className="inline-flex items-center gap-2">
                   <Landmark className="w-4 h-4" aria-hidden />
-                  {retrying ? COPY.redirecting : COPY.tryAgain}
+                  {retrying ? t("booking.bank_status.redirecting", COPY.redirecting) : t("booking.bank_status.try_again", COPY.tryAgain)}
                 </span>
               </button>
             </div>

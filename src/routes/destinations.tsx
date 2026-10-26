@@ -4,7 +4,7 @@ import { Layout } from "@/components/site/Layout";
 import { PageTitle, LoadingState, ErrorState } from "@/components/site/ui";
 import { DestinationCard } from "@/components/site/DestinationCard";
 import { Reveal } from "@/components/site/Reveal";
-import { useDestinationRegions, useDestinations, destinationsQueryOptions } from "@/hooks/use-api";
+import { useDestinationRegions, useDestinations, destinationsQueryOptions, useCmsPage, getCmsSection } from "@/hooks/use-api";
 import { useLanguage } from "../lib/i18n";
 
 const DESTINATIONS_URL = "https://architectural-canvas-three.vercel.app/destinations";
@@ -49,6 +49,8 @@ function DestinationsPage() {
   const destinationsQuery = useDestinations(DESTINATIONS_QUERY_PARAMS);
   const regionsQuery = useDestinationRegions();
   const { t } = useLanguage();
+  const cmsPageQuery = useCmsPage("destinations");
+  const heroSection = getCmsSection(cmsPageQuery.data, "hero");
 
   const destinations = useMemo(() => {
     const list = destinationsQuery.data?.data ?? [];
@@ -128,14 +130,14 @@ function DestinationsPage() {
       <div className="border-b-2 border-ink px-6 md:px-10 py-10 md:py-16 bg-paper">
         <div className="w-full">
           <p className="uppercase tracking-[0.2em] text-xs text-graphite mb-4">
-            · DESTINATIONS
+            {heroSection?.subtitle || "· DESTINATIONS"}
           </p>
           <h1 className="uppercase font-bold tracking-tight text-3xl md:text-5xl lg:text-6xl leading-[1.05] text-ink">
-            {t("destinations.title")}
+            {heroSection?.title || t("destinations.title")}
           </h1>
-          {t("destinations.intro") && (
+          {(heroSection?.body || t("destinations.intro")) && (
             <p className="mt-6 text-sm md:text-base text-graphite leading-relaxed text-justify w-full">
-              {t("destinations.intro")}
+              {heroSection?.body || t("destinations.intro")}
             </p>
           )}
         </div>

@@ -101,7 +101,17 @@ async function apiFetch<T>(
 
   if (!res.ok) {
     const body = await res.json().catch(() => null);
-    throw new ApiError(res.status, body?.error ?? res.statusText, body?.fields);
+    let errorMsg = res.statusText || "Request failed";
+    if (typeof body?.detail === "string") {
+      errorMsg = body.detail;
+    } else if (Array.isArray(body?.detail)) {
+      errorMsg = body.detail.map((e: any) => e.msg || JSON.stringify(e)).join("; ");
+    } else if (body?.error) {
+      errorMsg = body.error;
+    } else if (body?.message) {
+      errorMsg = body.message;
+    }
+    throw new ApiError(res.status, errorMsg, body?.fields);
   }
 
   return res.json() as Promise<T>;
@@ -753,4 +763,78 @@ export function fetchBankTransferSettings(): Promise<BankTransferSettings | unde
     {},
     WE_TRAVEL_API_BASE_URL,
   ).catch(() => undefined);
+}
+
+// ── Personalized Payment Links ──────────────────────────────────
+export interface PaymentLinkPublicData {
+  token: string;
+  client_name: string;
+  client_email: string;
+  tour_reference?: string | null;
+  description?: string | null;
+  amount: number;
+  currency: string;
+  status: "pending" | "paid" | "expired" | "failed" | "cancelled";
+  expires_at: string;
+  paid_at?: string | null;
+  provider_ref?: string | null;
+}
+
+export function fetchPublicPaymentLink(token: string): Promise<PaymentLinkPublicData> {
+  const cleanToken = (token || "").trim();
+  return apiFetch<PaymentLinkPublicData>(
+    `/payment-links/${encodeURIComponent(cleanToken)}`,
+    {},
+    WE_TRAVEL_API_BASE_URL,
+  );
+}
+
+export function createPaymentLinkPaypalOrder(token: string): Promise<{ order_id: string }> {
+  const cleanToken = (token || "").trim();
+  return apiFetch<{ order_id: string }>(
+    `/payment-links/${encodeURIComponent(cleanToken)}/create-paypal-order`,
+    { method: "POST" },
+    WE_TRAVEL_API_BASE_URL,
+  );
+}
+
+export function capturePaymentLinkPaypalOrder(
+  token: string,
+  orderId: string,
+): Promise<{ status: string; provider_ref: string }> {
+  const cleanToken = (token || "").trim();
+  return apiFetch<{ status: string; provider_ref: string }>(
+    `/payment-links/${encodeURIComponent(cleanToken)}/capture-paypal-order`,
+    {
+      method: "POST",
+      body: JSON.stringify({ order_id: orderId }),
+    },
+    WE_TRAVEL_API_BASE_URL,
+  );
+}
+
+export function createPaymentLinkStripeIntent(
+  token: string,
+): Promise<{ client_secret: string; payment_intent_id: string }> {
+  const cleanToken = (token || "").trim();
+  return apiFetch<{ client_secret: string; payment_intent_id: string }>(
+    `/payment-links/${encodeURIComponent(cleanToken)}/create-stripe-intent`,
+    { method: "POST" },
+    WE_TRAVEL_API_BASE_URL,
+  );
+}
+
+export function confirmPaymentLinkPayment(
+  token: string,
+  payload: { payment_method: string; provider_ref: string; raw_metadata?: string },
+): Promise<{ status: string; provider_ref: string }> {
+  const cleanToken = (token || "").trim();
+  return apiFetch<{ status: string; provider_ref: string }>(
+    `/payment-links/${encodeURIComponent(cleanToken)}/confirm`,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    },
+    WE_TRAVEL_API_BASE_URL,
+  );
 }

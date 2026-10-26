@@ -65,7 +65,7 @@ export function TourCard({ tour, className = "" }: TourCardProps) {
     const activeImage = images[0] || tour.heroImage;
     return (
       <div
-        className={`group relative aspect-[4/3] border-2 border-ink -m-[1px] overflow-hidden bg-paper ${className}`}
+        className={`group relative aspect-[4/3] sm:aspect-[16/11] border-2 border-ink -m-[1px] overflow-hidden bg-paper ${className}`}
       >
         <LightboxTrigger
           src={activeImage}
@@ -87,27 +87,27 @@ export function TourCard({ tour, className = "" }: TourCardProps) {
           />
         </LightboxTrigger>
 
-        <div className="pointer-events-none absolute top-3 left-3 z-10">
+        <div className="pointer-events-none absolute top-2.5 left-2.5 z-10">
           <span className="bg-ink text-paper text-[10px] uppercase tracking-widest px-2 py-1">
             {tour.city}
           </span>
         </div>
 
         {tour.is_new && (
-          <div className="pointer-events-none absolute top-3 right-3 z-20">
+          <div className="pointer-events-none absolute top-2.5 right-2.5 z-20">
             <span className="bg-[#FF6B5A] text-white text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded shadow-md border border-white/30 backdrop-blur-sm">
               {t("badge.new", "NEW")}
             </span>
           </div>
         )}
 
-        <div className="absolute inset-x-0 bottom-4 flex justify-center px-3 max-w-full z-10">
+        <div className="absolute inset-x-0 bottom-2.5 sm:bottom-3 flex justify-center px-2.5 max-w-full z-10">
           <Link
             to="/tour/$slug"
             params={{ slug: tour.slug }}
             className="transition-transform hover:scale-105 active:scale-95 max-w-full block"
           >
-            <CoralBadge className="max-w-full !inline-block !text-left truncate whitespace-nowrap overflow-hidden text-ellipsis">
+            <CoralBadge className="max-w-full !inline-block !text-left truncate whitespace-nowrap overflow-hidden text-ellipsis !text-[11px] sm:!text-xs !py-1 !px-2.5">
               {tour.title}
             </CoralBadge>
           </Link>
@@ -121,7 +121,7 @@ export function TourCard({ tour, className = "" }: TourCardProps) {
 
   return (
     <div
-      className={`group relative aspect-[4/3] border-2 border-ink -m-[1px] overflow-hidden bg-paper ${className}`}
+      className={`group relative aspect-[4/3] sm:aspect-[16/11] border-2 border-ink -m-[1px] overflow-hidden bg-paper ${className}`}
     >
       <LightboxTrigger
         src={currentImage}
@@ -166,14 +166,14 @@ export function TourCard({ tour, className = "" }: TourCardProps) {
         </div>
       </LightboxTrigger>
 
-      <div className="pointer-events-none absolute top-3 left-3 z-10">
+      <div className="pointer-events-none absolute top-2.5 left-2.5 z-10">
         <span className="bg-ink text-paper text-[10px] uppercase tracking-widest px-2 py-1">
           {tour.city}
         </span>
       </div>
 
       {tour.is_new && (
-        <div className="pointer-events-none absolute top-3 right-3 z-20">
+        <div className="pointer-events-none absolute top-2.5 right-2.5 z-20">
           <span className="bg-[#FF6B5A] text-white text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded shadow-md border border-white/30 backdrop-blur-sm">
             {t("badge.new", "NEW")}
           </span>
@@ -181,7 +181,7 @@ export function TourCard({ tour, className = "" }: TourCardProps) {
       )}
 
       <div
-        className={`absolute top-3 ${tour.is_new ? "right-16" : "right-3"} flex gap-1 z-10 bg-ink/40 px-2 py-1 rounded-full backdrop-blur-sm pointer-events-none transition-all`}
+        className={`absolute top-2.5 ${tour.is_new ? "right-14" : "right-2.5"} flex gap-1 z-10 bg-ink/40 px-2 py-1 rounded-full backdrop-blur-sm pointer-events-none transition-all`}
       >
         {images.map((_, idx) => (
           <div
@@ -193,14 +193,14 @@ export function TourCard({ tour, className = "" }: TourCardProps) {
         ))}
       </div>
 
-      <div className="absolute inset-x-0 bottom-4 flex justify-center px-3 max-w-full z-10">
+      <div className="absolute inset-x-0 bottom-2.5 sm:bottom-3 flex justify-center px-2.5 max-w-full z-10">
         <Link
           to="/tour/$slug"
           from="/"
           params={{ slug: tour.slug }}
           className="transition-transform hover:scale-105 active:scale-95 max-w-full block"
         >
-          <CoralBadge className="max-w-full !inline-block !text-left truncate whitespace-nowrap overflow-hidden text-ellipsis">
+          <CoralBadge className="max-w-full !inline-block !text-left truncate whitespace-nowrap overflow-hidden text-ellipsis !text-[11px] sm:!text-xs !py-1 !px-2.5">
             {tour.title}
           </CoralBadge>
         </Link>

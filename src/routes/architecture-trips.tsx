@@ -78,7 +78,7 @@ function Page() {
             >
               <h3 className="uppercase font-bold text-lg">{t(c.key)}</h3>
               <div className="mt-6">
-                <CoralBadge>{t("tours")}</CoralBadge>
+                <CoralBadge>{t("nav.tours", "Tours")}</CoralBadge>
               </div>
             </div>
           ))}

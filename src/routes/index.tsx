@@ -15,6 +15,9 @@ import { useLanguage } from "../lib/i18n";
 import video1 from "@/assets/Video 1.mp4";
 import video2 from "@/assets/Video 2.mp4";
 import video3 from "@/assets/Video 3.MOV";
+import { InstagramFeedRow } from "@/components/site/InstagramFeed";
+import { resolveBlogImage } from "@/lib/blog-images";
+import chinaRealArchitectureImg from "@/assets/blog/china-real-architecture.jpg";
 
 const HOME_URL = "https://architectural-canvas-three.vercel.app/";
 
@@ -138,6 +141,12 @@ function Index() {
   const reviews = reviewsQuery.data?.data ?? [];
   const blogPostsQuery = useBlogPosts({ limit: 2 });
   const blogPosts = blogPostsQuery.data?.data ?? [];
+  const post0 = blogPosts[0];
+  const post1 = blogPosts[1];
+  const post0Title = blogSection?.title || post0?.title;
+  const post1Title = blogSection?.subtitle || post1?.title;
+  const post0Image = resolveBlogImage(post0?.image, 0);
+  const post1Image = resolveBlogImage(post1?.image, 1);
 
   const bySlug = useMemo(
     () => new Map((featuredQuery.data?.data ?? []).map((d) => [d.slug, d])),
@@ -442,10 +451,10 @@ function Index() {
             </Link>
             <div className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-10 flex flex-col items-center justify-center text-center aspect-[4/3] h-full w-full">
               <h3 className="mb-3 text-xs md:text-sm font-bold uppercase tracking-wider">
-                {t("home.study_trips_title", "Corporate Study Trips")}
+                {t("home.study_trips_title", "Corporate Study Tours")}
               </h3>
               <p className="max-w-md text-xs md:text-sm font-mono leading-relaxed">
-                {toursSection?.body || t("home.study_trips_desc", "Organize your study trip to update your team or as an incentive for your clients or suppliers. We adapt the contents according to the interests of your company or institution. Delegate the success of your trips to our professionals and get the best possible performance to your budget.")}
+                {toursSection?.body || t("home.study_trips_desc", "Organize a corporate tour to inspire your team, offer a unique experience to your clients, or strengthen relationships with your suppliers. We tailor each tour to the interests and objectives of your company or institution. Trust our professionals to create a memorable experience while making the most of your budget.")}
               </p>
             </div>
             <div className="group relative border-2 border-ink -m-[1px] aspect-[4/3] overflow-hidden h-full w-full">
@@ -470,12 +479,14 @@ function Index() {
                 />
               )}
             </div>
-            <Link
-              to="/architecture-trips"
+            <a
+              href="https://artchitectours-grid-journey.vercel.app/"
+              target="_blank"
+              rel="noopener noreferrer"
               className="relative border-2 border-ink -m-[1px] aspect-[4/3] bg-paper flex items-center justify-center transition-colors hover:bg-neutral-500/10 h-full w-full"
             >
               <CoralBadge>{t("nav.trips", "Trips")}</CoralBadge>
-            </Link>
+            </a>
             <div className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-10 flex flex-col items-center justify-center text-center aspect-[4/3] h-full w-full">
               <h3 className="mb-3 text-xs md:text-sm font-bold uppercase tracking-wider">
                 {t("home.congresses_title", "Congresses & Group Trips")}
@@ -530,75 +541,65 @@ function Index() {
               </div>
             </div>
 
-            {/* Row 2 */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-0 md:aspect-[4/1] min-h-[240px] md:min-h-0">
-              <div className="border-2 border-ink -m-[1px] bg-paper w-full h-full aspect-[4/3] md:aspect-auto" />
-              <a
-                href="https://www.instagram.com/artchitectours"
-                target="_blank"
-                rel="noreferrer"
-                className="group relative border-2 border-ink -m-[1px] w-full h-full overflow-hidden bg-neutral-900 aspect-[4/3] md:aspect-auto"
-              >
-                {instagramSection?.image_url && (
-                  <img
-                    src={instagramSection.image_url}
-                    alt="Instagram feed"
-                    loading="lazy"
-                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                )}
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <CoralBadge>{t("home.instagram", "Instagram")}</CoralBadge>
-                </div>
-              </a>
-              <div className="border-2 border-ink -m-[1px] bg-paper w-full h-full aspect-[4/3] md:aspect-auto" />
-            </div>
+            {/* Row 2: Live Instagram Feed */}
+            <InstagramFeedRow
+              instagramSection={instagramSection}
+              badgeLabel={t("home.instagram", "Instagram")}
+            />
 
-            {/* Row 3 */}
+            {/* Row 3: Blog Posts with Matching Thumbnails */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-0 md:aspect-[4/1] min-h-[240px] md:min-h-0">
               <Link
                 to="/blog"
                 className="group relative border-2 border-ink -m-[1px] w-full h-full overflow-hidden bg-neutral-900 aspect-[4/3] md:aspect-auto"
               >
-                {blogSection?.image_url && (
-                  <img
-                    src={blogSection.image_url}
-                    alt="Villa Savoye blog"
-                    loading="lazy"
-                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                )}
-                <div className="absolute inset-0 flex items-center justify-center">
+                <img
+                  src={blogSection?.image_url || chinaRealArchitectureImg}
+                  alt="Architecture blog stories"
+                  loading="lazy"
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-ink/20 group-hover:bg-ink/10 transition-colors flex items-center justify-center">
                   <CoralBadge>{t("nav.blog", "Blog")}</CoralBadge>
                 </div>
               </Link>
               <Link
                 to="/blog"
-                className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-8 flex items-center justify-center text-center w-full h-full transition-colors hover:bg-graphite/80 aspect-[4/3] md:aspect-auto"
+                className="group relative border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-8 flex items-center justify-center text-center w-full h-full overflow-hidden aspect-[4/3] md:aspect-auto"
               >
-                {blogSection?.title ? (
-                  <p className="text-sm md:text-base leading-relaxed underline underline-offset-4">
-                    {blogSection.title}
+                {post0Image && (
+                  <img
+                    src={post0Image}
+                    alt={post0Title || "Blog story"}
+                    loading="lazy"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 opacity-40 group-hover:opacity-50"
+                  />
+                )}
+                <div className="absolute inset-0 bg-graphite/75 group-hover:bg-graphite/60 transition-colors" />
+                {post0Title && (
+                  <p className="relative z-10 text-sm md:text-base font-bold leading-relaxed underline underline-offset-4 max-w-sm">
+                    {post0Title}
                   </p>
-                ) : blogPosts[0] ? (
-                  <p className="text-sm md:text-base leading-relaxed underline underline-offset-4">
-                    {blogPosts[0].title}
-                  </p>
-                ) : null}
+                )}
               </Link>
               <Link
                 to="/blog"
-                className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-8 flex items-center justify-center text-center w-full h-full transition-colors hover:bg-graphite/80 aspect-[4/3] md:aspect-auto"
+                className="group relative border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-8 flex items-center justify-center text-center w-full h-full overflow-hidden aspect-[4/3] md:aspect-auto"
               >
-                {blogSection?.subtitle ? (
-                  <p className="text-sm md:text-base leading-relaxed underline underline-offset-4">
-                    {blogSection.subtitle}
+                {post1Image && (
+                  <img
+                    src={post1Image}
+                    alt={post1Title || "Blog story"}
+                    loading="lazy"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 opacity-40 group-hover:opacity-50"
+                  />
+                )}
+                <div className="absolute inset-0 bg-graphite/75 group-hover:bg-graphite/60 transition-colors" />
+                {post1Title && (
+                  <p className="relative z-10 text-sm md:text-base font-bold leading-relaxed underline underline-offset-4 max-w-sm">
+                    {post1Title}
                   </p>
-                ) : blogPosts[1] ? (
-                  <p className="text-sm md:text-base leading-relaxed underline underline-offset-4">
-                    {blogPosts[1].title}
-                  </p>
-                ) : null}
+                )}
               </Link>
             </div>
           </div>
