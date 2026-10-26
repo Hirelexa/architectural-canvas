@@ -193,7 +193,7 @@ export function VerticalNav({ isOpen, onToggle }: VerticalNavProps) {
             <div
               onMouseEnter={handleContactMouseEnter}
               onMouseLeave={handleContactMouseLeave}
-              className="sticky top-[165px] w-full pointer-events-auto select-none"
+              className="sticky top-[195px] w-full pointer-events-auto select-none"
             >
               {/* Invisible hover bridge connecting tab to submenu */}
               <div className="absolute -top-12 inset-x-0 h-12 pointer-events-auto" />
@@ -213,7 +213,7 @@ export function VerticalNav({ isOpen, onToggle }: VerticalNavProps) {
             <div
               onMouseEnter={handleAboutMouseEnter}
               onMouseLeave={handleAboutMouseLeave}
-              className="sticky top-[165px] w-full pointer-events-auto select-none"
+              className="sticky top-[195px] w-full pointer-events-auto select-none"
             >
               {/* Invisible hover bridge connecting tab to submenu */}
               <div className="absolute -top-12 inset-x-0 h-12 pointer-events-auto" />
@@ -239,7 +239,7 @@ export function VerticalNav({ isOpen, onToggle }: VerticalNavProps) {
             <div
               onMouseEnter={handleEventsMouseEnter}
               onMouseLeave={handleEventsMouseLeave}
-              className="sticky top-[165px] w-full pointer-events-auto select-none"
+              className="sticky top-[195px] w-full pointer-events-auto select-none"
             >
               {/* Invisible hover bridge connecting tab to submenu */}
               <div className="absolute -top-12 inset-x-0 h-12 pointer-events-auto" />
@@ -268,7 +268,7 @@ export function VerticalNav({ isOpen, onToggle }: VerticalNavProps) {
             <div
               onMouseEnter={handleToursMouseEnter}
               onMouseLeave={handleToursMouseLeave}
-              className="sticky top-[165px] w-full pointer-events-auto select-none"
+              className="sticky top-[195px] w-full pointer-events-auto select-none"
             >
               {/* Invisible hover bridge connecting tab to submenu */}
               <div className="absolute -top-12 inset-x-0 h-12 pointer-events-auto" />
