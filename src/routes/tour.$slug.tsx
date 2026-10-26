@@ -415,16 +415,19 @@ export const Route = createFileRoute("/tour/$slug")({
       <div className="p-10 text-sm">{error.message}</div>
     </Layout>
   ),
-  notFoundComponent: () => (
-    <Layout>
-      <div className="p-10">
-        <h1 className="text-2xl font-bold uppercase">Tour not found</h1>
-        <Link to="/tours" className="underline mt-4 inline-block">
-          ← Back to tours
-        </Link>
-      </div>
-    </Layout>
-  ),
+  notFoundComponent: function TourNotFound() {
+    const { t } = useLanguage();
+    return (
+      <Layout>
+        <div className="p-10 font-mono">
+          <h1 className="text-2xl font-bold uppercase">{t("tours.not_found", "Tour not found")}</h1>
+          <Link to="/tours" className="underline mt-4 inline-block font-bold">
+            ← {t("tours.back_to_tours", "Back to tours")}
+          </Link>
+        </div>
+      </Layout>
+    );
+  },
 });
 
 function TourDetail() {
@@ -489,7 +492,7 @@ function TourDetail() {
     return [
       {
         label: t("tours.packages_badge", "Tour Catalogue"),
-        to: "/tour-packages",
+        to: "/tours-display",
       },
       ...(tour.city
         ? [
@@ -566,7 +569,7 @@ function TourDetail() {
   const parsedDesc = parseTourDescription(rawDesc, tour.title, tour.city);
 
   return (
-    <Layout breadcrumbs={breadcrumbs} backFallback="/tour-packages">
+    <Layout breadcrumbs={breadcrumbs} backFallback="/tours-display">
       {/* Top Hero Section */}
       <div className="grid grid-cols-1 lg:grid-cols-2 border-b-2 border-ink">
         {/* Left Side: Hero Image Carousel */}

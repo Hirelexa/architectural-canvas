@@ -73,7 +73,7 @@ export interface TourListItem {
   highlights?: string[];
 }
 
-export interface TourDetail extends TourListItem {
+export interface TourDetail extends Omit<TourListItem, "description"> {
   description: string[];
   sourceUrl?: string | null;
   highlights?: string[];

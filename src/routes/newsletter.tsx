@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Layout } from "@/components/site/Layout";
 import { ContactForm } from "@/components/site/ContactForm";
+import { useCmsPage, getCmsSection } from "@/hooks/use-api";
 import { useLanguage } from "../lib/i18n";
 
 const NEWSLETTER_URL = "https://architectural-canvas-three.vercel.app/newsletter";
@@ -23,6 +24,8 @@ export const Route = createFileRoute("/newsletter")({
 
 function Page() {
   const { t } = useLanguage();
+  const cmsPageQuery = useCmsPage("newsletter");
+  const heroSection = getCmsSection(cmsPageQuery.data, "hero");
 
   return (
     <Layout
@@ -32,13 +35,13 @@ function Page() {
       {/* Custom Mockup Title Section */}
       <div className="px-6 md:px-12 pt-10 pb-6 font-mono">
         <span className="text-xs uppercase text-graphite/60 tracking-wider">
-          · {t("newsletter.eyebrow", "Newsletter")}
+          {heroSection?.subtitle || `· ${t("newsletter.eyebrow", "Newsletter")}`}
         </span>
         <h1 className="text-3xl md:text-5xl font-extrabold text-ink mt-2 tracking-widest uppercase">
-          {t("newsletter.title", "Subscribe to our newsletter")}
+          {heroSection?.title || t("newsletter.title", "Subscribe to our newsletter")}
         </h1>
         <p className="text-xs md:text-sm text-graphite/70 mt-2 font-mono max-w-3xl leading-relaxed">
-          {t(
+          {heroSection?.body || t(
             "newsletter.intro",
             "Stay up to date with our latest tours, upcoming trips, blog posts, exclusive discounts, and more!",
           )}

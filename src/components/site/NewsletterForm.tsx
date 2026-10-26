@@ -9,6 +9,7 @@ import {
   getLocalizedCountryName,
   getDefaultCountry,
 } from "@/lib/country-data";
+import { CountryFlag } from "./CountryFlag";
 
 export function NewsletterForm() {
   const { t, language } = useLanguage();
@@ -27,7 +28,9 @@ export function NewsletterForm() {
     message: "",
   });
 
+  const [phoneCountryCode, setPhoneCountryCode] = useState<string>(defaultCountry.code);
   const [phoneDialCode, setPhoneDialCode] = useState<string>(defaultCountry.dial);
+  const [phoneExplicitlyChanged, setPhoneExplicitlyChanged] = useState(false);
   const [phoneNumber, setPhoneNumber] = useState<string>("");
   const [consentChecked, setConsentChecked] = useState(false);
   const [recaptchaToken, setRecaptchaToken] = useState<string | null>(null);
@@ -44,8 +47,11 @@ export function NewsletterForm() {
       destination: p.destination || def.name,
       country: p.country || def.name,
     }));
-    setPhoneDialCode(def.dial);
-  }, [language]);
+    if (!phoneExplicitlyChanged) {
+      setPhoneDialCode(def.dial);
+      setPhoneCountryCode(def.code);
+    }
+  }, [language, phoneExplicitlyChanged]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -151,7 +157,7 @@ export function NewsletterForm() {
           {/* Header black bar */}
           <div className="h-10 bg-ink w-full px-4 flex items-center justify-between text-paper text-xs uppercase font-bold tracking-wider">
             <span>· {t("form.label.inquiry_news", "Newsletter Subscription")}</span>
-            <span className="text-[10px] text-paper/70 hidden sm:inline">Artchitectours Community</span>
+            <span className="text-[10px] text-paper/70 hidden sm:inline">{t("form.community", "Artchitectours Community")}</span>
           </div>
 
           <div className="p-6 md:p-8 space-y-6">
@@ -217,20 +223,34 @@ export function NewsletterForm() {
                   {t("form.label.phone", "Teléfono")}
                 </span>
                 <div className="flex border-2 border-ink/70 bg-paper focus-within:border-ink focus-within:ring-2 focus-within:ring-ink/20 transition-colors">
-                  <div className="relative border-r-2 border-ink/40 w-[130px] shrink-0 bg-neutral-50 flex items-center">
+                  <div className="relative border-r-2 border-ink/40 w-[140px] shrink-0 bg-neutral-50 flex items-center pl-2">
+                    <CountryFlag
+                      code={phoneCountryCode}
+                      name={phoneCountryCode}
+                      className="w-5 h-3.5 object-cover rounded-[2px] shadow-xs border border-ink/20 shrink-0"
+                    />
                     <select
-                      value={phoneDialCode}
-                      onChange={(e) => setPhoneDialCode(e.target.value)}
+                      value={phoneCountryCode}
+                      onChange={(e) => {
+                        setPhoneExplicitlyChanged(true);
+                        const code = e.target.value;
+                        setPhoneCountryCode(code);
+                        const matched = COUNTRIES.find((c) => c.code === code);
+                        if (matched) {
+                          setPhoneDialCode(matched.dial);
+                        }
+                      }}
                       disabled={loading}
-                      className="w-full bg-transparent px-2.5 py-2.5 text-xs font-mono font-bold text-ink outline-none appearance-none cursor-pointer pr-5"
+                      title={t("form.label.phone_country", "Prefijo de pa?s")}
+                      className="w-full bg-transparent pl-1.5 pr-6 py-2.5 text-xs font-mono font-bold text-ink outline-none appearance-none cursor-pointer"
                     >
                       {sortedCountries.map((c) => (
-                        <option key={c.code} value={c.dial}>
-                          {c.flag} {c.dial}
+                        <option key={c.code} value={c.code} className="font-mono text-xs">
+                          {c.flag} {c.dial} ({c.code})
                         </option>
                       ))}
                     </select>
-                    <ChevronDown className="w-3 h-3 text-graphite/70 absolute right-1 pointer-events-none" />
+                    <ChevronDown className="w-3.5 h-3.5 text-graphite/70 absolute right-1.5 pointer-events-none" />
                   </div>
                   <input
                     type="tel"
@@ -254,13 +274,19 @@ export function NewsletterForm() {
                   <select
                     required
                     value={form.destination}
-                    onChange={(e) =>
+                    onChange={(e) => {
+                      const val = e.target.value;
                       setForm((p) => ({
                         ...p,
-                        destination: e.target.value,
-                        country: e.target.value,
-                      }))
-                    }
+                        destination: val,
+                        country: val,
+                      }));
+                      const matched = COUNTRIES.find((c) => c.name === val);
+                      if (matched) {
+                        setPhoneDialCode(matched.dial);
+                        setPhoneCountryCode(matched.code);
+                      }
+                    }}
                     disabled={loading}
                     className="w-full bg-transparent pl-3 pr-8 py-2.5 text-sm font-mono outline-none appearance-none cursor-pointer"
                   >
@@ -318,11 +344,11 @@ export function NewsletterForm() {
                     onChange={(e) => setForm((p) => ({ ...p, language: e.target.value }))}
                     className="w-full bg-transparent pl-3 pr-8 py-2.5 text-sm font-mono outline-none appearance-none cursor-pointer"
                   >
-                    <option value="English">English</option>
-                    <option value="Spanish">Spanish</option>
-                    <option value="French">French</option>
-                    <option value="Portuguese">Portuguese</option>
-                    <option value="Catalan">Catalan</option>
+                    <option value="English">{t("lang.english", "English")}</option>
+                    <option value="Spanish">{t("lang.spanish", "Spanish")}</option>
+                    <option value="French">{t("lang.french", "French")}</option>
+                    <option value="Portuguese">{t("lang.portuguese", "Portuguese")}</option>
+                    <option value="Catalan">{t("lang.catalan", "Catalan")}</option>
                   </select>
                   <ChevronDown className="w-4 h-4 text-graphite/70 absolute right-2.5 pointer-events-none" />
                 </div>
@@ -339,7 +365,7 @@ export function NewsletterForm() {
                 value={form.message}
                 onChange={(e) => setForm((p) => ({ ...p, message: e.target.value }))}
                 rows={3}
-                placeholder="Optional notes or destinations you are most curious about..."
+                placeholder={t("form.placeholder.newsletter_notes", "Optional notes or destinations you are most curious about...")}
                 className="w-full border-2 border-ink/70 bg-paper p-3 text-sm font-mono outline-none transition-colors focus:border-ink focus:ring-2 focus:ring-ink/20 resize-y"
               />
             </label>
@@ -375,7 +401,7 @@ export function NewsletterForm() {
               <div className="text-[10px] md:text-[11px] text-graphite/80 leading-relaxed font-mono bg-neutral-100 p-3 border border-ink/20 rounded">
                 <div className="flex items-center gap-1 font-bold text-ink uppercase tracking-wider mb-1">
                   <ShieldCheck className="w-3.5 h-3.5 text-coral" />
-                  <span>Privacy Notice</span>
+                  <span>{t("form.privacy_notice", "Privacy Notice")}</span>
                 </div>
                 {t(
                   "form.legal.disclaimer",

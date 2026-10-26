@@ -15,6 +15,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { CTAButton } from "./ui";
+import { CountryFlag } from "./CountryFlag";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Recaptcha, RECAPTCHA_SITE_KEY, type RecaptchaHandle } from "./Recaptcha";
@@ -96,10 +97,15 @@ export function ContactForm({
   const { t, language } = useLanguage();
 
   const defaultCountry = getDefaultCountry(language);
+  const initialCountry = defaultValues?.country || defaultValues?.destination
+    ? COUNTRIES.find((c) => c.name === (defaultValues.country || defaultValues.destination))
+    : defaultCountry;
   const [selectedCountry, setSelectedCountry] = useState<string>(
     defaultValues?.country || defaultValues?.destination || defaultCountry.name,
   );
-  const [phoneDialCode, setPhoneDialCode] = useState<string>(defaultCountry.dial);
+  const [phoneCountryCode, setPhoneCountryCode] = useState<string>(initialCountry?.code || defaultCountry.code);
+  const [phoneDialCode, setPhoneDialCode] = useState<string>(initialCountry?.dial || defaultCountry.dial);
+  const [phoneExplicitlyChanged, setPhoneExplicitlyChanged] = useState(false);
   const [phoneNumber, setPhoneNumber] = useState<string>(
     (defaultValues?.phone || "").replace(/^\+\d+\s*/, ""),
   );
@@ -119,12 +125,13 @@ export function ContactForm({
 
   // Synchronize country and dial code when site language changes if untouched
   useEffect(() => {
-    if (!defaultValues?.destination && !defaultValues?.country) {
+    if (!defaultValues?.destination && !defaultValues?.country && !phoneExplicitlyChanged) {
       const newDef = getDefaultCountry(language);
       setSelectedCountry(newDef.name);
       setPhoneDialCode(newDef.dial);
+      setPhoneCountryCode(newDef.code);
     }
-  }, [language, defaultValues]);
+  }, [language, defaultValues, phoneExplicitlyChanged]);
 
   // Admin-configurable field list
   const cmsFormQuery = useCmsForm(formType);
@@ -241,6 +248,24 @@ export function ContactForm({
       mappedInquiryType = "Architecture Talk";
     } else if (formType === "newsletter") {
       mappedInquiryType = "Newsletter Subscription";
+    }
+
+    // Enforce 20-day advance booking notice if date is provided
+    if (values.date) {
+      const chosen = new Date(values.date);
+      const minDate = new Date();
+      minDate.setHours(0, 0, 0, 0);
+      minDate.setDate(minDate.getDate() + 20);
+      if (chosen < minDate) {
+        setErrorMessage(
+          t(
+            "form.error.date_advance",
+            "Bookings and tour requests must be made at least 20 days in advance."
+          )
+        );
+        setStatus("error");
+        return;
+      }
     }
 
     // Collect extra fields to embed into message
@@ -387,7 +412,7 @@ export function ContactForm({
             </h2>
           </div>
           <span className="text-[10px] md:text-xs uppercase tracking-widest text-paper/70 hidden sm:inline">
-            Artchitectours Official Enquiry
+            {t("form.official_enquiry", "Artchitectours Official Enquiry")}
           </span>
         </div>
 
@@ -421,7 +446,7 @@ export function ContactForm({
             <div className="max-w-2xl mx-auto border-2 border-ink bg-paper p-6 md:p-8 space-y-5 rounded shadow-sm">
               <div className="flex items-center justify-between border-b-2 border-ink pb-3">
                 <span className="text-xs font-bold uppercase tracking-widest text-graphite">
-                  · Summary of your enquiry
+                  · {t("form.summary.title", "Summary of your enquiry")}
                 </span>
                 <span className="text-[11px] uppercase tracking-wider bg-ink text-paper px-2.5 py-0.5 font-bold">
                   {submittedData.inquiryType}
@@ -431,7 +456,7 @@ export function ContactForm({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs md:text-sm">
                 <div>
                   <span className="text-graphite block uppercase text-[10px] tracking-wider font-semibold">
-                    Contact Name
+                    {t("form.summary.contact_name", "Contact Name")}
                   </span>
                   <span className="font-bold text-ink">
                     {submittedData.firstName} {submittedData.lastName}
@@ -439,21 +464,21 @@ export function ContactForm({
                 </div>
                 <div>
                   <span className="text-graphite block uppercase text-[10px] tracking-wider font-semibold">
-                    Email Address
+                    {t("form.summary.email", "Email Address")}
                   </span>
                   <span className="font-bold text-ink">{submittedData.email}</span>
                 </div>
                 {submittedData.phone && (
                   <div>
                     <span className="text-graphite block uppercase text-[10px] tracking-wider font-semibold">
-                      Telephone
+                      {t("form.summary.phone", "Telephone")}
                     </span>
                     <span className="font-bold text-ink">{submittedData.phone}</span>
                   </div>
                 )}
                 <div>
                   <span className="text-graphite block uppercase text-[10px] tracking-wider font-semibold">
-                    Selected Country
+                    {t("form.summary.country", "Selected Country")}
                   </span>
                   <span className="font-bold text-ink flex items-center gap-1.5">
                     <Globe className="w-3.5 h-3.5 text-coral" />
@@ -463,7 +488,7 @@ export function ContactForm({
                 {submittedData.date && (
                   <div>
                     <span className="text-graphite block uppercase text-[10px] tracking-wider font-semibold">
-                      Preferred Date
+                      {t("form.summary.date", "Preferred Date")}
                     </span>
                     <span className="font-bold text-ink">{submittedData.date}</span>
                   </div>
@@ -471,23 +496,23 @@ export function ContactForm({
                 {submittedData.groupSize && (
                   <div>
                     <span className="text-graphite block uppercase text-[10px] tracking-wider font-semibold">
-                      Group Size
+                      {t("form.summary.group_size", "Group Size")}
                     </span>
-                    <span className="font-bold text-ink">{submittedData.groupSize} travelers</span>
+                    <span className="font-bold text-ink">{submittedData.groupSize} {t("form.summary.travelers", "travelers")}</span>
                   </div>
                 )}
                 <div>
                   <span className="text-graphite block uppercase text-[10px] tracking-wider font-semibold">
-                    Language Preference
+                    {t("form.summary.language", "Language Preference")}
                   </span>
                   <span className="font-bold text-ink">{submittedData.language}</span>
                 </div>
                 <div>
                   <span className="text-graphite block uppercase text-[10px] tracking-wider font-semibold">
-                    Newsletter Subscription
+                    {t("form.summary.newsletter", "Newsletter Subscription")}
                   </span>
                   <span className="font-bold text-ink">
-                    {submittedData.subscribeNewsletter ? "Subscribed" : "No"}
+                    {submittedData.subscribeNewsletter ? t("form.summary.subscribed", "Subscribed") : t("common.no", "No")}
                   </span>
                 </div>
               </div>
@@ -495,7 +520,7 @@ export function ContactForm({
               {submittedData.message && (
                 <div className="border-t border-ink/20 pt-4">
                   <span className="text-graphite block uppercase text-[10px] tracking-wider font-semibold mb-1">
-                    Enquiry Details &amp; Message
+                    {t("form.summary.message", "Enquiry Details & Message")}
                   </span>
                   <p className="text-xs md:text-sm text-ink whitespace-pre-line bg-neutral-50 p-3 border border-ink/20 rounded">
                     {submittedData.message}
@@ -538,7 +563,7 @@ export function ContactForm({
               <div className="flex items-center gap-2 border-b border-ink/30 pb-2">
                 <User className="w-4 h-4 text-coral" />
                 <span className="text-xs uppercase font-extrabold tracking-widest text-ink">
-                  1. Contact Information
+                  {t("form.section.contact_info", "1. Contact Information")}
                 </span>
               </div>
 
@@ -604,17 +629,30 @@ export function ContactForm({
                     {t("form.label.phone", "Teléfono")}
                   </span>
                   <div className="flex border-2 border-ink/70 bg-paper focus-within:border-ink focus-within:ring-2 focus-within:ring-ink/20 transition-colors">
-                    {/* Country calling code dropdown */}
-                    <div className="relative border-r-2 border-ink/40 w-[140px] shrink-0 bg-neutral-50 flex items-center">
+                                        {/* Country calling code dropdown */}
+                    <div className="relative border-r-2 border-ink/40 w-[140px] shrink-0 bg-neutral-50 flex items-center pl-2">
+                      <CountryFlag
+                        code={phoneCountryCode}
+                        name={phoneCountryCode}
+                        className="w-5 h-3.5 object-cover rounded-[2px] shadow-xs border border-ink/20 shrink-0"
+                      />
                       <select
-                        value={phoneDialCode}
-                        onChange={(e) => setPhoneDialCode(e.target.value)}
+                        value={phoneCountryCode}
+                        onChange={(e) => {
+                          setPhoneExplicitlyChanged(true);
+                          const code = e.target.value;
+                          setPhoneCountryCode(code);
+                          const matched = COUNTRIES.find((c) => c.code === code);
+                          if (matched) {
+                            setPhoneDialCode(matched.dial);
+                          }
+                        }}
                         disabled={submitting}
-                        title={t("form.label.phone_country", "Prefijo de país")}
-                        className="w-full bg-transparent px-2.5 py-2.5 text-xs font-mono font-bold text-ink outline-none appearance-none cursor-pointer pr-6"
+                        title={t("form.label.phone_country", "Prefijo de pa?s")}
+                        className="w-full bg-transparent pl-1.5 pr-6 py-2.5 text-xs font-mono font-bold text-ink outline-none appearance-none cursor-pointer"
                       >
                         {sortedCountries.map((c) => (
-                          <option key={c.code} value={c.dial} className="font-mono text-xs">
+                          <option key={c.code} value={c.code} className="font-mono text-xs">
                             {c.flag} {c.dial} ({c.code})
                           </option>
                         ))}
@@ -645,7 +683,7 @@ export function ContactForm({
               <div className="flex items-center gap-2 border-b border-ink/30 pb-2">
                 <Globe className="w-4 h-4 text-coral" />
                 <span className="text-xs uppercase font-extrabold tracking-widest text-ink">
-                  2. Tour &amp; Itinerary Preferences
+                  {t("form.section.preferences", "2. Tour & Itinerary Preferences")}
                 </span>
               </div>
 
@@ -660,7 +698,15 @@ export function ContactForm({
                       required
                       name="destination"
                       value={selectedCountry}
-                      onChange={(e) => setSelectedCountry(e.target.value)}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setSelectedCountry(val);
+                        const matched = COUNTRIES.find((c) => c.name === val);
+                        if (matched) {
+                          setPhoneDialCode(matched.dial);
+                          setPhoneCountryCode(matched.code);
+                        }
+                      }}
                       disabled={submitting}
                       className="w-full bg-transparent pl-3 pr-8 py-2.5 text-sm font-mono outline-none appearance-none cursor-pointer"
                     >
@@ -673,7 +719,7 @@ export function ContactForm({
                         </option>
                       ))}
                       <option value="Other / Multiple countries">
-                        🌐 Other / Multiple countries
+                        {t("form.other_multiple_countries", "🌐 Other / Multiple countries")}
                       </option>
                     </select>
                     <ChevronDown className="w-4 h-4 text-graphite/70 absolute right-2.5 pointer-events-none" />
@@ -735,9 +781,10 @@ export function ContactForm({
                             setIsCalendarOpen(false);
                           }}
                           disabled={(date) => {
-                            const today = new Date();
-                            today.setHours(0, 0, 0, 0);
-                            return date < today;
+                            const minDate = new Date();
+                            minDate.setHours(0, 0, 0, 0);
+                            minDate.setDate(minDate.getDate() + 20);
+                            return date < minDate;
                           }}
                           initialFocus
                           className="p-3 font-mono"
@@ -830,7 +877,7 @@ export function ContactForm({
             <div className="space-y-4">
               <div className="flex items-center gap-2 border-b border-ink/30 pb-2">
                 <span className="text-xs uppercase font-extrabold tracking-widest text-ink">
-                  3. Your Message &amp; Requirements
+                  {t("form.section.message", "3. Your Message & Requirements")}
                 </span>
               </div>
 
@@ -843,7 +890,7 @@ export function ContactForm({
                   rows={4}
                   disabled={submitting}
                   defaultValue={defaultValues?.message}
-                  placeholder="Tell us about your group, architectural interests, preferred timings or requirements..."
+                  placeholder={t("form.placeholder.message_requirements", "Tell us about your group, architectural interests, preferred timings or requirements...")}
                   className="w-full border-2 border-ink/70 bg-paper p-3.5 text-sm font-mono outline-none transition-colors focus:border-ink focus:ring-2 focus:ring-ink/20 resize-y min-h-[100px]"
                 />
               </label>
@@ -905,7 +952,7 @@ export function ContactForm({
               <div className="text-[10px] md:text-[11px] text-graphite/80 leading-relaxed font-mono bg-neutral-100 p-3 border border-ink/20 rounded">
                 <div className="flex items-center gap-1 font-bold text-ink uppercase tracking-wider mb-1">
                   <ShieldCheck className="w-3.5 h-3.5 text-coral" />
-                  <span>Privacy Notice</span>
+                  <span>{t("form.privacy_notice", "Privacy Notice")}</span>
                 </div>
                 {t(
                   "form.legal.disclaimer",

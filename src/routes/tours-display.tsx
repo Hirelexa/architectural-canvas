@@ -4,7 +4,7 @@ import { Layout } from "@/components/site/Layout";
 import { PageTitle, LoadingState, ErrorState } from "@/components/site/ui";
 import { TourCard } from "@/components/site/TourCard";
 import { Reveal } from "@/components/site/Reveal";
-import { useTours } from "@/hooks/use-api";
+import { useTours, useCmsPage, getCmsSection } from "@/hooks/use-api";
 import { useLanguage } from "@/lib/i18n";
 
 const TOURS_DISPLAY_URL = "https://architectural-canvas-three.vercel.app/tours-display";
@@ -32,6 +32,8 @@ export const Route = createFileRoute("/tours-display")({
 
 function ToursDisplayPage() {
   const { t } = useLanguage();
+  const cmsPageQuery = useCmsPage("tours-display");
+  const heroSection = getCmsSection(cmsPageQuery.data, "hero");
   const { city: cityFromSearch } = Route.useSearch();
   const [q, setQ] = useState("");
   const [city, setCity] = useState(cityFromSearch ?? "");
@@ -91,9 +93,9 @@ function ToursDisplayPage() {
       backFallback="/tours"
     >
       <PageTitle
-        eyebrow="Catalogue"
-        title="All Architecture Tours"
-        intro="Browse our full catalogue of architect-led guided tours across cities worldwide."
+        eyebrow={heroSection?.subtitle || t("tours.catalogue_eyebrow", "Catalogue")}
+        title={heroSection?.title || t("tours.all_architecture_tours", "All Architecture Tours")}
+        intro={heroSection?.body || t("tours.all_tours_intro", "Browse our full catalogue of architect-led guided tours across cities worldwide.")}
       />
 
       {/* Lock Filter Tabs (Separating Locked vs Unlocked Tours) */}
@@ -105,7 +107,7 @@ function ToursDisplayPage() {
             lockFilter === "all" ? "bg-ink text-paper" : "bg-paper text-ink hover:bg-ink/10"
           }`}
         >
-          All Tours ({tours.length})
+          {t("tours.filter_all", "All Tours")} ({tours.length})
         </button>
         <button
           type="button"
@@ -114,7 +116,7 @@ function ToursDisplayPage() {
             lockFilter === "unlocked" ? "bg-[#10B981] text-white border-[#10B981]" : "bg-paper text-ink hover:bg-[#10B981]/10"
           }`}
         >
-          Unlocked · Online Booking ({tours.filter((t) => t.is_bookable !== false).length})
+          {t("tours.filter_unlocked", "Unlocked · Online Booking")} ({tours.filter((t) => t.is_bookable !== false).length})
         </button>
         <button
           type="button"
@@ -123,7 +125,7 @@ function ToursDisplayPage() {
             lockFilter === "locked" ? "bg-[#FF5A50] text-white border-[#FF5A50]" : "bg-paper text-ink hover:bg-[#FF5A50]/10"
           }`}
         >
-          Locked · On Request ({tours.filter((t) => t.is_bookable === false).length})
+          {t("tours.filter_locked", "Locked · On Request")} ({tours.filter((t) => t.is_bookable === false).length})
         </button>
       </div>
 
@@ -133,7 +135,7 @@ function ToursDisplayPage() {
           suppressHydrationWarning
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="SEARCH TOUR OR CITY..."
+          placeholder={t("tours.search_placeholder", "SEARCH TOUR OR CITY...")}
           className="flex-1 border-2 border-ink bg-paper px-4 py-3 uppercase tracking-wider text-sm font-bold placeholder:text-graphite focus:outline-none transition-colors focus:border-coral"
         />
         <select
@@ -142,7 +144,7 @@ function ToursDisplayPage() {
           onChange={(e) => setCity(e.target.value)}
           className="border-2 border-ink bg-paper px-4 py-3 uppercase tracking-wider text-sm font-bold transition-colors focus:border-coral focus:outline-none cursor-pointer"
         >
-          <option value="">ALL CITIES</option>
+          <option value="">{t("tours.all_cities", "ALL CITIES")}</option>
           {cities.map((c) => (
             <option key={c} value={c}>
               {c}
@@ -160,19 +162,19 @@ function ToursDisplayPage() {
             }}
             className="border-2 border-ink px-4 py-3 uppercase tracking-wider text-sm font-bold transition-all hover:bg-ink hover:text-paper active:scale-95 cursor-pointer"
           >
-            Clear ×
+            {t("common.clear_search", "Clear ×")}
           </button>
         )}
       </div>
 
       {toursQuery.isLoading ? (
-        <LoadingState label="Loading tours catalogue…" />
+        <LoadingState label={t("tours.loading_recommended", "Loading tours catalogue…")} />
       ) : toursQuery.isError ? (
         <ErrorState label="Unable to load tours catalogue. Please try again later." />
       ) : (
         <>
           {filtered.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border-b-2 border-r-2 border-ink bg-paper">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 border-b-2 border-r-2 border-ink bg-paper">
               {filtered.map((tour, i) => (
                 <Reveal key={tour.slug} delay={(i % 6) * 60}>
                   <TourCard tour={tour} />
@@ -182,10 +184,10 @@ function ToursDisplayPage() {
           ) : (
             <div className="px-6 md:px-12 py-20 text-center font-mono">
               <p className="text-lg font-bold uppercase tracking-wider">
-                No tours match your search
+                {t("tours.no_tours_match", "No tours match your search")}
               </p>
               <p className="mt-2 text-sm text-graphite">
-                Try a different search term or clear the city filter.
+                {t("tours.try_different_search", "Try a different search term or clear the city filter.")}
               </p>
             </div>
           )}
