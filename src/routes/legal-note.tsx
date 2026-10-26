@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Layout } from "@/components/site/Layout";
 import { Reveal } from "@/components/site/Reveal";
 import { useLanguage } from "@/lib/i18n";
+import { useCmsPage, getCmsSection } from "@/hooks/use-api";
 import {
   ShieldCheck,
   FileText,
@@ -40,6 +41,8 @@ export const Route = createFileRoute("/legal-note")({
 
 function LegalNotePage() {
   const { t } = useLanguage();
+  const cmsPageQuery = useCmsPage("legal-note");
+  const heroSection = getCmsSection(cmsPageQuery.data, "hero");
 
   return (
     <Layout
@@ -54,15 +57,13 @@ function LegalNotePage() {
         <div className="max-w-5xl mx-auto space-y-4">
           <div className="flex items-center gap-2 text-xs md:text-sm font-bold uppercase tracking-widest text-[#FF6B5A]">
             <ShieldCheck className="w-4 h-4" />
-            <span>{t("legal.official_info", "Official Information & Legal Terms")}</span>
+            <span>{heroSection?.subtitle || t("legal.official_info", "Official Information & Legal Terms")}</span>
           </div>
           <h1 className="text-3xl md:text-5xl font-black uppercase tracking-tight leading-tight">
-            {t("legal.notice_title", "Legal Note & Notice")}
+            {heroSection?.title || t("legal.notice_title", "Legal Note & Notice")}
           </h1>
           <p className="text-sm md:text-base text-neutral-300 max-w-3xl leading-relaxed">
-            In compliance with information society services and electronic commerce regulations,
-            this document establishes the general terms, legal conditions, privacy frameworks, and
-            intellectual property rights governing Artchitectours Travel services.
+            {heroSection?.body || "In compliance with information society services and electronic commerce regulations, this document establishes the general terms, legal conditions, privacy frameworks, and intellectual property rights governing Artchitectours Travel services."}
           </p>
         </div>
       </Reveal>

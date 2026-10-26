@@ -9,6 +9,7 @@ import {
   getLocalizedCountryName,
   getDefaultCountry,
 } from "@/lib/country-data";
+import { CountryFlag } from "./CountryFlag";
 
 export function NewsletterForm() {
   const { t, language } = useLanguage();
@@ -27,7 +28,9 @@ export function NewsletterForm() {
     message: "",
   });
 
+  const [phoneCountryCode, setPhoneCountryCode] = useState<string>(defaultCountry.code);
   const [phoneDialCode, setPhoneDialCode] = useState<string>(defaultCountry.dial);
+  const [phoneExplicitlyChanged, setPhoneExplicitlyChanged] = useState(false);
   const [phoneNumber, setPhoneNumber] = useState<string>("");
   const [consentChecked, setConsentChecked] = useState(false);
   const [recaptchaToken, setRecaptchaToken] = useState<string | null>(null);
@@ -44,8 +47,11 @@ export function NewsletterForm() {
       destination: p.destination || def.name,
       country: p.country || def.name,
     }));
-    setPhoneDialCode(def.dial);
-  }, [language]);
+    if (!phoneExplicitlyChanged) {
+      setPhoneDialCode(def.dial);
+      setPhoneCountryCode(def.code);
+    }
+  }, [language, phoneExplicitlyChanged]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -217,20 +223,34 @@ export function NewsletterForm() {
                   {t("form.label.phone", "Teléfono")}
                 </span>
                 <div className="flex border-2 border-ink/70 bg-paper focus-within:border-ink focus-within:ring-2 focus-within:ring-ink/20 transition-colors">
-                  <div className="relative border-r-2 border-ink/40 w-[130px] shrink-0 bg-neutral-50 flex items-center">
+                  <div className="relative border-r-2 border-ink/40 w-[140px] shrink-0 bg-neutral-50 flex items-center pl-2">
+                    <CountryFlag
+                      code={phoneCountryCode}
+                      name={phoneCountryCode}
+                      className="w-5 h-3.5 object-cover rounded-[2px] shadow-xs border border-ink/20 shrink-0"
+                    />
                     <select
-                      value={phoneDialCode}
-                      onChange={(e) => setPhoneDialCode(e.target.value)}
+                      value={phoneCountryCode}
+                      onChange={(e) => {
+                        setPhoneExplicitlyChanged(true);
+                        const code = e.target.value;
+                        setPhoneCountryCode(code);
+                        const matched = COUNTRIES.find((c) => c.code === code);
+                        if (matched) {
+                          setPhoneDialCode(matched.dial);
+                        }
+                      }}
                       disabled={loading}
-                      className="w-full bg-transparent px-2.5 py-2.5 text-xs font-mono font-bold text-ink outline-none appearance-none cursor-pointer pr-5"
+                      title={t("form.label.phone_country", "Prefijo de pa?s")}
+                      className="w-full bg-transparent pl-1.5 pr-6 py-2.5 text-xs font-mono font-bold text-ink outline-none appearance-none cursor-pointer"
                     >
                       {sortedCountries.map((c) => (
-                        <option key={c.code} value={c.dial}>
-                          {c.flag} {c.dial}
+                        <option key={c.code} value={c.code} className="font-mono text-xs">
+                          {c.flag} {c.dial} ({c.code})
                         </option>
                       ))}
                     </select>
-                    <ChevronDown className="w-3 h-3 text-graphite/70 absolute right-1 pointer-events-none" />
+                    <ChevronDown className="w-3.5 h-3.5 text-graphite/70 absolute right-1.5 pointer-events-none" />
                   </div>
                   <input
                     type="tel"
@@ -254,13 +274,19 @@ export function NewsletterForm() {
                   <select
                     required
                     value={form.destination}
-                    onChange={(e) =>
+                    onChange={(e) => {
+                      const val = e.target.value;
                       setForm((p) => ({
                         ...p,
-                        destination: e.target.value,
-                        country: e.target.value,
-                      }))
-                    }
+                        destination: val,
+                        country: val,
+                      }));
+                      const matched = COUNTRIES.find((c) => c.name === val);
+                      if (matched) {
+                        setPhoneDialCode(matched.dial);
+                        setPhoneCountryCode(matched.code);
+                      }
+                    }}
                     disabled={loading}
                     className="w-full bg-transparent pl-3 pr-8 py-2.5 text-sm font-mono outline-none appearance-none cursor-pointer"
                   >

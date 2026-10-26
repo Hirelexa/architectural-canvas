@@ -4,7 +4,8 @@ import { PayPalScriptProvider, PayPalButtons, FUNDING } from "@paypal/react-payp
 import { createTripInquiry, createPublicBooking, confirmPaypalOrder, fetchBankTransferSettings, type BankTransferSettings } from "@/lib/api/client";
 import { TourBankPaymentStatus, bankReturnUrl, readBankBookingParam } from "./TourBankPaymentStatus";
 import { useLanguage, type Language } from "@/lib/i18n";
-import { COUNTRIES, getLocalizedCountryName } from "@/lib/country-data";
+import { COUNTRIES, getLocalizedCountryName, getDefaultCountry } from "@/lib/country-data";
+import { CountryFlag } from "./CountryFlag";
 import { MapPin, Building2, ChevronLeft, Check, Landmark, Zap } from "lucide-react";
 
 const PAYPAL_CLIENT_ID = import.meta.env.VITE_PAYPAL_CLIENT_ID as string;
@@ -16,6 +17,14 @@ const LANGUAGES: { code: Language; label: string }[] = [
   { code: "PORT", label: "Portuguese" },
   { code: "CAT", label: "Catalan" },
 ];
+
+function getOrdinal(n: number | string): string {
+  const num = typeof n === "string" ? parseInt(n, 10) : n;
+  if (isNaN(num)) return "";
+  const s = ["th", "st", "nd", "rd"];
+  const v = num % 100;
+  return s[(v - 20) % 10] || s[v] || s[0];
+}
 
 export interface TourBookingModalProps {
   isOpen: boolean;
@@ -196,7 +205,9 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
 
   // Step 2 State (Customer Details)
   const [fullName, setFullName] = useState("");
-  const [countryCode, setCountryCode] = useState("+1");
+  const defaultCountry = getDefaultCountry(language);
+  const [countryCode, setCountryCode] = useState(defaultCountry.dial);
+  const [phoneCountryCode, setPhoneCountryCode] = useState(defaultCountry.code);
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [comments, setComments] = useState("");
@@ -948,18 +959,26 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                     <div style={{ display: "grid", gridTemplateColumns: "1.3fr 0.7fr", gap: "10px" }}>
                       <div>
                         <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 800, textTransform: "uppercase", marginBottom: "4px" }}>{t("booking.phone", "Phone")}</label>
-                        <div style={{ display: "flex", gap: "6px" }}>
-                          <select
-                            value={countryCode}
-                            onChange={(e) => setCountryCode(e.target.value)}
-                            style={{ width: "115px", padding: "8px 6px", border: "1.5px solid #000", borderRadius: "6px", fontFamily: "inherit", fontWeight: 700, fontSize: "0.75rem", background: "#fff", cursor: "pointer" }}
-                          >
-                            {COUNTRIES.map((c) => (
-                              <option key={c.code} value={c.dial}>
-                                {c.flag} {c.dial}
-                              </option>
-                            ))}
-                          </select>
+                        <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
+                          <div style={{ display: "flex", alignItems: "center", gap: "6px", background: "#fff", border: "1.5px solid #000", borderRadius: "6px", padding: "0 6px" }}>
+                            <CountryFlag code={phoneCountryCode} name={phoneCountryCode} className="w-5 h-3.5 object-cover rounded-[2px] shrink-0" />
+                            <select
+                              value={phoneCountryCode}
+                              onChange={(e) => {
+                                const code = e.target.value;
+                                setPhoneCountryCode(code);
+                                const matched = COUNTRIES.find((c) => c.code === code);
+                                if (matched) setCountryCode(matched.dial);
+                              }}
+                              style={{ width: "95px", padding: "8px 2px", border: "none", outline: "none", fontFamily: "inherit", fontWeight: 700, fontSize: "0.75rem", background: "transparent", cursor: "pointer" }}
+                            >
+                              {COUNTRIES.map((c) => (
+                                <option key={c.code} value={c.code}>
+                                  {c.flag} {c.dial} ({c.code})
+                                </option>
+                              ))}
+                            </select>
+                          </div>
                           <input
                             type="tel"
                             value={phone}
@@ -1613,18 +1632,26 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
 
                     <div>
                       <label style={{ display: "block", fontSize: "0.72rem", fontWeight: 700, textTransform: "uppercase", marginBottom: "4px" }}>{t("booking.phone_number", "Phone number")}</label>
-                      <div style={{ display: "flex", gap: "8px" }}>
-                        <select
-                          value={countryCode}
-                          onChange={(e) => setCountryCode(e.target.value)}
-                          style={{ background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "9px 12px", borderRadius: "9999px", border: "1px solid #000", outline: "none", fontSize: "0.75rem", cursor: "pointer", maxWidth: "150px" }}
-                        >
-                          {COUNTRIES.map((c) => (
-                            <option key={c.code} value={c.dial}>
-                              {c.flag} {c.dial} ({getLocalizedCountryName(c, language)})
-                            </option>
-                          ))}
-                        </select>
+                      <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: "6px", background: "#fff", borderRadius: "9999px", border: "1px solid #000", padding: "0 10px" }}>
+                          <CountryFlag code={phoneCountryCode} name={phoneCountryCode} className="w-5 h-3.5 object-cover rounded-[2px] shrink-0" />
+                          <select
+                            value={phoneCountryCode}
+                            onChange={(e) => {
+                              const code = e.target.value;
+                              setPhoneCountryCode(code);
+                              const matched = COUNTRIES.find((c) => c.code === code);
+                              if (matched) setCountryCode(matched.dial);
+                            }}
+                            style={{ background: "transparent", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "9px 4px", border: "none", outline: "none", fontSize: "0.75rem", cursor: "pointer", maxWidth: "120px" }}
+                          >
+                            {COUNTRIES.map((c) => (
+                              <option key={c.code} value={c.code}>
+                                {c.flag} {c.dial} ({c.code})
+                              </option>
+                            ))}
+                          </select>
+                        </div>
                         <input
                           type="tel"
                           required

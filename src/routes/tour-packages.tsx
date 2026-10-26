@@ -93,9 +93,11 @@ function Page() {
   const allTours = useMemo(() => toursQuery.data?.data ?? [], [toursQuery.data]);
 
   // Curated featured itinerary set matching the design (Hamburg, Chandigarh, Venice, São Paulo, Lyon)
+  // At least 20 featured tours displayed across 5 rows in a 4-column grid
   const defaultItineraries = useMemo(() => {
     if (allTours.length === 0) return CURATED_FEATURED_ITINERARIES;
-    return CURATED_FEATURED_ITINERARIES.map((curated) => {
+    // Prioritize curated/recommended/featured first, up to 20 tours
+    const matchedCurated = CURATED_FEATURED_ITINERARIES.map((curated) => {
       const match = allTours.find(
         (t) => t.slug === curated.slug || t.title.toLowerCase() === curated.title.toLowerCase(),
       );
@@ -107,6 +109,9 @@ function Page() {
           }
         : curated;
     });
+    const seenSlugs = new Set(matchedCurated.map((t) => t.slug));
+    const remainder = allTours.filter((t) => !seenSlugs.has(t.slug));
+    return [...matchedCurated, ...remainder].slice(0, 20);
   }, [allTours]);
 
   // 9 slots for 3x3 checkerboard:
@@ -231,11 +236,11 @@ function Page() {
             </button>
           </div>
         ) : isSearching ? (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-0 w-full">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-0 w-full">
             {filteredTours.map((tour, idx) => (
               <div
                 key={tour.slug || `tour-${idx}`}
-                className="relative aspect-[3/2] w-full border-2 border-ink -m-[1px] bg-paper overflow-hidden"
+                className="relative aspect-[4/3] sm:aspect-[16/11] w-full border-2 border-ink -m-[1px] bg-paper overflow-hidden"
               >
                 <Link
                   to="/tour/$slug"
@@ -261,46 +266,41 @@ function Page() {
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-0 w-full">
-            {checkerboardSlots.map((slot) => {
-              if (!slot.tour) {
-                return (
-                  <div
-                    key={slot.id}
-                    className="hidden md:block relative aspect-[3/2] w-full border-2 border-ink -m-[1px] bg-paper"
-                  />
-                );
-              }
-
-              const tour = slot.tour;
-              return (
-                <div
-                  key={tour.slug || slot.id}
-                  className="relative aspect-[3/2] w-full border-2 border-ink -m-[1px] bg-paper overflow-hidden"
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-0 w-full">
+            {defaultItineraries.map((tour, idx) => (
+              <div
+                key={tour.slug || `tour-${idx}`}
+                className="relative aspect-[4/3] sm:aspect-[16/11] w-full border-2 border-ink -m-[1px] bg-paper overflow-hidden"
+              >
+                <Link
+                  to="/tour/$slug"
+                  params={{ slug: tour.slug }}
+                  className="group relative block h-full w-full cursor-pointer overflow-hidden text-left"
                 >
-                  <Link
-                    to="/tour/$slug"
-                    params={{ slug: tour.slug }}
-                    className="group relative block h-full w-full cursor-pointer overflow-hidden text-left"
-                  >
-                    <img
-                      src={tour.heroImage}
-                      alt={tour.title}
-                      className="absolute inset-0 h-full w-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
-                      onError={(e) => {
-                        e.currentTarget.src =
-                          "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=800&auto=format&fit=crop";
-                      }}
-                    />
-                    <div className="absolute inset-0 flex items-center justify-center p-4 md:p-6">
-                      <span className="bg-[#FF6B5A] text-white font-mono text-xs sm:text-sm font-bold px-4 py-2.5 md:px-5 md:py-3 uppercase tracking-wider text-center max-w-[88%] leading-snug rounded-lg shadow-md group-hover:brightness-105 group-hover:scale-[1.02] transition-all">
-                        {formatTourTitle(tour)}
+                  <img
+                    src={tour.heroImage}
+                    alt={tour.title}
+                    className="absolute inset-0 h-full w-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+                    onError={(e) => {
+                      e.currentTarget.src =
+                        "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=800&auto=format&fit=crop";
+                    }}
+                  />
+                  {tour.city && (
+                    <div className="pointer-events-none absolute top-2.5 left-2.5 z-10">
+                      <span className="bg-ink text-paper text-[10px] uppercase tracking-widest px-2 py-0.5">
+                        {tour.city}
                       </span>
                     </div>
-                  </Link>
-                </div>
-              );
-            })}
+                  )}
+                  <div className="absolute inset-0 flex items-center justify-center p-3 md:p-4">
+                    <span className="bg-[#FF6B5A] text-white font-mono text-[11px] sm:text-xs font-bold px-3 py-2 uppercase tracking-wider text-center max-w-[90%] leading-snug rounded-lg shadow-md group-hover:brightness-105 group-hover:scale-[1.02] transition-all">
+                      {formatTourTitle(tour)}
+                    </span>
+                  </div>
+                </Link>
+              </div>
+            ))}
           </div>
         )}
       </div>

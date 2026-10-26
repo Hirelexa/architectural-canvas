@@ -492,7 +492,7 @@ function TourDetail() {
     return [
       {
         label: t("tours.packages_badge", "Tour Catalogue"),
-        to: "/tour-packages",
+        to: "/tours-display",
       },
       ...(tour.city
         ? [
@@ -569,7 +569,7 @@ function TourDetail() {
   const parsedDesc = parseTourDescription(rawDesc, tour.title, tour.city);
 
   return (
-    <Layout breadcrumbs={breadcrumbs} backFallback="/tour-packages">
+    <Layout breadcrumbs={breadcrumbs} backFallback="/tours-display">
       {/* Top Hero Section */}
       <div className="grid grid-cols-1 lg:grid-cols-2 border-b-2 border-ink">
         {/* Left Side: Hero Image Carousel */}

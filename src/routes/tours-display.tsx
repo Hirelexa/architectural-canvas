@@ -4,7 +4,7 @@ import { Layout } from "@/components/site/Layout";
 import { PageTitle, LoadingState, ErrorState } from "@/components/site/ui";
 import { TourCard } from "@/components/site/TourCard";
 import { Reveal } from "@/components/site/Reveal";
-import { useTours } from "@/hooks/use-api";
+import { useTours, useCmsPage, getCmsSection } from "@/hooks/use-api";
 import { useLanguage } from "@/lib/i18n";
 
 const TOURS_DISPLAY_URL = "https://architectural-canvas-three.vercel.app/tours-display";
@@ -32,6 +32,8 @@ export const Route = createFileRoute("/tours-display")({
 
 function ToursDisplayPage() {
   const { t } = useLanguage();
+  const cmsPageQuery = useCmsPage("tours-display");
+  const heroSection = getCmsSection(cmsPageQuery.data, "hero");
   const { city: cityFromSearch } = Route.useSearch();
   const [q, setQ] = useState("");
   const [city, setCity] = useState(cityFromSearch ?? "");
@@ -91,9 +93,9 @@ function ToursDisplayPage() {
       backFallback="/tours"
     >
       <PageTitle
-        eyebrow={t("tours.catalogue_eyebrow", "Catalogue")}
-        title={t("tours.all_architecture_tours", "All Architecture Tours")}
-        intro={t("tours.all_tours_intro", "Browse our full catalogue of architect-led guided tours across cities worldwide.")}
+        eyebrow={heroSection?.subtitle || t("tours.catalogue_eyebrow", "Catalogue")}
+        title={heroSection?.title || t("tours.all_architecture_tours", "All Architecture Tours")}
+        intro={heroSection?.body || t("tours.all_tours_intro", "Browse our full catalogue of architect-led guided tours across cities worldwide.")}
       />
 
       {/* Lock Filter Tabs (Separating Locked vs Unlocked Tours) */}
@@ -172,7 +174,7 @@ function ToursDisplayPage() {
       ) : (
         <>
           {filtered.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border-b-2 border-r-2 border-ink bg-paper">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 border-b-2 border-r-2 border-ink bg-paper">
               {filtered.map((tour, i) => (
                 <Reveal key={tour.slug} delay={(i % 6) * 60}>
                   <TourCard tour={tour} />

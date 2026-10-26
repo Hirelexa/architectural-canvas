@@ -15,6 +15,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { CTAButton } from "./ui";
+import { CountryFlag } from "./CountryFlag";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Recaptcha, RECAPTCHA_SITE_KEY, type RecaptchaHandle } from "./Recaptcha";
@@ -96,10 +97,15 @@ export function ContactForm({
   const { t, language } = useLanguage();
 
   const defaultCountry = getDefaultCountry(language);
+  const initialCountry = defaultValues?.country || defaultValues?.destination
+    ? COUNTRIES.find((c) => c.name === (defaultValues.country || defaultValues.destination))
+    : defaultCountry;
   const [selectedCountry, setSelectedCountry] = useState<string>(
     defaultValues?.country || defaultValues?.destination || defaultCountry.name,
   );
-  const [phoneDialCode, setPhoneDialCode] = useState<string>(defaultCountry.dial);
+  const [phoneCountryCode, setPhoneCountryCode] = useState<string>(initialCountry?.code || defaultCountry.code);
+  const [phoneDialCode, setPhoneDialCode] = useState<string>(initialCountry?.dial || defaultCountry.dial);
+  const [phoneExplicitlyChanged, setPhoneExplicitlyChanged] = useState(false);
   const [phoneNumber, setPhoneNumber] = useState<string>(
     (defaultValues?.phone || "").replace(/^\+\d+\s*/, ""),
   );
@@ -119,12 +125,13 @@ export function ContactForm({
 
   // Synchronize country and dial code when site language changes if untouched
   useEffect(() => {
-    if (!defaultValues?.destination && !defaultValues?.country) {
+    if (!defaultValues?.destination && !defaultValues?.country && !phoneExplicitlyChanged) {
       const newDef = getDefaultCountry(language);
       setSelectedCountry(newDef.name);
       setPhoneDialCode(newDef.dial);
+      setPhoneCountryCode(newDef.code);
     }
-  }, [language, defaultValues]);
+  }, [language, defaultValues, phoneExplicitlyChanged]);
 
   // Admin-configurable field list
   const cmsFormQuery = useCmsForm(formType);
@@ -622,17 +629,30 @@ export function ContactForm({
                     {t("form.label.phone", "Teléfono")}
                   </span>
                   <div className="flex border-2 border-ink/70 bg-paper focus-within:border-ink focus-within:ring-2 focus-within:ring-ink/20 transition-colors">
-                    {/* Country calling code dropdown */}
-                    <div className="relative border-r-2 border-ink/40 w-[140px] shrink-0 bg-neutral-50 flex items-center">
+                                        {/* Country calling code dropdown */}
+                    <div className="relative border-r-2 border-ink/40 w-[140px] shrink-0 bg-neutral-50 flex items-center pl-2">
+                      <CountryFlag
+                        code={phoneCountryCode}
+                        name={phoneCountryCode}
+                        className="w-5 h-3.5 object-cover rounded-[2px] shadow-xs border border-ink/20 shrink-0"
+                      />
                       <select
-                        value={phoneDialCode}
-                        onChange={(e) => setPhoneDialCode(e.target.value)}
+                        value={phoneCountryCode}
+                        onChange={(e) => {
+                          setPhoneExplicitlyChanged(true);
+                          const code = e.target.value;
+                          setPhoneCountryCode(code);
+                          const matched = COUNTRIES.find((c) => c.code === code);
+                          if (matched) {
+                            setPhoneDialCode(matched.dial);
+                          }
+                        }}
                         disabled={submitting}
-                        title={t("form.label.phone_country", "Prefijo de país")}
-                        className="w-full bg-transparent px-2.5 py-2.5 text-xs font-mono font-bold text-ink outline-none appearance-none cursor-pointer pr-6"
+                        title={t("form.label.phone_country", "Prefijo de pa?s")}
+                        className="w-full bg-transparent pl-1.5 pr-6 py-2.5 text-xs font-mono font-bold text-ink outline-none appearance-none cursor-pointer"
                       >
                         {sortedCountries.map((c) => (
-                          <option key={c.code} value={c.dial} className="font-mono text-xs">
+                          <option key={c.code} value={c.code} className="font-mono text-xs">
                             {c.flag} {c.dial} ({c.code})
                           </option>
                         ))}
@@ -678,7 +698,15 @@ export function ContactForm({
                       required
                       name="destination"
                       value={selectedCountry}
-                      onChange={(e) => setSelectedCountry(e.target.value)}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setSelectedCountry(val);
+                        const matched = COUNTRIES.find((c) => c.name === val);
+                        if (matched) {
+                          setPhoneDialCode(matched.dial);
+                          setPhoneCountryCode(matched.code);
+                        }
+                      }}
                       disabled={submitting}
                       className="w-full bg-transparent pl-3 pr-8 py-2.5 text-sm font-mono outline-none appearance-none cursor-pointer"
                     >

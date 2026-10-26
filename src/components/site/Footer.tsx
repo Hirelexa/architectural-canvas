@@ -287,7 +287,7 @@ export function Footer() {
                   </li>
                   <li>
                     <Link
-                      to="/tour-packages"
+                      to="/tours-display"
                       className="hover:text-[#FF6B5A] transition-colors block py-0.5"
                     >
                       {t("tours.packages_badge", "Tour Catalogue")}
