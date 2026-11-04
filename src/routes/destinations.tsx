@@ -1,32 +1,40 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { buildHead } from "@/lib/seo";
+import { DEFAULT_LOCALE, languageForLocale } from "@/lib/locale";
 import { useMemo, useState } from "react";
 import { Layout } from "@/components/site/Layout";
 import { PageTitle, LoadingState, ErrorState } from "@/components/site/ui";
 import { DestinationCard } from "@/components/site/DestinationCard";
 import { Reveal } from "@/components/site/Reveal";
-import { useDestinationRegions, useDestinations, destinationsQueryOptions, useCmsPage, getCmsSection } from "@/hooks/use-api";
+import {
+  useDestinationRegions,
+  useDestinations,
+  destinationsQueryOptions,
+  useCmsPage,
+  getCmsSection,
+} from "@/hooks/use-api";
 import { useLanguage } from "../lib/i18n";
 
-const DESTINATIONS_URL = "https://architectural-canvas-three.vercel.app/destinations";
 const DESTINATIONS_QUERY_PARAMS = { limit: 500, destination_type: "tours" } as const;
 
 export const Route = createFileRoute("/destinations")({
   // Prefetches into the query cache so the destination grid is present in the raw
   // server-rendered HTML instead of only appearing after client-side hydration.
   loader: ({ context }) =>
-    context.queryClient.ensureQueryData(destinationsQueryOptions(DESTINATIONS_QUERY_PARAMS)),
-  head: () => ({
-    meta: [
-      { title: "Destinations — Architecture Tours in Cities · Artchitectours" },
-      {
-        name: "description",
-        content:
-          "Explore architecture destinations across Europe, Asia, the Americas and beyond. Guided tours by local architects in top design cities worldwide.",
-      },
-      { property: "og:url", content: DESTINATIONS_URL },
-    ],
-    links: [{ rel: "canonical", href: DESTINATIONS_URL }],
-  }),
+    context.queryClient.ensureQueryData(
+      destinationsQueryOptions(
+        DESTINATIONS_QUERY_PARAMS,
+        languageForLocale(context.locale ?? DEFAULT_LOCALE),
+      ),
+    ),
+  head: () =>
+    buildHead({
+      title: "Destinations — Architecture Tours in Cities · Artchitectours",
+      rawTitle: true,
+      description:
+        "Explore architecture destinations across Europe, Asia, the Americas and beyond. Guided tours by local architects in top design cities worldwide.",
+      path: "/destinations",
+    }),
   component: DestinationsPage,
 });
 
@@ -120,12 +128,7 @@ function DestinationsPage() {
   }, [destinations, q, country, region]);
 
   return (
-    <Layout
-      breadcrumbs={[
-        { label: t("nav.destinations", "Destinations") },
-      ]}
-      backFallback="/"
-    >
+    <Layout breadcrumbs={[{ label: t("nav.destinations", "Destinations") }]} backFallback="/">
       {/* Page Title (Left Aligned with Filters) */}
       <div className="border-b-2 border-ink px-6 md:px-10 py-10 md:py-16 bg-paper">
         <div className="w-full">
@@ -149,7 +152,9 @@ function DestinationsPage() {
           type="button"
           onClick={() => setRegion("")}
           className={`border-2 border-ink px-3 py-1.5 rounded-md uppercase tracking-wider text-xs font-bold transition-all hover:scale-105 active:scale-95 ${
-            region === "" ? "bg-coral text-white" : "bg-paper text-ink hover:bg-neutral-500/10"
+            region === ""
+              ? "bg-coral text-coral-foreground"
+              : "bg-paper text-ink hover:bg-neutral-500/10"
           }`}
         >
           {t("destinations.all_regions")}
@@ -164,7 +169,9 @@ function DestinationsPage() {
               setCountry("");
             }}
             className={`border-2 border-ink px-3 py-1.5 rounded-md uppercase tracking-wider text-xs font-bold transition-all hover:scale-105 active:scale-95 ${
-              region === c ? "bg-coral text-white" : "bg-paper text-ink hover:bg-neutral-500/10"
+              region === c
+                ? "bg-coral text-coral-foreground"
+                : "bg-paper text-ink hover:bg-neutral-500/10"
             }`}
           >
             {c} · {regionCounts[c]}
@@ -172,25 +179,35 @@ function DestinationsPage() {
         ))}
       </div>
 
-      <div className="border-b-2 border-ink px-6 md:px-10 py-5 flex flex-col md:flex-row gap-3 md:items-center">
-        <input
-          suppressHydrationWarning
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder={t("destinations.search_placeholder").toUpperCase()}
-          className="flex-1 border-2 border-ink bg-paper px-4 py-3 uppercase tracking-wider text-sm font-bold placeholder:text-graphite focus:outline-none transition-colors focus:border-coral"
-        />
-        <select
-          suppressHydrationWarning
-          value={country}
-          onChange={(e) => setCountry(e.target.value)}
-          className="border-2 border-ink bg-paper px-4 py-3 uppercase tracking-wider text-sm font-bold transition-colors focus:border-coral focus:outline-none"
-        >
-          <option value="">{t("destinations.select_country").toUpperCase()}</option>
-          {countries.map((c) => (
-            <option key={c}>{c}</option>
-          ))}
-        </select>
+      <div
+        className="border-b-2 border-ink px-6 md:px-10 py-5 flex flex-col md:flex-row gap-3 md:items-center"
+        role="search"
+      >
+        <label className="flex-1 flex flex-col">
+          <span className="sr-only">{t("destinations.search_placeholder")}</span>
+          <input
+            suppressHydrationWarning
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={t("destinations.search_placeholder").toUpperCase()}
+            className="w-full border-2 border-ink bg-paper px-4 py-3 uppercase tracking-wider text-sm font-bold placeholder:text-graphite focus:outline-none transition-colors focus:border-coral"
+          />
+        </label>
+        <label className="flex flex-col">
+          <span className="sr-only">{t("destinations.select_country")}</span>
+          <select
+            suppressHydrationWarning
+            value={country}
+            onChange={(e) => setCountry(e.target.value)}
+            className="border-2 border-ink bg-paper px-4 py-3 uppercase tracking-wider text-sm font-bold transition-colors focus:border-coral focus:outline-none"
+          >
+            <option value="">{t("destinations.select_country").toUpperCase()}</option>
+            {countries.map((c) => (
+              <option key={c}>{c}</option>
+            ))}
+          </select>
+        </label>
         {(q || country || region) && (
           <button
             suppressHydrationWarning

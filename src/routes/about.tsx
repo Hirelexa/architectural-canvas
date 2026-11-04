@@ -1,25 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { buildHead } from "@/lib/seo";
 import { Layout } from "@/components/site/Layout";
 import { StatCounter, LoadingState, ErrorState } from "@/components/site/ui";
 import { Reveal } from "@/components/site/Reveal";
 import { useStats, useCmsPage, getCmsSection } from "@/hooks/use-api";
 import { useLanguage } from "../lib/i18n";
 
-const ABOUT_URL = "https://architectural-canvas-three.vercel.app/about";
-
 export const Route = createFileRoute("/about")({
-  head: () => ({
-    meta: [
-      { title: "About Artchitectours — Architecture Travel Agency Since 2005" },
-      {
-        name: "description",
-        content:
-          "Artchitectours started in 2005 with guided architecture visits in Barcelona and grew into a worldwide network of architect-guides in cities.",
-      },
-      { property: "og:url", content: ABOUT_URL },
-    ],
-    links: [{ rel: "canonical", href: ABOUT_URL }],
-  }),
+  head: () =>
+    buildHead({
+      title: "About Artchitectours — Architecture Travel Agency Since 2005",
+      rawTitle: true,
+      description:
+        "Artchitectours started in 2005 with guided architecture visits in Barcelona and grew into a worldwide network of architect-guides in cities.",
+      path: "/about",
+    }),
   component: Page,
 });
 
@@ -59,7 +54,9 @@ function Page() {
         t("about.p3"),
         t("about.p4"),
         t("about.p5_part1") + " **event, journey or guided visit** " + t("about.p5_part2"),
-        t("about.p6_part1") + " [info@artchitectours.com](mailto:info@artchitectours.com) " + t("about.p6_part2"),
+        t("about.p6_part1") +
+          " [info@artchitectours.com](mailto:info@artchitectours.com) " +
+          t("about.p6_part2"),
       ];
 
   const missionTitle = missionSection?.title || "· OUR MISSION";
@@ -79,7 +76,10 @@ function Page() {
 
   function renderParagraphContent(text: string) {
     let html = text.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
-    html = html.replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2" class="text-coral hover:underline">$1</a>');
+    html = html.replace(
+      /\[(.*?)\]\((.*?)\)/g,
+      '<a href="$2" class="text-coral hover:underline">$1</a>',
+    );
     return <span dangerouslySetInnerHTML={{ __html: html }} />;
   }
 
@@ -87,19 +87,12 @@ function Page() {
   const isError = isStatsError || cmsPageQuery.isError;
 
   return (
-    <Layout
-      breadcrumbs={[
-        { label: t("nav.about", "About Us") },
-      ]}
-      backFallback="/"
-    >
+    <Layout breadcrumbs={[{ label: t("nav.about", "About Us") }]} backFallback="/">
       {/* Page Title (Left Aligned with px-10) */}
       <div className="relative border-b-2 border-ink bg-paper px-6 md:px-10 pt-10 pb-6 md:pb-8">
         <div className="w-full">
           {eyebrow && (
-            <p className="uppercase tracking-[0.2em] text-xs text-graphite mb-4">
-              {eyebrow}
-            </p>
+            <p className="uppercase tracking-[0.2em] text-xs text-graphite mb-4">{eyebrow}</p>
           )}
           <h1 className="uppercase font-bold tracking-tight text-3xl md:text-5xl lg:text-6xl leading-[1.05] text-ink">
             {title}
@@ -148,7 +141,10 @@ function Page() {
       </Reveal>
 
       {/* Our Mission Section (Grey Background, Middle Alignment) */}
-      <Reveal as="section" className="border-b-2 border-ink bg-graphite text-paper p-8 md:p-12 text-center flex flex-col items-center justify-center">
+      <Reveal
+        as="section"
+        className="border-b-2 border-ink bg-graphite text-paper p-8 md:p-12 text-center flex flex-col items-center justify-center"
+      >
         <h2 className="uppercase font-bold text-lg md:text-xl tracking-wider mb-6">
           {missionTitle}
         </h2>

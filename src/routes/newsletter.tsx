@@ -1,24 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { buildHead } from "@/lib/seo";
 import { Layout } from "@/components/site/Layout";
 import { ContactForm } from "@/components/site/ContactForm";
 import { useCmsPage, getCmsSection } from "@/hooks/use-api";
 import { useLanguage } from "../lib/i18n";
 
-const NEWSLETTER_URL = "https://architectural-canvas-three.vercel.app/newsletter";
-
 export const Route = createFileRoute("/newsletter")({
-  head: () => ({
-    meta: [
-      { title: "Subscribe to our Newsletter · Artchitectours" },
-      {
-        name: "description",
-        content:
-          "Subscribe to the Artchitectours newsletter to receive the latest architecture news, upcoming guided tours, travel updates, and exclusive discounts by email.",
-      },
-      { property: "og:url", content: NEWSLETTER_URL },
-    ],
-    links: [{ rel: "canonical", href: NEWSLETTER_URL }],
-  }),
+  head: () =>
+    buildHead({
+      title: "Subscribe to our Newsletter · Artchitectours",
+      rawTitle: true,
+      description:
+        "Subscribe to the Artchitectours newsletter to receive the latest architecture news, upcoming guided tours, travel updates, and exclusive discounts by email.",
+      path: "/newsletter",
+    }),
   component: Page,
 });
 
@@ -28,10 +23,7 @@ function Page() {
   const heroSection = getCmsSection(cmsPageQuery.data, "hero");
 
   return (
-    <Layout
-      breadcrumbs={[{ label: t("nav.newsletter", "Newsletter") }]}
-      backFallback="/"
-    >
+    <Layout breadcrumbs={[{ label: t("nav.newsletter", "Newsletter") }]} backFallback="/">
       {/* Custom Mockup Title Section */}
       <div className="px-6 md:px-12 pt-10 pb-6 font-mono">
         <span className="text-xs uppercase text-graphite/60 tracking-wider">
@@ -41,10 +33,11 @@ function Page() {
           {heroSection?.title || t("newsletter.title", "Subscribe to our newsletter")}
         </h1>
         <p className="text-xs md:text-sm text-graphite/70 mt-2 font-mono max-w-3xl leading-relaxed">
-          {heroSection?.body || t(
-            "newsletter.intro",
-            "Stay up to date with our latest tours, upcoming trips, blog posts, exclusive discounts, and more!",
-          )}
+          {heroSection?.body ||
+            t(
+              "newsletter.intro",
+              "Stay up to date with our latest tours, upcoming trips, blog posts, exclusive discounts, and more!",
+            )}
         </p>
       </div>
 

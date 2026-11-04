@@ -17,12 +17,7 @@ export interface BreadcrumbsProps {
   className?: string;
 }
 
-export function Breadcrumbs({
-  items,
-  showBack = true,
-  backFallback,
-  className,
-}: BreadcrumbsProps) {
+export function Breadcrumbs({ items, showBack = true, backFallback, className }: BreadcrumbsProps) {
   const { t } = useLanguage();
   const router = useRouter();
 
@@ -35,8 +30,8 @@ export function Breadcrumbs({
       const prev = items[items.length - 2];
       router.navigate({
         to: prev.to as any,
-        search: prev.search,
-        params: prev.params,
+        search: prev.search as never,
+        params: prev.params as never,
       });
     } else {
       router.navigate({ to: "/" });
@@ -93,8 +88,8 @@ export function Breadcrumbs({
                 ) : (
                   <Link
                     to={item.to as any}
-                    search={item.search}
-                    params={item.params}
+                    search={item.search as never}
+                    params={item.params as never}
                     className="text-graphite hover:text-ink hover:underline uppercase transition-colors shrink-0 max-w-[160px] sm:max-w-none truncate font-medium"
                   >
                     {item.label}

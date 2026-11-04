@@ -1,186 +1,126 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Layout } from "@/components/site/Layout";
-import { LoadingState, ErrorState } from "@/components/site/ui";
+import { CoralBadge, ErrorState } from "@/components/site/ui";
 import { LightboxTrigger } from "@/components/site/Lightbox";
 import { DestinationCard, getDestinationImageUrl } from "@/components/site/DestinationCard";
 import { TourCard } from "@/components/site/TourCard";
+import { BlogCard } from "@/components/site/BlogCard";
 import { Reveal } from "@/components/site/Reveal";
 import {
+  Accordion,
+  AccordionItem,
+  AccordionTrigger,
+  AccordionContent,
+} from "@/components/ui/accordion";
+import {
+  blogIndexQueryOptions,
+  cmsPageQueryOptions,
   destinationQueryOptions,
+  destinationsQueryOptions,
+  getCmsSection,
+  toursQueryOptions,
+  useBlogIndex,
+  useCmsPage,
   useDestination,
   useDestinations,
   useTours,
 } from "@/hooks/use-api";
 import { ApiError } from "@/lib/api/client";
+import type { ContentBlock } from "@/lib/destinations/content";
+import { optimizedSrc, srcSetFor, SIZES } from "@/lib/images";
 import { useLanguage } from "@/lib/i18n";
+import { breadcrumbJsonLd, buildHead, graphJsonLd, notFoundHead } from "@/lib/seo";
+import { DEFAULT_LOCALE, languageForLocale } from "@/lib/locale";
 
-function parseDestinationDescription(name: string, description: string) {
-  if (!description) return { tagline: "", body: "" };
+/**
+ * City / destination template (SEO-16, SEO-28).
+ *
+ * Modules, in order: hero (image, country, H1, value proposition) → editorial
+ * introduction (sanitised content blocks) → private tours & itineraries in the
+ * city (server-rendered links to real tour pages) → optional CMS modules
+ * (architecture themes, local guides, city FAQ — rendered only when the CMS
+ * page `destination-<slug>` provides them, so empty modules never leave gaps)
+ * → related journal articles → other destinations. Metadata, canonical and
+ * breadcrumb JSON-LD all derive from the same destination entity.
+ */
+const TOURS_PREVIEW_COUNT = 6;
+const SHOW_LEGACY_BOOKING_LINKS = import.meta.env.VITE_ENABLE_LEGACY_BOOKING_LINKS === "true";
 
-  let cleanedDesc = description.trim();
-  const hasHtml = /<[a-z/][\s\S]*>/i.test(cleanedDesc);
-  if (hasHtml) {
-    return { tagline: "", body: cleanedDesc };
-  }
-
-  const escapedName = name.replace(/[/\-\\^$*+?.()|[\]{}]/g, "\\$&");
-
-  const toursInPrefixPattern = new RegExp(`^TOURS\\s+IN\\s+${escapedName}\\s+`, "i");
-  const uppercasePrefixPattern = new RegExp(`^${name.toUpperCase()}\\s+`);
-
-  if (toursInPrefixPattern.test(cleanedDesc)) {
-    cleanedDesc = cleanedDesc.replace(toursInPrefixPattern, "").trim();
-  } else if (uppercasePrefixPattern.test(cleanedDesc)) {
-    cleanedDesc = cleanedDesc.replace(uppercasePrefixPattern, "").trim();
-  }
-
-  const bodyStartRegex = new RegExp(
-    `(?:(?:The\\s+city\\s+of\\s+)|(?:With\\s+[^\\.]+?\\s+))?${escapedName}`,
-    "i",
-  );
-  const match = cleanedDesc.match(bodyStartRegex);
-
-  if (match && match.index !== undefined) {
-    let tagline = cleanedDesc.substring(0, match.index);
-    // Strip trailing connectors like "the city of ", "city of ", "tours in "
-    tagline = tagline.replace(/\b(?:the\s+)?city\s+of\s*$/i, "");
-    tagline = tagline.replace(/\b(?:the\s+)?tours\s+in\s*$/i, "");
-    tagline = tagline.trim();
-
-    let body = cleanedDesc.substring(match.index).trim();
-
-    // Clean up trailing "TOURS IN <CITY_NAME>" (case-insensitive) if present
-    const toursInPattern = new RegExp(`TOURS\\s+IN\\s+${escapedName}$`, "i");
-    body = body.replace(toursInPattern, "").trim();
-
-    return { tagline, body };
-  }
-
-  return { tagline: "", body: cleanedDesc };
-}
-
-function splitBodyIntoParagraphs(body: string, cityName: string): string[] {
-  if (!body) return [];
-
-  // If the body already contains newlines, it was formatted correctly, so just return it split by newline
-  if (body.includes("\n")) {
-    return body
-      .split(/\r?\n/)
-      .map((p) => p.trim())
-      .filter(Boolean);
-  }
-
-  // Find transitional paragraph offsets
-  let p2Index = -1;
-  const afterMatches = [...body.matchAll(/\bAfter\b/g)];
-  for (const match of afterMatches) {
-    const idx = match.index;
-    if (idx !== undefined && idx > 0) {
-      const preceding = body.substring(0, idx).trim();
-      if (preceding.endsWith(".") || preceding.endsWith("!") || preceding.endsWith("?")) {
-        p2Index = idx;
-        break;
-      }
-    }
-  }
-
-  let p3Index = -1;
-  const chooseMatches = [...body.matchAll(/\bChoose\s+from\b/gi)];
-  for (const match of chooseMatches) {
-    const idx = match.index;
-    if (idx !== undefined && idx > 0) {
-      p3Index = idx;
-      break;
-    }
-  }
-
-  const paragraphs: string[] = [];
-
-  if (p2Index !== -1 && p3Index !== -1 && p3Index > p2Index) {
-    paragraphs.push(body.substring(0, p2Index).trim());
-    paragraphs.push(body.substring(p2Index, p3Index).trim());
-    paragraphs.push(body.substring(p3Index).trim());
-  } else if (p3Index !== -1) {
-    paragraphs.push(body.substring(0, p3Index).trim());
-    paragraphs.push(body.substring(p3Index).trim());
-  } else if (p2Index !== -1) {
-    paragraphs.push(body.substring(0, p2Index).trim());
-    paragraphs.push(body.substring(p2Index).trim());
-  } else {
-    // Fallback: split by sentences if it's one giant paragraph
-    const sentences = body.split(/(?<=[.!?])\s+/);
-    if (sentences.length > 4) {
-      const firstThird = Math.ceil(sentences.length / 3);
-      const secondThird = Math.ceil((sentences.length * 2) / 3);
-      paragraphs.push(sentences.slice(0, firstThird).join(" "));
-      paragraphs.push(sentences.slice(firstThird, secondThird).join(" "));
-      paragraphs.push(sentences.slice(secondThird).join(" "));
-    } else {
-      paragraphs.push(body);
-    }
-  }
-
-  return paragraphs;
+function fill(template: string, values: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (_m, key: string) => String(values[key] ?? ""));
 }
 
 export const Route = createFileRoute("/destinations_/$slug")({
   loader: async ({ params, context }) => {
+    const { queryClient } = context;
+    const language = languageForLocale(context.locale ?? DEFAULT_LOCALE);
+    let dest;
     try {
-      const dest = await context.queryClient.ensureQueryData(destinationQueryOptions(params.slug));
-      return { dest };
+      dest = await queryClient.ensureQueryData(destinationQueryOptions(params.slug, language));
     } catch (err) {
       if (err instanceof ApiError && err.status === 404) throw notFound();
       throw err;
     }
+    // Secondary modules must never break the page: failures fall back to empty states.
+    await Promise.all([
+      queryClient
+        .ensureQueryData(
+          toursQueryOptions({ city: dest.name, limit: TOURS_PREVIEW_COUNT }, language),
+        )
+        .catch(() => null),
+      queryClient
+        .ensureQueryData(
+          destinationsQueryOptions(
+            { exclude: dest.slug, destination_type: "tours", limit: 8 },
+            language,
+          ),
+        )
+        .catch(() => null),
+      queryClient
+        .ensureQueryData(blogIndexQueryOptions({ category: dest.name, limit: 3 }))
+        .catch(() => null),
+      queryClient
+        .ensureQueryData(cmsPageQueryOptions(`destination-${dest.slug}`, language))
+        .catch(() => null),
+    ]);
+    return { dest };
   },
   head: ({ loaderData }) => {
-    if (!loaderData || !loaderData.dest) {
-      return {
-        meta: [{ title: "Destination not found" }, { name: "robots", content: "noindex" }],
-      };
-    }
+    if (!loaderData?.dest) return notFoundHead("Destination not found");
     const { dest } = loaderData;
-    const { body } = parseDestinationDescription(dest.name, dest.description);
-
-    // Strip HTML tags from description for meta content
-    const cleanDescription = (body || "")
-      .replace(/<[^>]*>/g, "")
-      .replace(/\s+/g, " ")
-      .trim();
-    const truncatedDesc =
-      cleanDescription.slice(0, 155) + (cleanDescription.length > 155 ? "..." : "");
-    const pageTitle = `${dest.name} — Architecture Tour · Artchitectours`;
-    const pageUrl = `https://architectural-canvas-three.vercel.app/destinations/${dest.slug}`;
-
-    return {
-      meta: [
-        { title: pageTitle },
-        { name: "description", content: truncatedDesc },
-        { property: "og:title", content: pageTitle },
-        { property: "og:description", content: truncatedDesc },
-        { property: "og:image", content: dest.image },
-        { property: "og:url", content: pageUrl },
-        { property: "og:type", content: "website" },
-        { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:title", content: pageTitle },
-        { name: "twitter:description", content: truncatedDesc },
-        { name: "twitter:image", content: dest.image },
-      ],
-      links: [{ rel: "canonical", href: pageUrl }],
-    };
+    const path = `/destinations/${dest.slug}`;
+    return buildHead({
+      title: `${dest.name} Architecture Tours with Local Architects`,
+      description:
+        dest.content.excerpt ||
+        `Private architecture tours in ${dest.name}, ${dest.country}, designed and guided by local architects.`,
+      path,
+      image: getDestinationImageUrl(dest),
+      imageAlt: `${dest.name} architecture`,
+      jsonLd: graphJsonLd([
+        breadcrumbJsonLd([{ name: "Destinations", path: "/destinations" }, { name: dest.name }]),
+      ]),
+    });
   },
   component: DestinationDetail,
   errorComponent: ({ error }) => (
     <Layout>
-      <div className="p-10 text-sm">{error.message}</div>
+      <ErrorState label={error instanceof Error ? error.message : String(error)} />
     </Layout>
   ),
   notFoundComponent: function DestinationNotFound() {
     const { t } = useLanguage();
     return (
-      <Layout>
+      <Layout
+        breadcrumbs={[
+          { label: t("nav.destinations", "Destinations"), to: "/destinations" },
+          { label: "404" },
+        ]}
+      >
         <div className="p-10 font-mono">
-          <h1 className="text-2xl font-bold uppercase">{t("destinations.not_found", "Destination not found")}</h1>
+          <h1 className="text-2xl font-bold uppercase">
+            {t("destinations.not_found", "Destination not found")}
+          </h1>
           <Link to="/destinations" className="underline mt-4 inline-block font-bold">
             ← {t("destinations.back_to_destinations", "Back to destinations")}
           </Link>
@@ -190,49 +130,103 @@ export const Route = createFileRoute("/destinations_/$slug")({
   },
 });
 
-const GUIDED_TOURS_PREVIEW_COUNT = 6;
+function ContentBlocks({ blocks }: { blocks: ContentBlock[] }) {
+  const { t } = useLanguage();
+  return (
+    <>
+      {blocks.map((block, i) => {
+        switch (block.type) {
+          case "paragraph":
+            return (
+              <p key={i} className="mb-4 last:mb-0 font-normal leading-relaxed text-graphite">
+                {block.text}
+              </p>
+            );
+          case "html":
+            // Safe: produced by sanitizeHtml() in the content pipeline, never raw CMS markup.
+            return (
+              <div
+                key={i}
+                className="article-body"
+                dangerouslySetInnerHTML={{ __html: block.html }}
+              />
+            );
+          case "image":
+            return (
+              <figure key={i} className="my-6">
+                <img
+                  src={block.src}
+                  alt={block.alt}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-auto border-2 border-ink"
+                />
+              </figure>
+            );
+          case "link":
+            return (
+              <p key={i} className="mb-3">
+                <a
+                  href={block.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline font-bold text-coral-ink"
+                >
+                  {block.label} ↗
+                </a>
+              </p>
+            );
+          case "booking":
+            if (!SHOW_LEGACY_BOOKING_LINKS) return null;
+            return (
+              <p key={i} className="mb-3">
+                <a
+                  href={block.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 border-2 border-ink px-4 py-2 text-xs font-bold uppercase tracking-wider hover:bg-ink hover:text-paper"
+                >
+                  {t("destinations.booking_legacy", "Book online")} ↗
+                </a>
+              </p>
+            );
+          default:
+            return null;
+        }
+      })}
+    </>
+  );
+}
 
 function DestinationDetail() {
   const { t } = useLanguage();
   const { slug } = Route.useParams();
   const { data: dest } = useDestination(slug);
-  const othersQuery = useDestinations({ exclude: slug, limit: 8 });
-  const others = othersQuery.data?.data ?? [];
 
-  // Fetch just one page's worth of tours for this city — `meta.total` still
-  // reflects the full count so we know whether a "See all" link is needed,
-  // without rendering every tour for the destination on one page.
   const toursQuery = useTours(
-    { city: dest?.name, limit: GUIDED_TOURS_PREVIEW_COUNT },
-    { enabled: !!dest },
+    { city: dest?.name, limit: TOURS_PREVIEW_COUNT },
+    { enabled: Boolean(dest) },
   );
-  const tours = toursQuery.data?.data ?? [];
-  const totalToursForCity = toursQuery.data?.meta.total ?? tours.length;
-  const hasMoreTours = totalToursForCity > tours.length;
+  const othersQuery = useDestinations({ exclude: slug, destination_type: "tours", limit: 8 });
+  const articlesQuery = useBlogIndex({ category: dest?.name, limit: 3 });
+  const cmsQuery = useCmsPage(`destination-${slug}`);
 
   if (!dest) return null;
 
-  const { tagline, body } = parseDestinationDescription(dest.name, dest.description);
+  const tours = toursQuery.data?.data ?? [];
+  const totalToursForCity = toursQuery.data?.meta.total ?? tours.length;
+  const hasMoreTours = totalToursForCity > tours.length;
+  const others = othersQuery.data?.data ?? [];
+  const articles = articlesQuery.data?.data ?? [];
 
-  const renderDescription = (text: string) => {
-    if (!text) return null;
-    const hasHtml = /<[a-z/][\s\S]*>/i.test(text);
-    if (hasHtml) {
-      return <div dangerouslySetInnerHTML={{ __html: text }} />;
-    }
-    const paragraphs = splitBodyIntoParagraphs(text, dest.name);
-    return paragraphs
-      .map((para, i) => {
-        const trimmed = para.trim();
-        if (!trimmed) return null;
-        return (
-          <p key={i} className="mb-4 last:mb-0 font-normal leading-relaxed text-graphite/90">
-            {trimmed}
-          </p>
-        );
-      })
-      .filter(Boolean);
-  };
+  const themesSection = getCmsSection(cmsQuery.data, "themes");
+  const guidesSection = getCmsSection(cmsQuery.data, "guides");
+  const faqSection = getCmsSection(cmsQuery.data, "faq");
+  const faqItems = (faqSection?.items ?? []).filter((item) => item.title && item.body);
+
+  const vars = { city: dest.name, count: totalToursForCity };
+  const imageUrl = getDestinationImageUrl(dest);
+  const { tagline, blocks } = dest.content;
 
   return (
     <Layout
@@ -242,18 +236,23 @@ function DestinationDetail() {
       ]}
       backFallback="/destinations"
     >
-      {/* Top Row: Split view with Image on Left (60%) and Title/Country on Right (40%) */}
+      {/* HERO: image + entity data */}
       <div className="grid grid-cols-1 lg:grid-cols-[3fr_2fr] border-b-2 border-ink lg:h-[45vh] lg:min-h-[380px]">
-        {/* Left: Image (60%) */}
         <div className="relative aspect-[4/3] lg:aspect-auto lg:h-full border-b-2 lg:border-b-0 lg:border-r-2 border-ink overflow-hidden">
           <LightboxTrigger
-            src={getDestinationImageUrl(dest)}
-            alt={dest.name}
+            src={imageUrl}
+            alt={`${dest.name} architecture`}
             caption={`${dest.name}, ${dest.country}`}
           >
             <img
-              src={getDestinationImageUrl(dest)}
-              alt={dest.name}
+              src={optimizedSrc(imageUrl, 1200)}
+              srcSet={srcSetFor(imageUrl, [640, 960, 1200, 1600])}
+              sizes={SIZES.hero}
+              alt={`${dest.name} architecture`}
+              width={1200}
+              height={900}
+              fetchPriority="high"
+              decoding="async"
               className="absolute inset-0 h-full w-full object-cover"
               onError={(e) => {
                 e.currentTarget.src =
@@ -262,117 +261,284 @@ function DestinationDetail() {
             />
           </LightboxTrigger>
         </div>
-        {/* Right: Country and Title (40%) */}
         <div className="bg-graphite text-paper p-8 md:p-12 flex flex-col justify-center min-h-[250px] lg:min-h-full">
-          <p className="text-xs uppercase tracking-[0.2em] opacity-80">· {dest.country}</p>
-          <h1 className="mt-4 uppercase font-bold text-4xl md:text-5xl lg:text-6xl leading-[0.95] tracking-wider">
-            {dest.name}
+          <p className="text-xs uppercase tracking-[0.2em] opacity-90">
+            · {dest.country}
+            {dest.continent ? ` · ${dest.continent}` : ""}
+          </p>
+          <h1 className="mt-4 uppercase font-bold text-3xl md:text-4xl lg:text-5xl leading-[1.0] tracking-wide">
+            {fill(
+              t("destinations.h1_template", "Architecture tours in {city} with local architects"),
+              vars,
+            )}
           </h1>
           {tagline && (
-            <p className="mt-4 text-sm md:text-base font-normal tracking-wide opacity-90 border-t border-paper/20 pt-3">
+            <p className="mt-4 text-sm md:text-base font-normal tracking-wide opacity-95 border-t border-paper/20 pt-3">
               {tagline}
+            </p>
+          )}
+          <div className="mt-6">
+            <Link
+              to="/contact"
+              search={{ city: dest.name }}
+              className="inline-flex items-center gap-2 bg-coral text-ink border-2 border-ink px-5 py-3 text-xs md:text-sm font-bold uppercase tracking-wider hover:brightness-95 active:scale-95 transition-all"
+            >
+              {fill(t("destinations.plan_cta", "Plan my architecture tour in {city}"), vars)} →
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* INTRODUCTION */}
+      <h2 className="bg-ink text-paper px-6 md:px-12 py-3 uppercase font-bold text-sm border-b-2 border-ink flex items-center">
+        · {fill(t("destinations.about_title", "Architecture in {city}"), vars)}
+      </h2>
+      <div className="bg-paper text-ink p-8 md:p-12 border-b-2 border-ink font-mono">
+        <div className="max-w-none text-graphite font-mono text-sm md:text-base leading-relaxed">
+          {blocks.length > 0 ? (
+            <ContentBlocks blocks={blocks} />
+          ) : (
+            <p className="text-graphite">
+              {fill(
+                t(
+                  "destinations.no_tours",
+                  "We design private architecture itineraries in {city} on request.",
+                ),
+                vars,
+              )}
             </p>
           )}
         </div>
       </div>
 
-      {/* Description Header Bar */}
-      <h2 className="bg-ink text-paper px-6 md:px-12 py-3 uppercase font-bold text-sm border-b-2 border-ink flex items-center">
-        · Description
-      </h2>
-
-      {/* Description Content */}
-      <div className="bg-paper text-ink p-8 md:p-12 border-b-2 border-ink font-mono">
-        <style dangerouslySetInnerHTML={{ __html: `
-          .dest-description-content, .dest-description-content *:not(a) {
-            color: var(--graphite) !important;
-            background-color: transparent !important;
-            text-align: justify !important;
-          }
-          .dest-description-content a {
-            color: var(--coral) !important;
-          }
-        `}} />
-        <div className="dest-description-content prose prose-neutral max-w-none text-graphite/90 font-mono text-sm md:text-base leading-relaxed text-justify">
-          {renderDescription(body)}
+      {/* ITINERARIES (destination → city → itinerary, SEO-16) */}
+      <section aria-labelledby="city-tours-heading">
+        <div className="border-b-2 border-ink bg-ink text-paper px-6 md:px-12 py-3 uppercase font-bold text-sm flex items-center justify-between gap-4">
+          <h2 id="city-tours-heading">
+            ·{" "}
+            {fill(
+              t("destinations.itineraries_title", "Private tours and itineraries in {city}"),
+              vars,
+            )}
+          </h2>
+          {hasMoreTours && (
+            <Link
+              to="/tours-display"
+              search={{ city: dest.name }}
+              className="underline underline-offset-4 hover:text-coral normal-case font-normal text-xs shrink-0"
+            >
+              {fill(t("destinations.see_all_tours", "See all {count} tours in {city}"), vars)} →
+            </Link>
+          )}
         </div>
-        <div className="mt-8">
-          <Link
-            to="/contact"
-            search={{ city: dest.name }}
-            className="inline-flex items-center gap-1 font-mono text-sm uppercase tracking-wider text-coral hover:underline"
-          >
-            More info →
-          </Link>
-        </div>
-      </div>
+        {toursQuery.isError && tours.length === 0 ? (
+          <ErrorState />
+        ) : tours.length === 0 ? (
+          <div className="border-b-2 border-ink px-6 md:px-12 py-12 text-sm text-graphite max-w-3xl">
+            <p>
+              {fill(
+                t(
+                  "destinations.no_tours",
+                  "We design private architecture itineraries in {city} on request.",
+                ),
+                vars,
+              )}
+            </p>
+            <Link
+              to="/contact"
+              search={{ city: dest.name }}
+              className="mt-5 inline-flex items-center gap-2 border-2 border-ink px-5 py-3 text-xs font-bold uppercase tracking-wider hover:bg-ink hover:text-paper transition-colors"
+            >
+              {fill(t("destinations.plan_cta", "Plan my architecture tour in {city}"), vars)} →
+            </Link>
+          </div>
+        ) : (
+          <>
+            <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border-b-2 border-ink list-none m-0 p-0">
+              {tours.map((tour, i) => (
+                <li key={tour.slug}>
+                  <Reveal delay={(i % 3) * 80}>
+                    <TourCard tour={tour} />
+                  </Reveal>
+                </li>
+              ))}
+            </ul>
+            {hasMoreTours && (
+              <div className="border-b-2 border-ink px-6 md:px-12 py-6 flex justify-center bg-paper">
+                <Link
+                  to="/tours-display"
+                  search={{ city: dest.name }}
+                  className="border-2 border-ink px-6 py-3 uppercase tracking-wider text-sm font-bold transition-all hover:bg-ink hover:text-paper active:scale-95"
+                >
+                  {fill(t("destinations.see_all_tours", "See all {count} tours in {city}"), vars)} →
+                </Link>
+              </div>
+            )}
+          </>
+        )}
+      </section>
 
-      <div className="border-b-2 border-ink bg-ink text-paper px-6 md:px-12 py-3 uppercase font-bold text-sm flex items-center justify-between">
-        <h2>· Guided Tours in {dest.name}</h2>
-        {hasMoreTours && (
+      {/* OPTIONAL CMS MODULES — rendered only when content exists (SEO-28) */}
+      {themesSection && themesSection.items.length > 0 && (
+        <section aria-labelledby="city-themes-heading">
+          <div className="border-b-2 border-ink bg-ink text-paper px-6 md:px-12 py-3 uppercase font-bold text-sm">
+            <h2 id="city-themes-heading">
+              ·{" "}
+              {themesSection.title ||
+                fill(t("destinations.themes_title", "Architecture themes in {city}"), vars)}
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 border-b-2 border-ink">
+            {themesSection.items.map((item) => (
+              <article key={item.id} className="border-2 border-ink -m-[1px] p-6 md:p-8 bg-paper">
+                {item.image_url && (
+                  <img
+                    src={item.image_url}
+                    alt={item.subtitle || ""}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full aspect-[4/3] object-cover border-2 border-ink mb-4"
+                  />
+                )}
+                <h3 className="uppercase font-bold text-sm tracking-wider">{item.title}</h3>
+                {item.body && (
+                  <p className="mt-3 text-sm text-graphite leading-relaxed">{item.body}</p>
+                )}
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {guidesSection && (guidesSection.body || guidesSection.items.length > 0) && (
+        <section aria-labelledby="city-guides-heading">
+          <div className="border-b-2 border-ink bg-ink text-paper px-6 md:px-12 py-3 uppercase font-bold text-sm">
+            <h2 id="city-guides-heading">
+              ·{" "}
+              {guidesSection.title || t("destinations.guides_title", "Your local architect-guides")}
+            </h2>
+          </div>
+          <div className="border-b-2 border-ink px-6 md:px-12 py-8 bg-paper">
+            {guidesSection.body && (
+              <p className="max-w-3xl text-sm md:text-base text-graphite leading-relaxed">
+                {guidesSection.body}
+              </p>
+            )}
+            {guidesSection.items.length > 0 && (
+              <ul className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 list-none p-0">
+                {guidesSection.items.map((item) => (
+                  <li key={item.id} className="flex gap-4 items-start">
+                    {item.image_url && (
+                      <img
+                        src={item.image_url}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        className="w-16 h-16 object-cover border-2 border-ink shrink-0"
+                      />
+                    )}
+                    <div>
+                      <p className="font-bold uppercase text-xs tracking-wider">{item.title}</p>
+                      {item.subtitle && <p className="text-xs text-graphite">{item.subtitle}</p>}
+                      {item.body && (
+                        <p className="mt-1 text-sm text-graphite leading-relaxed">{item.body}</p>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </section>
+      )}
+
+      {faqItems.length > 0 && (
+        <section aria-labelledby="city-faq-heading">
+          <div className="border-b-2 border-ink bg-ink text-paper px-6 md:px-12 py-3 uppercase font-bold text-sm">
+            <h2 id="city-faq-heading">
+              ·{" "}
+              {faqSection?.title ||
+                fill(t("destinations.faq_title", "Frequently asked questions about {city}"), vars)}
+            </h2>
+          </div>
+          <div className="border-b-2 border-ink px-6 md:px-12 py-6 bg-paper">
+            <Accordion type="multiple" className="max-w-4xl">
+              {faqItems.map((item) => (
+                <AccordionItem key={item.id} value={`faq-${item.id}`}>
+                  <AccordionTrigger className="text-sm md:text-base font-bold uppercase tracking-wide py-4 text-left">
+                    {item.title}
+                  </AccordionTrigger>
+                  <AccordionContent
+                    forceMount
+                    className="text-sm md:text-base text-graphite leading-relaxed whitespace-pre-line"
+                  >
+                    {item.body}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </div>
+        </section>
+      )}
+
+      {/* RELATED ARTICLES (contextual links between journal and catalogue) */}
+      {articles.length > 0 && (
+        <section aria-labelledby="city-articles-heading">
+          <div className="border-b-2 border-ink bg-ink text-paper px-6 md:px-12 py-3 uppercase font-bold text-sm flex items-center justify-between gap-4">
+            <h2 id="city-articles-heading">
+              · {fill(t("destinations.related_articles", "Articles about {city}"), vars)}
+            </h2>
+            <Link
+              to="/blog"
+              search={{ category: dest.name }}
+              className="underline underline-offset-4 hover:text-coral normal-case font-normal text-xs shrink-0"
+            >
+              {fill(t("destinations.all_articles", "All articles about {city}"), vars)} →
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border-b-2 border-ink">
+            {articles.map((post) => (
+              <BlogCard key={post.slug} post={post} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* OTHER DESTINATIONS */}
+      <section aria-labelledby="other-destinations-heading">
+        <div className="border-b-2 border-ink bg-ink text-paper px-6 md:px-12 py-3 uppercase font-bold text-sm flex items-center justify-between">
+          <h2 id="other-destinations-heading">
+            · {t("destinations.other_destinations", "Other destinations")}
+          </h2>
           <Link
-            to="/tours-display"
-            search={{ city: dest.name }}
+            to="/destinations"
             className="underline underline-offset-4 hover:text-coral normal-case font-normal text-xs"
           >
-            See all {totalToursForCity} tours →
+            {t("destinations.view_all_cities", "View all cities")} →
           </Link>
-        )}
-      </div>
-      {toursQuery.isLoading ? (
-        <LoadingState />
-      ) : toursQuery.isError ? (
-        <ErrorState />
-      ) : tours.length === 0 ? (
-        <div className="border-b-2 border-ink px-6 md:px-12 py-12 text-sm text-graphite/70">
-          No scheduled departures for {dest.name} currently. You can request a custom proposal using
-          the button above.
         </div>
-      ) : (
-        <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border-b-2 border-ink">
-            {tours.map((t, i) => (
-              <Reveal key={t.slug} delay={(i % 3) * 80}>
-                <TourCard tour={t} />
+        {others.length > 0 && (
+          <div className="grid grid-cols-2 md:grid-cols-4">
+            {others.map((d, i) => (
+              <Reveal key={d.slug} delay={(i % 4) * 60}>
+                <DestinationCard destination={d} />
               </Reveal>
             ))}
           </div>
-          {hasMoreTours && (
-            <div className="border-b-2 border-ink px-6 md:px-12 py-6 flex justify-center bg-paper">
-              <Link
-                to="/tours-display"
-                search={{ city: dest.name }}
-                className="border-2 border-ink px-6 py-3 uppercase tracking-wider text-sm font-bold transition-all hover:bg-ink hover:text-paper active:scale-95"
-              >
-                See all {totalToursForCity} tours in {dest.name} →
-              </Link>
-            </div>
-          )}
-        </>
-      )}
+        )}
+      </section>
 
-      <div className="border-b-2 border-ink bg-ink text-paper px-6 md:px-12 py-3 uppercase font-bold text-sm flex items-center justify-between">
-        <h2>· Other destinations</h2>
+      <div className="p-8 md:p-12 flex items-center justify-center border-t-2 border-ink">
         <Link
-          to="/destinations"
-          className="underline underline-offset-4 hover:text-coral normal-case font-normal text-xs"
+          to="/contact"
+          search={{ city: dest.name }}
+          className="transition-transform hover:scale-105 active:scale-95"
         >
-          View all cities →
+          <CoralBadge>
+            {fill(t("destinations.plan_cta", "Plan my architecture tour in {city}"), vars)}
+          </CoralBadge>
         </Link>
       </div>
-      {othersQuery.isLoading ? (
-        <LoadingState />
-      ) : othersQuery.isError ? (
-        <ErrorState />
-      ) : (
-        <div className="grid grid-cols-2 md:grid-cols-4">
-          {others.map((d, i) => (
-            <Reveal key={d.slug} delay={(i % 4) * 60}>
-              <DestinationCard destination={d} />
-            </Reveal>
-          ))}
-        </div>
-      )}
     </Layout>
   );
 }

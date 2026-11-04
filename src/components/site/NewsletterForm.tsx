@@ -1,14 +1,20 @@
 import { useState, useRef, useEffect } from "react";
 import { Link } from "@tanstack/react-router";
-import { Globe, Phone, Mail, User, ShieldCheck, CheckCircle2, ChevronDown, RotateCcw } from "lucide-react";
+import {
+  Globe,
+  Phone,
+  Mail,
+  User,
+  ShieldCheck,
+  CheckCircle2,
+  ChevronDown,
+  RotateCcw,
+} from "lucide-react";
 import { createTripInquiry } from "@/lib/api/client";
+import { track } from "@/lib/analytics";
 import { useLanguage } from "../../lib/i18n";
 import { Recaptcha, RECAPTCHA_SITE_KEY, type RecaptchaHandle } from "./Recaptcha";
-import {
-  COUNTRIES,
-  getLocalizedCountryName,
-  getDefaultCountry,
-} from "@/lib/country-data";
+import { COUNTRIES, getLocalizedCountryName, getDefaultCountry } from "@/lib/country-data";
 import { CountryFlag } from "./CountryFlag";
 
 export function NewsletterForm() {
@@ -67,9 +73,7 @@ export function NewsletterForm() {
     }
 
     if (RECAPTCHA_SITE_KEY && !recaptchaToken) {
-      setError(
-        t("form.label.recaptcha_required", "Please complete the reCAPTCHA verification."),
-      );
+      setError(t("form.label.recaptcha_required", "Please complete the reCAPTCHA verification."));
       return;
     }
 
@@ -98,9 +102,12 @@ export function NewsletterForm() {
     try {
       await createTripInquiry(payload);
       setSuccess(true);
+      // Counted only after the server accepted the subscription (SEO-21).
+      track("generate_lead", { form: "newsletter", inquiry_type: "Newsletter Subscription" });
       recaptchaRef.current?.reset();
     } catch (err: any) {
       setError(err.message || "Something went wrong. Please try again.");
+      track("form_error", { form: "newsletter", reason: "submit_failed" });
       recaptchaRef.current?.reset();
     } finally {
       setLoading(false);
@@ -131,10 +138,7 @@ export function NewsletterForm() {
             {t("form.status.success_title", "Subscription Success")}
           </h2>
           <p className="text-sm md:text-base text-graphite leading-relaxed max-w-lg mx-auto">
-            {t(
-              "form.status.success_email_sent",
-              "A confirmation email has been sent to",
-            )}{" "}
+            {t("form.status.success_email_sent", "A confirmation email has been sent to")}{" "}
             <span className="font-bold text-ink underline">{form.email}</span>.{" "}
             {t(
               "form.status.news_success_details",
@@ -157,7 +161,9 @@ export function NewsletterForm() {
           {/* Header black bar */}
           <div className="h-10 bg-ink w-full px-4 flex items-center justify-between text-paper text-xs uppercase font-bold tracking-wider">
             <span>· {t("form.label.inquiry_news", "Newsletter Subscription")}</span>
-            <span className="text-[10px] text-paper/70 hidden sm:inline">{t("form.community", "Artchitectours Community")}</span>
+            <span className="text-[10px] text-paper/70 hidden sm:inline">
+              {t("form.community", "Artchitectours Community")}
+            </span>
           </div>
 
           <div className="p-6 md:p-8 space-y-6">
@@ -365,7 +371,10 @@ export function NewsletterForm() {
                 value={form.message}
                 onChange={(e) => setForm((p) => ({ ...p, message: e.target.value }))}
                 rows={3}
-                placeholder={t("form.placeholder.newsletter_notes", "Optional notes or destinations you are most curious about...")}
+                placeholder={t(
+                  "form.placeholder.newsletter_notes",
+                  "Optional notes or destinations you are most curious about...",
+                )}
                 className="w-full border-2 border-ink/70 bg-paper p-3 text-sm font-mono outline-none transition-colors focus:border-ink focus:ring-2 focus:ring-ink/20 resize-y"
               />
             </label>

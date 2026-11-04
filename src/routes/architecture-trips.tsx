@@ -1,25 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { buildHead } from "@/lib/seo";
 import { Layout } from "@/components/site/Layout";
 import { PageTitle, LinkButton, CoralBadge } from "@/components/site/ui";
 import { Reveal } from "@/components/site/Reveal";
 import { LightboxTrigger } from "@/components/site/Lightbox";
 import { useLanguage } from "../lib/i18n";
 
-const ARCHITECTURE_TRIPS_URL = "https://architectural-canvas-three.vercel.app/architecture-trips";
-
 export const Route = createFileRoute("/architecture-trips")({
-  head: () => ({
-    meta: [
-      { title: "Multi-Day Architecture Study Trips · Artchitectours" },
-      {
-        name: "description",
-        content:
-          "Multi-day architecture study trips, curated and led by local architects. Explore programmed departures and tailor-made expeditions worldwide.",
-      },
-      { property: "og:url", content: ARCHITECTURE_TRIPS_URL },
-    ],
-    links: [{ rel: "canonical", href: ARCHITECTURE_TRIPS_URL }],
-  }),
+  head: () =>
+    buildHead({
+      title: "Multi-Day Architecture Study Trips · Artchitectours",
+      rawTitle: true,
+      description:
+        "Multi-day architecture study trips, curated and led by local architects. Explore programmed departures and tailor-made expeditions worldwide.",
+      path: "/architecture-trips",
+    }),
   component: Page,
 });
 
@@ -28,9 +23,7 @@ function Page() {
 
   return (
     <Layout
-      breadcrumbs={[
-        { label: t("nav.architecture_trips", "Architecture Trips") },
-      ]}
+      breadcrumbs={[{ label: t("nav.architecture_trips", "Architecture Trips") }]}
       backFallback="/"
     >
       <PageTitle eyebrow={t("trips.eyebrow")} title={t("trips.title")} intro={t("trips.intro")} />
@@ -57,7 +50,7 @@ function Page() {
             <LinkButton to="/contact" variant="coral">
               {t("trips.plan_button")}
             </LinkButton>
-            <LinkButton to="/tailor-made-tours" variant="outline">
+            <LinkButton to="/tailor-made-tours" variant="outline-light">
               {t("trips.tailor_button")}
             </LinkButton>
           </div>

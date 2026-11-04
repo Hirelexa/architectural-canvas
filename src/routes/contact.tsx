@@ -1,12 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { buildHead } from "@/lib/seo";
 import { Layout } from "@/components/site/Layout";
 import { PageTitle } from "@/components/site/ui";
 import { ContactForm } from "@/components/site/ContactForm";
 import { ExclusiveToursInfo } from "@/components/site/ExclusiveToursInfo";
 import { useLanguage } from "../lib/i18n";
 import { useCmsPage, getCmsSection } from "@/hooks/use-api";
-
-const CONTACT_URL = "https://architectural-canvas-three.vercel.app/contact";
+import { ORGANIZATION } from "@/lib/site";
 
 const DEFAULT_PHONES = [
   { label: "Spain", href: "tel:+34935196690", display: "+34 935 196 690" },
@@ -35,18 +35,14 @@ export const Route = createFileRoute("/contact")({
       destination: search.destination as string | undefined,
     };
   },
-  head: () => ({
-    meta: [
-      { title: "Contact — Plan Your Architecture Tour · Artchitectours" },
-      {
-        name: "description",
-        content:
-          "Contact Artchitectours to plan your architecture tour. Reach us by email, phone across multiple countries, or Skype — we reply within one business day.",
-      },
-      { property: "og:url", content: CONTACT_URL },
-    ],
-    links: [{ rel: "canonical", href: CONTACT_URL }],
-  }),
+  head: () =>
+    buildHead({
+      title: "Contact — Plan Your Architecture Tour · Artchitectours",
+      rawTitle: true,
+      description:
+        "Contact Artchitectours to plan your architecture tour. Reach us by email, phone across multiple countries, or Skype — we reply within one business day.",
+      path: "/contact",
+    }),
   component: Page,
 });
 
@@ -59,7 +55,8 @@ function Page() {
   const heroIntro = heroSection?.body || t("contact.intro");
 
   const contactInfo = getCmsSection(cmsPageQuery.data, "contact_info");
-  const emailAddress = contactInfo?.title || "";
+  // The published agency address is the fallback so the mailto link always has a name (SEO-14).
+  const emailAddress = contactInfo?.title || ORGANIZATION.email;
   const skypeHandle = contactInfo?.subtitle || "";
   const businessHours = contactInfo?.body || "";
   const phones = contactInfo?.items?.length
@@ -71,12 +68,7 @@ function Page() {
     : DEFAULT_PHONES;
 
   return (
-    <Layout
-      breadcrumbs={[
-        { label: t("nav.contact", "Contact") },
-      ]}
-      backFallback="/"
-    >
+    <Layout breadcrumbs={[{ label: t("nav.contact", "Contact") }]} backFallback="/">
       {/* Page Title & Intro */}
       <div className="relative border-b-2 border-ink bg-paper px-6 md:px-10 pt-10 pb-8">
         <div className="w-full">
@@ -108,11 +100,14 @@ function Page() {
               title="Contact form"
               defaultValues={{
                 city: city ?? destination ?? "",
-                destination: destination ?? (tour ? `${tour}${city ? ` (${city})` : ""}` : (city ?? "")),
+                destination:
+                  destination ?? (tour ? `${tour}${city ? ` (${city})` : ""}` : (city ?? "")),
                 groupSize: groupSize ?? "",
-                message: message ?? (tour
-                  ? `Hello, I would like to request a custom itinerary and quote for the tour "${tour}"${city ? ` in ${city}` : ""}${groupSize ? ` for ${groupSize} travelers` : ""}.`
-                  : ""),
+                message:
+                  message ??
+                  (tour
+                    ? `Hello, I would like to request a custom itinerary and quote for the tour "${tour}"${city ? ` in ${city}` : ""}${groupSize ? ` for ${groupSize} travelers` : ""}.`
+                    : ""),
               }}
               fields={[
                 { name: "firstName", label: "First name", required: true },
@@ -141,17 +136,6 @@ function Page() {
                   label: "Message",
                   textarea: true,
                   full: true,
-                },
-                {
-                  name: "subscribeNewsletter",
-                  label: "Newsletter",
-                  select: true,
-                  required: true,
-                  placeholder: "Choose one option",
-                  options: [
-                    { value: "true", label: "Yes, I want to subscribe" },
-                    { value: "false", label: "No" },
-                  ],
                 },
                 {
                   name: "language",
@@ -190,7 +174,7 @@ function Page() {
                 >
                   {emailAddress}
                 </a>
-                <p className="mt-1 text-xs text-graphite/70">{t("contact.mail_response")}</p>
+                <p className="mt-1 text-xs text-graphite">{t("contact.mail_response")}</p>
               </div>
 
               <div>
@@ -206,9 +190,15 @@ function Page() {
                 </p>
                 <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-2 text-xs">
                   {phones.map((p) => (
-                    <li key={p.label} className="bg-neutral-100/80 p-2 rounded border border-ink/10">
+                    <li
+                      key={p.label}
+                      className="bg-neutral-100/80 p-2 rounded border border-ink/10"
+                    >
                       <span className="font-bold text-ink block">{p.label}:</span>
-                      <a href={p.href} className="underline transition-colors hover:text-coral font-mono text-[11px]">
+                      <a
+                        href={p.href}
+                        className="underline transition-colors hover:text-coral font-mono text-[11px]"
+                      >
                         {p.display}
                       </a>
                     </li>

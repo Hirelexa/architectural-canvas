@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { buildHead } from "@/lib/seo";
 import { Layout } from "@/components/site/Layout";
 import { LoadingState, ErrorState } from "@/components/site/ui";
 import { ContactForm } from "@/components/site/ContactForm";
@@ -6,23 +7,15 @@ import { Reveal } from "@/components/site/Reveal";
 import { useLanguage } from "../lib/i18n";
 import { useTestimonials, useCmsPage, getCmsSection } from "@/hooks/use-api";
 
-
-
-const WORKSHOPS_URL = "https://architectural-canvas-three.vercel.app/architecture-workshops";
-
 export const Route = createFileRoute("/architecture-workshops")({
-  head: () => ({
-    meta: [
-      { title: "Architecture Workshops — Hands-On Courses · Artchitectours" },
-      {
-        name: "description",
-        content:
-          "Educational architecture workshops for students or the general public, led by local architects, from a 4-hour session to 2-3 day courses.",
-      },
-      { property: "og:url", content: WORKSHOPS_URL },
-    ],
-    links: [{ rel: "canonical", href: WORKSHOPS_URL }],
-  }),
+  head: () =>
+    buildHead({
+      title: "Architecture Workshops — Hands-On Courses · Artchitectours",
+      rawTitle: true,
+      description:
+        "Educational architecture workshops for students or the general public, led by local architects, from a 4-hour session to 2-3 day courses.",
+      path: "/architecture-workshops",
+    }),
   component: Page,
 });
 
@@ -36,7 +29,11 @@ function Page() {
   const section2 = getCmsSection(pageData, "section2");
   const testimonialSection = getCmsSection(pageData, "testimonial");
 
-  const { data: testimonialData, isLoading: isTestimonialsLoading, isError: isTestimonialsError } = useTestimonials({ tag: "workshops" });
+  const {
+    data: testimonialData,
+    isLoading: isTestimonialsLoading,
+    isError: isTestimonialsError,
+  } = useTestimonials({ tag: "workshops" });
   const testimonials = testimonialData?.data ?? [];
 
   const headline = heroSection?.title || t("workshops.title");
@@ -75,7 +72,10 @@ function Page() {
       </div>
 
       {/* Section 1: Explain Us (Light Background) */}
-      <Reveal as="section" className="border-b-2 border-ink bg-paper text-ink px-6 md:px-10 py-8 md:py-12 flex items-center min-h-[300px]">
+      <Reveal
+        as="section"
+        className="border-b-2 border-ink bg-paper text-ink px-6 md:px-10 py-8 md:py-12 flex items-center min-h-[300px]"
+      >
         <div className="max-w-5xl mx-auto w-full grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center">
           <div className="border-2 border-ink bg-paper w-full max-w-full aspect-[4/3] mx-auto overflow-hidden shadow-sm md:col-span-4">
             <img
@@ -96,7 +96,10 @@ function Page() {
       </Reveal>
 
       {/* Section 2: motivating teamwork & daily life (Dark Background) */}
-      <Reveal as="section" className="border-b-2 border-ink bg-[#383838] text-white px-6 md:px-10 py-8 md:py-12 flex items-center min-h-[300px]">
+      <Reveal
+        as="section"
+        className="border-b-2 border-ink bg-[#383838] text-white px-6 md:px-10 py-8 md:py-12 flex items-center min-h-[300px]"
+      >
         <div className="max-w-5xl mx-auto w-full grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center">
           <div className="font-mono text-xs md:text-sm leading-relaxed text-paper/85 space-y-6 order-2 md:order-1 text-justify flex flex-col justify-center md:col-span-8">
             <h2 className="text-xs uppercase tracking-[0.2em] text-paper/60 not-italic">
@@ -123,7 +126,9 @@ function Page() {
           className="border-b-2 border-ink p-8 md:p-10 bg-paper text-ink px-6 md:px-10"
         >
           <div className="max-w-5xl mx-auto w-full font-mono">
-            <p className="text-sm md:text-base leading-relaxed italic text-graphite">"{testimonialQuote}"</p>
+            <p className="text-sm md:text-base leading-relaxed italic text-graphite">
+              "{testimonialQuote}"
+            </p>
             {testimonialAuthor && (
               <p className="mt-5 text-xs uppercase tracking-widest text-ink font-bold">
                 {testimonialAuthor}
@@ -143,7 +148,9 @@ function Page() {
             className="border-b-2 border-ink p-8 md:p-10 bg-paper text-ink px-6 md:px-10"
           >
             <div className="max-w-5xl mx-auto w-full font-mono">
-              <p className="text-sm md:text-base leading-relaxed italic text-graphite">"{testimonial.quote}"</p>
+              <p className="text-sm md:text-base leading-relaxed italic text-graphite">
+                "{testimonial.quote}"
+              </p>
               <p className="mt-5 text-xs uppercase tracking-widest text-ink font-bold">
                 {testimonial.authorName}
               </p>

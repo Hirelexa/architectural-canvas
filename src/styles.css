@@ -50,6 +50,8 @@
   --color-graphite: var(--graphite);
   --color-coral: var(--coral);
   --color-coral-foreground: var(--coral-foreground);
+  --color-coral-ink: var(--coral-ink);
+  --color-slate: var(--slate);
   --font-mono:
     "TT Interphases Mono", "TT Interphases", "JetBrains Mono", "IBM Plex Mono", "Space Mono",
     ui-monospace, monospace;
@@ -58,13 +60,23 @@
     ui-monospace, monospace;
 }
 
+/*
+ * Design tokens (SEO-13 / SEO-27).
+ *  --coral            brand fill. Text placed ON coral must be --coral-foreground (ink):
+ *                     white on #ff6b5f is 2.79:1, ink on #ff6b5f is 7.5:1.
+ *  --coral-ink        coral for TEXT on light backgrounds (#c0392b on paper = 4.85:1).
+ *  --slate            neutral grey for navigation tabs; #6b6b6b with paper text = 4.7:1
+ *                     (the previous #737373 was 4.23:1).
+ */
 :root {
   --radius: 0rem;
   --ink: #000000;
   --paper: #f2f2f2;
   --graphite: #3f3f3f;
   --coral: #ff6b5f;
-  --coral-foreground: #ffffff;
+  --coral-foreground: #000000;
+  --coral-ink: #c0392b;
+  --slate: #6b6b6b;
   --background: oklch(0.965 0 0);
   --foreground: oklch(0 0 0);
   --card: oklch(1 0 0);
@@ -150,6 +162,17 @@
   body {
     -webkit-font-smoothing: antialiased;
   }
+
+  /* SEO-14 / SEO-15: a visible, consistent focus indicator for keyboard users. */
+  :focus-visible {
+    outline: 3px solid var(--coral);
+    outline-offset: 2px;
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
+  }
 }
 
 @utility marquee-track {
@@ -185,4 +208,125 @@
   &::-webkit-scrollbar {
     display: none;
   }
+}
+
+/* SEO-25 / SEO-11: respect reduced-motion — no scrolling strips, no autoplay-driven motion. */
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+    white-space: normal;
+  }
+  .marquee-track > [aria-hidden="true"] {
+    display: none;
+  }
+  .transition-all,
+  .transition-transform,
+  .transition-colors {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/*
+ * Migrated editorial content (blog articles, legacy destination copy).
+ * The markup is produced by src/lib/content/html-sanitize.ts.
+ */
+.article-body > * + * {
+  margin-top: 1rem;
+}
+.article-body h2,
+.article-body h3,
+.article-body h4 {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  color: var(--ink);
+  margin-top: 2rem;
+}
+.article-body h2 {
+  font-size: 1.25rem;
+}
+.article-body h3 {
+  font-size: 1.05rem;
+}
+.article-body h4,
+.article-body h5,
+.article-body h6 {
+  font-size: 0.95rem;
+}
+.article-body p {
+  line-height: 1.7;
+}
+.article-body a {
+  color: var(--coral-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 700;
+}
+.article-body a:hover {
+  color: var(--ink);
+}
+.article-body ul,
+.article-body ol {
+  padding-left: 1.5rem;
+}
+.article-body ul {
+  list-style: disc;
+}
+.article-body ol {
+  list-style: decimal;
+}
+.article-body li + li {
+  margin-top: 0.35rem;
+}
+.article-body blockquote {
+  border-left: 4px solid var(--coral);
+  padding-left: 1rem;
+  font-style: italic;
+  color: var(--graphite);
+}
+.article-body img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 2px solid var(--ink);
+  background: color-mix(in srgb, var(--graphite) 10%, var(--paper));
+}
+.article-body figure {
+  margin: 2rem 0;
+}
+.article-body figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--graphite);
+}
+.article-body table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.article-body th,
+.article-body td {
+  border: 1px solid var(--ink);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+.article-body th {
+  background: var(--ink);
+  color: var(--paper);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 0.75rem;
+}
+.article-body hr {
+  border: 0;
+  border-top: 2px solid var(--ink);
+  margin: 2rem 0;
+}
+.article-body pre,
+.article-body code {
+  font-size: 0.85em;
 }

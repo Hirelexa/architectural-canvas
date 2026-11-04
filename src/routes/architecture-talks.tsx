@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { buildHead } from "@/lib/seo";
 import { Layout } from "@/components/site/Layout";
 import { LoadingState, ErrorState } from "@/components/site/ui";
 import { ContactForm } from "@/components/site/ContactForm";
@@ -6,23 +7,15 @@ import { Reveal } from "@/components/site/Reveal";
 import { useLanguage } from "../lib/i18n";
 import { useTestimonials, useCmsPage, getCmsSection } from "@/hooks/use-api";
 
-
-
-const TALKS_URL = "https://architectural-canvas-three.vercel.app/architecture-talks";
-
 export const Route = createFileRoute("/architecture-talks")({
-  head: () => ({
-    meta: [
-      { title: "Architecture Talks by Local Professionals · Artchitectours" },
-      {
-        name: "description",
-        content:
-          "Add a presentation or talk by a local architecture or design professional to your trip or guided tour, with simultaneous translation available.",
-      },
-      { property: "og:url", content: TALKS_URL },
-    ],
-    links: [{ rel: "canonical", href: TALKS_URL }],
-  }),
+  head: () =>
+    buildHead({
+      title: "Architecture Talks by Local Professionals · Artchitectours",
+      rawTitle: true,
+      description:
+        "Add a presentation or talk by a local architecture or design professional to your trip or guided tour, with simultaneous translation available.",
+      path: "/architecture-talks",
+    }),
   component: Page,
 });
 
@@ -37,7 +30,11 @@ function Page() {
   const testimonial1 = getCmsSection(pageData, "testimonial1");
   const testimonial2 = getCmsSection(pageData, "testimonial2");
 
-  const { data: testimonialData, isLoading: isTestimonialsLoading, isError: isTestimonialsError } = useTestimonials({ tag: "talks" });
+  const {
+    data: testimonialData,
+    isLoading: isTestimonialsLoading,
+    isError: isTestimonialsError,
+  } = useTestimonials({ tag: "talks" });
   const dbTestimonials = testimonialData?.data ?? [];
 
   const headline = heroSection?.title || t("talks.title");
@@ -55,8 +52,12 @@ function Page() {
   const hasCmsTestimonials = !!(testimonial1?.body || testimonial2?.body);
   const testimonials = hasCmsTestimonials
     ? [
-        ...(testimonial1?.body ? [{ id: "t1", quote: testimonial1.body, authorName: testimonial1.title || "" }] : []),
-        ...(testimonial2?.body ? [{ id: "t2", quote: testimonial2.body, authorName: testimonial2.title || "" }] : []),
+        ...(testimonial1?.body
+          ? [{ id: "t1", quote: testimonial1.body, authorName: testimonial1.title || "" }]
+          : []),
+        ...(testimonial2?.body
+          ? [{ id: "t2", quote: testimonial2.body, authorName: testimonial2.title || "" }]
+          : []),
       ]
     : dbTestimonials;
 
@@ -81,7 +82,10 @@ function Page() {
       </div>
 
       {/* Section 1: Explain Us (Light Background) */}
-      <Reveal as="section" className="border-b-2 border-ink bg-paper text-ink px-6 md:px-10 py-8 md:py-12 flex items-center min-h-[300px]">
+      <Reveal
+        as="section"
+        className="border-b-2 border-ink bg-paper text-ink px-6 md:px-10 py-8 md:py-12 flex items-center min-h-[300px]"
+      >
         <div className="max-w-5xl mx-auto w-full grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center">
           <div className="border-2 border-ink bg-paper w-full max-w-full aspect-[4/3] mx-auto overflow-hidden shadow-sm md:col-span-4">
             <img
@@ -102,7 +106,10 @@ function Page() {
       </Reveal>
 
       {/* Section 2: Concrete topics & Introductory presentation (Dark Background) */}
-      <Reveal as="section" className="border-b-2 border-ink bg-[#383838] text-white px-6 md:px-10 py-8 md:py-12 flex items-center min-h-[300px]">
+      <Reveal
+        as="section"
+        className="border-b-2 border-ink bg-[#383838] text-white px-6 md:px-10 py-8 md:py-12 flex items-center min-h-[300px]"
+      >
         <div className="max-w-5xl mx-auto w-full grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center">
           <div className="font-mono text-xs md:text-sm leading-relaxed text-paper/85 space-y-6 order-2 md:order-1 text-justify flex flex-col justify-center md:col-span-8">
             <h2 className="text-xs uppercase tracking-[0.2em] text-paper/60 not-italic">

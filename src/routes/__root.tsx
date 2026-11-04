@@ -9,9 +9,26 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import { type ReactNode, useEffect } from "react";
-import { LanguageProvider } from "../lib/i18n";
+import { LanguageProvider, type Language } from "../lib/i18n";
+import { buildHead, graphJsonLd, organizationJsonLd, websiteJsonLd } from "../lib/seo";
+import {
+  DEFAULT_LOCALE,
+  getCurrentLocale,
+  IS_MULTILINGUAL,
+  LANGUAGE_TO_LOCALE,
+  languageForLocale,
+  localizePath,
+  stripLocalePrefix,
+  type Locale,
+} from "../lib/locale";
+import { loadAnalytics, onConsentChange, trackPageView } from "../lib/analytics";
+import { ConsentBanner } from "../components/site/ConsentBanner";
 
 import appCss from "../styles.css?url";
+
+const DEFAULT_TITLE = "Artchitectours — Architecture Tours by Local Architects";
+const DEFAULT_DESCRIPTION =
+  "Worldwide architecture travel agency offering guided tours led by local architects across top design cities. Plan your next architecture-focused trip today.";
 
 function NotFoundComponent() {
   return (
@@ -22,12 +39,18 @@ function NotFoundComponent() {
         <p className="mt-2 text-sm text-muted-foreground">
           The page you're looking for doesn't exist or has been moved.
         </p>
-        <div className="mt-6">
+        <div className="mt-6 flex flex-wrap justify-center gap-2">
           <Link
             to="/"
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
             Go home
+          </Link>
+          <Link
+            to="/destinations"
+            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
+          >
+            Browse destinations
           </Link>
         </div>
       </div>
@@ -35,7 +58,7 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+function ErrorComponent({ error, reset }: { error: unknown; reset: () => void }) {
   console.error(error);
   const router = useRouter();
 
@@ -71,44 +94,44 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   );
 }
 
-export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => ({
-    meta: [
-      { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Artchitectours — Architecture Tours by Local Architects" },
-      {
-        name: "description",
-        content:
-          "Worldwide architecture travel agency offering guided tours led by local architects across top design cities. Plan your next architecture-focused trip today.",
-      },
-      { name: "author", content: "Artchitectours" },
-      { property: "og:title", content: "Artchitectours — Architecture Tours by Local Architects" },
-      {
-        property: "og:description",
-        content:
-          "Worldwide architecture travel agency offering guided tours led by local architects across top design cities.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-    links: [
-      {
-        rel: "stylesheet",
-        href: appCss,
-      },
-      { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
-      { rel: "icon", type: "image/png", sizes: "32x32", href: "/favicon-32.png" },
-      { rel: "icon", type: "image/png", sizes: "192x192", href: "/icon-192.png" },
-      { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap",
-      },
-    ],
-  }),
+export const Route = createRootRouteWithContext<{ queryClient: QueryClient; locale?: Locale }>()({
+  head: () => {
+    // Site-wide defaults. Child routes override meta by name/property (TanStack
+    // keeps the deepest match); <link> tags are concatenated, so the canonical
+    // and hreflang are deliberately NOT emitted here — every indexable route
+    // sets its own through buildHead().
+    const seo = buildHead({
+      title: DEFAULT_TITLE,
+      rawTitle: true,
+      description: DEFAULT_DESCRIPTION,
+      path: "/",
+      alternates: [],
+      jsonLd: graphJsonLd([organizationJsonLd(), websiteJsonLd()]),
+    });
+    return {
+      meta: [
+        { charSet: "utf-8" },
+        { name: "viewport", content: "width=device-width, initial-scale=1" },
+        { name: "author", content: "Artchitectours" },
+        { name: "theme-color", content: "#f2f2f2" },
+        ...seo.meta.filter((m) => m.property !== "og:url"),
+      ],
+      links: [
+        { rel: "stylesheet", href: appCss },
+        { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+        { rel: "icon", type: "image/png", sizes: "32x32", href: "/favicon-32.png" },
+        { rel: "icon", type: "image/png", sizes: "192x192", href: "/icon-192.png" },
+        { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
+        { rel: "preconnect", href: "https://fonts.googleapis.com" },
+        { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+        {
+          rel: "stylesheet",
+          href: "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap",
+        },
+      ],
+      scripts: seo.scripts,
+    };
+  },
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
@@ -116,12 +139,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  // SEO-08: the document language follows the URL/host-resolved locale.
+  const { locale } = getCurrentLocale();
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={locale} suppressHydrationWarning>
       <head suppressHydrationWarning>
         <HeadContent />
       </head>
       <body suppressHydrationWarning>
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:bg-coral focus:text-ink focus:px-4 focus:py-2 focus:font-bold focus:uppercase focus:tracking-wider"
+        >
+          Skip to main content
+        </a>
         {children}
         <Scripts />
       </body>
@@ -129,6 +160,10 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * Admin-portal SEO overrides live in localStorage on the editor's own browser
+ * only; kept for the editing workflow, it never affects what crawlers receive.
+ */
 function WebsiteSeoSync() {
   const routerState = useRouterState();
   const pathname = routerState.location.pathname;
@@ -159,14 +194,56 @@ function WebsiteSeoSync() {
   return null;
 }
 
+/**
+ * SEO-21: one page_view per navigation (initial load + client-side route
+ * changes), only after consent; GA4 is configured with send_page_view:false so
+ * nothing is double counted.
+ */
+function AnalyticsSync() {
+  const router = useRouter();
+  const location = useRouterState({ select: (s) => s.location });
+
+  useEffect(() => {
+    loadAnalytics();
+    const unsubscribeConsent = onConsentChange((state) => {
+      if (state === "granted") {
+        loadAnalytics();
+        trackPageView(router.state.location.pathname, router.state.location.searchStr);
+      }
+    });
+    return unsubscribeConsent;
+  }, [router]);
+
+  useEffect(() => {
+    trackPageView(location.pathname, location.searchStr);
+  }, [location.pathname, location.searchStr]);
+
+  return null;
+}
+
+/** Localized URL for the current page in another language (prefix or domain strategy). */
+function hrefForLanguage(lang: Language): string {
+  if (typeof window === "undefined") return "/";
+  const target = LANGUAGE_TO_LOCALE[lang];
+  const path = localizePath(stripLocalePrefix(window.location.pathname), target);
+  return `${path}${window.location.search}`;
+}
+
 function RootComponent() {
-  const { queryClient } = Route.useRouteContext();
+  const { queryClient, locale } = Route.useRouteContext();
+  const currentLocale = locale ?? DEFAULT_LOCALE;
 
   return (
     <QueryClientProvider client={queryClient}>
-      <LanguageProvider>
+      <LanguageProvider
+        initialLanguage={languageForLocale(currentLocale)}
+        urlDriven={IS_MULTILINGUAL}
+        hrefForLanguage={hrefForLanguage}
+      >
         <WebsiteSeoSync />
+        <AnalyticsSync />
         <Outlet />
+        <ConsentBanner />
       </LanguageProvider>
     </QueryClientProvider>
   );

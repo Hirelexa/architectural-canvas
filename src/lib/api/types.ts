@@ -2,6 +2,7 @@ export interface ListMeta {
   total: number;
   page?: number | null;
   limit?: number | null;
+  pages?: number | null;
 }
 
 export interface DestinationOut {
@@ -83,6 +84,13 @@ export interface TourDetail extends Omit<TourListItem, "description"> {
 export interface TourListResponse {
   data: TourListItem[];
   meta: ListMeta;
+  /** Catalogue-wide facets (independent of the current filters) for filter UIs. */
+  facets?: {
+    cities: string[];
+    total: number;
+    online: number;
+    request: number;
+  };
 }
 
 export interface TourPackageOut {
@@ -125,11 +133,17 @@ export type BlogPostTag = "Essay" | "Journal" | "Guide" | "History";
 
 export interface BlogPostOut {
   id: string;
+  slug?: string;
   title: string;
   image: string;
-  tag: BlogPostTag;
+  /** Primary category name (legacy card API used a 4-value union). */
+  tag: string;
+  /** Site-relative article URL (/blog/{slug}). */
   url: string;
   publishedAt: string;
+  excerpt?: string;
+  author?: string | null;
+  categories?: string[];
 }
 
 export interface BlogPostsResponse {

@@ -1,4 +1,4 @@
-import { queryOptions, useMutation, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, queryOptions, useMutation, useQuery } from "@tanstack/react-query";
 import * as api from "@/lib/api/client";
 import type { InquiryCreate, CmsPageOut } from "@/lib/api/types";
 import { useLanguage } from "@/lib/i18n";
@@ -17,6 +17,8 @@ export const queryKeys = {
   reviews: (params?: api.ReviewsParams) => ["reviews", params ?? {}] as const,
   testimonials: (params?: api.TestimonialsParams) => ["testimonials", params ?? {}] as const,
   blogPosts: (params?: api.BlogPostsParams) => ["blog-posts", params ?? {}] as const,
+  blogIndex: (params?: api.BlogPostsParams) => ["blog-index", params ?? {}] as const,
+  blogPost: (slug: string) => ["blog-post", slug] as const,
   news: (params?: api.NewsParams) => ["news", params ?? {}] as const,
   eventsInfo: (lang?: string) => ["events-info", lang ?? ""] as const,
   stats: () => ["stats"] as const,
@@ -25,10 +27,25 @@ export const queryKeys = {
   cmsForm: (formKey: string) => ["cms-form", formKey] as const,
 };
 
+// ---------------------------------------------------------------------------
+// queryOptions — shared by route loaders (SSR prefetch) and the hooks below, so
+// the server-rendered data hydrates the exact same cache entries (SEO-01).
+// ---------------------------------------------------------------------------
 export function destinationQueryOptions(slug: string, language: string = "ENG") {
   return queryOptions({
     queryKey: [...queryKeys.destinations.detail(slug), language],
-    queryFn: () => api.getDestination(slug),
+    queryFn: () => api.getDestination(slug, language),
+  });
+}
+
+export function destinationsQueryOptions(
+  params?: api.DestinationsParams,
+  language: string = "ENG",
+) {
+  return queryOptions({
+    queryKey: [...queryKeys.destinations.list(params), language],
+    queryFn: () => api.getDestinations(params, language),
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -39,13 +56,11 @@ export function tourQueryOptions(slug: string, language: string = "ENG") {
   });
 }
 
-export function destinationsQueryOptions(
-  params?: api.DestinationsParams,
-  language: string = "ENG",
-) {
+export function toursQueryOptions(params?: api.ToursParams, language: string = "ENG") {
   return queryOptions({
-    queryKey: [...queryKeys.destinations.list(params), language],
-    queryFn: () => api.getDestinations(params),
+    queryKey: [...queryKeys.tours.list(params), language],
+    queryFn: () => api.getTours(params, language),
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -53,15 +68,47 @@ export function blogPostsQueryOptions(params?: api.BlogPostsParams, language: st
   return queryOptions({
     queryKey: [...queryKeys.blogPosts(params), language],
     queryFn: () => api.getBlogPosts(params),
+    placeholderData: keepPreviousData,
   });
 }
 
+export function blogIndexQueryOptions(params?: api.BlogPostsParams) {
+  return queryOptions({
+    queryKey: queryKeys.blogIndex(params),
+    queryFn: () => api.getBlogIndex(params),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function blogPostQueryOptions(slug: string) {
+  return queryOptions({
+    queryKey: queryKeys.blogPost(slug),
+    queryFn: () => api.getBlogPost(slug),
+  });
+}
+
+export function reviewsQueryOptions(params?: api.ReviewsParams, language: string = "ENG") {
+  return queryOptions({
+    queryKey: [...queryKeys.reviews(params), language],
+    queryFn: () => api.getReviews(params),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function cmsPageQueryOptions(pageSlug: string, language: string = "ENG") {
+  return queryOptions({
+    queryKey: [...queryKeys.cmsPage(pageSlug), language],
+    queryFn: () => api.getCmsPage(pageSlug, language),
+    retry: false,
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Hooks
+// ---------------------------------------------------------------------------
 export function useDestinations(params?: api.DestinationsParams) {
   const { language } = useLanguage();
-  return useQuery({
-    queryKey: [...queryKeys.destinations.list(params), language],
-    queryFn: () => api.getDestinations(params),
-  });
+  return useQuery(destinationsQueryOptions(params, language));
 }
 
 export function useDestination(slug: string) {
@@ -84,8 +131,7 @@ export function useTours(
   const { language: ctxLang } = useLanguage();
   const language = overrideLanguage || ctxLang;
   return useQuery({
-    queryKey: [...queryKeys.tours.list(params), language],
-    queryFn: () => api.getTours(params, language),
+    ...toursQueryOptions(params, language),
     enabled: options?.enabled,
   });
 }
@@ -106,10 +152,7 @@ export function useTourPackages() {
 
 export function useReviews(params?: api.ReviewsParams) {
   const { language } = useLanguage();
-  return useQuery({
-    queryKey: [...queryKeys.reviews(params), language],
-    queryFn: () => api.getReviews(params),
-  });
+  return useQuery(reviewsQueryOptions(params, language));
 }
 
 export function useTestimonials(params?: api.TestimonialsParams) {
@@ -123,10 +166,15 @@ export function useTestimonials(params?: api.TestimonialsParams) {
 
 export function useBlogPosts(params?: api.BlogPostsParams) {
   const { language } = useLanguage();
-  return useQuery({
-    queryKey: [...queryKeys.blogPosts(params), language],
-    queryFn: () => api.getBlogPosts(params),
-  });
+  return useQuery(blogPostsQueryOptions(params, language));
+}
+
+export function useBlogIndex(params?: api.BlogPostsParams) {
+  return useQuery(blogIndexQueryOptions(params));
+}
+
+export function useBlogPost(slug: string) {
+  return useQuery(blogPostQueryOptions(slug));
 }
 
 export function useNews(params?: api.NewsParams) {
@@ -168,14 +216,10 @@ export function usePageGallery(pageSlug: string) {
 
 export function useCmsPage(pageSlug: string) {
   const { language } = useLanguage();
-  return useQuery({
-    queryKey: [...queryKeys.cmsPage(pageSlug), language],
-    queryFn: () => api.getCmsPage(pageSlug, language),
-    retry: false,
-  });
+  return useQuery(cmsPageQueryOptions(pageSlug, language));
 }
 
-export function getCmsSection(page: CmsPageOut | undefined, sectionKey: string) {
+export function getCmsSection(page: CmsPageOut | undefined | null, sectionKey: string) {
   return page?.sections.find((sec) => sec.section_key === sectionKey);
 }
 

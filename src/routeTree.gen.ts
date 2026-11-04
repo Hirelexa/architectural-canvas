@@ -24,10 +24,13 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as NewsletterRouteImport } from './routes/newsletter'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ReviewsRouteImport } from './routes/reviews'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TailorMadeToursRouteImport } from './routes/tailor-made-tours'
 import { Route as TourPackagesRouteImport } from './routes/tour-packages'
 import { Route as ToursRouteImport } from './routes/tours'
 import { Route as ToursDisplayRouteImport } from './routes/tours-display'
+import { Route as BlogSlugRouteImport } from './routes/blog_.$slug'
 import { Route as DestinationsSlugRouteImport } from './routes/destinations_.$slug'
 import { Route as PayTokenRouteImport } from './routes/pay.$token'
 import { Route as TourSlugRouteImport } from './routes/tour.$slug'
@@ -107,6 +110,16 @@ const ReviewsRoute = ReviewsRouteImport.update({
   path: '/reviews',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TailorMadeToursRoute = TailorMadeToursRouteImport.update({
   id: '/tailor-made-tours',
   path: '/tailor-made-tours',
@@ -125,6 +138,11 @@ const ToursRoute = ToursRouteImport.update({
 const ToursDisplayRoute = ToursDisplayRouteImport.update({
   id: '/tours-display',
   path: '/tours-display',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogSlugRoute = BlogSlugRouteImport.update({
+  id: '/blog_/$slug',
+  path: '/blog/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DestinationsSlugRoute = DestinationsSlugRouteImport.update({
@@ -159,10 +177,13 @@ export interface FileRoutesByFullPath {
   '/newsletter': typeof NewsletterRoute
   '/register': typeof RegisterRoute
   '/reviews': typeof ReviewsRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tailor-made-tours': typeof TailorMadeToursRoute
   '/tour-packages': typeof TourPackagesRoute
   '/tours': typeof ToursRoute
   '/tours-display': typeof ToursDisplayRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/destinations/$slug': typeof DestinationsSlugRoute
   '/pay/$token': typeof PayTokenRoute
   '/tour/$slug': typeof TourSlugRoute
@@ -183,10 +204,13 @@ export interface FileRoutesByTo {
   '/newsletter': typeof NewsletterRoute
   '/register': typeof RegisterRoute
   '/reviews': typeof ReviewsRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tailor-made-tours': typeof TailorMadeToursRoute
   '/tour-packages': typeof TourPackagesRoute
   '/tours': typeof ToursRoute
   '/tours-display': typeof ToursDisplayRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/destinations/$slug': typeof DestinationsSlugRoute
   '/pay/$token': typeof PayTokenRoute
   '/tour/$slug': typeof TourSlugRoute
@@ -208,10 +232,13 @@ export interface FileRoutesById {
   '/newsletter': typeof NewsletterRoute
   '/register': typeof RegisterRoute
   '/reviews': typeof ReviewsRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tailor-made-tours': typeof TailorMadeToursRoute
   '/tour-packages': typeof TourPackagesRoute
   '/tours': typeof ToursRoute
   '/tours-display': typeof ToursDisplayRoute
+  '/blog_/$slug': typeof BlogSlugRoute
   '/destinations_/$slug': typeof DestinationsSlugRoute
   '/pay/$token': typeof PayTokenRoute
   '/tour/$slug': typeof TourSlugRoute
@@ -234,10 +261,13 @@ export interface FileRouteTypes {
     | '/newsletter'
     | '/register'
     | '/reviews'
+    | '/robots.txt'
+    | '/sitemap.xml'
     | '/tailor-made-tours'
     | '/tour-packages'
     | '/tours'
     | '/tours-display'
+    | '/blog/$slug'
     | '/destinations/$slug'
     | '/pay/$token'
     | '/tour/$slug'
@@ -258,10 +288,13 @@ export interface FileRouteTypes {
     | '/newsletter'
     | '/register'
     | '/reviews'
+    | '/robots.txt'
+    | '/sitemap.xml'
     | '/tailor-made-tours'
     | '/tour-packages'
     | '/tours'
     | '/tours-display'
+    | '/blog/$slug'
     | '/destinations/$slug'
     | '/pay/$token'
     | '/tour/$slug'
@@ -282,10 +315,13 @@ export interface FileRouteTypes {
     | '/newsletter'
     | '/register'
     | '/reviews'
+    | '/robots.txt'
+    | '/sitemap.xml'
     | '/tailor-made-tours'
     | '/tour-packages'
     | '/tours'
     | '/tours-display'
+    | '/blog_/$slug'
     | '/destinations_/$slug'
     | '/pay/$token'
     | '/tour/$slug'
@@ -307,10 +343,13 @@ export interface RootRouteChildren {
   NewsletterRoute: typeof NewsletterRoute
   RegisterRoute: typeof RegisterRoute
   ReviewsRoute: typeof ReviewsRoute
+  RobotsDottxtRoute: typeof RobotsDottxtRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TailorMadeToursRoute: typeof TailorMadeToursRoute
   TourPackagesRoute: typeof TourPackagesRoute
   ToursRoute: typeof ToursRoute
   ToursDisplayRoute: typeof ToursDisplayRoute
+  BlogSlugRoute: typeof BlogSlugRoute
   DestinationsSlugRoute: typeof DestinationsSlugRoute
   PayTokenRoute: typeof PayTokenRoute
   TourSlugRoute: typeof TourSlugRoute
@@ -423,6 +462,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReviewsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tailor-made-tours': {
       id: '/tailor-made-tours'
       path: '/tailor-made-tours'
@@ -449,6 +502,13 @@ declare module '@tanstack/react-router' {
       path: '/tours-display'
       fullPath: '/tours-display'
       preLoaderRoute: typeof ToursDisplayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog_/$slug': {
+      id: '/blog_/$slug'
+      path: '/blog/$slug'
+      fullPath: '/blog/$slug'
+      preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/destinations_/$slug': {
@@ -491,10 +551,13 @@ const rootRouteChildren: RootRouteChildren = {
   NewsletterRoute: NewsletterRoute,
   RegisterRoute: RegisterRoute,
   ReviewsRoute: ReviewsRoute,
+  RobotsDottxtRoute: RobotsDottxtRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   TailorMadeToursRoute: TailorMadeToursRoute,
   TourPackagesRoute: TourPackagesRoute,
   ToursRoute: ToursRoute,
   ToursDisplayRoute: ToursDisplayRoute,
+  BlogSlugRoute: BlogSlugRoute,
   DestinationsSlugRoute: DestinationsSlugRoute,
   PayTokenRoute: PayTokenRoute,
   TourSlugRoute: TourSlugRoute,

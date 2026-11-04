@@ -3,6 +3,7 @@ import { Layout } from "@/components/site/Layout";
 import { Reveal } from "@/components/site/Reveal";
 import { useLanguage } from "@/lib/i18n";
 import { useCmsPage, getCmsSection } from "@/hooks/use-api";
+import { buildHead } from "@/lib/seo";
 import {
   ShieldCheck,
   FileText,
@@ -16,26 +17,15 @@ import {
   AlertCircle,
 } from "lucide-react";
 
-const LEGAL_URL = "https://architectural-canvas-three.vercel.app/legal-note";
-
 export const Route = createFileRoute("/legal-note")({
-  head: () => ({
-    meta: [
-      { title: "Legal Note & Notice — Artchitectours" },
-      {
-        name: "description",
-        content:
-          "Legal notice, terms of use, intellectual property, and data protection privacy information for Artchitectours Travel.",
-      },
-      { property: "og:title", content: "Legal Note & Notice — Artchitectours" },
-      {
-        property: "og:description",
-        content: "Legal notice and terms of use for Artchitectours Travel.",
-      },
-      { property: "og:url", content: LEGAL_URL },
-    ],
-    links: [{ rel: "canonical", href: LEGAL_URL }],
-  }),
+  head: () =>
+    buildHead({
+      title: "Legal Note & Notice — Artchitectours",
+      rawTitle: true,
+      description:
+        "Legal notice, terms of use, intellectual property, and data protection privacy information for Artchitectours Travel.",
+      path: "/legal-note",
+    }),
   component: LegalNotePage,
 });
 
@@ -45,10 +35,7 @@ function LegalNotePage() {
   const heroSection = getCmsSection(cmsPageQuery.data, "hero");
 
   return (
-    <Layout
-      breadcrumbs={[{ label: t("nav.legal_note", "Legal Notice") }]}
-      backFallback="/"
-    >
+    <Layout breadcrumbs={[{ label: t("nav.legal_note", "Legal Notice") }]} backFallback="/">
       {/* Header Banner */}
       <Reveal
         as="section"
@@ -57,13 +44,17 @@ function LegalNotePage() {
         <div className="max-w-5xl mx-auto space-y-4">
           <div className="flex items-center gap-2 text-xs md:text-sm font-bold uppercase tracking-widest text-[#FF6B5A]">
             <ShieldCheck className="w-4 h-4" />
-            <span>{heroSection?.subtitle || t("legal.official_info", "Official Information & Legal Terms")}</span>
+            <span>
+              {heroSection?.subtitle ||
+                t("legal.official_info", "Official Information & Legal Terms")}
+            </span>
           </div>
           <h1 className="text-3xl md:text-5xl font-black uppercase tracking-tight leading-tight">
             {heroSection?.title || t("legal.notice_title", "Legal Note & Notice")}
           </h1>
           <p className="text-sm md:text-base text-neutral-300 max-w-3xl leading-relaxed">
-            {heroSection?.body || "In compliance with information society services and electronic commerce regulations, this document establishes the general terms, legal conditions, privacy frameworks, and intellectual property rights governing Artchitectours Travel services."}
+            {heroSection?.body ||
+              "In compliance with information society services and electronic commerce regulations, this document establishes the general terms, legal conditions, privacy frameworks, and intellectual property rights governing Artchitectours Travel services."}
           </p>
         </div>
       </Reveal>
@@ -108,7 +99,9 @@ function LegalNotePage() {
               <div className="flex items-start gap-3 p-4 rounded-lg bg-neutral-50 border border-neutral-200">
                 <MapPin className="w-5 h-5 text-[#FF6B5A] flex-shrink-0 mt-0.5" />
                 <div>
-                  <span className="font-bold block text-black">{t("legal.registered_hq", "Registered Headquarters")}</span>
+                  <span className="font-bold block text-black">
+                    {t("legal.registered_hq", "Registered Headquarters")}
+                  </span>
                   <span className="text-neutral-600">
                     C/ Trafalgar 10, 2º Piso 2C, 08010 Barcelona, {t("common.spain", "Spain")}
                   </span>
@@ -117,7 +110,9 @@ function LegalNotePage() {
               <div className="flex items-start gap-3 p-4 rounded-lg bg-neutral-50 border border-neutral-200">
                 <Mail className="w-5 h-5 text-[#FF6B5A] flex-shrink-0 mt-0.5" />
                 <div>
-                  <span className="font-bold block text-black">{t("legal.direct_contact", "Direct Contact")}</span>
+                  <span className="font-bold block text-black">
+                    {t("legal.direct_contact", "Direct Contact")}
+                  </span>
                   <span className="text-neutral-600">
                     info@artchitectours.com · +34 935 196 690
                   </span>

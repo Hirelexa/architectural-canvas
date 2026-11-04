@@ -37,3 +37,6 @@ dist-ssr
 
 # Docs
 docs/
+
+# Vercel CLI / Build Output API
+.vercel

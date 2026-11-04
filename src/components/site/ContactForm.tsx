@@ -23,6 +23,7 @@ import { useCreateInquiry, useCmsForm } from "@/hooks/use-api";
 import { ApiError, createTripInquiry } from "@/lib/api/client";
 import type { FormType, InquiryCreate } from "@/lib/api/types";
 import { useLanguage } from "../../lib/i18n";
+import { track } from "@/lib/analytics";
 import {
   COUNTRIES,
   getLocalizedCountryName,
@@ -97,14 +98,19 @@ export function ContactForm({
   const { t, language } = useLanguage();
 
   const defaultCountry = getDefaultCountry(language);
-  const initialCountry = defaultValues?.country || defaultValues?.destination
-    ? COUNTRIES.find((c) => c.name === (defaultValues.country || defaultValues.destination))
-    : defaultCountry;
+  const initialCountry =
+    defaultValues?.country || defaultValues?.destination
+      ? COUNTRIES.find((c) => c.name === (defaultValues.country || defaultValues.destination))
+      : defaultCountry;
   const [selectedCountry, setSelectedCountry] = useState<string>(
     defaultValues?.country || defaultValues?.destination || defaultCountry.name,
   );
-  const [phoneCountryCode, setPhoneCountryCode] = useState<string>(initialCountry?.code || defaultCountry.code);
-  const [phoneDialCode, setPhoneDialCode] = useState<string>(initialCountry?.dial || defaultCountry.dial);
+  const [phoneCountryCode, setPhoneCountryCode] = useState<string>(
+    initialCountry?.code || defaultCountry.code,
+  );
+  const [phoneDialCode, setPhoneDialCode] = useState<string>(
+    initialCountry?.dial || defaultCountry.dial,
+  );
   const [phoneExplicitlyChanged, setPhoneExplicitlyChanged] = useState(false);
   const [phoneNumber, setPhoneNumber] = useState<string>(
     (defaultValues?.phone || "").replace(/^\+\d+\s*/, ""),
@@ -122,6 +128,14 @@ export function ContactForm({
   );
   const [recaptchaToken, setRecaptchaToken] = useState<string | null>(null);
   const recaptchaRef = useRef<RecaptchaHandle>(null);
+  const formStartedRef = useRef(false);
+
+  // SEO-21: form_start once per form instance, on the first interaction.
+  const handleFormInteraction = () => {
+    if (formStartedRef.current) return;
+    formStartedRef.current = true;
+    track("form_start", { form: formType });
+  };
 
   // Synchronize country and dial code when site language changes if untouched
   useEffect(() => {
@@ -148,7 +162,10 @@ export function ContactForm({
         select: f.field_type === "select" || f.field_type === "checkbox",
         options:
           f.field_type === "checkbox"
-            ? [{ value: "true", label: "Yes" }, { value: "false", label: "No" }]
+            ? [
+                { value: "true", label: "Yes" },
+                { value: "false", label: "No" },
+              ]
             : f.options?.map((o) => ({ value: o, label: o })),
       }))
     : null;
@@ -196,6 +213,7 @@ export function ContactForm({
           "Please accept the legal notice and privacy policy to submit.",
         ),
       );
+      track("form_error", { form: formType, reason: "consent_missing" });
       return;
     }
 
@@ -203,6 +221,7 @@ export function ContactForm({
       setErrorMessage(
         t("form.label.recaptcha_required", "Please complete the reCAPTCHA verification."),
       );
+      track("form_error", { form: formType, reason: "recaptcha_missing" });
       return;
     }
 
@@ -260,8 +279,8 @@ export function ContactForm({
         setErrorMessage(
           t(
             "form.error.date_advance",
-            "Bookings and tour requests must be made at least 20 days in advance."
-          )
+            "Bookings and tour requests must be made at least 20 days in advance.",
+          ),
         );
         setStatus("error");
         return;
@@ -285,7 +304,8 @@ export function ContactForm({
     }
 
     const firstName = values.firstName || (values.name ? values.name.split(" ")[0] : "Traveler");
-    const lastName = values.lastName || (values.name ? values.name.split(" ").slice(1).join(" ") : "");
+    const lastName =
+      values.lastName || (values.name ? values.name.split(" ").slice(1).join(" ") : "");
 
     const summary: SubmittedInquirySummary = {
       firstName,
@@ -321,6 +341,12 @@ export function ContactForm({
       await createTripInquiry(tripPayload);
       setSubmittedData(summary);
       setStatus("success");
+      // Lead counted only after the server accepted the enquiry (SEO-21).
+      track("generate_lead", {
+        form: formType,
+        inquiry_type: mappedInquiryType,
+        newsletter_opt_in: summary.subscribeNewsletter,
+      });
       setToast({
         type: "success",
         message: t("form.status.success_title", "Enquiry Sent Successfully"),
@@ -356,6 +382,12 @@ export function ContactForm({
         });
         setSubmittedData(summary);
         setStatus("success");
+        track("generate_lead", {
+          form: formType,
+          inquiry_type: mappedInquiryType,
+          newsletter_opt_in: summary.subscribeNewsletter,
+          endpoint: "legacy",
+        });
         setToast({
           type: "success",
           message: t("form.status.success_title", "Enquiry Sent Successfully"),
@@ -364,6 +396,10 @@ export function ContactForm({
         recaptchaRef.current?.reset();
       } catch (legacyErr: any) {
         setStatus("error");
+        track("form_error", {
+          form: formType,
+          reason: err instanceof ApiError ? `http_${err.status}` : "network",
+        });
         let msg = "Something went wrong. Please try again.";
         if (err instanceof ApiError) {
           if (err.status === 429) {
@@ -407,9 +443,7 @@ export function ContactForm({
         <div className="bg-ink text-paper px-6 py-4 flex items-center justify-between border-b-2 border-ink">
           <div className="flex items-center gap-3">
             <span className="inline-block w-2.5 h-2.5 bg-coral rounded-full animate-pulse" />
-            <h2 className="uppercase font-bold text-sm md:text-base tracking-widest">
-              · {title}
-            </h2>
+            <h2 className="uppercase font-bold text-sm md:text-base tracking-widest">· {title}</h2>
           </div>
           <span className="text-[10px] md:text-xs uppercase tracking-widest text-paper/70 hidden sm:inline">
             {t("form.official_enquiry", "Artchitectours Official Enquiry")}
@@ -498,7 +532,9 @@ export function ContactForm({
                     <span className="text-graphite block uppercase text-[10px] tracking-wider font-semibold">
                       {t("form.summary.group_size", "Group Size")}
                     </span>
-                    <span className="font-bold text-ink">{submittedData.groupSize} {t("form.summary.travelers", "travelers")}</span>
+                    <span className="font-bold text-ink">
+                      {submittedData.groupSize} {t("form.summary.travelers", "travelers")}
+                    </span>
                   </div>
                 )}
                 <div>
@@ -512,7 +548,9 @@ export function ContactForm({
                     {t("form.summary.newsletter", "Newsletter Subscription")}
                   </span>
                   <span className="font-bold text-ink">
-                    {submittedData.subscribeNewsletter ? t("form.summary.subscribed", "Subscribed") : t("common.no", "No")}
+                    {submittedData.subscribeNewsletter
+                      ? t("form.summary.subscribed", "Subscribed")
+                      : t("common.no", "No")}
                   </span>
                 </div>
               </div>
@@ -544,6 +582,7 @@ export function ContactForm({
           /* FORM VIEW */
           <form
             onSubmit={handleSubmit}
+            onFocusCapture={handleFormInteraction}
             className="p-6 md:p-10 space-y-8"
             aria-busy={submitting}
             noValidate={false}
@@ -629,7 +668,7 @@ export function ContactForm({
                     {t("form.label.phone", "Teléfono")}
                   </span>
                   <div className="flex border-2 border-ink/70 bg-paper focus-within:border-ink focus-within:ring-2 focus-within:ring-ink/20 transition-colors">
-                                        {/* Country calling code dropdown */}
+                    {/* Country calling code dropdown */}
                     <div className="relative border-r-2 border-ink/40 w-[140px] shrink-0 bg-neutral-50 flex items-center pl-2">
                       <CountryFlag
                         code={phoneCountryCode}
@@ -648,7 +687,8 @@ export function ContactForm({
                           }
                         }}
                         disabled={submitting}
-                        title={t("form.label.phone_country", "Prefijo de pa?s")}
+                        aria-label={t("form.label.phone_country", "Country calling code")}
+                        title={t("form.label.phone_country", "Country calling code")}
                         className="w-full bg-transparent pl-1.5 pr-6 py-2.5 text-xs font-mono font-bold text-ink outline-none appearance-none cursor-pointer"
                       >
                         {sortedCountries.map((c) => (
@@ -764,7 +804,7 @@ export function ContactForm({
                           disabled={submitting}
                           className="flex-1 flex items-center justify-between border-2 border-ink/70 bg-paper px-3.5 py-2.5 text-sm text-left font-mono outline-none hover:border-ink focus:border-ink focus:ring-2 focus:ring-ink/20 transition-colors cursor-pointer"
                         >
-                          <span className={selectedDate ? "text-ink font-bold" : "text-graphite/60"}>
+                          <span className={selectedDate ? "text-ink font-bold" : "text-graphite"}>
                             {selectedDate
                               ? format(selectedDate, "PPP")
                               : t("form.label.select_date", "Seleccionar fecha...")}
@@ -772,7 +812,10 @@ export function ContactForm({
                           <CalendarIcon className="w-4 h-4 text-coral ml-2 shrink-0" />
                         </button>
                       </PopoverTrigger>
-                      <PopoverContent className="w-auto p-0 border-2 border-ink bg-paper shadow-xl z-[9999]" align="start">
+                      <PopoverContent
+                        className="w-auto p-0 border-2 border-ink bg-paper shadow-xl z-[9999]"
+                        align="start"
+                      >
                         <Calendar
                           mode="single"
                           selected={selectedDate}
@@ -850,7 +893,11 @@ export function ContactForm({
                               </option>
                             )}
                             {f.options?.map((opt) => (
-                              <option key={opt.value} value={opt.value} className="font-mono text-sm">
+                              <option
+                                key={opt.value}
+                                value={opt.value}
+                                className="font-mono text-sm"
+                              >
                                 {opt.label}
                               </option>
                             ))}
@@ -890,7 +937,10 @@ export function ContactForm({
                   rows={4}
                   disabled={submitting}
                   defaultValue={defaultValues?.message}
-                  placeholder={t("form.placeholder.message_requirements", "Tell us about your group, architectural interests, preferred timings or requirements...")}
+                  placeholder={t(
+                    "form.placeholder.message_requirements",
+                    "Tell us about your group, architectural interests, preferred timings or requirements...",
+                  )}
                   className="w-full border-2 border-ink/70 bg-paper p-3.5 text-sm font-mono outline-none transition-colors focus:border-ink focus:ring-2 focus:ring-ink/20 resize-y min-h-[100px]"
                 />
               </label>
@@ -936,7 +986,7 @@ export function ContactForm({
                   <Link
                     to="/legal-note"
                     target="_blank"
-                    className="font-bold underline text-coral hover:text-ink transition-colors inline-flex items-center gap-0.5"
+                    className="font-bold underline text-coral-ink hover:text-ink transition-colors inline-flex items-center gap-0.5"
                   >
                     {t("form.label.consent_legal_link", "Aviso Legal y Política de Privacidad")}
                   </Link>{" "}
@@ -949,7 +999,7 @@ export function ContactForm({
               </label>
 
               {/* GDPR Disclaimer text */}
-              <div className="text-[10px] md:text-[11px] text-graphite/80 leading-relaxed font-mono bg-neutral-100 p-3 border border-ink/20 rounded">
+              <div className="text-[10px] md:text-[11px] text-graphite leading-relaxed font-mono bg-neutral-100 p-3 border border-ink/20 rounded">
                 <div className="flex items-center gap-1 font-bold text-ink uppercase tracking-wider mb-1">
                   <ShieldCheck className="w-3.5 h-3.5 text-coral" />
                   <span>{t("form.privacy_notice", "Privacy Notice")}</span>
@@ -982,7 +1032,8 @@ export function ContactForm({
                   ? "· " + t("form.status.submitting", "Enviando tu mensaje...")
                   : status === "error"
                     ? `· ${errorMessage ?? "Error sending enquiry."}`
-                    : "· " + t("form.status.reply_time", "Respondemos en un plazo de 24 a 48 horas.")}
+                    : "· " +
+                      t("form.status.reply_time", "Respondemos en un plazo de 24 a 48 horas.")}
               </p>
 
               <CTAButton

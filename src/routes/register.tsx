@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { buildHead } from "@/lib/seo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Layout } from "@/components/site/Layout";
 import { PageTitle, CTAButton } from "@/components/site/ui";
@@ -10,7 +11,13 @@ export const Route = createFileRoute("/register")({
   validateSearch: (search: Record<string, unknown>): RegisterSearch => ({
     redirect: typeof search.redirect === "string" ? search.redirect : undefined,
   }),
-  head: () => ({ meta: [{ title: "Create an account — Artchitectours" }] }),
+  head: () =>
+    buildHead({
+      title: "Create an account — Artchitectours",
+      rawTitle: true,
+      path: "/register",
+      noindex: true,
+    }),
   component: RegisterPage,
 });
 
@@ -62,10 +69,7 @@ function RegisterPage() {
   }
 
   return (
-    <Layout
-      breadcrumbs={[{ label: "Create an account" }]}
-      backFallback="/"
-    >
+    <Layout breadcrumbs={[{ label: "Create an account" }]} backFallback="/">
       <PageTitle
         eyebrow="Trip Registration"
         title="Create an account"
