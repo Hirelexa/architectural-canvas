@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { localizedSeo } from "@/lib/seo-i18n";
+import { buildHead } from "@/lib/seo";
 import { useMemo, useState } from "react";
 import { Layout } from "@/components/site/Layout";
 import { ContactForm } from "@/components/site/ContactForm";
@@ -14,26 +16,22 @@ const FAIRS_TEXT = [
   "Other services include architecture and design competitions, event promotion through social media and newsletters, and after-work activities such as wine tastings, dinners, talks and group experiences, creating opportunities to connect, discover the city and build new synergies.",
 ];
 
-const EVENTS_URL = "https://architectural-canvas-three.vercel.app/events";
-
 const EVENTS_INTRO_FALLBACK = [
   "We organize professional architecture events — congresses, thematic routes, guided visits and talks — tailored to your organization.",
   "Our architect-guides handle speakers, itineraries, services and catering so you can focus on your event's goals.",
 ];
 
 export const Route = createFileRoute("/events")({
-  head: () => ({
-    meta: [
-      { title: "Architecture Events & Congress Support · Artchitectours" },
-      {
-        name: "description",
-        content:
+  head: () =>
+    buildHead({
+      ...localizedSeo("events", {
+        title: "Architecture Events & Congress Support · Artchitectours",
+        description:
           "Plan a professional architecture event with Artchitectours: congress support, expert speakers, thematic routes, guide-architects, catering and full logistics.",
-      },
-      { property: "og:url", content: EVENTS_URL },
-    ],
-    links: [{ rel: "canonical", href: EVENTS_URL }],
-  }),
+      }),
+      rawTitle: true,
+      path: "/events",
+    }),
   component: Page,
 });
 
@@ -43,7 +41,7 @@ function Page() {
   const cmsPageQuery = useCmsPage("events");
   const timelineCms = getCmsSection(cmsPageQuery.data, "timeline");
   const introCms = getCmsSection(cmsPageQuery.data, "intro");
-  
+
   const fallbackIntro = [
     t("events.intro_p1", EVENTS_INTRO_FALLBACK[0]),
     t("events.intro_p2", EVENTS_INTRO_FALLBACK[1]),
@@ -54,7 +52,10 @@ function Page() {
 
   const timelineNodes = useMemo(() => {
     const nodes = timelineCms?.items.length
-      ? timelineCms.items.map((i) => ({ label: i.title || "", content: (i.body || "").split("\n\n").filter(Boolean) }))
+      ? timelineCms.items.map((i) => ({
+          label: i.title || "",
+          content: (i.body || "").split("\n\n").filter(Boolean),
+        }))
       : [];
     // Fall back to FAIRS_TEXT only if the node content is empty
     return nodes.map((node) =>
@@ -64,17 +65,11 @@ function Page() {
     );
   }, [timelineCms]);
 
-  const activeTimelineNode = (activeNode !== null && activeNode < timelineNodes.length)
-    ? timelineNodes[activeNode]
-    : null;
+  const activeTimelineNode =
+    activeNode !== null && activeNode < timelineNodes.length ? timelineNodes[activeNode] : null;
 
   return (
-    <Layout
-      breadcrumbs={[
-        { label: t("nav.events", "Events") },
-      ]}
-      backFallback="/"
-    >
+    <Layout breadcrumbs={[{ label: t("nav.events", "Events") }]} backFallback="/">
       {/* Top Title Section */}
       <Reveal as="div" className="w-full px-6 md:px-12 py-6 md:py-8 border-b-2 border-ink">
         <div className="max-w-5xl mx-auto w-full">
@@ -89,7 +84,9 @@ function Page() {
         <div className="max-w-5xl mx-auto w-full grid grid-cols-1 md:grid-cols-10 min-h-[440px] pt-8">
           {/* Column 1: Left Description Column (40% width) */}
           <div className="md:col-span-4 pr-6 md:pr-12 py-6 md:py-8 font-mono text-xs md:text-sm leading-relaxed text-graphite space-y-6 flex flex-col justify-center text-justify">
-            {introParagraphs.map((p, i) => <p key={i}>{p}</p>)}
+            {introParagraphs.map((p, i) => (
+              <p key={i}>{p}</p>
+            ))}
           </div>
 
           {/* Column 2: Center Active Details Card Column (40% width) — fixed

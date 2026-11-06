@@ -1,25 +1,24 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { localizedSeo } from "@/lib/seo-i18n";
+import { buildHead } from "@/lib/seo";
+import { TRIPS_SITE_URL } from "@/lib/site";
 import { Layout } from "@/components/site/Layout";
 import { PageTitle, LinkButton, CoralBadge } from "@/components/site/ui";
 import { Reveal } from "@/components/site/Reveal";
 import { LightboxTrigger } from "@/components/site/Lightbox";
 import { useLanguage } from "../lib/i18n";
 
-const ARCHITECTURE_TRIPS_URL = "https://architectural-canvas-three.vercel.app/architecture-trips";
-
 export const Route = createFileRoute("/architecture-trips")({
-  head: () => ({
-    meta: [
-      { title: "Multi-Day Architecture Study Trips · Artchitectours" },
-      {
-        name: "description",
-        content:
+  head: () =>
+    buildHead({
+      ...localizedSeo("architecture-trips", {
+        title: "Multi-Day Architecture Study Trips · Artchitectours",
+        description:
           "Multi-day architecture study trips, curated and led by local architects. Explore programmed departures and tailor-made expeditions worldwide.",
-      },
-      { property: "og:url", content: ARCHITECTURE_TRIPS_URL },
-    ],
-    links: [{ rel: "canonical", href: ARCHITECTURE_TRIPS_URL }],
-  }),
+      }),
+      rawTitle: true,
+      path: "/architecture-trips",
+    }),
   component: Page,
 });
 
@@ -28,9 +27,7 @@ function Page() {
 
   return (
     <Layout
-      breadcrumbs={[
-        { label: t("nav.architecture_trips", "Architecture Trips") },
-      ]}
+      breadcrumbs={[{ label: t("nav.architecture_trips", "Architecture Trips") }]}
       backFallback="/"
     >
       <PageTitle eyebrow={t("trips.eyebrow")} title={t("trips.title")} intro={t("trips.intro")} />
@@ -57,7 +54,7 @@ function Page() {
             <LinkButton to="/contact" variant="coral">
               {t("trips.plan_button")}
             </LinkButton>
-            <LinkButton to="/tailor-made-tours" variant="outline">
+            <LinkButton to="/tailor-made-tours" variant="outline-light">
               {t("trips.tailor_button")}
             </LinkButton>
           </div>
@@ -99,13 +96,10 @@ function Page() {
         </ul>
         <p className="mt-6 max-w-3xl text-sm md:text-base leading-relaxed text-graphite">
           {t("trips.catalogue_p")}{" "}
-          <a
-            href="https://www.artchitectourstravel.com"
-            target="_blank"
-            rel="noreferrer"
-            className="underline"
-          >
-            artchitectourstravel.com
+          {/* Sibling trips website — same origin setting as the home-page link
+              (VITE_TRIPS_SITE_URL), so preview and production stay consistent. */}
+          <a href={`${TRIPS_SITE_URL}/trips`} className="underline">
+            {new URL(TRIPS_SITE_URL).host.replace(/^www\./, "")}
           </a>
           .
         </p>

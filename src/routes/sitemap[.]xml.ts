@@ -1,0 +1,118 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { absoluteUrl } from "@/lib/site";
+import { DEFAULT_LOCALE, ENABLED_LOCALES, IS_MULTILINGUAL } from "@/lib/locale";
+import { hreflangAlternates, localizedAbsoluteUrl } from "@/lib/seo";
+import { fetchSitemapEntriesFn } from "@/lib/api/catalogue-functions";
+
+/**
+ * SEO-09: XML sitemap of the publishable canonical inventory, built from the
+ * same data the pages render (destinations of type "tours"/"both", public
+ * tours, published blog posts) plus the static sections. Login, register,
+ * payment and filtered catalogue URLs are deliberately excluded.
+ */
+const STATIC_PATHS: Array<{ path: string; changefreq: string; priority: string }> = [
+  { path: "/", changefreq: "weekly", priority: "1.0" },
+  { path: "/destinations", changefreq: "weekly", priority: "0.9" },
+  { path: "/tours", changefreq: "weekly", priority: "0.9" },
+  { path: "/tours-display", changefreq: "weekly", priority: "0.8" },
+  { path: "/tailor-made-tours", changefreq: "monthly", priority: "0.7" },
+  { path: "/tour-packages", changefreq: "monthly", priority: "0.7" },
+  { path: "/architecture-trips", changefreq: "monthly", priority: "0.6" },
+  { path: "/architecture-workshops", changefreq: "monthly", priority: "0.6" },
+  { path: "/architecture-talks", changefreq: "monthly", priority: "0.6" },
+  { path: "/events", changefreq: "monthly", priority: "0.6" },
+  { path: "/blog", changefreq: "weekly", priority: "0.7" },
+  { path: "/about", changefreq: "yearly", priority: "0.5" },
+  { path: "/reviews", changefreq: "monthly", priority: "0.5" },
+  { path: "/csr", changefreq: "yearly", priority: "0.3" },
+  { path: "/contact", changefreq: "yearly", priority: "0.6" },
+  { path: "/newsletter", changefreq: "yearly", priority: "0.3" },
+  { path: "/legal-note", changefreq: "yearly", priority: "0.1" },
+];
+
+function xmlEscape(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function isoDate(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? null : d.toISOString().slice(0, 10);
+}
+
+function urlEntry(
+  path: string,
+  opts: { lastmod?: string | null; changefreq?: string; priority?: string } = {},
+): string {
+  // SEO-08: one <url> per published locale, each listing all its alternates.
+  const alternates = hreflangAlternates(path);
+  const localesToEmit = IS_MULTILINGUAL ? ENABLED_LOCALES : [DEFAULT_LOCALE];
+  return localesToEmit
+    .map((locale) => {
+      const parts = [
+        `<loc>${xmlEscape(IS_MULTILINGUAL ? localizedAbsoluteUrl(path, locale) : absoluteUrl(path))}</loc>`,
+      ];
+      for (const alt of alternates) {
+        parts.push(
+          `<xhtml:link rel="alternate" hreflang="${alt.hrefLang}" href="${xmlEscape(alt.href)}"/>`,
+        );
+      }
+      if (opts.lastmod) parts.push(`<lastmod>${opts.lastmod}</lastmod>`);
+      if (opts.changefreq) parts.push(`<changefreq>${opts.changefreq}</changefreq>`);
+      if (opts.priority) parts.push(`<priority>${opts.priority}</priority>`);
+      return `<url>${parts.join("")}</url>`;
+    })
+    .join("\n");
+}
+
+async function buildSitemap(): Promise<string> {
+  const entries: string[] = STATIC_PATHS.map((s) => urlEntry(s.path, s));
+  const seen = new Set<string>();
+  try {
+    const data = await fetchSitemapEntriesFn();
+    for (const d of data.destinations) {
+      const p = `/destinations/${d.slug}`;
+      if (seen.has(p)) continue;
+      seen.add(p);
+      entries.push(urlEntry(p, { changefreq: "monthly", priority: "0.8" }));
+    }
+    for (const t of data.tours) {
+      const p = `/tour/${t.slug}`;
+      if (seen.has(p)) continue;
+      seen.add(p);
+      entries.push(
+        urlEntry(p, { lastmod: isoDate(t.updatedAt), changefreq: "monthly", priority: "0.7" }),
+      );
+    }
+    for (const post of data.posts) {
+      const p = `/blog/${post.slug}`;
+      if (seen.has(p)) continue;
+      seen.add(p);
+      entries.push(
+        urlEntry(p, { lastmod: isoDate(post.updatedAt), changefreq: "yearly", priority: "0.5" }),
+      );
+    }
+  } catch (error) {
+    console.error("[sitemap] catalogue unavailable, emitting static entries only", error);
+  }
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${entries.join("\n")}\n</urlset>\n`;
+}
+
+export const Route = createFileRoute("/sitemap.xml")({
+  server: {
+    handlers: {
+      GET: async () =>
+        new Response(await buildSitemap(), {
+          status: 200,
+          headers: {
+            "content-type": "application/xml; charset=utf-8",
+            "cache-control": "public, max-age=3600",
+          },
+        }),
+    },
+  },
+});

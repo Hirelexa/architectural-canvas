@@ -1,292 +1,221 @@
-import { createFileRoute } from "@tanstack/react-router";
-
-import { useState, useMemo } from "react";
-
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Layout } from "@/components/site/Layout";
-
-import { PageTitle, CoralBadge, LoadingState, ErrorState } from "@/components/site/ui";
-
-import { LightboxTrigger } from "@/components/site/Lightbox";
-
+import { PageTitle, ErrorState } from "@/components/site/ui";
+import { BlogCard } from "@/components/site/BlogCard";
 import { Reveal } from "@/components/site/Reveal";
-
-import { useBlogPosts, blogPostsQueryOptions, useCmsPage, getCmsSection } from "@/hooks/use-api";
-
-import type { BlogPostOut as BlogPost } from "@/lib/api/types";
-
+import { blogIndexQueryOptions, useBlogIndex, useCmsPage, getCmsSection } from "@/hooks/use-api";
 import { useLanguage } from "@/lib/i18n";
+import { breadcrumbJsonLd, buildHead, graphJsonLd } from "@/lib/seo";
+import { absoluteUrl } from "@/lib/site";
 
-import { resolveBlogImage } from "@/lib/blog-images";
+/**
+ * SEO-26: journal listing backed by the full migrated WordPress blog (371
+ * posts). Server-rendered with pagination and category filters expressed as
+ * real URLs (`?page=`, `?category=`), each card linking to its article.
+ */
+const PAGE_SIZE = 12;
 
+type BlogSearch = { page?: number; category?: string; q?: string };
 
-
-const BLOG_URL = "https://architectural-canvas-three.vercel.app/blog";
-
-
+function blogPath(search: BlogSearch): string {
+  const params = new URLSearchParams();
+  if (search.category) params.set("category", search.category);
+  if (search.page && search.page > 1) params.set("page", String(search.page));
+  const qs = params.toString();
+  return `/blog${qs ? `?${qs}` : ""}`;
+}
 
 export const Route = createFileRoute("/blog")({
-
-  // Prefetches into the query cache so posts are present in the raw server-rendered
-
-  // HTML — without this, search/AI crawlers only ever saw a bare "Loading…" shell,
-
-  // since useBlogPosts() otherwise fetches purely client-side after hydration.
-
-  loader: ({ context }) => context.queryClient.ensureQueryData(blogPostsQueryOptions()),
-
-  head: () => ({
-
-    meta: [
-
-      { title: "Blog — Architecture Travel Journal · Artchitectours" },
-
-      {
-
-        name: "description",
-
-        content:
-
-          "Notes from the road: reflections, guide-architect essays and photo journals from our architecture tours around the world.",
-
-      },
-
-      { property: "og:url", content: BLOG_URL },
-
-    ],
-
-    links: [{ rel: "canonical", href: BLOG_URL }],
-
-  }),
-
-  component: Page,
-
+  validateSearch: (search: Record<string, unknown>): BlogSearch => {
+    const page = Number(search.page);
+    return {
+      page: Number.isFinite(page) && page > 1 ? Math.floor(page) : undefined,
+      category:
+        typeof search.category === "string" && search.category.trim()
+          ? search.category.trim()
+          : undefined,
+      q: typeof search.q === "string" && search.q.trim() ? search.q.trim() : undefined,
+    };
+  },
+  loaderDeps: ({ search }) => ({ page: search.page ?? 1, category: search.category, q: search.q }),
+  loader: ({ context, deps }) =>
+    context.queryClient.ensureQueryData(
+      blogIndexQueryOptions({
+        page: deps.page,
+        limit: PAGE_SIZE,
+        category: deps.category,
+        q: deps.q,
+      }),
+    ),
+  head: ({ match, loaderData }) => {
+    const search = (match.search ?? {}) as BlogSearch;
+    const page = search.page ?? 1;
+    const titleParts = ["Architecture Travel Journal"];
+    if (search.category) titleParts.push(search.category);
+    if (page > 1) titleParts.push(`Page ${page}`);
+    const head = buildHead({
+      title: titleParts.join(" — "),
+      description: search.category
+        ? `Articles about ${search.category}: reflections, guide-architect essays and photo journals from our architecture tours.`
+        : "Notes from the road: reflections, guide-architect essays and photo journals from our architecture tours around the world.",
+      path: blogPath({ category: search.category, page }),
+      // Free-text searches are not canonical content.
+      noindex: Boolean(search.q),
+      jsonLd: graphJsonLd([breadcrumbJsonLd([{ name: "Blog", path: "/blog" }])]),
+    });
+    const pages = loaderData?.meta.pages ?? 1;
+    if (page > 1)
+      head.links.push({
+        rel: "prev",
+        href: absoluteUrl(blogPath({ category: search.category, page: page - 1 })),
+      });
+    if (page < pages)
+      head.links.push({
+        rel: "next",
+        href: absoluteUrl(blogPath({ category: search.category, page: page + 1 })),
+      });
+    return head;
+  },
+  component: BlogPage,
 });
 
-
-
-function formatPublishedDate(iso: string): string {
-
-  const d = new Date(iso);
-
-  if (Number.isNaN(d.getTime())) return "";
-
-  return d.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
-
-}
-
-
-
-function BlogRow({ posts }: { posts: BlogPost[] }) {
-
+function BlogPage() {
   const { t } = useLanguage();
-
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
-
-
-
-  return (
-
-    <div
-
-      onMouseLeave={() => setHoveredIndex(null)}
-
-      className="flex flex-col md:flex-row border-b-2 border-r-2 border-ink bg-paper w-full overflow-hidden h-[420px] md:h-[460px]"
-
-    >
-
-      {posts.map((p, i) => {
-
-        let flexClass = "flex-1";
-
-        if (hoveredIndex !== null) {
-
-          flexClass = hoveredIndex === i ? "flex-[2]" : "flex-1";
-
-        }
-
-
-
-        return (
-
-          <div
-
-            key={p.id}
-
-            onMouseEnter={() => setHoveredIndex(i)}
-
-            className={`transition-[flex] duration-500 ease-in-out border-t-2 border-l-2 border-ink flex flex-col h-full min-w-0 ${flexClass}`}
-
-          >
-
-            <article className="h-full flex flex-col justify-between">
-
-              {/* Image section taking 70% height */}
-
-              <div className="relative h-[70%] border-b-2 border-ink overflow-hidden shrink-0">
-
-                <LightboxTrigger
-
-                  src={resolveBlogImage(p.image, i)}
-
-                  alt={p.title}
-
-                  caption={p.tag}
-
-                  href={p.url}
-
-                  linkLabel={`${t("blog.read_article")} ↗`}
-
-                >
-
-                  <img
-
-                    src={resolveBlogImage(p.image, i)}
-
-                    alt={p.title}
-
-                    loading="lazy"
-
-                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover/lightbox:scale-105"
-
-                    onError={(e) => {
-
-                      e.currentTarget.src = resolveBlogImage(null, i);
-
-                    }}
-
-                  />
-
-                </LightboxTrigger>
-
-                <div className="pointer-events-none absolute top-3 left-3">
-
-                  <CoralBadge>{p.tag}</CoralBadge>
-
-                </div>
-
-              </div>
-
-
-
-              {/* Text section taking 30% height */}
-
-              <a
-
-                href={p.url}
-
-                target="_blank"
-
-                rel="noreferrer"
-
-                className="h-[30%] flex flex-col justify-between p-4 transition-colors hover:bg-neutral-500/10"
-
-              >
-
-                <h2 className="uppercase font-bold text-xs md:text-sm leading-snug line-clamp-2">
-
-                  {p.title}
-
-                </h2>
-
-                <div className="mt-2 flex items-center justify-between text-[11px] uppercase tracking-widest text-graphite">
-
-                  {p.publishedAt && (
-
-                    <time dateTime={p.publishedAt}>{formatPublishedDate(p.publishedAt)}</time>
-
-                  )}
-
-                  <span>{t("blog.read_article")} →</span>
-
-                </div>
-
-              </a>
-
-            </article>
-
-          </div>
-
-        );
-
-      })}
-
-    </div>
-
-  );
-
-}
-
-
-
-function Page() {
-
-  const { t } = useLanguage();
-
-  const { data, isLoading, isError } = useBlogPosts();
+  const search = Route.useSearch();
+  const page = search.page ?? 1;
+  const { data, isError, refetch } = useBlogIndex({
+    page,
+    limit: PAGE_SIZE,
+    category: search.category,
+    q: search.q,
+  });
   const cmsPageQuery = useCmsPage("blog");
   const heroSection = getCmsSection(cmsPageQuery.data, "hero");
 
-  const posts = useMemo(() => data?.data ?? [], [data?.data]);
-
-
-
-  const rows = useMemo(() => {
-
-    const chunked: BlogPost[][] = [];
-
-    for (let i = 0; i < posts.length; i += 3) {
-
-      chunked.push(posts.slice(i, i + 3));
-
-    }
-
-    return chunked;
-
-  }, [posts]);
-
-
+  const posts = data?.data ?? [];
+  const meta = data?.meta ?? { total: 0, page, limit: PAGE_SIZE, pages: 1 };
+  const categories = (data?.categories ?? [])
+    .filter((c) => c.name !== "Blog" && c.name !== "Sin categorizar")
+    .slice(0, 24);
 
   return (
-
     <Layout
-
-      breadcrumbs={[{ label: t("nav.blog", "Blog") }]}
-
+      breadcrumbs={[
+        { label: t("nav.blog", "Blog"), to: search.category || page > 1 ? "/blog" : undefined },
+        ...(search.category ? [{ label: search.category }] : []),
+      ]}
       backFallback="/"
-
     >
+      <PageTitle
+        eyebrow={heroSection?.subtitle || t("nav.blog", "Blog")}
+        title={heroSection?.title || t("blog.title", "Architecture Travel Journal")}
+        intro={heroSection?.body || t("blog.intro")}
+      />
 
-      <PageTitle title={heroSection?.title || t("blog.title")} intro={heroSection?.body || t("blog.intro")} />
-
-      {isLoading ? (
-
-        <LoadingState />
-
-      ) : isError ? (
-
-        <ErrorState />
-
-      ) : (
-
-        <div className="flex flex-col">
-
-          {rows.map((rowPosts, rowIdx) => (
-
-            <Reveal key={rowIdx} delay={rowIdx * 100}>
-
-              <BlogRow posts={rowPosts} />
-
-            </Reveal>
-
+      {categories.length > 0 && (
+        <nav
+          aria-label={t("blog.categories", "Categories")}
+          className="border-b-2 border-ink px-6 md:px-12 py-4 flex flex-wrap gap-2 font-mono text-[11px] font-bold uppercase tracking-wider"
+        >
+          <Link
+            to="/blog"
+            className={`border-2 border-ink px-3 py-1.5 transition-colors ${!search.category ? "bg-ink text-paper" : "bg-paper hover:bg-ink/10"}`}
+            aria-current={!search.category ? "page" : undefined}
+          >
+            {t("blog.all_categories", "All articles")}
+          </Link>
+          {categories.map((c) => (
+            <Link
+              key={c.name}
+              to="/blog"
+              search={{ category: c.name }}
+              className={`border-2 border-ink px-3 py-1.5 transition-colors ${search.category === c.name ? "bg-ink text-paper" : "bg-paper hover:bg-ink/10"}`}
+              aria-current={search.category === c.name ? "page" : undefined}
+            >
+              {c.name} <span className="opacity-60">({c.count})</span>
+            </Link>
           ))}
-
-        </div>
-
+        </nav>
       )}
 
+      <p
+        className="border-b-2 border-ink px-6 md:px-12 py-3 text-xs uppercase tracking-widest text-graphite"
+        aria-live="polite"
+      >
+        {meta.total} {t("blog.results", "articles")}
+        {search.category ? ` · ${search.category}` : ""}
+        {meta.pages > 1 ? ` · ${t("blog.page", "Page")} ${meta.page}/${meta.pages}` : ""}
+      </p>
+
+      {isError && posts.length === 0 ? (
+        <div>
+          <ErrorState />
+          <div className="pb-12 text-center">
+            <button
+              type="button"
+              onClick={() => refetch()}
+              className="border-2 border-ink px-5 py-3 uppercase tracking-wider text-xs font-bold hover:bg-ink hover:text-paper transition-colors"
+            >
+              {t("common.retry", "Try again")}
+            </button>
+          </div>
+        </div>
+      ) : posts.length === 0 ? (
+        <div className="px-6 md:px-12 py-20 text-center font-mono">
+          <p className="text-lg font-bold uppercase tracking-wider">
+            {t("blog.no_results", "No articles match this selection.")}
+          </p>
+          <Link
+            to="/blog"
+            className="mt-4 inline-block underline font-bold uppercase text-xs tracking-wider"
+          >
+            {t("blog.all_categories", "All articles")} →
+          </Link>
+        </div>
+      ) : (
+        <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border-b-2 border-r-2 border-ink bg-paper list-none m-0 p-0">
+          {posts.map((post, i) => (
+            <li key={post.slug}>
+              <Reveal delay={(i % 3) * 80}>
+                <BlogCard post={post} priority={i < 3 && page === 1} />
+              </Reveal>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {meta.pages > 1 && (
+        <nav
+          aria-label={t("blog.pagination", "Pagination")}
+          className="px-6 md:px-12 py-8 flex items-center justify-between gap-4 font-mono text-xs font-bold uppercase tracking-wider"
+        >
+          {page > 1 ? (
+            <Link
+              to="/blog"
+              search={{ category: search.category, page: page - 1 > 1 ? page - 1 : undefined }}
+              className="border-2 border-ink px-4 py-2 hover:bg-ink hover:text-paper transition-colors"
+            >
+              ← {t("blog.previous", "Previous")}
+            </Link>
+          ) : (
+            <span />
+          )}
+          <span className="text-graphite">
+            {t("blog.page", "Page")} {meta.page} / {meta.pages}
+          </span>
+          {page < meta.pages ? (
+            <Link
+              to="/blog"
+              search={{ category: search.category, page: page + 1 }}
+              className="border-2 border-ink px-4 py-2 hover:bg-ink hover:text-paper transition-colors"
+            >
+              {t("blog.next", "Next")} →
+            </Link>
+          ) : (
+            <span />
+          )}
+        </nav>
+      )}
     </Layout>
-
   );
-
 }
-

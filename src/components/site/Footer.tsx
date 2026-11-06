@@ -58,6 +58,11 @@ export function Footer() {
 
   const cmsPageQuery = useCmsPage("global-footer");
   const copyrightCms = getCmsSection(cmsPageQuery.data, "copyright")?.title;
+  // Optional CMS section "rating" → title = numeric rating (e.g. "4.8"), subtitle = sourced label
+  // (e.g. "Google · 120 reviews · Jan 2026"). Rendered only when the business provides it (SEO-23).
+  const ratingSection = getCmsSection(cmsPageQuery.data, "rating");
+  const ratingValue = ratingSection?.title?.trim() || "";
+  const ratingLabel = ratingSection?.subtitle?.trim() || "";
   const currentYear = new Date().getFullYear();
 
   // Auto-collapse when user navigates to a new page
@@ -73,7 +78,10 @@ export function Footer() {
     <footer className="fixed bottom-0 left-0 right-0 z-50 bg-ink text-paper border-t-2 border-ink max-h-[85vh] overflow-y-auto shadow-2xl transition-all duration-300">
       {/* EXPANDABLE "MORE INFO" PANEL */}
       {isExpanded && (
-        <div className="border-b-2 border-neutral-800 divide-y-2 divide-neutral-800/80">
+        <div
+          id="site-footer-details"
+          className="border-b-2 border-neutral-800 divide-y-2 divide-neutral-800/80"
+        >
           {/* 1. ASSISTANCE & INQUIRIES HERO STRIP */}
           <div className="bg-neutral-950 px-4 sm:px-6 md:px-10 py-6 md:py-8">
             <div className="w-full flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5 md:gap-8">
@@ -123,45 +131,39 @@ export function Footer() {
             </div>
           </div>
 
-          {/* 2. CREDIBILITY & TRUST DATA BAR */}
+          {/* 2. CREDIBILITY & TRUST DATA BAR — only claims the business can evidence (SEO-23) */}
           <div className="bg-neutral-900/50 px-4 sm:px-6 md:px-10 py-4 md:py-5">
             <div className="w-full grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 items-center">
-              {/* Google Reviews */}
-              <div className="flex items-center gap-3">
+              {/* Reviews: rating figures come from the CMS (global-footer › rating) once sourced, never hard-coded */}
+              <Link to="/reviews" className="flex items-center gap-3 group">
                 <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center p-2 shadow-md flex-shrink-0">
-                  <svg className="w-full h-full" viewBox="0 0 24 24">
-                    <path
-                      fill="#4285F4"
-                      d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"
-                    />
-                    <path
-                      fill="#34A853"
-                      d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.33 24 12 24z"
-                    />
-                    <path
-                      fill="#FBBC05"
-                      d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.14-1.55.38-2.27V6.58H1.25C.45 8.18 0 9.98 0 12s.45 3.82 1.25 5.42l4.03-3.15z"
-                    />
-                    <path
-                      fill="#EA4335"
-                      d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"
-                    />
-                  </svg>
+                  <Star className="w-5 h-5 fill-[#FF6B5A] stroke-none" aria-hidden="true" />
                 </div>
                 <div>
-                  <div className="flex items-center gap-1">
-                    <span className="font-extrabold text-white text-sm md:text-base mr-0.5">
-                      4.9
-                    </span>
-                    {[...Array(5)].map((_, i) => (
-                      <Star key={i} className="w-3.5 h-3.5 fill-[#FF6B5A] stroke-none" />
-                    ))}
-                  </div>
+                  {ratingValue ? (
+                    <div className="flex items-center gap-1">
+                      <span className="font-extrabold text-white text-sm md:text-base mr-0.5">
+                        {ratingValue}
+                      </span>
+                      {[...Array(5)].map((_, i) => (
+                        <Star
+                          key={i}
+                          className="w-3.5 h-3.5 fill-[#FF6B5A] stroke-none"
+                          aria-hidden="true"
+                        />
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="font-extrabold text-white text-sm md:text-base group-hover:underline">
+                      {t("footer.reviews_title", "Traveller reviews")}
+                    </p>
+                  )}
                   <p className="text-xs md:text-sm text-neutral-300 font-semibold">
-                    {t("footer.reviews_verified", "250+ Verified Google Reviews")}
+                    {ratingLabel ||
+                      t("footer.reviews_read", "Read what travellers say about our tours")}
                   </p>
                 </div>
-              </div>
+              </Link>
 
               {/* Official License */}
               <div className="flex items-center gap-3">
@@ -178,35 +180,35 @@ export function Footer() {
                 </div>
               </div>
 
-              {/* Security & SSL */}
+              {/* Security: factual — the site is served over HTTPS and card payments are processed by PayPal */}
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-neutral-800 text-[#FF6B5A] flex items-center justify-center flex-shrink-0 shadow-sm">
-                  <Lock className="w-5 h-5" />
+                  <Lock className="w-5 h-5" aria-hidden="true" />
                 </div>
                 <div>
                   <p className="text-xs md:text-sm font-bold text-white tracking-wide">
-                    {t("footer.security_title", "256-Bit SSL Secured")}
+                    {t("footer.security_title", "Secure checkout")}
                   </p>
                   <p className="text-xs text-neutral-400">
-                    {t("footer.security_desc", "PCI-DSS Level 1 Safe")}
+                    {t("footer.security_desc", "HTTPS site · card payments via PayPal")}
                   </p>
                 </div>
               </div>
 
-              {/* Sustainability */}
-              <div className="flex items-center gap-3">
+              {/* Sustainability: links to the CSR page, where the actual commitments are described */}
+              <Link to="/csr" className="flex items-center gap-3 group">
                 <div className="w-10 h-10 rounded-full bg-neutral-800 text-[#FF6B5A] flex items-center justify-center flex-shrink-0 shadow-sm">
-                  <Leaf className="w-5 h-5" />
+                  <Leaf className="w-5 h-5" aria-hidden="true" />
                 </div>
                 <div>
-                  <p className="text-xs md:text-sm font-bold text-white tracking-wide">
-                    {t("footer.sustainability_title", "100% Carbon Neutral")}
+                  <p className="text-xs md:text-sm font-bold text-white tracking-wide group-hover:underline">
+                    {t("footer.sustainability_title", "Responsible travel")}
                   </p>
                   <p className="text-xs text-neutral-400">
-                    {t("footer.sustainability_desc", "Verified Reforestation")}
+                    {t("footer.sustainability_desc", "Our CSR and CO₂ commitments")}
                   </p>
                 </div>
-              </div>
+              </Link>
             </div>
           </div>
 
@@ -241,7 +243,10 @@ export function Footer() {
                       <span className="font-semibold text-neutral-400 text-[11px] uppercase tracking-wider">
                         {t("footer.phone_label", "Phone:")}
                       </span>
-                      <a href="tel:+34935196690" className="hover:text-[#FF6B5A] transition-colors font-medium">
+                      <a
+                        href="tel:+34935196690"
+                        className="hover:text-[#FF6B5A] transition-colors font-medium"
+                      >
                         +34 935 196 690
                       </a>
                     </div>
@@ -523,8 +528,9 @@ export function Footer() {
         <button
           onClick={() => setIsExpanded(!isExpanded)}
           type="button"
-          aria-label={isExpanded ? "Collapse footer details" : "Expand footer details"}
-          className="absolute left-1/2 -translate-x-1/2 flex items-center gap-2 px-4 sm:px-5 py-1.5 md:py-2 rounded-full border-2 border-[#FF6B5A] bg-black text-[#FF6B5A] hover:bg-[#FF6B5A] hover:text-white transition-all duration-200 cursor-pointer shadow-md group"
+          aria-expanded={isExpanded}
+          aria-controls="site-footer-details"
+          className="absolute left-1/2 -translate-x-1/2 flex items-center gap-2 px-4 sm:px-5 py-1.5 md:py-2 rounded-full border-2 border-[#FF6B5A] bg-black text-[#FF6B5A] hover:bg-[#FF6B5A] hover:text-ink transition-all duration-200 cursor-pointer shadow-md group focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-paper/70"
         >
           <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider">
             {isExpanded ? t("footer.less_info", "Less Info") : t("footer.more_info", "More Info")}

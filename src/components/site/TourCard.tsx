@@ -4,6 +4,7 @@ import type { TourListItem } from "@/lib/api/types";
 import { CoralBadge } from "./ui";
 import { LightboxTrigger } from "./Lightbox";
 import { useLanguage } from "@/lib/i18n";
+import { optimizedSrc, srcSetFor, SIZES } from "@/lib/images";
 
 interface TourCardProps {
   tour: TourListItem;
@@ -76,9 +77,14 @@ export function TourCard({ tour, className = "" }: TourCardProps) {
           linkLabel="View tour →"
         >
           <img
-            src={activeImage}
+            src={optimizedSrc(activeImage, 800)}
+            srcSet={srcSetFor(activeImage)}
+            sizes={SIZES.card}
+            width={800}
+            height={600}
             alt={tour.title}
             loading="lazy"
+            decoding="async"
             className="absolute inset-0 h-full w-full object-cover opacity-95 transition-all duration-500 ease-in-out group-hover:scale-105 group-hover:opacity-100"
             onError={(e) => {
               e.currentTarget.src =
@@ -95,7 +101,7 @@ export function TourCard({ tour, className = "" }: TourCardProps) {
 
         {tour.is_new && (
           <div className="pointer-events-none absolute top-2.5 right-2.5 z-20">
-            <span className="bg-[#FF6B5A] text-white text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded shadow-md border border-white/30 backdrop-blur-sm">
+            <span className="bg-coral text-coral-foreground text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded shadow-md border border-white/30 backdrop-blur-sm">
               {t("badge.new", "NEW")}
             </span>
           </div>
@@ -141,9 +147,14 @@ export function TourCard({ tour, className = "" }: TourCardProps) {
         >
           <div className="relative h-full w-1/2">
             <img
-              src={currentImage}
+              src={optimizedSrc(currentImage, 800)}
+              srcSet={srcSetFor(currentImage)}
+              sizes={SIZES.card}
+              width={800}
+              height={600}
               alt={`${tour.title} - Active`}
               loading="lazy"
+              decoding="async"
               className="h-full w-full object-cover opacity-95 transition-all duration-500 ease-in-out group-hover:scale-105 group-hover:opacity-100"
               onError={(e) => {
                 e.currentTarget.src =
@@ -153,9 +164,15 @@ export function TourCard({ tour, className = "" }: TourCardProps) {
           </div>
           <div className="relative h-full w-1/2">
             <img
-              src={nextImage}
-              alt={`${tour.title} - Next`}
+              src={optimizedSrc(nextImage, 800)}
+              srcSet={srcSetFor(nextImage)}
+              sizes={SIZES.card}
+              width={800}
+              height={600}
+              alt=""
+              aria-hidden="true"
               loading="lazy"
+              decoding="async"
               className="h-full w-full object-cover opacity-95 transition-all duration-500 ease-in-out group-hover:scale-105 group-hover:opacity-100"
               onError={(e) => {
                 e.currentTarget.src =
@@ -174,7 +191,7 @@ export function TourCard({ tour, className = "" }: TourCardProps) {
 
       {tour.is_new && (
         <div className="pointer-events-none absolute top-2.5 right-2.5 z-20">
-          <span className="bg-[#FF6B5A] text-white text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded shadow-md border border-white/30 backdrop-blur-sm">
+          <span className="bg-coral text-coral-foreground text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded shadow-md border border-white/30 backdrop-blur-sm">
             {t("badge.new", "NEW")}
           </span>
         </div>

@@ -2,6 +2,8 @@ import { Link } from "@tanstack/react-router";
 import type { DestinationOut } from "@/lib/api/types";
 import { CoralBadge } from "./ui";
 import { LightboxTrigger } from "./Lightbox";
+import { track } from "@/lib/analytics";
+import { optimizedSrc, srcSetFor, SIZES } from "@/lib/images";
 
 interface DestinationCardProps {
   destination: DestinationOut;
@@ -20,47 +22,38 @@ const DESTINATION_FALLBACKS: Record<string, string> = {
   "bras-lia": "http://www.artchitectours.com/wp-content/uploads/2017/02/tours-in-brasilia-001.jpg",
   "canc-n":
     "https://images.unsplash.com/photo-1510097467424-192d713fd8b2?w=800&auto=format&fit=crop",
-  chile:
-    "https://images.unsplash.com/photo-1518509562904-e7ef99cdcc86?w=800&auto=format&fit=crop",
+  chile: "https://images.unsplash.com/photo-1518509562904-e7ef99cdcc86?w=800&auto=format&fit=crop",
   copenhague:
     "https://images.unsplash.com/photo-1513622470522-26c3c8a854bc?w=800&auto=format&fit=crop",
   "copenhagen-2":
     "http://www.artchitectours.com/wp-content/uploads/2017/02/tours-in-copenhagen-001.jpg",
   "denmark-sweden":
     "https://images.unsplash.com/photo-1513622470522-26c3c8a854bc?w=800&auto=format&fit=crop",
-  france:
-    "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=800&auto=format&fit=crop",
+  france: "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=800&auto=format&fit=crop",
   "glasgow-and-edinburgh":
     "https://images.unsplash.com/photo-1579893976281-a9f8f4a1325c?w=800&auto=format&fit=crop",
   granada:
     "https://images.unsplash.com/photo-1566837945700-30057527ade0?w=800&auto=format&fit=crop",
-  greece:
-    "https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?w=800&auto=format&fit=crop",
+  greece: "https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?w=800&auto=format&fit=crop",
   guanajuato:
     "https://images.unsplash.com/photo-1512815046277-70a213e4b789?w=800&auto=format&fit=crop",
-  india:
-    "https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=800&auto=format&fit=crop",
+  india: "https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=800&auto=format&fit=crop",
   hyb: "https://images.unsplash.com/photo-1605469237567-a39930679526?w=800&auto=format&fit=crop",
   newdelhi:
     "https://images.unsplash.com/photo-1587474260584-136574528ed5?w=800&auto=format&fit=crop",
   "new-delhi": "https://www.artchitectours.com/wp-content/uploads/2017/03/Nueva-Delhi-1.jpg",
   ahmedabad: "https://www.artchitectours.com/wp-content/uploads/2017/03/ahmedabad3.jpg",
   chandigarh: "https://www.artchitectours.com/wp-content/uploads/2018/04/chandigarh.jpg",
-  italy:
-    "https://images.unsplash.com/photo-1520440229-6469a149ac59?w=800&auto=format&fit=crop",
+  italy: "https://images.unsplash.com/photo-1520440229-6469a149ac59?w=800&auto=format&fit=crop",
   marseille:
     "https://images.unsplash.com/photo-1589705900592-8051726a4540?w=800&auto=format&fit=crop",
-  mexico:
-    "https://images.unsplash.com/photo-1518105779142-d975f22f1b0a?w=800&auto=format&fit=crop",
+  mexico: "https://images.unsplash.com/photo-1518105779142-d975f22f1b0a?w=800&auto=format&fit=crop",
   peru: "https://images.unsplash.com/photo-1526392060635-9d6019884377?w=800&auto=format&fit=crop",
-  portugal:
-    "https://images.unsplash.com/photo-1555881400-74d7acaacd8b?w=800&auto=format&fit=crop",
-  recife:
-    "https://images.unsplash.com/photo-1598970434795-0c54fe7c0648?w=800&auto=format&fit=crop",
+  portugal: "https://images.unsplash.com/photo-1555881400-74d7acaacd8b?w=800&auto=format&fit=crop",
+  recife: "https://images.unsplash.com/photo-1598970434795-0c54fe7c0648?w=800&auto=format&fit=crop",
   switzerland:
     "https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?w=800&auto=format&fit=crop",
-  sydney:
-    "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?w=800&auto=format&fit=crop",
+  sydney: "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?w=800&auto=format&fit=crop",
   tacubaya:
     "https://images.unsplash.com/photo-1585464231875-d9ef1f5ad396?w=800&auto=format&fit=crop",
   tlatelolco:
@@ -124,9 +117,14 @@ export function DestinationCard({
         linkLabel="View destination →"
       >
         <img
-          src={imageUrl}
+          src={optimizedSrc(imageUrl, 800)}
+          srcSet={srcSetFor(imageUrl)}
+          sizes={SIZES.cardThird}
+          width={800}
+          height={600}
           alt={`${d.name} architecture`}
           loading="lazy"
+          decoding="async"
           className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           onError={(e) => {
             e.currentTarget.src =
@@ -147,7 +145,9 @@ export function DestinationCard({
         <Link
           to="/destinations/$slug"
           params={{ slug: d.slug }}
-          className="transition-transform hover:scale-105 active:scale-95"
+          onClick={() => track("select_destination", { destination: d.slug, country: d.country })}
+          className="transition-transform hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-coral/70 rounded-2xl"
+          aria-label={`${d.name}, ${d.country}`}
         >
           <CoralBadge>{d.name}</CoralBadge>
         </Link>

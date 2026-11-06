@@ -7,9 +7,27 @@ import { Reveal } from "@/components/site/Reveal";
 import { TourCard } from "@/components/site/TourCard";
 import { TourBookingModal } from "@/components/site/TourBookingModal";
 import { ExclusiveToursInfo } from "@/components/site/ExclusiveToursInfo";
-import { tourQueryOptions, useTour, useTours } from "@/hooks/use-api";
+import {
+  destinationsQueryOptions,
+  tourQueryOptions,
+  toursQueryOptions,
+  useTour,
+  useTours,
+} from "@/hooks/use-api";
 import { ApiError } from "@/lib/api/client";
 import { useLanguage } from "@/lib/i18n";
+import {
+  breadcrumbJsonLd,
+  buildHead,
+  graphJsonLd,
+  notFoundHead,
+  touristTripJsonLd,
+} from "@/lib/seo";
+import { decodeEntities, sanitizeHtml } from "@/lib/content/html-sanitize";
+import { track } from "@/lib/analytics";
+import { optimizedSrc, srcSetFor, SIZES } from "@/lib/images";
+import { DEFAULT_LOCALE, languageForLocale } from "@/lib/locale";
+import { normalizeCityName } from "@/lib/tours/normalize";
 import { Globe } from "lucide-react";
 
 // Static highlights map for primary tours matching DB slugs
@@ -292,6 +310,21 @@ function splitTourBodyIntoParagraphs(body: string): string[] {
   return finalParagraphs;
 }
 
+/**
+ * SEO-03: legacy descriptions are never injected raw. HTML paragraphs go
+ * through the allow-list sanitiser; plain text is rendered as text.
+ */
+function renderTourParagraph(para: string, key: string) {
+  const trimmed = para.trim();
+  if (!trimmed) return null;
+  if (/<[a-z/][\s\S]*>/i.test(trimmed)) {
+    const html = sanitizeHtml(trimmed);
+    if (!html) return null;
+    return <div key={key} className="article-body" dangerouslySetInnerHTML={{ __html: html }} />;
+  }
+  return <p key={key}>{decodeEntities(trimmed)}</p>;
+}
+
 function parseTourDescription(rawText: string, title: string, cityName: string): ParsedDescription {
   if (!rawText) return { parsed: false, meta: null, paragraphs: [] };
 
@@ -363,56 +396,93 @@ function parseTourDescription(rawText: string, title: string, cityName: string):
 
 export const Route = createFileRoute("/tour/$slug")({
   loader: async ({ params, context }) => {
+    const { queryClient } = context;
+    const language = languageForLocale(context.locale ?? DEFAULT_LOCALE);
+    let tour;
     try {
-      const tour = await context.queryClient.ensureQueryData(tourQueryOptions(params.slug));
-      return { tour };
+      tour = await queryClient.ensureQueryData(tourQueryOptions(params.slug, language));
     } catch (err) {
       if (err instanceof ApiError && err.status === 404) throw notFound();
       throw err;
     }
+    // SEO-16: resolve the city entity (breadcrumb/back-link to the destination
+    // page) and the sibling itineraries on the server so they are in the HTML.
+    const [cityDestinations] = await Promise.all([
+      queryClient
+        .ensureQueryData(
+          destinationsQueryOptions(
+            { q: tour.city, destination_type: "tours", limit: 10 },
+            language,
+          ),
+        )
+        .catch(() => null),
+      queryClient
+        .ensureQueryData(toursQueryOptions({ city: tour.city }, language))
+        .catch(() => null),
+    ]);
+    const wanted = normalizeCityName(tour.city);
+    const cityDestination =
+      cityDestinations?.data.find((d) => normalizeCityName(d.name) === wanted) ??
+      cityDestinations?.data[0] ??
+      null;
+    return { tour, cityDestination };
   },
   head: ({ loaderData }) => {
-    if (!loaderData || !loaderData.tour) {
-      return {
-        meta: [{ title: "Tour not found" }, { name: "robots", content: "noindex" }],
-      };
-    }
-    const { tour } = loaderData;
+    if (!loaderData || !loaderData.tour) return notFoundHead("Tour not found");
+    const { tour, cityDestination } = loaderData;
     const rawDesc = tour.description[0] || "";
     const parsedDesc = parseTourDescription(rawDesc, tour.title, tour.city);
     const firstParagraph = parsedDesc.paragraphs[0] || "";
-    const cleanDescription = firstParagraph
-      .replace(/<[^>]*>/g, "")
+    const cleanDescription = decodeEntities(firstParagraph.replace(/<[^>]*>/g, ""))
       .replace(/\s+/g, " ")
       .trim();
-    const truncatedDesc =
-      tour.seo_description ||
-      cleanDescription.slice(0, 155) + (cleanDescription.length > 155 ? "..." : "");
-    const seoTitle = tour.seo_title || `${tour.title} — Artchitectours`;
-    const pageUrl = `https://architectural-canvas-three.vercel.app/tour/${tour.slug}`;
+    const description = tour.seo_description || cleanDescription;
+    const path = `/tour/${tour.slug}`;
+    const languages =
+      typeof tour.languages === "string"
+        ? tour.languages
+            .split(/[,/]/)
+            .map((s) => s.trim())
+            .filter(Boolean)
+        : undefined;
 
-    return {
-      meta: [
-        { title: seoTitle },
-        { name: "description", content: truncatedDesc },
-        ...(tour.seo_keywords ? [{ name: "keywords", content: tour.seo_keywords }] : []),
-        { property: "og:title", content: seoTitle },
-        { property: "og:description", content: truncatedDesc },
-        { property: "og:image", content: tour.heroImage },
-        { property: "og:url", content: pageUrl },
-        { property: "og:type", content: "website" },
-        { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:title", content: seoTitle },
-        { name: "twitter:description", content: truncatedDesc },
-        { name: "twitter:image", content: tour.heroImage },
-      ],
-      links: [{ rel: "canonical", href: pageUrl }],
-    };
+    return buildHead({
+      title: tour.seo_title || `${tour.title} — Artchitectours`,
+      rawTitle: true,
+      description,
+      path,
+      image: tour.heroImage,
+      imageAlt: tour.title,
+      keywords: tour.seo_keywords || undefined,
+      jsonLd: graphJsonLd([
+        touristTripJsonLd({
+          path,
+          name: tour.title,
+          description,
+          image: tour.heroImage,
+          city: tour.city,
+          country: cityDestination?.country,
+          languages,
+        }),
+        breadcrumbJsonLd([
+          { name: "Destinations", path: "/destinations" },
+          ...(tour.city
+            ? [
+                {
+                  name: tour.city,
+                  path: cityDestination ? `/destinations/${cityDestination.slug}` : undefined,
+                },
+              ]
+            : []),
+          { name: tour.title },
+        ]),
+      ]),
+    });
   },
   component: TourDetail,
   errorComponent: ({ error }) => (
     <Layout>
-      <div className="p-10 text-sm">{error.message}</div>
+      <div className="p-10 text-sm">{error instanceof Error ? error.message : String(error)}</div>
     </Layout>
   ),
   notFoundComponent: function TourNotFound() {
@@ -434,43 +504,15 @@ function TourDetail() {
   const { t, language } = useLanguage();
   const { slug } = Route.useParams();
   const { data: tour, isLoading } = useTour(slug, language);
-
-  // Dynamically synchronize document title and meta description with Admin Portal SEO settings
-  useEffect(() => {
-    if (!tour) return;
-    const originalTitle = document.title;
-    if (tour.seo_title) {
-      document.title = tour.seo_title;
-    }
-    let metaDesc = document.querySelector('meta[name="description"]');
-    const prevDesc = metaDesc ? metaDesc.getAttribute("content") : null;
-    if (tour.seo_description) {
-      if (!metaDesc) {
-        metaDesc = document.createElement("meta");
-        metaDesc.setAttribute("name", "description");
-        document.head.appendChild(metaDesc);
-      }
-      metaDesc.setAttribute("content", tour.seo_description);
-    }
-    return () => {
-      document.title = originalTitle;
-      if (metaDesc && prevDesc) metaDesc.setAttribute("content", prevDesc);
-    };
-  }, [tour]);
+  // SEO title/description now come from the route head() (server-rendered); the
+  // city entity resolved in the loader powers the destination → city → itinerary breadcrumb.
+  const { cityDestination } = Route.useLoaderData();
 
   // Fetch other tours available in the same city
-  const cityToursQuery = useTours(
-    { city: tour?.city },
-    { enabled: Boolean(tour?.city) },
-    language,
-  );
+  const cityToursQuery = useTours({ city: tour?.city }, { enabled: Boolean(tour?.city) }, language);
 
   // Fallback to catalogue tours if no other tours in this city exist
-  const allToursQuery = useTours(
-    { limit: 20 },
-    { enabled: !isLoading && Boolean(tour) },
-    language,
-  );
+  const allToursQuery = useTours({ limit: 20 }, { enabled: !isLoading && Boolean(tour) }, language);
 
   const otherCityTours = useMemo(() => {
     if (!tour) return [];
@@ -491,23 +533,29 @@ function TourDetail() {
     if (!tour) return [];
     return [
       {
-        label: t("tours.packages_badge", "Tour Catalogue"),
-        to: "/tours-display",
+        label: t("nav.destinations", "Destinations"),
+        to: "/destinations",
       },
       ...(tour.city
         ? [
-            {
-              label: tour.city,
-              to: "/tours-display",
-              search: { city: tour.city },
-            },
+            cityDestination
+              ? {
+                  label: cityDestination.name,
+                  to: "/destinations/$slug",
+                  params: { slug: cityDestination.slug },
+                }
+              : {
+                  label: tour.city,
+                  to: "/tours-display",
+                  search: { city: tour.city },
+                },
           ]
         : []),
       {
         label: tour.title,
       },
     ];
-  }, [tour, t]);
+  }, [tour, cityDestination, t]);
 
   const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
 
@@ -527,8 +575,18 @@ function TourDetail() {
 
   const navigate = useNavigate();
 
+  // SEO-21: view_tour once per tour page.
+  useEffect(() => {
+    if (!tour) return;
+    track("view_tour", { tour: tour.slug, city: tour.city, bookable: tour.is_bookable !== false });
+  }, [tour?.slug]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const handleActionClick = () => {
     if (!tour) return;
+    track("cta_click", {
+      cta: tour.is_bookable === false ? "request_quote" : "book_tour",
+      tour: tour.slug,
+    });
     if (tour.is_bookable === false) {
       navigate({
         to: "/contact",
@@ -580,16 +638,30 @@ function TourDetail() {
             caption={tour.city}
           >
             <div className="absolute inset-0 w-full h-full">
-              {carouselImages.map((img, idx) => (
-                <img
-                  key={img}
-                  src={img}
-                  alt={`${tour.title} — slide ${idx + 1}`}
-                  className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-in-out ${
-                    idx === currentImageIndex ? "opacity-100 z-10" : "opacity-0 z-0"
-                  }`}
-                />
-              ))}
+              {/* SEO-12: only the visible slide (and the next one, lazily) is loaded — the
+                  previous version fetched every full-size gallery original on page load. */}
+              {carouselImages.map((img, idx) => {
+                const isCurrent = idx === currentImageIndex;
+                const isNext = idx === (currentImageIndex + 1) % carouselImages.length;
+                if (!isCurrent && !isNext) return null;
+                return (
+                  <img
+                    key={img}
+                    src={optimizedSrc(img, 1200)}
+                    srcSet={srcSetFor(img, [640, 960, 1200, 1600])}
+                    sizes={SIZES.half}
+                    alt={`${tour.title} — slide ${idx + 1}`}
+                    width={1200}
+                    height={900}
+                    fetchPriority={idx === 0 ? "high" : "auto"}
+                    loading={isCurrent ? "eager" : "lazy"}
+                    decoding="async"
+                    className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-in-out ${
+                      isCurrent ? "opacity-100 z-10" : "opacity-0 z-0"
+                    }`}
+                  />
+                );
+              })}
             </div>
           </LightboxTrigger>
 
@@ -623,21 +695,33 @@ function TourDetail() {
 
           {/* Bottom Dots Navigation */}
           {carouselImages.length > 1 && (
-            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex gap-2">
+            <div
+              className="absolute bottom-2 left-1/2 -translate-x-1/2 z-20 flex gap-1"
+              role="group"
+              aria-label="Choose slide"
+            >
               {carouselImages.map((_, idx) => (
                 <button
                   key={idx}
+                  type="button"
                   onClick={(e) => {
                     e.stopPropagation();
                     setCurrentImageIndex(idx);
                   }}
-                  className={`w-2 h-2 rounded-full cursor-pointer transition-all ${
-                    idx === currentImageIndex
-                      ? "bg-white scale-125"
-                      : "bg-white/45 hover:bg-white/75"
-                  }`}
                   aria-label={`Go to slide ${idx + 1}`}
-                />
+                  aria-current={idx === currentImageIndex ? "true" : undefined}
+                  /* 24×24 target (WCAG 2.2 AA) around a small visual dot */
+                  className="w-6 h-6 flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-full"
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`block w-2 h-2 rounded-full transition-all ${
+                      idx === currentImageIndex
+                        ? "bg-white scale-125"
+                        : "bg-white/60 hover:bg-white/90"
+                    }`}
+                  />
+                </button>
               ))}
             </div>
           )}
@@ -654,7 +738,7 @@ function TourDetail() {
           <div className="mt-8 flex flex-row gap-4">
             {/* Box 1: Duration */}
             <div className="flex-1 border border-paper/20 rounded-sm p-4 text-center bg-paper/5 flex flex-col justify-center min-h-[90px]">
-              <span className="text-[10px] uppercase tracking-widest opacity-60 font-mono">
+              <span className="text-[10px] uppercase tracking-widest opacity-90 font-mono">
                 {t("tours.duration", "Duration")}
               </span>
               <span className="mt-2 font-mono font-bold text-sm">
@@ -672,7 +756,7 @@ function TourDetail() {
 
             {/* Box 2: Group size */}
             <div className="flex-1 border border-paper/20 rounded-sm p-4 text-center bg-paper/5 flex flex-col justify-center min-h-[90px]">
-              <span className="text-[10px] uppercase tracking-widest opacity-60 font-mono">
+              <span className="text-[10px] uppercase tracking-widest opacity-90 font-mono">
                 {t("tours.group_size", "Group size")}
               </span>
               <span className="mt-2 font-mono font-bold text-sm">
@@ -688,7 +772,7 @@ function TourDetail() {
 
             {/* Box 3: Customizable */}
             <div className="flex-1 border border-paper/20 rounded-sm p-4 text-center bg-paper/5 flex flex-col justify-center min-h-[90px]">
-              <span className="text-[10px] uppercase tracking-widest opacity-60 font-mono">
+              <span className="text-[10px] uppercase tracking-widest opacity-90 font-mono">
                 {t("tours.customizable", "Customizable")}
               </span>
               <span className="mt-2 font-mono font-bold text-sm">
@@ -710,11 +794,13 @@ function TourDetail() {
           <div className="mt-4 border border-paper/20 rounded-sm p-3.5 bg-paper/5 flex items-center gap-3">
             <Globe className="w-4 h-4 text-[#FF6B5A] shrink-0" />
             <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 font-mono text-xs">
-              <span className="text-[10px] uppercase tracking-widest opacity-70 font-mono font-bold">
+              <span className="text-[10px] uppercase tracking-widest opacity-90 font-mono font-bold">
                 {t("tours.languages_available", "Languages Available")}:
               </span>
               <span className="font-bold text-sm text-paper">
-                {tour.languages || parsedDesc.meta?.languages || "English, Spanish (others on request)"}
+                {tour.languages ||
+                  parsedDesc.meta?.languages ||
+                  "English, Spanish (others on request)"}
               </span>
             </div>
           </div>
@@ -732,7 +818,9 @@ function TourDetail() {
         <div className="grid grid-cols-1 md:grid-cols-10 gap-8 md:gap-12">
           {/* Left Column (70%): Description paragraphs */}
           <div className="md:col-span-7 tour-description-content space-y-6 text-sm md:text-base leading-relaxed text-graphite text-justify">
-            <style dangerouslySetInnerHTML={{ __html: `
+            <style
+              dangerouslySetInnerHTML={{
+                __html: `
               .tour-description-content, .tour-description-content *:not(a) {
                 color: var(--graphite) !important;
                 background-color: transparent !important;
@@ -742,37 +830,13 @@ function TourDetail() {
               .tour-description-content a {
                 color: var(--coral) !important;
               }
-            `}} />
-            {parsedDesc.paragraphs.length > 0 ? (
-              <>
-                {/* Description paragraphs */}
-                {parsedDesc.paragraphs.map((para, i) => {
-                  const hasHtml = /<[a-z/][\s\S]*>/i.test(para);
-                  if (hasHtml) {
-                    return <div key={`parsed-${i}`} dangerouslySetInnerHTML={{ __html: para }} />;
-                  }
-                  return <p key={`parsed-${i}`} dangerouslySetInnerHTML={{ __html: para }} />;
-                })}
-
-                {/* Additional paragraphs */}
-                {tour.description.slice(1).map((p, i) => {
-                  const hasHtml = /<[a-z/][\s\S]*>/i.test(p);
-                  if (hasHtml) {
-                    return <div key={`additional-${i}`} dangerouslySetInnerHTML={{ __html: p }} />;
-                  }
-                  return <p key={`additional-${i}`} dangerouslySetInnerHTML={{ __html: p }} />;
-                })}
-              </>
-            ) : (
-              // Fallback
-              tour.description.map((p, i) => {
-                const hasHtml = /<[a-z/][\s\S]*>/i.test(p);
-                if (hasHtml) {
-                  return <div key={i} dangerouslySetInnerHTML={{ __html: p }} />;
-                }
-                return <p key={i} dangerouslySetInnerHTML={{ __html: p }} />;
-              })
-            )}
+            `,
+              }}
+            />
+            {(parsedDesc.paragraphs.length > 0
+              ? [...parsedDesc.paragraphs, ...tour.description.slice(1)]
+              : tour.description
+            ).map((para, i) => renderTourParagraph(para, `para-${i}`))}
           </div>
 
           {/* Right Column (30%): Highlights List */}
@@ -825,7 +889,9 @@ function TourDetail() {
         </div>
 
         {cityToursQuery.isLoading ? (
-          <div className="py-12"><LoadingState /></div>
+          <div className="py-12">
+            <LoadingState />
+          </div>
         ) : displayedOtherTours.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 border-b-2 border-ink">
             {displayedOtherTours.map((t, i) => (
@@ -838,7 +904,7 @@ function TourDetail() {
           <div className="p-8 md:p-12 text-center text-graphite font-mono text-sm border-b-2 border-ink">
             {t(
               "breadcrumbs.no_other_tours_city",
-              "No other tours currently scheduled in this city. Explore other architecture destinations below."
+              "No other tours currently scheduled in this city. Explore other architecture destinations below.",
             )}
           </div>
         )}
@@ -848,11 +914,11 @@ function TourDetail() {
       <div className="fixed bottom-[66px] right-6 md:bottom-[84px] md:right-8 z-50 animate-in fade-in slide-in-from-bottom-5 duration-300">
         <button
           onClick={handleActionClick}
-          className="font-mono font-extrabold text-sm md:text-base uppercase tracking-widest py-4 px-8 rounded-[8px] hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 block shadow-2xl cursor-pointer bg-[#FF6B5A] text-white border border-[#FF6B5A]"
+          className="font-mono font-extrabold text-sm md:text-base uppercase tracking-widest py-4 px-8 rounded-[8px] hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 block shadow-2xl cursor-pointer bg-coral text-coral-foreground border-2 border-ink"
         >
           {tour.is_bookable === false
-            ? t("tours.request_tour_email", "Request Tour By Email")
-            : t("tours.book_this_tour", "Book This Tour")}
+            ? t("tours.request_tour_email", "Request a quote")
+            : t("tours.book_this_tour", "Book this tour")}
         </button>
       </div>
 

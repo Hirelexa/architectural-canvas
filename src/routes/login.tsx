@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { buildHead } from "@/lib/seo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Layout } from "@/components/site/Layout";
 import { PageTitle, CTAButton } from "@/components/site/ui";
@@ -10,7 +11,9 @@ export const Route = createFileRoute("/login")({
   validateSearch: (search: Record<string, unknown>): LoginSearch => ({
     redirect: typeof search.redirect === "string" ? search.redirect : undefined,
   }),
-  head: () => ({ meta: [{ title: "Log in — Artchitectours" }] }),
+  // Account pages are never indexable (SEO-09 sitemap/robots exclude them too).
+  head: () =>
+    buildHead({ title: "Log in — Artchitectours", rawTitle: true, path: "/login", noindex: true }),
   component: LoginPage,
 });
 
@@ -43,10 +46,7 @@ function LoginPage() {
   }
 
   return (
-    <Layout
-      breadcrumbs={[{ label: "Log in" }]}
-      backFallback="/"
-    >
+    <Layout breadcrumbs={[{ label: "Log in" }]} backFallback="/">
       <PageTitle eyebrow="Account" title="Log in" />
       <div className="max-w-md mx-auto px-6 py-12">
         <form onSubmit={handleSubmit} className="grid gap-5">

@@ -11,26 +11,36 @@ interface LanguageContextProps {
 const TRANSLATIONS: Record<Language, Record<string, string>> = {
   ENG: {
     "about.eyebrow": "· About Us",
-    "about.heading": "Artchitectours is the world’s reference travel, tours and events agency related to architecture and urban planning worldwide.",
-    "about.intro": "Artchitectours is the world's reference travel, tours and events agency related to architecture and urban planning worldwide. Our guides are practising architects, urbanists, landscapers and engineers — residents of the cities they show.",
+    "about.heading":
+      "Artchitectours is the world’s reference travel, tours and events agency related to architecture and urban planning worldwide.",
+    "about.intro":
+      "Artchitectours is the world's reference travel, tours and events agency related to architecture and urban planning worldwide. Our guides are practising architects, urbanists, landscapers and engineers — residents of the cities they show.",
     "about.keep_updated": "Keep Updated",
-    "about.mission_desc": "Make architecture travel meaningful. Every route is built with the same criteria a practising architect would apply on their own trip — with the logistics, access and local relationships of a full travel agency.",
+    "about.mission_desc":
+      "Make architecture travel meaningful. Every route is built with the same criteria a practising architect would apply on their own trip — with the logistics, access and local relationships of a full travel agency.",
     "about.mission_title": "· Our mission",
     "about.newsletter_desc": "Subscribe to our Newsletter to receive our last news and updates",
     "about.newsletter_title": "· Newsletter Subscription",
-    "about.p1": "We began in 2005 doing guided visits with architects in Barcelona and since then our vocation has been to expand ourselves covering new countries and cities of all the world with our services on guided tours done by architects, events designed by architects and trips focused in architecture.",
-    "about.p2": "Our team formed by local collaborator architects around the world work to spread architecture, urbanism and design through their passion and knowledge.",
-    "about.p3": "We are a global travel and event agency that gives services to agents related to the construction sector (universities, closed corporations, public organisms), as well as the incentive, tourism and convention sector worldwide.",
-    "about.p4": "Our clients come from different countries spread around the world and travelling to other countries in the earth.",
-    "about.p5_part1": "Our headquarters are in Barcelona (Spain), from where our architect’s team will design and prepare your tailor-made journey or event, as well as choose the most suitable architects for your ",
+    "about.p1":
+      "We began in 2005 doing guided visits with architects in Barcelona and since then our vocation has been to expand ourselves covering new countries and cities of all the world with our services on guided tours done by architects, events designed by architects and trips focused in architecture.",
+    "about.p2":
+      "Our team formed by local collaborator architects around the world work to spread architecture, urbanism and design through their passion and knowledge.",
+    "about.p3":
+      "We are a global travel and event agency that gives services to agents related to the construction sector (universities, closed corporations, public organisms), as well as the incentive, tourism and convention sector worldwide.",
+    "about.p4":
+      "Our clients come from different countries spread around the world and travelling to other countries in the earth.",
+    "about.p5_part1":
+      "Our headquarters are in Barcelona (Spain), from where our architect’s team will design and prepare your tailor-made journey or event, as well as choose the most suitable architects for your ",
     "about.p5_part2": " focused in architecture, depending on your group or destination.",
-    "about.p6_part1": "If you wish to have more information about Artchitectours, please do not hesitate to contact us at ",
+    "about.p6_part1":
+      "If you wish to have more information about Artchitectours, please do not hesitate to contact us at ",
     "about.p6_part2": ".",
     "about.title": "A travel agency curated by architects",
     "badge.new": "NEW",
-    "blog.intro": "Explore architecture, design, cities, and travel through expert articles, inspiring stories, and unique perspectives from around the world.",
+    "blog.intro":
+      "Explore architecture, design, cities, and travel through expert articles, inspiring stories, and unique perspectives from around the world.",
     "blog.read_article": "Read article",
-    "blog.title": "BLOG ·",
+    "blog.title": "Architecture Travel Journal",
     "booking.account_number": "Account Number:",
     "booking.additional_comments": "Additional comments for the guide",
     "booking.address_label": "Address:",
@@ -50,11 +60,14 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "booking.bank_receipt_notice": "Your booking will be confirmed upon receipt of payment",
     "booking.bank_status.balance": "Balance to pay",
     "booking.bank_status.check_again": "Check again",
-    "booking.bank_status.checking_body": "Please keep this page open while we confirm the payment with your bank.",
+    "booking.bank_status.checking_body":
+      "Please keep this page open while we confirm the payment with your bank.",
     "booking.bank_status.checking_title": "Confirming your bank payment…",
-    "booking.bank_status.email_sent": "A confirmation email with your booking details is on its way.",
+    "booking.bank_status.email_sent":
+      "A confirmation email with your booking details is on its way.",
     "booking.bank_status.error_title": "We couldn't check the payment",
-    "booking.bank_status.failed_body": "The payment was cancelled or declined by your bank. No money has been taken, and your booking is still reserved — you can try the bank payment again.",
+    "booking.bank_status.failed_body":
+      "The payment was cancelled or declined by your bank. No money has been taken, and your booking is still reserved — you can try the bank payment again.",
     "booking.bank_status.failed_title": "Bank payment not completed",
     "booking.bank_status.paid_now": "Paid now",
     "booking.bank_status.paid_title": "Payment confirmed",
@@ -69,7 +82,8 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "booking.card_fee": "CARD PROCESSING FEE (+2.2%)",
     "booking.close": "Close",
     "booking.comments_placeholder": "Any special requests or pickup notes...",
-    "booking.confirm_contact_shortly": "We will contact you shortly by email to confirm all the details.",
+    "booking.confirm_contact_shortly":
+      "We will contact you shortly by email to confirm all the details.",
     "booking.confirm_manual_wire": "CONFIRM BOOKING (MANUAL WIRE)",
     "booking.confirm_title": "Booking Confirmed!",
     "booking.date_label": "Date:",
@@ -80,7 +94,8 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "booking.duration_8h": "8 Hours",
     "booking.email_address": "Email address",
     "booking.email_address_req": "Email Address *",
-    "booking.email_confirm_text": "A confirmation email with your detailed itinerary and receipt has been sent to email address:",
+    "booking.email_confirm_text":
+      "A confirmation email with your detailed itinerary and receipt has been sent to email address:",
     "booking.email_confirmation": "Email Confirmation:",
     "booking.estimated_pax": "Estimated Pax",
     "booking.fri": "Fri",
@@ -92,12 +107,15 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "booking.instant_bank_bullet1": "✓ Secure redirect to your online bank app/site",
     "booking.instant_bank_bullet2": "✓ Instant confirmation without manual wire delays",
     "booking.instant_bank_bullet3": "✓ No additional card processing fees",
-    "booking.instant_bank_desc": "Authorise payment directly from your bank account via Global Payments Open Banking. Instant, secure, and automatically verified.",
+    "booking.instant_bank_desc":
+      "Authorise payment directly from your bank account via Global Payments Open Banking. Instant, secure, and automatically verified.",
     "booking.instant_bank_title": "INSTANT BANK TRANSFER",
     "booking.large_group": "(Large Group)",
-    "booking.locked_desc_prefix": "Direct online booking is locked for this tour as guide availability must be confirmed. Please submit your enquiry below and our local architect coordinator in",
+    "booking.locked_desc_prefix":
+      "Direct online booking is locked for this tour as guide availability must be confirmed. Please submit your enquiry below and our local architect coordinator in",
     "booking.locked_desc_suffix": "will reply with a customized proposal within 24 hours.",
-    "booking.locked_placeholder": "Specify preferred dates, language preferences, or specific architectural interests...",
+    "booking.locked_placeholder":
+      "Specify preferred dates, language preferences, or specific architectural interests...",
     "booking.locked_title": "Direct Online Booking On Request",
     "booking.manual_bank_btn": "Manual Bank Wire",
     "booking.modal_title": "BOOK YOUR ARCHITECTURE TOUR",
@@ -164,7 +182,8 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "breadcrumbs.back": "Back",
     "breadcrumbs.home": "Home",
     "breadcrumbs.more_tours": "More architecture tours",
-    "breadcrumbs.no_other_tours_city": "No other tours currently scheduled in this city. Explore other architecture destinations below.",
+    "breadcrumbs.no_other_tours_city":
+      "No other tours currently scheduled in this city. Explore other architecture destinations below.",
     "breadcrumbs.other_tours_in": "Other tours in",
     "breadcrumbs.see_all_city": "See all tours in",
     "common.clear_search": "Clear Search ×",
@@ -180,26 +199,32 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "contact.call_center": "Call center",
     "contact.eyebrow": "· Contact",
     "contact.follow_our_journey": "Follow our journey",
-    "contact.intro": "We reply within 48 hours. Send us the city, the group and the dates — our architect team will come back with a proposal.",
+    "contact.intro":
+      "We reply within 48 hours. Send us the city, the group and the dates — our architect team will come back with a proposal.",
     "contact.mail": "Mail",
     "contact.mail_response": "Response within 24/48 hours (Mon–Fri)",
     "contact.reach_us": "Reach us",
     "contact.skype": "Skype",
     "contact.title": "Tell us your architectural tour idea",
-    "csr.co2_p1": "Our commitment to the environment is a priority that guides all our actions. Through our partnership with Sustainable Travel International (STI) — an organization that has connected travelers and businesses with verified carbon-offset projects since 2002 — we offset 100% of the CO₂ emissions generated by our trips, investing in audited international projects that protect vulnerable ecosystems and promote renewable energy.",
+    "csr.co2_p1":
+      "Our commitment to the environment is a priority that guides all our actions. Through our partnership with Sustainable Travel International (STI) — an organization that has connected travelers and businesses with verified carbon-offset projects since 2002 — we offset 100% of the CO₂ emissions generated by our trips, investing in audited international projects that protect vulnerable ecosystems and promote renewable energy.",
     "csr.co2_projects_title": "Projects we help support",
     "csr.co2_tab_subtitle": "Offsetting travel emissions",
     "csr.co2_tab_title": "CO2 Offset · Sustainability",
     "csr.eyebrow": "CSR",
     "csr.initiatives_title": "Our CSR Initiatives",
-    "csr.intro": "We recognize the profound impact of travel and architecture on local communities and the environment.",
+    "csr.intro":
+      "We recognize the profound impact of travel and architecture on local communities and the environment.",
     "csr.table_days": "Days",
     "csr.table_offset": "CO₂ Offset",
     "csr.table_trip": "Trip",
     "csr.title": "Corporate Social Responsibility",
-    "csr.unicef_caption": "The CEO of Artchitectours, Mr. Jordi Puig, with the Member of the Board of Trustees of UNICEF Spanish Committee, Mrs. Anna Folch.",
-    "csr.unicef_p1": "Since 2021, Artchitectours has been part of UNICEF's Pymes Amigas program — an initiative designed for small and medium-sized enterprises, professional associations and other private-sector groups committed to childhood and sustainable development. We contribute an annual donation to UNICEF Spain's \"Multiplica por la Infancia\" scheme, which pools many small collaborations to multiply their impact.",
-    "csr.unicef_p2": "Multiplica entities donate to Escuelas para África (Schools for Africa), an initiative founded in 2004 with the Nelson Mandela Foundation and the Peter Krämer Foundation to build child-friendly schools — safe spaces that pair education with access to water, healthcare, food and sanitation.",
+    "csr.unicef_caption":
+      "The CEO of Artchitectours, Mr. Jordi Puig, with the Member of the Board of Trustees of UNICEF Spanish Committee, Mrs. Anna Folch.",
+    "csr.unicef_p1":
+      "Since 2021, Artchitectours has been part of UNICEF's Pymes Amigas program — an initiative designed for small and medium-sized enterprises, professional associations and other private-sector groups committed to childhood and sustainable development. We contribute an annual donation to UNICEF Spain's \"Multiplica por la Infancia\" scheme, which pools many small collaborations to multiply their impact.",
+    "csr.unicef_p2":
+      "Multiplica entities donate to Escuelas para África (Schools for Africa), an initiative founded in 2004 with the Nelson Mandela Foundation and the Peter Krämer Foundation to build child-friendly schools — safe spaces that pair education with access to water, healthcare, food and sanitation.",
     "csr.unicef_partner_since": "Partner since 2021",
     "csr.unicef_stat1_label": "Children reached since 2005",
     "csr.unicef_stat2_label": "African countries, with a focus on children with disabilities",
@@ -207,10 +232,12 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "destinations.all_regions": "All regions",
     "destinations.back_to_destinations": "Back to destinations",
     "destinations.guided_tours_in": "Guided Tours in",
-    "destinations.intro": "A living index of cities where our architect-guides run tours: canonical modernist landmarks, contemporary icons and hidden urbanist gems across 90+ destinations worldwide.",
+    "destinations.intro":
+      "A living index of cities where our architect-guides run tours: canonical modernist landmarks, contemporary icons and hidden urbanist gems across 90+ destinations worldwide.",
     "destinations.no_matches": "No cities match your search",
     "destinations.no_matches_tip": "Try a different city name or clear the country filter.",
-    "destinations.no_scheduled_departures": "No scheduled departures for {city} currently. You can request a custom proposal using the button above.",
+    "destinations.no_scheduled_departures":
+      "No scheduled departures for {city} currently. You can request a custom proposal using the button above.",
     "destinations.not_found": "Destination not found",
     "destinations.other_destinations": "Other destinations",
     "destinations.search_placeholder": "Search cities...",
@@ -225,9 +252,12 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "events.gallery_eyebrow": "· EVENT GALLERY",
     "events.gallery_heading": "From our congresses & architecture events",
     "events.how_we_work": "How we work",
-    "events.intro": "We are an events agency formed by architects, specialised in construction, architecture, urbanism and design. We coordinate the architectural side of your event end-to-end: venue, thematic routes, speakers and guide-architects.",
-    "events.intro_p1": "We organize professional architecture events — congresses, thematic routes, guided visits and talks — tailored to your organization.",
-    "events.intro_p2": "Our architect-guides handle speakers, itineraries, services and catering so you can focus on your event's goals.",
+    "events.intro":
+      "We are an events agency formed by architects, specialised in construction, architecture, urbanism and design. We coordinate the architectural side of your event end-to-end: venue, thematic routes, speakers and guide-architects.",
+    "events.intro_p1":
+      "We organize professional architecture events — congresses, thematic routes, guided visits and talks — tailored to your organization.",
+    "events.intro_p2":
+      "Our architect-guides handle speakers, itineraries, services and catering so you can focus on your event's goals.",
     "events.planning_title": "Planning a congress or a delegation?",
     "events.reference_images": "Reference Images",
     "events.request_category": "Request this category",
@@ -236,14 +266,22 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "events.select_timeline": "Select a timeline node to view details",
     "events.talk_team": "Talk to our events team",
     "events.title": "Architecture Events & Congress Support",
-    "faq.a1": "An architecture tour is a guided visit focused on a city's buildings, urban design, and architectural history, led by a professional local architect.",
-    "faq.a2": "Our tours are led by local architects, urban planners, professors, designers, and other architecture professionals who live and work in the city you are visiting.",
-    "faq.a3": "Our architecture tours are open to anyone with an interest in architecture, design, urbanism, and the built environment. No professional background or previous knowledge is required.",
-    "faq.a4": "We run architecture tours in design-forward cities worldwide with new destinations added regularly. Check our list of destinations for more information.",
-    "faq.a5": "No. All our tours are private and customized to each client’s interests, schedule, and level of knowledge. We can tailor the itinerary around specific architects, buildings, neighbourhoods, themes, or architectural periods, creating a unique experience for each group.",
-    "faq.a6": "Browse our tours page to see current itineraries or contact us directly to plan a custom architecture trip for your group.",
-    "faq.a7": "An architecture tour offers a different way to discover and understand a city through its buildings, spaces, history, and urban development. Rather than simply visiting landmarks, you gain insight into the ideas, people, and stories behind the places you see.",
-    "faq.a8": "The languages available depend on the destination and the availability of our local guides.\n\nWe offer tours in different languages depending on the city. If you have a specific language request, feel free to contact us and we’ll do our best to accommodate it.",
+    "faq.a1":
+      "An architecture tour is a guided visit focused on a city's buildings, urban design, and architectural history, led by a professional local architect.",
+    "faq.a2":
+      "Our tours are led by local architects, urban planners, professors, designers, and other architecture professionals who live and work in the city you are visiting.",
+    "faq.a3":
+      "Our architecture tours are open to anyone with an interest in architecture, design, urbanism, and the built environment. No professional background or previous knowledge is required.",
+    "faq.a4":
+      "We run architecture tours in design-forward cities worldwide with new destinations added regularly. Check our list of destinations for more information.",
+    "faq.a5":
+      "No. All our tours are private and customized to each client’s interests, schedule, and level of knowledge. We can tailor the itinerary around specific architects, buildings, neighbourhoods, themes, or architectural periods, creating a unique experience for each group.",
+    "faq.a6":
+      "Browse our tours page to see current itineraries or contact us directly to plan a custom architecture trip for your group.",
+    "faq.a7":
+      "An architecture tour offers a different way to discover and understand a city through its buildings, spaces, history, and urban development. Rather than simply visiting landmarks, you gain insight into the ideas, people, and stories behind the places you see.",
+    "faq.a8":
+      "The languages available depend on the destination and the availability of our local guides.\n\nWe offer tours in different languages depending on the city. If you have a specific language request, feel free to contact us and we’ll do our best to accommodate it.",
     "faq.q1": "What is an architecture tour?",
     "faq.q2": "Who leads Artchitectours tours?",
     "faq.q3": "Who can join an architecture tour?",
@@ -256,7 +294,8 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "footer.address_label": "Address:",
     "footer.address_val": "C/ Trafalgar 10, 2º Piso 2C, 08010 Barcelona, Spain",
     "footer.all_tours": "All Guided Tours",
-    "footer.col1_desc": "Artchitectours is a licensed international travel agency curating specialized architecture tours led by practicing architects worldwide.",
+    "footer.col1_desc":
+      "Artchitectours is a licensed international travel agency curating specialized architecture tours led by practicing architects worldwide.",
     "footer.col1_hours": "Monday–Thursday: 9.30h–18.00h | Friday: 9.30h–15.00h",
     "footer.col1_title": "Headquarters",
     "footer.col2_title": "Curated Tours",
@@ -265,9 +304,11 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "footer.destinations": "All Destinations",
     "footer.events": "Architecture Events",
     "footer.follow_us": "Follow Us:",
-    "footer.guides_desc": "Every tour curated and led exclusively by practicing local architects in each city.",
+    "footer.guides_desc":
+      "Every tour curated and led exclusively by practicing local architects in each city.",
     "footer.guides_title": "Licensed Architect Guides",
-    "footer.hero_desc": "Our practicing architect travel advisors assist with private study trips, university groups, and tailored route planning.",
+    "footer.hero_desc":
+      "Our practicing architect travel advisors assist with private study trips, university groups, and tailored route planning.",
     "footer.hero_eyebrow": "Bespoke Architectural Tours",
     "footer.hero_title": "Planning a group, corporate study, or custom itinerary?",
     "footer.inquire_now": "Inquire Now",
@@ -277,7 +318,8 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "footer.license_title": "License GC-002148",
     "footer.more_info": "More Info",
     "footer.office_title": "Headquarters",
-    "footer.payment_desc": "Credit cards, PayPal, bank transfers, and corporate invoicing available.",
+    "footer.payment_desc":
+      "Credit cards, PayPal, bank transfers, and corporate invoicing available.",
     "footer.payment_title": "Payment & Invoicing",
     "footer.phone_label": "Phone:",
     "footer.phone_val": "+34 935 196 690",
@@ -287,14 +329,16 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "footer.schedule_mon_thu": "Monday–Thursday: 9.30h–18.00h",
     "footer.security_desc": "PCI-DSS Level 1 Safe",
     "footer.security_title": "256-Bit SSL Secured",
-    "footer.sustainability_desc": "Verified Reforestation",
+    "footer.sustainability_desc": "Our CSR and CO₂ commitments",
     "footer.sustainability_title": "100% Carbon Neutral",
     "footer.trips": "Architecture Study Trips",
-    "footer.unicef_desc": "Supporting child welfare and sustainable educational travel initiatives internationally.",
+    "footer.unicef_desc":
+      "Supporting child welfare and sustainable educational travel initiatives internationally.",
     "footer.unicef_title": "UNICEF Corporate Partner",
     "footer.whatsapp_chat": "WhatsApp Chat",
     "form.community": "Artchitectours Community",
-    "form.error.date_advance": "Bookings and tour requests must be made at least 20 days in advance.",
+    "form.error.date_advance":
+      "Bookings and tour requests must be made at least 20 days in advance.",
     "form.error.generic": "Something went wrong. Please try again.",
     "form.error.rate_limit": "Too many requests. Please try again in a minute.",
     "form.label.anything_else": "Anything else?",
@@ -303,7 +347,8 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "form.label.consent_legal_link": "Legal Notice & Privacy Policy",
     "form.label.consent_prefix": "I have read and accept the",
     "form.label.consent_required": "Please accept the legal notice and privacy policy to submit.",
-    "form.label.consent_suffix": "and consent to the processing of my personal data for managing my enquiry.",
+    "form.label.consent_suffix":
+      "and consent to the processing of my personal data for managing my enquiry.",
     "form.label.country": "Country",
     "form.label.date": "Preferred date",
     "form.label.destination": "Country",
@@ -335,14 +380,17 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "form.label.select_date": "Select date...",
     "form.label.send_subscription": "Send Subscription",
     "form.label.subscribe_newsletter": "Yes, I would like to receive the Artchitectours newsletter",
-    "form.legal.disclaimer": "Controller: Artchitectours Travel S.L. Purpose: Respond to your enquiry and manage requested tour proposals. Lawfulness: User consent. Recipients: Data will not be transferred to third parties without legal obligation. Rights: You may exercise your rights of access, rectification and erasure at info@artchitectours.com.",
+    "form.legal.disclaimer":
+      "Controller: Artchitectours Travel S.L. Purpose: Respond to your enquiry and manage requested tour proposals. Lawfulness: User consent. Recipients: Data will not be transferred to third parties without legal obligation. Rights: You may exercise your rights of access, rectification and erasure at info@artchitectours.com.",
     "form.official_enquiry": "Artchitectours Official Enquiry",
     "form.other_multiple_countries": "🌐 Other / Multiple countries",
     "form.placeholder.destination_eg": "e.g. Spain, France, Japan",
     "form.placeholder.inquiry_choose": "Choose one option",
     "form.placeholder.language": "Choose language",
-    "form.placeholder.message_requirements": "Tell us about your group, architectural interests, preferred timings or requirements...",
-    "form.placeholder.newsletter_notes": "Optional notes or destinations you are most curious about...",
+    "form.placeholder.message_requirements":
+      "Tell us about your group, architectural interests, preferred timings or requirements...",
+    "form.placeholder.newsletter_notes":
+      "Optional notes or destinations you are most curious about...",
     "form.privacy_notice": "Privacy Notice",
     "form.section.contact_info": "1. Contact Information",
     "form.section.message": "3. Your Message & Requirements",
@@ -350,13 +398,16 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "form.send_message": "Send message",
     "form.sending": "Sending…",
     "form.status.news_success": "Thank you for subscribing!",
-    "form.status.news_success_details": "We have received your subscription request. You are now signed up to receive our newsletter and updates.",
+    "form.status.news_success_details":
+      "We have received your subscription request. You are now signed up to receive our newsletter and updates.",
     "form.status.reply_time": "We reply within 24–48 hours.",
-    "form.status.reply_time_detailed": "Our architect team will review your enquiry and get back to you with a personalized proposal within 24 to 48 hours.",
+    "form.status.reply_time_detailed":
+      "Our architect team will review your enquiry and get back to you with a personalized proposal within 24 to 48 hours.",
     "form.status.send_another": "Send another enquiry",
     "form.status.submitting": "Sending your message...",
     "form.status.success": "Enquiry received! We will reply within 24–48h.",
-    "form.status.success_email_sent": "A confirmation email with a copy of your enquiry has been sent to",
+    "form.status.success_email_sent":
+      "A confirmation email with a copy of your enquiry has been sent to",
     "form.status.success_title": "Enquiry Sent Successfully",
     "form.summary.contact_name": "Contact Name",
     "form.summary.country": "Selected Country",
@@ -372,22 +423,29 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "form.summary.travelers": "travelers",
     "form.tell_us_idea": "Tell us your architectural tour idea",
     "gallery.reference_title": "Reference Gallery",
-    "guides.description": "Our guides are professionals in the field of construction: urbanists, architects, landscapers, engineers… All residents of the cities of our tours and trips. Don't miss the opportunity to live this unique experience where you will enjoy the experience and professionalism of our guides.",
+    "guides.description":
+      "Our guides are professionals in the field of construction: urbanists, architects, landscapers, engineers… All residents of the cities of our tours and trips. Don't miss the opportunity to live this unique experience where you will enjoy the experience and professionalism of our guides.",
     "hero.typography": "TYPOGRAPHIE:\nTT INTERPHASES\nMONO",
-    "home.congresses_desc": "As experts in architecture we will find the best location for your congress, hotels with an interest in design and architecture, the thematic activities best suited to your target or group, the best speakers, routes, guide-architects, services and caterings.",
+    "home.congresses_desc":
+      "As experts in architecture we will find the best location for your congress, hotels with an interest in design and architecture, the thematic activities best suited to your target or group, the best speakers, routes, guide-architects, services and caterings.",
     "home.congresses_title": "Congresses & Group Trips",
-    "home.destinations_intro": "Every itinerary is built around buildings, not sightseeing checklists. Our architecture tours are guided by local architects who know each city's design history, current projects, and the studios worth visiting — from Copenhagen's modernist housing to Tokyo's experimental residential architecture.",
+    "home.destinations_intro":
+      "Every itinerary is built around buildings, not sightseeing checklists. Our architecture tours are guided by local architects who know each city's design history, current projects, and the studios worth visiting — from Copenhagen's modernist housing to Tokyo's experimental residential architecture.",
     "home.destinations_title": "Architecture Tours in the World's Most Design-Forward Cities",
     "home.events_talks_title": "Architecture Events & Guided Talks",
     "home.faq_title": "Frequently Asked Questions",
-    "home.hero_subtitle": "Private architecture tours, events, talks and workshops led by local architects.",
+    "home.hero_subtitle":
+      "Private architecture tours, events, talks and workshops led by local architects.",
     "home.hero_title": "Discover Cities\nThrough Architecture",
     "home.instagram": "Instagram",
-    "home.services_intro": "Whether you're traveling solo, planning a study trip for your team, or organizing a congress, we design architecture-focused travel around your group's interests — public tours, private events, and fully managed corporate trips.",
+    "home.services_intro":
+      "Whether you are travelling solo, planning a study trip for your team or organising a congress, we design architecture-focused travel around your group's interests — private tours, private events and fully managed corporate trips.",
     "home.services_title": "Guided Architecture Tours, Events & Corporate Trips",
-    "home.stories_intro": "See what past travelers say about touring with local architects, follow along on Instagram, and read our latest architecture and travel stories from cities around the world.",
+    "home.stories_intro":
+      "See what past travelers say about touring with local architects, follow along on Instagram, and read our latest architecture and travel stories from cities around the world.",
     "home.stories_title": "Traveler Reviews, Instagram & Architecture Stories",
-    "home.study_trips_desc": "Organize a corporate tour to inspire your team, offer a unique experience to your clients, or strengthen relationships with your suppliers. We tailor each tour to the interests and objectives of your company or institution. Trust our professionals to create a memorable experience while making the most of your budget.",
+    "home.study_trips_desc":
+      "Organize a corporate tour to inspire your team, offer a unique experience to your clients, or strengthen relationships with your suppliers. We tailor each tour to the interests and objectives of your company or institution. Trust our professionals to create a memorable experience while making the most of your budget.",
     "home.study_trips_title": "Corporate Study Tours",
     "lang.catalan": "Catalan",
     "lang.english": "English",
@@ -417,10 +475,12 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "packages.eyebrow": "· Tour Catalogue",
     "packages.form_title": "Book a tour from catalogue",
     "packages.heading": "TOUR CATALOGUE",
-    "packages.intro": "Our standard architecture tour catalogue features carefully designed itineraries with fixed routes and durations — usually 4 or 8 hours, but by connecting different tours they can extend to two or three days. Let our architects advise you on how to take the most advantage of your guided visit in every city.",
+    "packages.intro":
+      "Our standard architecture tour catalogue features carefully designed itineraries with fixed routes and durations — usually 4 or 8 hours, but by connecting different tours they can extend to two or three days. Let our architects advise you on how to take the most advantage of your guided visit in every city.",
     "packages.submit": "Request catalogue tour",
     "packages.title": "4-hour, 8-hour, 2-day and 3-day architecture tours",
-    "reviews.disclaimer": "Verified customer feedback available on our official Google and TripAdvisor profiles. Check our verified reviews to see what architects and travellers say about Artchitectours.",
+    "reviews.disclaimer":
+      "Verified customer feedback available on our official Google and TripAdvisor profiles. Check our verified reviews to see what architects and travellers say about Artchitectours.",
     "reviews.excellent_rating": "Excellent Traveller Rating",
     "reviews.eyebrow": "· Reviews",
     "reviews.g1": "Continuous itinerary improvement",
@@ -441,47 +501,63 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "stats.collaborators": "Collaborators",
     "stats.countries": "Countries",
     "stats.persons_per_year": "Persons per year",
-    "tailor.competition_p": "In case of planning an architecture competition, a good idea is to explore and study the field and the relevant topics involved during the preparatory works. Contact us and we will support you.",
+    "tailor.competition_p":
+      "In case of planning an architecture competition, a good idea is to explore and study the field and the relevant topics involved during the preparatory works. Contact us and we will support you.",
     "tailor.competition_title": "Support to architecture competitions",
     "tailor.form_title": "Design my tailor made tour",
-    "tailor.p1": "Explain us the idea or objective you want to obtain doing the guided tour with our architect guide depending on the city where you are travelling and we will create tailor made tours depending on the available time for the architecture or design guided tour.",
-    "tailor.p2": "In case of being interested, we can arrange interior visits in public or private buildings in which someone travelling on their own could not be able to visit without Artchitectours’ help.",
-    "tailor.p3": "Our architecture tailor made tours and design guided visits are carefully planned in order to adapt to each group in particular: from the appropriate architecture guide assignment until the rest breaks, the type of transportation, etc.",
-    "tailor.p4": "As a travel agency we offer restaurants, transportation, tickets, extras, hotels... to make of your guided visit a complete experience for the senses.",
+    "tailor.p1":
+      "Explain us the idea or objective you want to obtain doing the guided tour with our architect guide depending on the city where you are travelling and we will create tailor made tours depending on the available time for the architecture or design guided tour.",
+    "tailor.p2":
+      "In case of being interested, we can arrange interior visits in public or private buildings in which someone travelling on their own could not be able to visit without Artchitectours’ help.",
+    "tailor.p3":
+      "Our architecture tailor made tours and design guided visits are carefully planned in order to adapt to each group in particular: from the appropriate architecture guide assignment until the rest breaks, the type of transportation, etc.",
+    "tailor.p4":
+      "As a travel agency we offer restaurants, transportation, tickets, extras, hotels... to make of your guided visit a complete experience for the senses.",
     "tailor.submit": "Request proposal",
     "tailor.title": "TAILOR MADE TOURS",
     "talks.advise": "and we will advise you.",
-    "talks.p1": "Do you want to add a high added value component to your architecture, urbanism or design trip or guided tour?",
-    "talks.p2": "Our team will search in our local network in order to select the best professional of the construction or design sector with guarantees of bringing a high added value to the group during their activities through a professional presentation.",
-    "talks.p3": "Presentations about concrete topics suggested by our clients or suggested by Artchitectours, done in singular places.",
-    "talks.p4": "An introductory presentation or talk by an architecture or design professional at the beginning of the activities will focus the group in the desired topic, give key instructions and will help to bring out the best of your architecture guided visit.",
-    "talks.p5": "We offer simultaneous translation service, interpretation, etc. In order not to have to renounce to the the best speaker because of language problems.",
+    "talks.p1":
+      "Do you want to add a high added value component to your architecture, urbanism or design trip or guided tour?",
+    "talks.p2":
+      "Our team will search in our local network in order to select the best professional of the construction or design sector with guarantees of bringing a high added value to the group during their activities through a professional presentation.",
+    "talks.p3":
+      "Presentations about concrete topics suggested by our clients or suggested by Artchitectours, done in singular places.",
+    "talks.p4":
+      "An introductory presentation or talk by an architecture or design professional at the beginning of the activities will focus the group in the desired topic, give key instructions and will help to bring out the best of your architecture guided visit.",
+    "talks.p5":
+      "We offer simultaneous translation service, interpretation, etc. In order not to have to renounce to the the best speaker because of language problems.",
     "talks.title": "ARCHITECTURE TALKS",
     "tours.all_architecture_tours": "All Architecture Tours",
     "tours.all_cities": "ALL CITIES",
     "tours.all_tours_filter": "All Tours",
-    "tours.all_tours_intro": "Browse our full catalogue of architect-led guided tours across cities worldwide.",
+    "tours.all_tours_intro":
+      "Browse our full catalogue of architect-led guided tours across cities worldwide.",
     "tours.back_to_tours": "Back to tours",
-    "tours.book_this_tour": "Book This Tour",
+    "tours.book_this_tour": "Book this tour",
     "tours.book_tour_cta": "Book your architecture tour",
-    "tours.book_your_architecture_tour": "Book your architecture tour",
+    "tours.book_your_architecture_tour": "Plan my architecture tour",
     "tours.catalogue_eyebrow": "Catalogue",
     "tours.clear_filters": "Clear filters",
     "tours.clear_search": "Clear search",
     "tours.customizable": "Customizable",
     "tours.description": "Description",
-    "tours.display_intro": "Browse our full catalogue of architect-led guided tours across cities worldwide.",
+    "tours.display_intro":
+      "Browse our full catalogue of architect-led guided tours across cities worldwide.",
     "tours.display_title": "All Architecture Tours",
     "tours.duration": "Duration",
-    "tours.exclusive_p1": "Our tours with architects are private and customized for each client. We do not offer programmed tours.",
-    "tours.exclusive_p2": "The proposed itineraries are ideas for routes in each city; we will personalize everything according to your preferences and interests.",
-    "tours.exclusive_p3": "We kindly ask for advance notice, as we're unable to accommodate last-minute requests. This allows us to plan carefully and deliver the best possible experience.",
-    "tours.exclusive_p4": "Contact us to request a quote for your individual tour or for your group.",
+    "tours.exclusive_p1":
+      "Our tours with architects are private and customized for each client. We do not offer programmed tours.",
+    "tours.exclusive_p2":
+      "The proposed itineraries are ideas for routes in each city; we will personalize everything according to your preferences and interests.",
+    "tours.exclusive_p3":
+      "We kindly ask for advance notice, as we're unable to accommodate last-minute requests. This allows us to plan carefully and deliver the best possible experience.",
+    "tours.exclusive_p4":
+      "Contact us to request a quote for your individual tour or for your group.",
     "tours.exclusive_title": "Exclusive and Private Architecture Tours",
     "tours.featured_itineraries": "Featured Itineraries",
     "tours.filter_all": "All Tours",
-    "tours.filter_locked": "Locked · On Request",
-    "tours.filter_unlocked": "Unlocked · Online Booking",
+    "tours.filter_locked": "On request · quote",
+    "tours.filter_unlocked": "Bookable online",
     "tours.group_size": "Group size",
     "tours.languages_available": "Languages Available",
     "tours.latest_news": "Latest tour news",
@@ -494,37 +570,45 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "tours.no_tours_match": "No tours match your search",
     "tours.not_found": "Tour not found",
     "tours.packages_badge": "TOUR CATALOGUE",
-    "tours.packages_desc": "Our standard architecture tours feature carefully designed itineraries with fixed routes and durations, offering an ideal introduction to each destination's architectural highlights. Led by expert local architects, tours typically last 4 or 8 hours, with the option to combine itineraries into multi-day programmes.",
-    "tours.page_intro": "A worldwide catalogue of architect-led routes: contemporary icons, modernist heritage, urbanist walks and design-focused itineraries.",
+    "tours.packages_desc":
+      "Our standard architecture tours feature carefully designed itineraries with fixed routes and durations, offering an ideal introduction to each destination's architectural highlights. Led by expert local architects, tours typically last 4 or 8 hours, with the option to combine itineraries into multi-day programmes.",
+    "tours.page_intro":
+      "A worldwide catalogue of architect-led routes: contemporary icons, modernist heritage, urbanist walks and design-focused itineraries.",
     "tours.page_title": "Guided architecture tours in cities",
     "tours.popular": "Recommended Tours",
     "tours.recommended_blog_posts": "Recommended Blog Posts",
-    "tours.request_tour_email": "Request Tour By Email",
+    "tours.request_tour_email": "Request a quote",
     "tours.search_placeholder": "Search by tour name or destination...",
     "tours.search_results": "Search Results",
     "tours.search_tour_or_city": "SEARCH TOUR OR CITY...",
     "tours.see_all": "See All",
     "tours.tailor_cta_btn": "Contact us and request your tailor made tour!",
     "tours.tailor_made_badge": "TAILOR MADE TOURS",
-    "tours.tailor_made_desc": "Every project, group, and journey is unique. Share your interests, objectives, or the purpose of your visit, and we'll create a bespoke architecture or design tour with one of our expert local architects. Each itinerary is tailored to your goals, helping you make the most of your time.",
+    "tours.tailor_made_desc":
+      "Every project, group, and journey is unique. Share your interests, objectives, or the purpose of your visit, and we'll create a bespoke architecture or design tour with one of our expert local architects. Each itinerary is tailored to your goals, helping you make the most of your time.",
     "tours.talks_badge": "ARCHITECTURE TALKS",
-    "tours.talks_desc": "Enhance your architecture, urbanism, or design trip with an exclusive talk by a local architect, designer, or industry expert. Tailored to your group's interests and held in unique venues, these sessions offer valuable insights that enrich your experience. Simultaneous interpretation and translation can also be arranged when required.",
+    "tours.talks_desc":
+      "Enhance your architecture, urbanism, or design trip with an exclusive talk by a local architect, designer, or industry expert. Tailored to your group's interests and held in unique venues, these sessions offer valuable insights that enrich your experience. Simultaneous interpretation and translation can also be arranged when required.",
     "tours.tour": "tour",
     "tours.tour_highlights": "Tour Highlights",
     "tours.tours": "tours",
     "tours.try_different": "Try a different search term or clear the city filter.",
-    "tours.try_different_city": "Try searching by a different city (e.g. Barcelona, Tokyo, Copenhagen) or keyword.",
+    "tours.try_different_city":
+      "Try searching by a different city (e.g. Barcelona, Tokyo, Copenhagen) or keyword.",
     "tours.try_different_search": "Try a different search term or clear the city filter.",
     "tours.unlocked_filter": "Unlocked · Online Booking",
     "tours.view_all_blog_posts": "View all blog posts",
     "tours.view_all_destinations": "View all destinations",
     "tours.view_all_tours": "View all tours",
     "tours.workshops_badge": "WORKSHOPS",
-    "tours.workshops_desc": "Our architecture workshops are designed for students, professionals, and anyone interested in architecture and design. Combining hands-on activities with expert guidance, they explore the principles of architecture while encouraging creativity, critical thinking, and a deeper understanding of the buildings, spaces, and cities participants visit.",
-    "trips.catalogue_p": "You can consult our full catalogue of multi-day trips and itineraries on our dedicated portal:",
+    "tours.workshops_desc":
+      "Our architecture workshops are designed for students, professionals, and anyone interested in architecture and design. Combining hands-on activities with expert guidance, they explore the principles of architecture while encouraging creativity, critical thinking, and a deeper understanding of the buildings, spaces, and cities participants visit.",
+    "trips.catalogue_p":
+      "You can consult our full catalogue of multi-day trips and itineraries on our dedicated portal:",
     "trips.charge_of": "What our architecture trips take care of",
     "trips.eyebrow": "· Architecture Trips",
-    "trips.intro": "From our headquarters in Barcelona, our architects design your travel programme in Spanish, English, French, Portuguese, German or Catalan. As experts in destinations, routes and architecture trips, a lot of our routes, itineraries and buildings are not part of the usual touristic circuit.",
+    "trips.intro":
+      "From our headquarters in Barcelona, our architects design your travel programme in Spanish, English, French, Portuguese, German or Catalan. As experts in destinations, routes and architecture trips, a lot of our routes, itineraries and buildings are not part of the usual touristic circuit.",
     "trips.li1": "Specialized architect guides in each destination",
     "trips.li2": "Tailor-made technical and cultural itineraries",
     "trips.li3": "Reservations for private architectural visits and studio meetings",
@@ -532,40 +616,108 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "trips.li5": "Hand-picked hotels with architectural and design value",
     "trips.li6": "Meals in singular restaurants and architectural gastronomy spaces",
     "trips.plan_button": "Plan a trip",
-    "trips.section_desc": "Trips include curated visits to signature buildings, meetings with local studios where possible, transfers, hand-picked hotels with an architectural point of view, and a full-time architect-guide.",
+    "trips.section_desc":
+      "Trips include curated visits to signature buildings, meetings with local studios where possible, transfers, hand-picked hotels with an architectural point of view, and a full-time architect-guide.",
     "trips.section_title": "Programmed & tailor-made architecture trips",
     "trips.tag": "Artchitectours Travel",
     "trips.tailor_button": "Tailor made",
     "trips.title": "Multi-day architecture trips led by architects",
     "workshops.advise": "and we will inform you.",
-    "workshops.p1": "Educational architecture workshops for students or for the general public to learn the basic fundamentals of architecture and capture the architectonic focus of each building or activity.",
-    "workshops.p2": "The workshops are very useful as an incentive, motivating teamwork, making people think and collaborate in a manual and intellectual activity can be very positive and make groups come together.",
-    "workshops.p3": "Architecture and design are part of our daily life, so participants will remember our workshops in architecture and design for a long time.",
-    "workshops.p4": "Architecture workshops and workshops for students, we design your workshop in architecture and desin local universities, from a mini one of 4 hours until courses of 2-3 days. These workshops put the students in contact with local ones, they provide a training plus needed into de journey and, in some cases, can be valid as study credit in their home university.",
+    "workshops.p1":
+      "Educational architecture workshops for students or for the general public to learn the basic fundamentals of architecture and capture the architectonic focus of each building or activity.",
+    "workshops.p2":
+      "The workshops are very useful as an incentive, motivating teamwork, making people think and collaborate in a manual and intellectual activity can be very positive and make groups come together.",
+    "workshops.p3":
+      "Architecture and design are part of our daily life, so participants will remember our workshops in architecture and design for a long time.",
+    "workshops.p4":
+      "Architecture workshops and workshops for students, we design your workshop in architecture and desin local universities, from a mini one of 4 hours until courses of 2-3 days. These workshops put the students in contact with local ones, they provide a training plus needed into de journey and, in some cases, can be valid as study credit in their home university.",
     "workshops.title": "ARCHITECTURE WORKSHOPS",
+    default_marquee:
+      "Discover cities through architecture · Private tours led by local architects · Since 2005",
+    home_marquee:
+      "Architecture tours, events, talks & workshops worldwide · Led by local architects",
+    clear: "Clear",
+    city: "city",
+    cities: "cities",
+    found: "found",
+    events: "Events",
+    "trips.academic": "Academic trips",
+    "trips.professional": "Professional trips",
+    "trips.ludic": "Leisure trips",
+    "trips.university": "University trips",
+    "form.label.subscribeNewsletter": "Newsletter",
+    "form.label.packageType": "Package / option",
+    "destinations.h1_template": "Architecture tours in {city} with local architects",
+    "destinations.about_title": "Architecture in {city}",
+    "destinations.itineraries_title": "Private tours and itineraries in {city}",
+    "destinations.no_tours":
+      "We design private architecture itineraries in {city} on request. Tell us your group, dates and interests and a local architect will prepare a proposal.",
+    "destinations.plan_cta": "Plan my architecture tour in {city}",
+    "destinations.related_articles": "Articles about {city}",
+    "destinations.all_articles": "All articles about {city}",
+    "destinations.faq_title": "Frequently asked questions about {city}",
+    "destinations.guides_title": "Your local architect-guides",
+    "destinations.themes_title": "Architecture themes in {city}",
+    "destinations.booking_legacy": "Book online",
+    "blog.all_categories": "All articles",
+    "blog.page": "Page",
+    "blog.previous": "Previous",
+    "blog.next": "Next",
+    "blog.results": "articles",
+    "blog.no_results": "No articles match this selection.",
+    "blog.categories": "Categories",
+    "blog.published": "Published",
+    "blog.updated": "Updated",
+    "blog.by": "By",
+    "blog.related_destinations": "Architecture tours in this destination",
+    "blog.related_posts": "Related articles",
+    "blog.tags": "Tags",
+    "blog.newer": "Newer article",
+    "blog.older": "Older article",
+    "blog.not_found": "Article not found",
+    "blog.back_to_blog": "Back to the blog",
+    "common.retry": "Try again",
+    "tours.catalogue_error": "Unable to load the tour catalogue right now.",
+    "tours.booking_filter": "Booking type",
+    "tours.search_label": "Search tours",
+    "tours.city_filter_label": "Filter by city",
+    "home.preview_destination": "Preview {city}",
+    "home.hide_preview": "Hide {city} preview",
+    "home.read_more_about": "Read more about {city}",
   },
   ESP: {
     "about.eyebrow": "· Sobre Nosotros",
-    "about.heading": "Artchitectours es la agencia de viajes, tours y eventos de referencia mundial relacionada con la arquitectura y el urbanismo en todo el mundo.",
-    "about.intro": "Artchitectours es la agencia de viajes, tours y eventos de referencia mundial relacionados con la arquitectura y el urbanismo en todo el mundo. Nuestros guías son arquitectos en ejercicio, urbanistas, paisajistas e ingenieros, residentes de las ciudades que muestran.",
+    "about.heading":
+      "Artchitectours es la agencia de viajes, tours y eventos de referencia mundial relacionada con la arquitectura y el urbanismo en todo el mundo.",
+    "about.intro":
+      "Artchitectours es la agencia de viajes, tours y eventos de referencia mundial relacionados con la arquitectura y el urbanismo en todo el mundo. Nuestros guías son arquitectos en ejercicio, urbanistas, paisajistas e ingenieros, residentes de las ciudades que muestran.",
     "about.keep_updated": "Mantenerse actualizado",
-    "about.mission_desc": "Hacer que los viajes de arquitectura tengan sentido. Cada ruta está construida con el mismo criterio que un arquitecto en ejercicio aplicaría en su propio viaje, con la logística, el acceso y las relaciones locales de una agencia de viajes completa.",
+    "about.mission_desc":
+      "Hacer que los viajes de arquitectura tengan sentido. Cada ruta está construida con el mismo criterio que un arquitecto en ejercicio aplicaría en su propio viaje, con la logística, el acceso y las relaciones locales de una agencia de viajes completa.",
     "about.mission_title": "· Nuestra misión",
-    "about.newsletter_desc": "Suscríbase a nuestra newsletter para recibir nuestras últimas noticias y actualizaciones",
+    "about.newsletter_desc":
+      "Suscríbase a nuestra newsletter para recibir nuestras últimas noticias y actualizaciones",
     "about.newsletter_title": "· Suscripción a la Newsletter",
-    "about.p1": "Empezamos en 2005 realizando visitas guiadas con arquitectos en Barcelona y desde entonces nuestra vocación ha sido expandirnos cubriendo nuevos países y ciudades de todo el mundo con nuestros servicios de visitas guiadas realizadas por arquitectos, eventos diseñados por arquitectos y viajes enfocados en la arquitectura.",
-    "about.p2": "Nuestro equipo formado por arquitectos colaboradores locales de todo el mundo trabaja para difundir la arquitectura, el urbanismo y el diseño a través de su pasión y conocimiento.",
-    "about.p3": "Somos una agencia global de viajes y eventos que presta servicios a agentes relacionados con el sector de la construcción (universidades, empresas cerradas, organismos públicos), así como al sector de incentivos, turismo y convenciones en todo el mundo.",
-    "about.p4": "Nuestros clientes provienen de diferentes países repartidos por todo el mundo y viajan a otros países de la tierra.",
-    "about.p5_part1": "Nuestra sede central está en Barcelona (España), desde donde nuestro equipo de arquitectos diseñará y preparará su viaje o evento a medida, además de elegir los arquitectos más adecuados para su ",
+    "about.p1":
+      "Empezamos en 2005 realizando visitas guiadas con arquitectos en Barcelona y desde entonces nuestra vocación ha sido expandirnos cubriendo nuevos países y ciudades de todo el mundo con nuestros servicios de visitas guiadas realizadas por arquitectos, eventos diseñados por arquitectos y viajes enfocados en la arquitectura.",
+    "about.p2":
+      "Nuestro equipo formado por arquitectos colaboradores locales de todo el mundo trabaja para difundir la arquitectura, el urbanismo y el diseño a través de su pasión y conocimiento.",
+    "about.p3":
+      "Somos una agencia global de viajes y eventos que presta servicios a agentes relacionados con el sector de la construcción (universidades, empresas cerradas, organismos públicos), así como al sector de incentivos, turismo y convenciones en todo el mundo.",
+    "about.p4":
+      "Nuestros clientes provienen de diferentes países repartidos por todo el mundo y viajan a otros países de la tierra.",
+    "about.p5_part1":
+      "Nuestra sede central está en Barcelona (España), desde donde nuestro equipo de arquitectos diseñará y preparará su viaje o evento a medida, además de elegir los arquitectos más adecuados para su ",
     "about.p5_part2": " enfocado en la arquitectura, dependiendo de su grupo o destino.",
-    "about.p6_part1": "Si desea tener más información sobre Artchitectours, no dude en contactarnos en ",
+    "about.p6_part1":
+      "Si desea tener más información sobre Artchitectours, no dude en contactarnos en ",
     "about.p6_part2": ".",
     "about.title": "Una agencia de viajes comisariada por arquitectos",
     "badge.new": "NUEVO",
-    "blog.intro": "Explora la arquitectura, el diseño, las ciudades y los viajes a través de artículos de expertos, historias inspiradoras y perspectivas únicas de todo el mundo.",
+    "blog.intro":
+      "Explora la arquitectura, el diseño, las ciudades y los viajes a través de artículos de expertos, historias inspiradoras y perspectivas únicas de todo el mundo.",
     "blog.read_article": "Leer artículo",
-    "blog.title": "BLOG ·",
+    "blog.title": "Diario de viajes de arquitectura",
     "booking.account_number": "Número de Cuenta:",
     "booking.additional_comments": "Comentarios adicionales para el guía",
     "booking.address_label": "Dirección:",
@@ -585,11 +737,14 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "booking.bank_receipt_notice": "Su reserva se confirmará una vez recibido el pago",
     "booking.bank_status.balance": "Saldo restante",
     "booking.bank_status.check_again": "Comprobar de nuevo",
-    "booking.bank_status.checking_body": "Por favor, mantenga esta página abierta mientras confirmamos el pago con su banco.",
+    "booking.bank_status.checking_body":
+      "Por favor, mantenga esta página abierta mientras confirmamos el pago con su banco.",
     "booking.bank_status.checking_title": "Confirmando su pago bancario…",
-    "booking.bank_status.email_sent": "Un correo electrónico de confirmación con los detalles de su reserva está en camino.",
+    "booking.bank_status.email_sent":
+      "Un correo electrónico de confirmación con los detalles de su reserva está en camino.",
     "booking.bank_status.error_title": "No pudimos comprobar el estado del pago",
-    "booking.bank_status.failed_body": "El pago fue cancelado o rechazado por su banco. No se ha cobrado ningún importe y su reserva sigue guardada; puede intentar el pago bancario de nuevo.",
+    "booking.bank_status.failed_body":
+      "El pago fue cancelado o rechazado por su banco. No se ha cobrado ningún importe y su reserva sigue guardada; puede intentar el pago bancario de nuevo.",
     "booking.bank_status.failed_title": "Pago bancario no completado",
     "booking.bank_status.paid_now": "Pagado ahora",
     "booking.bank_status.paid_title": "Pago confirmado",
@@ -604,7 +759,8 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "booking.card_fee": "COMISIÓN DE PAGO CON TARJETA (+2.2%)",
     "booking.close": "Cerrar",
     "booking.comments_placeholder": "Peticiones especiales o notas de recogida...",
-    "booking.confirm_contact_shortly": "Nos pondremos en contacto con usted en breve por correo electrónico para confirmar todos los detalles.",
+    "booking.confirm_contact_shortly":
+      "Nos pondremos en contacto con usted en breve por correo electrónico para confirmar todos los detalles.",
     "booking.confirm_manual_wire": "CONFIRMAR RESERVA (TRANSFERENCIA MANUAL)",
     "booking.confirm_title": "¡Reserva Confirmada!",
     "booking.date_label": "Fecha:",
@@ -615,7 +771,8 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "booking.duration_8h": "8 Horas",
     "booking.email_address": "Correo electrónico",
     "booking.email_address_req": "Correo Electrónico *",
-    "booking.email_confirm_text": "Se ha enviado un correo electrónico de confirmación con su itinerario detallado y recibo a la dirección:",
+    "booking.email_confirm_text":
+      "Se ha enviado un correo electrónico de confirmación con su itinerario detallado y recibo a la dirección:",
     "booking.email_confirmation": "Confirmación por Correo:",
     "booking.estimated_pax": "Número Estimado de Personas",
     "booking.fri": "Vie",
@@ -625,14 +782,19 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "booking.holder_name": "Titular:",
     "booking.iban": "IBAN:",
     "booking.instant_bank_bullet1": "✓ Redirección segura a la app o web de su banco",
-    "booking.instant_bank_bullet2": "✓ Confirmación inmediata sin esperas de transferencias habituales",
+    "booking.instant_bank_bullet2":
+      "✓ Confirmación inmediata sin esperas de transferencias habituales",
     "booking.instant_bank_bullet3": "✓ Sin comisiones adicionales por procesamiento con tarjeta",
-    "booking.instant_bank_desc": "Autorice el pago directamente desde su cuenta bancaria mediante Global Payments Open Banking. Inmediato, seguro y verificado automáticamente.",
+    "booking.instant_bank_desc":
+      "Autorice el pago directamente desde su cuenta bancaria mediante Global Payments Open Banking. Inmediato, seguro y verificado automáticamente.",
     "booking.instant_bank_title": "TRANSFERENCIA BANCARIA INMEDIATA",
     "booking.large_group": "(Grupo grande)",
-    "booking.locked_desc_prefix": "La reserva directa online está bloqueada para este tour ya que debe confirmarse la disponibilidad del guía. Envía tu consulta a continuación y nuestro coordinador arquitecto local en",
-    "booking.locked_desc_suffix": "te responderá con una propuesta personalizada en un plazo de 24 horas.",
-    "booking.locked_placeholder": "Especifique fechas preferidas, preferencias de idioma o intereses arquitectónicos específicos...",
+    "booking.locked_desc_prefix":
+      "La reserva directa online está bloqueada para este tour ya que debe confirmarse la disponibilidad del guía. Envía tu consulta a continuación y nuestro coordinador arquitecto local en",
+    "booking.locked_desc_suffix":
+      "te responderá con una propuesta personalizada en un plazo de 24 horas.",
+    "booking.locked_placeholder":
+      "Especifique fechas preferidas, preferencias de idioma o intereses arquitectónicos específicos...",
     "booking.locked_title": "Reserva Online Bajo Petición",
     "booking.manual_bank_btn": "Transferencia Bancaria Manual",
     "booking.modal_title": "RESERVA TU TOUR DE ARQUITECTURA",
@@ -667,7 +829,8 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "booking.schedule_afternoon": "Tarde",
     "booking.schedule_label": "Horario:",
     "booking.schedule_morning": "Mañana",
-    "booking.select_date_hint": "Seleccione una fecha disponible (resaltada en naranja) para reservar",
+    "booking.select_date_hint":
+      "Seleccione una fecha disponible (resaltada en naranja) para reservar",
     "booking.starting_time": "Hora de inicio:",
     "booking.step1_label": "Selecciona tour y fecha",
     "booking.step2_label": "Introduce tus datos",
@@ -677,7 +840,8 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "booking.subtotal": "SUBTOTAL",
     "booking.sun": "Dom",
     "booking.swift": "BIC (SWIFT):",
-    "booking.terms_agree": "He leído y acepto las condiciones de reserva y la política de privacidad",
+    "booking.terms_agree":
+      "He leído y acepto las condiciones de reserva y la política de privacidad",
     "booking.thank_you_title": "¡GRACIAS POR SU RESERVA!",
     "booking.thu": "Jue",
     "booking.total": "TOTAL",
@@ -699,7 +863,8 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "breadcrumbs.back": "Volver",
     "breadcrumbs.home": "Inicio",
     "breadcrumbs.more_tours": "Más tours de arquitectura",
-    "breadcrumbs.no_other_tours_city": "No hay otros tours programados actualmente en esta ciudad. Explora otros destinos de arquitectura a continuación.",
+    "breadcrumbs.no_other_tours_city":
+      "No hay otros tours programados actualmente en esta ciudad. Explora otros destinos de arquitectura a continuación.",
     "breadcrumbs.other_tours_in": "Otros tours en",
     "breadcrumbs.see_all_city": "Ver todos los tours en",
     "common.clear_search": "Borrar Búsqueda ×",
@@ -715,26 +880,32 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "contact.call_center": "Call center",
     "contact.eyebrow": "· Contacto",
     "contact.follow_our_journey": "Siga nuestro viaje",
-    "contact.intro": "Respondemos en menos de 48 horas. Envíanos la ciudad, el grupo y las fechas; nuestro equipo de arquitectos te responderá con una propuesta.",
+    "contact.intro":
+      "Respondemos en menos de 48 horas. Envíanos la ciudad, el grupo y las fechas; nuestro equipo de arquitectos te responderá con una propuesta.",
     "contact.mail": "Correo",
     "contact.mail_response": "Respuesta en 24/48 horas (Lun-Vie)",
     "contact.reach_us": "Contáctanos",
     "contact.skype": "Skype",
     "contact.title": "Cuéntenos su idea de viaje arquitectónico",
-    "csr.co2_p1": "Nuestro compromiso con el medio ambiente es una prioridad que guía todas nuestras acciones. A través de nuestra colaboración con Sustainable Travel International (STI), entidad que conecta a viajeros y empresas con proyectos verificados de compensación de carbono desde 2002, compensamos el 100% de las emisiones de CO₂ generadas por nuestros viajes, invirtiendo en proyectos internacionales auditados que protegen ecosistemas vulnerables e impulsan las energías renovables.",
+    "csr.co2_p1":
+      "Nuestro compromiso con el medio ambiente es una prioridad que guía todas nuestras acciones. A través de nuestra colaboración con Sustainable Travel International (STI), entidad que conecta a viajeros y empresas con proyectos verificados de compensación de carbono desde 2002, compensamos el 100% de las emisiones de CO₂ generadas por nuestros viajes, invirtiendo en proyectos internacionales auditados que protegen ecosistemas vulnerables e impulsan las energías renovables.",
     "csr.co2_projects_title": "Proyectos que ayudamos a apoyar",
     "csr.co2_tab_subtitle": "Compensando emisiones de viaje",
     "csr.co2_tab_title": "Compensación de CO2 · Sostenibilidad",
     "csr.eyebrow": "RSC",
     "csr.initiatives_title": "Nuestras Iniciativas de RSC",
-    "csr.intro": "Reconocemos el profundo impacto de los viajes y la arquitectura en las comunidades locales y el medio ambiente.",
+    "csr.intro":
+      "Reconocemos el profundo impacto de los viajes y la arquitectura en las comunidades locales y el medio ambiente.",
     "csr.table_days": "Días",
     "csr.table_offset": "Compensación CO₂",
     "csr.table_trip": "Viaje",
     "csr.title": "Responsabilidad Social Corporativa",
-    "csr.unicef_caption": "El CEO de Artchitectours, D. Jordi Puig, con la Miembro del Patronato del Comité Español de UNICEF, Dña. Anna Folch.",
-    "csr.unicef_p1": "Desde 2021, Artchitectours forma parte del programa Pymes Amigas de UNICEF — una iniciativa diseñada para pequeñas y medianas empresas, asociaciones profesionales y otros colectivos del sector privado comprometidos con la infancia y el desarrollo sostenible. Contribuimos con una donación anual a la iniciativa \"Multiplica por la Infancia\" de UNICEF España, sumando colaboraciones para multiplicar su impacto.",
-    "csr.unicef_p2": "Las entidades de Multiplica donan a Escuelas para África, una iniciativa fundada en 2004 con la Fundación Nelson Mandela y la Fundación Peter Krämer para construir escuelas amigas de la infancia — espacios seguros que unen la educación con el acceso a agua, salud, alimentación y saneamiento.",
+    "csr.unicef_caption":
+      "El CEO de Artchitectours, D. Jordi Puig, con la Miembro del Patronato del Comité Español de UNICEF, Dña. Anna Folch.",
+    "csr.unicef_p1":
+      'Desde 2021, Artchitectours forma parte del programa Pymes Amigas de UNICEF — una iniciativa diseñada para pequeñas y medianas empresas, asociaciones profesionales y otros colectivos del sector privado comprometidos con la infancia y el desarrollo sostenible. Contribuimos con una donación anual a la iniciativa "Multiplica por la Infancia" de UNICEF España, sumando colaboraciones para multiplicar su impacto.',
+    "csr.unicef_p2":
+      "Las entidades de Multiplica donan a Escuelas para África, una iniciativa fundada en 2004 con la Fundación Nelson Mandela y la Fundación Peter Krämer para construir escuelas amigas de la infancia — espacios seguros que unen la educación con el acceso a agua, salud, alimentación y saneamiento.",
     "csr.unicef_partner_since": "Empresa colaboradora desde 2021",
     "csr.unicef_stat1_label": "Niños beneficiados desde 2005",
     "csr.unicef_stat2_label": "Países africanos, con atención a niños con discapacidades",
@@ -742,10 +913,12 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "destinations.all_regions": "Todas las regiones",
     "destinations.back_to_destinations": "Volver a destinos",
     "destinations.guided_tours_in": "Tours Guiados en",
-    "destinations.intro": "Un índice vivo de ciudades donde nuestros arquitectos-guías realizan tours: hitos modernistas canónicos, iconos contemporáneos y joyas urbanas ocultas en más de 90 destinos en todo el mundo.",
+    "destinations.intro":
+      "Un índice vivo de ciudades donde nuestros arquitectos-guías realizan tours: hitos modernistas canónicos, iconos contemporáneos y joyas urbanas ocultas en más de 90 destinos en todo el mundo.",
     "destinations.no_matches": "Ninguna ciudad coincide con su búsqueda",
     "destinations.no_matches_tip": "Pruebe con otro nombre de ciudad o borre el filtro de país.",
-    "destinations.no_scheduled_departures": "No hay salidas programadas para {city} actualmente. Puedes solicitar una propuesta personalizada usando el botón superior.",
+    "destinations.no_scheduled_departures":
+      "No hay salidas programadas para {city} actualmente. Puedes solicitar una propuesta personalizada usando el botón superior.",
     "destinations.not_found": "Destino no encontrado",
     "destinations.other_destinations": "Otros destinos",
     "destinations.search_placeholder": "Buscar ciudades...",
@@ -760,9 +933,12 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "events.gallery_eyebrow": "· GALERÍA DE EVENTOS",
     "events.gallery_heading": "De nuestros congresos y eventos de arquitectura",
     "events.how_we_work": "Cómo trabajamos",
-    "events.intro": "Somos una agencia de eventos formada por arquitectos, especializados en edificación, arquitectura, urbanismo y diseño. Coordinamos el aspecto arquitectónico de su evento de principio a fin: espacio, rutas temáticas, ponentes y arquitectos guía.",
-    "events.intro_p1": "Organizamos eventos profesionales de arquitectura — congresos, rutas temáticas, visitas guiadas y charlas — adaptados a su organización.",
-    "events.intro_p2": "Nuestros guías-arquitectos gestionan ponentes, itinerarios, servicios y catering para que usted pueda centrarse en los objetivos de su evento.",
+    "events.intro":
+      "Somos una agencia de eventos formada por arquitectos, especializados en edificación, arquitectura, urbanismo y diseño. Coordinamos el aspecto arquitectónico de su evento de principio a fin: espacio, rutas temáticas, ponentes y arquitectos guía.",
+    "events.intro_p1":
+      "Organizamos eventos profesionales de arquitectura — congresos, rutas temáticas, visitas guiadas y charlas — adaptados a su organización.",
+    "events.intro_p2":
+      "Nuestros guías-arquitectos gestionan ponentes, itinerarios, servicios y catering para que usted pueda centrarse en los objetivos de su evento.",
     "events.planning_title": "¿Planea un congreso o una delegación?",
     "events.reference_images": "Imágenes de referencia",
     "events.request_category": "Solicitar esta categoría",
@@ -771,14 +947,22 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "events.select_timeline": "Selecciona un nodo del cronograma para ver detalles",
     "events.talk_team": "Hable con nuestro equipo de eventos",
     "events.title": "Eventos de Arquitectura y Apoyo a Congresos",
-    "faq.a1": "Un tour de arquitectura es una visita guiada centrada en los edificios, el diseño urbano y la historia arquitectónica de una ciudad, dirigida por un arquitecto local profesional.",
-    "faq.a2": "Nuestros tours son dirigidos por arquitectos locales, urbanistas, profesores, diseñadores y otros profesionales de la arquitectura que viven y trabajan en la ciudad que visitas.",
-    "faq.a3": "Nuestros tours están abiertos a cualquier persona interesada en la arquitectura, el diseño, el urbanismo y el entorno construido. No se requiere experiencia profesional previa.",
-    "faq.a4": "Ofrecemos tours de arquitectura en ciudades de todo el mundo destacadas por su diseño, y añadimos nuevos destinos con regularidad. Consulta nuestra lista de destinos para más información.",
-    "faq.a5": "No. Todos nuestros tours son privados y adaptados a los intereses, horario y nivel de conocimientos de cada cliente. Personalizamos el itinerario para cada grupo.",
-    "faq.a6": "Explora nuestra página de tours para ver los itinerarios disponibles o contáctanos directamente para planificar un viaje de arquitectura a medida.",
-    "faq.a7": "Un tour de arquitectura ofrece una forma diferente de descubrir una ciudad a través de sus edificios, espacios, historia y evolución urbana, comprendiendo las ideas detrás de cada lugar.",
-    "faq.a8": "Los idiomas disponibles dependen del destino y de la disponibilidad de nuestros guías locales.\n\nOfrecemos tours en diferentes idiomas según la ciudad. Si tienes una petición específica, contáctanos y haremos todo lo posible por adaptarnos.",
+    "faq.a1":
+      "Un tour de arquitectura es una visita guiada centrada en los edificios, el diseño urbano y la historia arquitectónica de una ciudad, dirigida por un arquitecto local profesional.",
+    "faq.a2":
+      "Nuestros tours son dirigidos por arquitectos locales, urbanistas, profesores, diseñadores y otros profesionales de la arquitectura que viven y trabajan en la ciudad que visitas.",
+    "faq.a3":
+      "Nuestros tours están abiertos a cualquier persona interesada en la arquitectura, el diseño, el urbanismo y el entorno construido. No se requiere experiencia profesional previa.",
+    "faq.a4":
+      "Ofrecemos tours de arquitectura en ciudades de todo el mundo destacadas por su diseño, y añadimos nuevos destinos con regularidad. Consulta nuestra lista de destinos para más información.",
+    "faq.a5":
+      "No. Todos nuestros tours son privados y adaptados a los intereses, horario y nivel de conocimientos de cada cliente. Personalizamos el itinerario para cada grupo.",
+    "faq.a6":
+      "Explora nuestra página de tours para ver los itinerarios disponibles o contáctanos directamente para planificar un viaje de arquitectura a medida.",
+    "faq.a7":
+      "Un tour de arquitectura ofrece una forma diferente de descubrir una ciudad a través de sus edificios, espacios, historia y evolución urbana, comprendiendo las ideas detrás de cada lugar.",
+    "faq.a8":
+      "Los idiomas disponibles dependen del destino y de la disponibilidad de nuestros guías locales.\n\nOfrecemos tours en diferentes idiomas según la ciudad. Si tienes una petición específica, contáctanos y haremos todo lo posible por adaptarnos.",
     "faq.q1": "¿Qué es un tour de arquitectura?",
     "faq.q2": "¿Quién dirige los tours de Artchitectours?",
     "faq.q3": "¿Quién puede unirse a un tour de arquitectura?",
@@ -791,7 +975,8 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "footer.address_label": "Dirección:",
     "footer.address_val": "C/ Trafalgar 10, 2º Piso 2C, 08010 Barcelona, España",
     "footer.all_tours": "Todos los Tours Guiados",
-    "footer.col1_desc": "Artchitectours es una agencia de viajes internacional con licencia oficial que diseña tours guiados de arquitectura especializados dirigidos por arquitectos en activo por todo el mundo.",
+    "footer.col1_desc":
+      "Artchitectours es una agencia de viajes internacional con licencia oficial que diseña tours guiados de arquitectura especializados dirigidos por arquitectos en activo por todo el mundo.",
     "footer.col1_hours": "Lunes–Jueves: 9.30h–18.00h | Viernes: 9.30h–15.00h",
     "footer.col1_title": "Sede Central",
     "footer.col2_title": "Tours Especializados",
@@ -800,9 +985,11 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "footer.destinations": "Todos los Destinos",
     "footer.events": "Eventos de Arquitectura",
     "footer.follow_us": "Síguenos:",
-    "footer.guides_desc": "Cada tour está diseñado y dirigido exclusivamente por arquitectos locales en ejercicio en cada ciudad.",
+    "footer.guides_desc":
+      "Cada tour está diseñado y dirigido exclusivamente por arquitectos locales en ejercicio en cada ciudad.",
     "footer.guides_title": "Guías Arquitectos Titulados",
-    "footer.hero_desc": "Nuestros arquitectos asesores de viajes ayudan con visitas privadas a medida, grupos universitarios y planificación de rutas personalizadas.",
+    "footer.hero_desc":
+      "Nuestros arquitectos asesores de viajes ayudan con visitas privadas a medida, grupos universitarios y planificación de rutas personalizadas.",
     "footer.hero_eyebrow": "Tours de Arquitectura a Medida",
     "footer.hero_title": "¿Planeas un grupo, viaje corporativo o itinerario a medida?",
     "footer.inquire_now": "Consultar Ahora",
@@ -812,7 +999,8 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "footer.license_title": "Licencia GC-002148",
     "footer.more_info": "Más Información",
     "footer.office_title": "Sede Central",
-    "footer.payment_desc": "Tarjetas de crédito, PayPal, transferencias bancarias y facturación para empresas disponibles.",
+    "footer.payment_desc":
+      "Tarjetas de crédito, PayPal, transferencias bancarias y facturación para empresas disponibles.",
     "footer.payment_title": "Pago y Facturación",
     "footer.phone_label": "Teléfono:",
     "footer.phone_val": "+34 935 196 690",
@@ -822,14 +1010,16 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "footer.schedule_mon_thu": "Lunes–Jueves: 9.30h–18.00h",
     "footer.security_desc": "Pago Seguro PCI-DSS Nivel 1",
     "footer.security_title": "Seguridad SSL de 256 bits",
-    "footer.sustainability_desc": "Reforestación Verificada",
+    "footer.sustainability_desc": "Nuestros compromisos de RSC y CO₂",
     "footer.sustainability_title": "100% Neutro en Carbono",
     "footer.trips": "Viajes de Estudio de Arquitectura",
-    "footer.unicef_desc": "Apoyando el bienestar infantil y las iniciativas de viajes educativos sostenibles a nivel internacional.",
+    "footer.unicef_desc":
+      "Apoyando el bienestar infantil y las iniciativas de viajes educativos sostenibles a nivel internacional.",
     "footer.unicef_title": "Socio Corporativo de UNICEF",
     "footer.whatsapp_chat": "Chat WhatsApp",
     "form.community": "Comunidad Artchitectours",
-    "form.error.date_advance": "Las reservas y solicitudes de tour deben realizarse con al menos 20 días de antelación.",
+    "form.error.date_advance":
+      "Las reservas y solicitudes de tour deben realizarse con al menos 20 días de antelación.",
     "form.error.generic": "Ha ocurrido un error. Por favor inténtalo de nuevo.",
     "form.error.rate_limit": "Demasiadas solicitudes. Por favor inténtalo en un minuto.",
     "form.label.anything_else": "¿Algo más?",
@@ -837,8 +1027,10 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "form.label.clear_date": "Borrar fecha",
     "form.label.consent_legal_link": "Aviso Legal y Política de Privacidad",
     "form.label.consent_prefix": "He leído y acepto el",
-    "form.label.consent_required": "Debes aceptar el aviso legal y la política de privacidad para enviar.",
-    "form.label.consent_suffix": "y consiento el tratamiento de mis datos personales para la gestión de mi consulta.",
+    "form.label.consent_required":
+      "Debes aceptar el aviso legal y la política de privacidad para enviar.",
+    "form.label.consent_suffix":
+      "y consiento el tratamiento de mis datos personales para la gestión de mi consulta.",
     "form.label.country": "País",
     "form.label.date": "Fecha preferida",
     "form.label.destination": "País",
@@ -854,7 +1046,8 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "form.label.inquiry_tailor": "Tour a medida",
     "form.label.inquiry_talk": "Charla de arquitectura",
     "form.label.inquiry_workshop": "Taller de arquitectura",
-    "form.label.interests": "Intereses (contemporáneo, modernismo, urbanismo, paisajismo, interiores…)",
+    "form.label.interests":
+      "Intereses (contemporáneo, modernismo, urbanismo, paisajismo, interiores…)",
     "form.label.language": "Idioma preferido",
     "form.label.lastName": "Apellidos",
     "form.label.message": "Tu idea de tour de arquitectura y mensaje",
@@ -870,13 +1063,15 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "form.label.select_date": "Seleccionar fecha...",
     "form.label.send_subscription": "Enviar suscripción",
     "form.label.subscribe_newsletter": "Sí, quiero recibir la newsletter de Artchitectours",
-    "form.legal.disclaimer": "Responsable del tratamiento: Artchitectours Travel S.L. Finalidad: Atender tu consulta y remitirte información sobre los tours solicitados. Legitimación: Consentimiento del interesado. Destinatarios: No se cederán datos a terceros salvo obligación legal. Derechos: Puedes ejercer tus derechos de acceso, rectificación, supresión y oposición en info@artchitectours.com.",
+    "form.legal.disclaimer":
+      "Responsable del tratamiento: Artchitectours Travel S.L. Finalidad: Atender tu consulta y remitirte información sobre los tours solicitados. Legitimación: Consentimiento del interesado. Destinatarios: No se cederán datos a terceros salvo obligación legal. Derechos: Puedes ejercer tus derechos de acceso, rectificación, supresión y oposición en info@artchitectours.com.",
     "form.official_enquiry": "Consulta Oficial de Artchitectours",
     "form.other_multiple_countries": "🌐 Otro / Varios países",
     "form.placeholder.destination_eg": "ej. España, Francia, Japón",
     "form.placeholder.inquiry_choose": "Selecciona una opción",
     "form.placeholder.language": "Elige idioma",
-    "form.placeholder.message_requirements": "Cuéntanos sobre tu grupo, intereses arquitectónicos, horarios preferidos o requisitos...",
+    "form.placeholder.message_requirements":
+      "Cuéntanos sobre tu grupo, intereses arquitectónicos, horarios preferidos o requisitos...",
     "form.placeholder.newsletter_notes": "Notas opcionales o destinos que más te interesen...",
     "form.privacy_notice": "Aviso de Privacidad",
     "form.section.contact_info": "1. Datos de Contacto",
@@ -885,13 +1080,16 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "form.send_message": "Enviar mensaje",
     "form.sending": "Enviando…",
     "form.status.news_success": "¡Gracias por suscribirse!",
-    "form.status.news_success_details": "Hemos recibido su solicitud de suscripción. Ya está registrado para recibir nuestra newsletter y novedades.",
+    "form.status.news_success_details":
+      "Hemos recibido su solicitud de suscripción. Ya está registrado para recibir nuestra newsletter y novedades.",
     "form.status.reply_time": "Respondemos en un plazo de 24 a 48 horas.",
-    "form.status.reply_time_detailed": "Nuestro equipo de arquitectos guías revisará tu solicitud y te responderá con una propuesta personalizada en un plazo de 24 a 48 horas.",
+    "form.status.reply_time_detailed":
+      "Nuestro equipo de arquitectos guías revisará tu solicitud y te responderá con una propuesta personalizada en un plazo de 24 a 48 horas.",
     "form.status.send_another": "Enviar otra solicitud",
     "form.status.submitting": "Enviando tu mensaje...",
     "form.status.success": "Mensaje recibido. Responderemos en 24/48h.",
-    "form.status.success_email_sent": "Se ha enviado un correo electrónico de confirmación con la copia de tu solicitud a",
+    "form.status.success_email_sent":
+      "Se ha enviado un correo electrónico de confirmación con la copia de tu solicitud a",
     "form.status.success_title": "Solicitud Enviada con Éxito",
     "form.summary.contact_name": "Nombre de Contacto",
     "form.summary.country": "País Seleccionado",
@@ -907,22 +1105,29 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "form.summary.travelers": "viajeros",
     "form.tell_us_idea": "Cuéntanos tu idea de tour de arquitectura",
     "gallery.reference_title": "Galería de Referencia",
-    "guides.description": "Nuestros guías son profesionales del sector de la construcción: urbanistas, arquitectos, paisajistas, ingenieros… Todos ellos residentes en las ciudades de nuestros tours y viajes. No pierda la oportunidad de vivir esta experiencia única donde disfrutará de la experiencia y profesionalidad de nuestros guías.",
+    "guides.description":
+      "Nuestros guías son profesionales del sector de la construcción: urbanistas, arquitectos, paisajistas, ingenieros… Todos ellos residentes en las ciudades de nuestros tours y viajes. No pierda la oportunidad de vivir esta experiencia única donde disfrutará de la experiencia y profesionalidad de nuestros guías.",
     "hero.typography": "TIPOGRAFÍA:\nTT INTERPHASES\nMONO",
-    "home.congresses_desc": "Como expertos en arquitectura encontraremos la mejor ubicación para su congreso, hoteles con interés en diseño y arquitectura, las actividades temáticas más adecuadas para su público o grupo, los mejores ponentes, rutas, guías-arquitectos, servicios y catering.",
+    "home.congresses_desc":
+      "Como expertos en arquitectura encontraremos la mejor ubicación para su congreso, hoteles con interés en diseño y arquitectura, las actividades temáticas más adecuadas para su público o grupo, los mejores ponentes, rutas, guías-arquitectos, servicios y catering.",
     "home.congresses_title": "Congresos y Viajes en Grupo",
-    "home.destinations_intro": "Cada itinerario se construye en torno a los edificios, no a listas turísticas. Nuestros tours de arquitectura están guiados por arquitectos locales que conocen la historia del diseño de cada ciudad, los proyectos actuales y los estudios que vale la pena visitar: desde la vivienda modernista de Copenhague hasta la arquitectura residencial experimental de Tokio.",
+    "home.destinations_intro":
+      "Cada itinerario se construye en torno a los edificios, no a listas turísticas. Nuestros tours de arquitectura están guiados por arquitectos locales que conocen la historia del diseño de cada ciudad, los proyectos actuales y los estudios que vale la pena visitar: desde la vivienda modernista de Copenhague hasta la arquitectura residencial experimental de Tokio.",
     "home.destinations_title": "Tours de Arquitectura en las Ciudades más Vanguardistas del Mundo",
     "home.events_talks_title": "Eventos de Arquitectura y Charlas Guiadas",
     "home.faq_title": "Preguntas Frecuentes",
-    "home.hero_subtitle": "Tours privados de arquitectura, eventos, charlas y talleres dirigidos por arquitectos locales.",
+    "home.hero_subtitle":
+      "Tours privados de arquitectura, eventos, charlas y talleres dirigidos por arquitectos locales.",
     "home.hero_title": "Descubre Ciudades\na Través de la Arquitectura",
     "home.instagram": "Instagram",
-    "home.services_intro": "Tanto si viaja solo, si planea un viaje de estudios para su equipo o si organiza un congreso, diseñamos viajes centrados en la arquitectura según los intereses de su grupo: tours públicos, eventos privados y viajes corporativos totalmente gestionados.",
+    "home.services_intro":
+      "Tanto si viaja solo, si planea un viaje de estudios para su equipo o si organiza un congreso, diseñamos viajes centrados en la arquitectura según los intereses de su grupo: tours privados, eventos privados y viajes corporativos totalmente gestionados.",
     "home.services_title": "Tours Guiados de Arquitectura, Eventos y Viajes Corporativos",
-    "home.stories_intro": "Descubra lo que dicen los viajeros sobre recorrer ciudades con arquitectos locales, síganos en Instagram y lea nuestras últimas historias sobre arquitectura y viajes por todo el mundo.",
+    "home.stories_intro":
+      "Descubra lo que dicen los viajeros sobre recorrer ciudades con arquitectos locales, síganos en Instagram y lea nuestras últimas historias sobre arquitectura y viajes por todo el mundo.",
     "home.stories_title": "Opiniones de Viajeros, Instagram e Historias de Arquitectura",
-    "home.study_trips_desc": "Organice un tour corporativo para inspirar a su equipo, ofrecer una experiencia única a sus clientes o fortalecer las relaciones con sus proveedores. Adaptamos cada tour a los intereses y objetivos de su empresa o institución. Confíe en nuestros profesionales para crear una experiencia memorable aprovechando al máximo su presupuesto.",
+    "home.study_trips_desc":
+      "Organice un tour corporativo para inspirar a su equipo, ofrecer una experiencia única a sus clientes o fortalecer las relaciones con sus proveedores. Adaptamos cada tour a los intereses y objetivos de su empresa o institución. Confíe en nuestros profesionales para crear una experiencia memorable aprovechando al máximo su presupuesto.",
     "home.study_trips_title": "Tours de Estudio Corporativos",
     "lang.catalan": "Catalán",
     "lang.english": "Inglés",
@@ -946,16 +1151,19 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "nav.tours": "TOURS",
     "nav.trips": "Viajes",
     "newsletter.eyebrow": "· Boletín",
-    "newsletter.intro": "Suscríbase a nuestro boletín para recibir nuestras últimas noticias y actualizaciones",
+    "newsletter.intro":
+      "Suscríbase a nuestro boletín para recibir nuestras últimas noticias y actualizaciones",
     "newsletter.title": "Suscríbase a nuestro boletín",
     "packages.example_tour": "Tour de ejemplo: ver un itinerario completo",
     "packages.eyebrow": "· Catálogo de Tours",
     "packages.form_title": "Reservar un tour del catálogo",
     "packages.heading": "CATÁLOGO DE TOURS",
-    "packages.intro": "Nuestro catálogo de tours de arquitectura incluye itinerarios cuidadosamente diseñados de duración y ruta fijas, normalmente de 4 u 8 horas, pero conectando diferentes visitas pueden ampliarse a dos o tres días. Deje que nuestros arquitectos le asesoren sobre cómo aprovechar al máximo su visita guiada en cada ciudad.",
+    "packages.intro":
+      "Nuestro catálogo de tours de arquitectura incluye itinerarios cuidadosamente diseñados de duración y ruta fijas, normalmente de 4 u 8 horas, pero conectando diferentes visitas pueden ampliarse a dos o tres días. Deje que nuestros arquitectos le asesoren sobre cómo aprovechar al máximo su visita guiada en cada ciudad.",
     "packages.submit": "Solicitar tour del catálogo",
     "packages.title": "Tours de arquitectura de 4 horas, 8 horas, 2 días y 3 días",
-    "reviews.disclaimer": "Opiniones verificadas de clientes disponibles en nuestros perfiles oficiales de Google y TripAdvisor. Consulta nuestras reseñas para ver lo que arquitectos y viajeros dicen sobre Artchitectours.",
+    "reviews.disclaimer":
+      "Opiniones verificadas de clientes disponibles en nuestros perfiles oficiales de Google y TripAdvisor. Consulta nuestras reseñas para ver lo que arquitectos y viajeros dicen sobre Artchitectours.",
     "reviews.excellent_rating": "Calificación Excelente de Viajeros",
     "reviews.eyebrow": "· Opiniones",
     "reviews.g1": "Mejora continua de itinerarios",
@@ -963,7 +1171,8 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "reviews.g3": "Experiencias a medida",
     "reviews.g4": "Conocimiento local experto",
     "reviews.guarantee_title": "Nuestra garantía de calidad basada en vuestras opiniones",
-    "reviews.intro": "Una selección de opiniones recientes de nuestros viajes de arquitectura por el mundo.",
+    "reviews.intro":
+      "Una selección de opiniones recientes de nuestros viajes de arquitectura por el mundo.",
     "reviews.rating_google": "Valoración de viajeros verificada",
     "reviews.rating_tripadvisor": "Calificación excelente de viajeros",
     "reviews.title": "Lo que dicen nuestros viajeros",
@@ -976,47 +1185,63 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "stats.collaborators": "Colaboradores",
     "stats.countries": "Países",
     "stats.persons_per_year": "Personas por año",
-    "tailor.competition_p": "En caso de planificar un concurso de arquitectura, una buena idea es explorar y estudiar el terreno y los temas relevantes implicados durante los trabajos preparatorios. Contáctenos y le apoyaremos.",
+    "tailor.competition_p":
+      "En caso de planificar un concurso de arquitectura, una buena idea es explorar y estudiar el terreno y los temas relevantes implicados durante los trabajos preparatorios. Contáctenos y le apoyaremos.",
     "tailor.competition_title": "Apoyo a concursos de arquitectura",
     "tailor.form_title": "Diseñar mi tour a medida",
-    "tailor.p1": "Explíquenos la idea u objetivo que quiere conseguir realizando la visita guiada con nuestro guía arquitecto dependiendo de la ciudad a la que viaje y crearemos visitas a medida en función del tiempo disponible para la visita guiada de arquitectura o diseño.",
-    "tailor.p2": "En caso de estar interesado, podemos organizar visitas al interior de edificios públicos o privados en los que alguien que viajara por su cuenta no podría entrar sin la ayuda de Artchitectours.",
-    "tailor.p3": "Nuestros tours a medida de arquitectura y visitas guiadas de diseño están cuidadosamente planificados para adaptarse a cada grupo en particular: desde la asignación del guía de arquitectura adecuado hasta los descansos, el tipo de transporte, etc.",
-    "tailor.p4": "Como agencia de viajes ofrecemos restaurantes, transporte, entradas, extras, hoteles... para hacer de su visita guiada una experiencia completa para los sentidos.",
+    "tailor.p1":
+      "Explíquenos la idea u objetivo que quiere conseguir realizando la visita guiada con nuestro guía arquitecto dependiendo de la ciudad a la que viaje y crearemos visitas a medida en función del tiempo disponible para la visita guiada de arquitectura o diseño.",
+    "tailor.p2":
+      "En caso de estar interesado, podemos organizar visitas al interior de edificios públicos o privados en los que alguien que viajara por su cuenta no podría entrar sin la ayuda de Artchitectours.",
+    "tailor.p3":
+      "Nuestros tours a medida de arquitectura y visitas guiadas de diseño están cuidadosamente planificados para adaptarse a cada grupo en particular: desde la asignación del guía de arquitectura adecuado hasta los descansos, el tipo de transporte, etc.",
+    "tailor.p4":
+      "Como agencia de viajes ofrecemos restaurantes, transporte, entradas, extras, hoteles... para hacer de su visita guiada una experiencia completa para los sentidos.",
     "tailor.submit": "Solicitar propuesta",
     "tailor.title": "TOURS A MEDIDA",
     "talks.advise": "y le asesoraremos.",
-    "talks.p1": "¿Quiere añadir un componente de alto valor añadido a su viaje o visita guiada de arquitectura, urbanismo o diseño?",
-    "talks.p2": "Nuestro equipo buscará en nuestra red local para seleccionar al mejor profesional del sector de la construcción o del diseño con garantías de aportar un alto valor añadido al grupo durante sus actividades mediante una presentación profesional.",
-    "talks.p3": "Presentaciones sobre temas concretos sugeridos por nuestros clientes o por Artchitectours, realizadas en lugares singulares.",
-    "talks.p4": "Una presentación o charla introductoria a cargo de un profesional de la arquitectura o del diseño al inicio de las actividades centrará al grupo en el tema deseado, le dará las pautas clave y le ayudará a sacar el máximo partido a su visita guiada de arquitectura.",
-    "talks.p5": "Ofrecemos servicio de traducción simultánea, interpretación, etc. para no tener que renunciar al mejor ponente por problemas de idioma.",
+    "talks.p1":
+      "¿Quiere añadir un componente de alto valor añadido a su viaje o visita guiada de arquitectura, urbanismo o diseño?",
+    "talks.p2":
+      "Nuestro equipo buscará en nuestra red local para seleccionar al mejor profesional del sector de la construcción o del diseño con garantías de aportar un alto valor añadido al grupo durante sus actividades mediante una presentación profesional.",
+    "talks.p3":
+      "Presentaciones sobre temas concretos sugeridos por nuestros clientes o por Artchitectours, realizadas en lugares singulares.",
+    "talks.p4":
+      "Una presentación o charla introductoria a cargo de un profesional de la arquitectura o del diseño al inicio de las actividades centrará al grupo en el tema deseado, le dará las pautas clave y le ayudará a sacar el máximo partido a su visita guiada de arquitectura.",
+    "talks.p5":
+      "Ofrecemos servicio de traducción simultánea, interpretación, etc. para no tener que renunciar al mejor ponente por problemas de idioma.",
     "talks.title": "CHARLAS DE ARQUITECTURA",
     "tours.all_architecture_tours": "Todos los Tours de Arquitectura",
     "tours.all_cities": "TODAS LAS CIUDADES",
     "tours.all_tours_filter": "Todos los Tours",
-    "tours.all_tours_intro": "Explore nuestro catálogo completo de tours guiados por arquitectos en ciudades de todo el mundo.",
+    "tours.all_tours_intro":
+      "Explore nuestro catálogo completo de tours guiados por arquitectos en ciudades de todo el mundo.",
     "tours.back_to_tours": "Volver a los tours",
     "tours.book_this_tour": "Reservar este tour",
     "tours.book_tour_cta": "Reserva tu tour de arquitectura",
-    "tours.book_your_architecture_tour": "Reserve su tour de arquitectura",
+    "tours.book_your_architecture_tour": "Planificar mi tour de arquitectura",
     "tours.catalogue_eyebrow": "Catálogo",
     "tours.clear_filters": "Limpiar filtros",
     "tours.clear_search": "Limpiar búsqueda",
     "tours.customizable": "Personalizable",
     "tours.description": "Descripción",
-    "tours.display_intro": "Explora nuestro catálogo completo de tours guiados por arquitectos en ciudades de todo el mundo.",
+    "tours.display_intro":
+      "Explora nuestro catálogo completo de tours guiados por arquitectos en ciudades de todo el mundo.",
     "tours.display_title": "Todos los Tours de Arquitectura",
     "tours.duration": "Duración",
-    "tours.exclusive_p1": "Nuestros tours con arquitectos son privados y personalizados para cada cliente. No ofrecemos tours programados.",
-    "tours.exclusive_p2": "Los itinerarios propuestos son ideas de rutas en cada ciudad; personalizaremos todo según sus preferencias e intereses.",
-    "tours.exclusive_p3": "Le rogamos que nos avise con antelación, ya que no podemos atender solicitudes de última hora. Esto nos permite planificar cuidadosamente y ofrecer la mejor experiencia posible.",
-    "tours.exclusive_p4": "Contáctenos para solicitar un presupuesto para su tour individual o para su grupo.",
+    "tours.exclusive_p1":
+      "Nuestros tours con arquitectos son privados y personalizados para cada cliente. No ofrecemos tours programados.",
+    "tours.exclusive_p2":
+      "Los itinerarios propuestos son ideas de rutas en cada ciudad; personalizaremos todo según sus preferencias e intereses.",
+    "tours.exclusive_p3":
+      "Le rogamos que nos avise con antelación, ya que no podemos atender solicitudes de última hora. Esto nos permite planificar cuidadosamente y ofrecer la mejor experiencia posible.",
+    "tours.exclusive_p4":
+      "Contáctenos para solicitar un presupuesto para su tour individual o para su grupo.",
     "tours.exclusive_title": "Tours de arquitectura exclusivos y privados",
     "tours.featured_itineraries": "Itinerarios Destacados",
     "tours.filter_all": "Todos los Tours",
-    "tours.filter_locked": "Bajo Petición · A Consultar",
-    "tours.filter_unlocked": "Disponibles · Reserva Online",
+    "tours.filter_locked": "Bajo petición · presupuesto",
+    "tours.filter_unlocked": "Reserva online",
     "tours.group_size": "Tamaño del grupo",
     "tours.languages_available": "Idiomas Disponibles",
     "tours.latest_news": "Últimas noticias de tours",
@@ -1029,37 +1254,46 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "tours.no_tours_match": "Ningún tour coincide con su búsqueda",
     "tours.not_found": "Tour no encontrado",
     "tours.packages_badge": "CATÁLOGO DE TOURS",
-    "tours.packages_desc": "Nuestros tours de arquitectura estándar cuentan con itinerarios cuidadosamente diseñados con rutas y duraciones fijas, ofreciendo una introducción ideal a lo más destacado de cada destino. Dirigidos por arquitectos locales expertos, los tours suelen durar 4 u 8 horas, con la opción de combinar itinerarios en programas de varios días.",
-    "tours.page_intro": "Un catálogo mundial de rutas dirigidas por arquitectos: iconos contemporáneos, patrimonio modernista, paseos urbanos e itinerarios centrados en el diseño.",
+    "tours.packages_desc":
+      "Nuestros tours de arquitectura estándar cuentan con itinerarios cuidadosamente diseñados con rutas y duraciones fijas, ofreciendo una introducción ideal a lo más destacado de cada destino. Dirigidos por arquitectos locales expertos, los tours suelen durar 4 u 8 horas, con la opción de combinar itinerarios en programas de varios días.",
+    "tours.page_intro":
+      "Un catálogo mundial de rutas dirigidas por arquitectos: iconos contemporáneos, patrimonio modernista, paseos urbanos e itinerarios centrados en el diseño.",
     "tours.page_title": "Tours de arquitectura guiados en más de 90 ciudades",
     "tours.popular": "Tours Recomendados",
     "tours.recommended_blog_posts": "Artículos Recomendados del Blog",
-    "tours.request_tour_email": "Solicitar tour por correo",
+    "tours.request_tour_email": "Solicitar presupuesto",
     "tours.search_placeholder": "Buscar por nombre de tour o destino...",
     "tours.search_results": "Resultados de la Búsqueda",
     "tours.search_tour_or_city": "BUSCAR TOUR O CIUDAD...",
     "tours.see_all": "Ver Todos",
     "tours.tailor_cta_btn": "¡Contáctanos y solicita tu tour a medida!",
     "tours.tailor_made_badge": "TOURS A MEDIDA",
-    "tours.tailor_made_desc": "Cada proyecto, grupo y viaje es único. Cuéntanos tus intereses, objetivos o el propósito de tu visita y crearemos un tour de arquitectura o diseño a medida con uno de nuestros arquitectos locales expertos. Cada itinerario se adapta a tus metas para ayudarte a aprovechar al máximo tu tiempo.",
+    "tours.tailor_made_desc":
+      "Cada proyecto, grupo y viaje es único. Cuéntanos tus intereses, objetivos o el propósito de tu visita y crearemos un tour de arquitectura o diseño a medida con uno de nuestros arquitectos locales expertos. Cada itinerario se adapta a tus metas para ayudarte a aprovechar al máximo tu tiempo.",
     "tours.talks_badge": "CHARLAS DE ARQUITECTURA",
-    "tours.talks_desc": "Mejora tu viaje de arquitectura, urbanismo o diseño con una charla exclusiva de un arquitecto, diseñador o experto local de la industria. Adaptadas a los intereses de tu grupo y realizadas en lugares singulares, estas sesiones ofrecen información valiosa que enriquece tu experiencia. También se puede organizar interpretación y traducción simultánea si es necesario.",
+    "tours.talks_desc":
+      "Mejora tu viaje de arquitectura, urbanismo o diseño con una charla exclusiva de un arquitecto, diseñador o experto local de la industria. Adaptadas a los intereses de tu grupo y realizadas en lugares singulares, estas sesiones ofrecen información valiosa que enriquece tu experiencia. También se puede organizar interpretación y traducción simultánea si es necesario.",
     "tours.tour": "tour",
     "tours.tour_highlights": "Puntos destacados del tour",
     "tours.tours": "tours",
     "tours.try_different": "Prueba con otro término de búsqueda o limpia el filtro de ciudad.",
-    "tours.try_different_city": "Intente buscar por otra ciudad (ej. Barcelona, Tokio, Copenhague) o palabra clave.",
-    "tours.try_different_search": "Pruebe con otro término de búsqueda o elimine el filtro de ciudad.",
+    "tours.try_different_city":
+      "Intente buscar por otra ciudad (ej. Barcelona, Tokio, Copenhague) o palabra clave.",
+    "tours.try_different_search":
+      "Pruebe con otro término de búsqueda o elimine el filtro de ciudad.",
     "tours.unlocked_filter": "Disponibles · Reserva Online",
     "tours.view_all_blog_posts": "Ver todos los artículos del blog",
     "tours.view_all_destinations": "Ver todos los destinos",
     "tours.view_all_tours": "Ver todos los tours",
     "tours.workshops_badge": "TALLERES",
-    "tours.workshops_desc": "Nuestros talleres de arquitectura están diseñados para estudiantes, profesionales y cualquier persona interesada en la arquitectura y el diseño. Combinando actividades prácticas con orientación experta, exploran los principios de la arquitectura mientras fomentan la creatividad, el pensamiento crítico y una comprensión más profunda de los edificios, espacios y ciudades que visitan los participantes.",
-    "trips.catalogue_p": "Puedes consultar nuestro catálogo completo de viajes e itinerarios de varios días en nuestro portal especializado:",
+    "tours.workshops_desc":
+      "Nuestros talleres de arquitectura están diseñados para estudiantes, profesionales y cualquier persona interesada en la arquitectura y el diseño. Combinando actividades prácticas con orientación experta, exploran los principios de la arquitectura mientras fomentan la creatividad, el pensamiento crítico y una comprensión más profunda de los edificios, espacios y ciudades que visitan los participantes.",
+    "trips.catalogue_p":
+      "Puedes consultar nuestro catálogo completo de viajes e itinerarios de varios días en nuestro portal especializado:",
     "trips.charge_of": "De qué nos encargamos en nuestros viajes de arquitectura",
     "trips.eyebrow": "· Viajes de Arquitectura",
-    "trips.intro": "Desde nuestra sede en Barcelona, nuestros arquitectos diseñan su programa de viaje en español, inglés, francés, portugués, alemán o catalán. Como expertos en destinos, rutas y viajes de arquitectura, muchas de nuestras rutas, itinerarios y edificios no forman parte del circuito turístico habitual.",
+    "trips.intro":
+      "Desde nuestra sede en Barcelona, nuestros arquitectos diseñan su programa de viaje en español, inglés, francés, portugués, alemán o catalán. Como expertos en destinos, rutas y viajes de arquitectura, muchas de nuestras rutas, itinerarios y edificios no forman parte del circuito turístico habitual.",
     "trips.li1": "Guías arquitectos especializados en cada destino",
     "trips.li2": "Itinerarios técnicos y culturales a medida",
     "trips.li3": "Gestión de visitas arquitectónicas exclusivas y encuentros con estudios",
@@ -1067,40 +1301,109 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "trips.li5": "Hoteles seleccionados con valor arquitectónico y de diseño",
     "trips.li6": "Restauración en espacios singulares y gastronomía de diseño",
     "trips.plan_button": "Planificar viaje",
-    "trips.section_desc": "Los viajes incluyen visitas guiadas a edificios emblemáticos, reuniones con estudios locales cuando es posible, traslados, hoteles seleccionados con un punto de vista arquitectónico y un guía-arquitecto a tiempo completo.",
+    "trips.section_desc":
+      "Los viajes incluyen visitas guiadas a edificios emblemáticos, reuniones con estudios locales cuando es posible, traslados, hoteles seleccionados con un punto de vista arquitectónico y un guía-arquitecto a tiempo completo.",
     "trips.section_title": "Viajes de arquitectura programados y a medida",
     "trips.tag": "Artchitectours Travel",
     "trips.tailor_button": "A medida",
     "trips.title": "Viajes de arquitectura de varios días dirigidos por arquitectos",
     "workshops.advise": "y le informaremos.",
-    "workshops.p1": "Talleres educativos de arquitectura para estudiantes o para el público en general para aprender los fundamentos básicos de la arquitectura y captar el enfoque arquitectónico de cada edificio o actividad.",
-    "workshops.p2": "Los talleres son muy útiles como incentivo, motivando el trabajo en equipo, haciendo pensar y colaborar a las personas en una actividad manual e intelectual que puede resultar muy positiva y hacer que los grupos se unan.",
-    "workshops.p3": "La arquitectura y el diseño forman parte de nuestra vida cotidiana, por lo que los participantes recordarán nuestros talleres de arquitectura y diseño durante mucho tiempo.",
-    "workshops.p4": "Talleres de arquitectura y talleres para estudiantes, diseñamos su taller en universidades locales de arquitectura y diseño, desde un mini taller de 4 horas hasta cursos de 2-3 días. Estos talleres ponen a los estudiantes en contacto con los locales, les proporcionan una formação complementar necessária no viaje e, em alguns casos, podem ser convalidados como créditos de estudo na sua universidade de origem.",
+    "workshops.p1":
+      "Talleres educativos de arquitectura para estudiantes o para el público en general para aprender los fundamentos básicos de la arquitectura y captar el enfoque arquitectónico de cada edificio o actividad.",
+    "workshops.p2":
+      "Los talleres son muy útiles como incentivo, motivando el trabajo en equipo, haciendo pensar y colaborar a las personas en una actividad manual e intelectual que puede resultar muy positiva y hacer que los grupos se unan.",
+    "workshops.p3":
+      "La arquitectura y el diseño forman parte de nuestra vida cotidiana, por lo que los participantes recordarán nuestros talleres de arquitectura y diseño durante mucho tiempo.",
+    "workshops.p4":
+      "Talleres de arquitectura y talleres para estudiantes, diseñamos su taller en universidades locales de arquitectura y diseño, desde un mini taller de 4 horas hasta cursos de 2-3 días. Estos talleres ponen a los estudiantes en contacto con los locales, les proporcionan una formação complementar necessária no viaje e, em alguns casos, podem ser convalidados como créditos de estudo na sua universidade de origem.",
     "workshops.title": "TALLERES DE ARQUITECTURA",
+    default_marquee:
+      "Descubre ciudades a través de la arquitectura · Tours privados guiados por arquitectos locales · Desde 2005",
+    home_marquee:
+      "Tours, eventos, charlas y talleres de arquitectura en todo el mundo · Guiados por arquitectos locales",
+    clear: "Limpiar",
+    city: "ciudad",
+    cities: "ciudades",
+    found: "encontradas",
+    events: "Eventos",
+    "trips.academic": "Viajes académicos",
+    "trips.professional": "Viajes profesionales",
+    "trips.ludic": "Viajes lúdicos",
+    "trips.university": "Viajes universitarios",
+    "form.label.subscribeNewsletter": "Boletín",
+    "form.label.packageType": "Paquete / opción",
+    "destinations.h1_template": "Tours de arquitectura en {city} con arquitectos locales",
+    "destinations.about_title": "Arquitectura en {city}",
+    "destinations.itineraries_title": "Tours privados e itinerarios en {city}",
+    "destinations.no_tours":
+      "Diseñamos itinerarios privados de arquitectura en {city} bajo petición. Cuéntenos su grupo, fechas e intereses y un arquitecto local preparará una propuesta.",
+    "destinations.plan_cta": "Planificar mi tour de arquitectura en {city}",
+    "destinations.related_articles": "Artículos sobre {city}",
+    "destinations.all_articles": "Todos los artículos sobre {city}",
+    "destinations.faq_title": "Preguntas frecuentes sobre {city}",
+    "destinations.guides_title": "Sus guías arquitectos locales",
+    "destinations.themes_title": "Temas de arquitectura en {city}",
+    "destinations.booking_legacy": "Reservar online",
+    "blog.all_categories": "Todos los artículos",
+    "blog.page": "Página",
+    "blog.previous": "Anterior",
+    "blog.next": "Siguiente",
+    "blog.results": "artículos",
+    "blog.no_results": "Ningún artículo coincide con esta selección.",
+    "blog.categories": "Categorías",
+    "blog.published": "Publicado",
+    "blog.updated": "Actualizado",
+    "blog.by": "Por",
+    "blog.related_destinations": "Tours de arquitectura en este destino",
+    "blog.related_posts": "Artículos relacionados",
+    "blog.tags": "Etiquetas",
+    "blog.newer": "Artículo más reciente",
+    "blog.older": "Artículo anterior",
+    "blog.not_found": "Artículo no encontrado",
+    "blog.back_to_blog": "Volver al blog",
+    "common.retry": "Reintentar",
+    "tours.catalogue_error": "No se ha podido cargar el catálogo de tours.",
+    "tours.booking_filter": "Tipo de reserva",
+    "tours.search_label": "Buscar tours",
+    "tours.city_filter_label": "Filtrar por ciudad",
+    "home.preview_destination": "Vista previa de {city}",
+    "home.hide_preview": "Ocultar la vista previa de {city}",
+    "home.read_more_about": "Leer más sobre {city}",
   },
   FRA: {
     "about.eyebrow": "· À Propos de Nous",
-    "about.heading": "Artchitectours est l'agence de voyages, de visites et d'événements de référence mondiale liée à l'architecture et à l'urbanisme dans le monde entier.",
-    "about.intro": "Artchitectours est l'agence de voyages, visites et événements de référence mondiale liée à l'architecture et à l'urbanisme. Nos guides sont des architectes praticiens, urbanistes, paysagistes et ingénieurs — résidents des villes qu'ils font découvrir.",
+    "about.heading":
+      "Artchitectours est l'agence de voyages, de visites et d'événements de référence mondiale liée à l'architecture et à l'urbanisme dans le monde entier.",
+    "about.intro":
+      "Artchitectours est l'agence de voyages, visites et événements de référence mondiale liée à l'architecture et à l'urbanisme. Nos guides sont des architectes praticiens, urbanistes, paysagistes et ingénieurs — résidents des villes qu'ils font découvrir.",
     "about.keep_updated": "Restez à jour",
-    "about.mission_desc": "Donner un sens aux voyages d'architecture. Chaque itinéraire est construit avec les mêmes critères qu'un architecte praticien appliquerait pour son propre voyage — avec la logistique, les accès et les relations locales d'une agence de voyage complète.",
+    "about.mission_desc":
+      "Donner un sens aux voyages d'architecture. Chaque itinéraire est construit avec les mêmes critères qu'un architecte praticien appliquerait pour son propre voyage — avec la logistique, les accès et les relations locales d'une agence de voyage complète.",
     "about.mission_title": "· Notre mission",
-    "about.newsletter_desc": "Abonnez-vous à notre newsletter pour recevoir nos dernières actualités et mises à jour",
+    "about.newsletter_desc":
+      "Abonnez-vous à notre newsletter pour recevoir nos dernières actualités et mises à jour",
     "about.newsletter_title": "· Abonnement à la Newsletter",
-    "about.p1": "Nous avons commencé en 2005 en faisant des visites guidées avec des architectes à Barcelone et depuis lors, notre vocation a été de nous développer en couvrant de nouveaux pays et de nouvelles villes du monde entier avec nos services de visites guidées faites par des architectes, d'événements conçus par des architectes et de voyages axés sur l'architecture.",
-    "about.p2": "Notre équipe formée d'architectes collaborateurs locaux à travers le monde s'emploie à diffuser l'architecture, l'urbanisme et le design à travers leur passion et leurs connaissances.",
-    "about.p3": "Nous sommes une agence mondiale de voyages et d'événements qui offre ses services aux acteurs du secteur de la construction (universités, entreprises privées, organismes publics), ainsi qu'au secteur des voyages de motivation, du tourisme et des congrès dans le monde entier.",
-    "about.p4": "Nos clients viennent de différents pays du monde entier et voyagent vers d'autres pays du globe.",
-    "about.p5_part1": "Notre siège social est à Barcelone (Espagne), d'où notre équipe d'architectes concevra et préparera votre voyage ou événement sur mesure, et choisira les architectes les plus appropriés pour votre ",
-    "about.p5_part2": " axé sur l'architecture, en fonction de votre groupe ou de votre destination.",
-    "about.p6_part1": "Si vous souhaitez obtenir de plus amples informations sur Artchitectours, n'hésitez pas à nous contacter à l'adresse ",
+    "about.p1":
+      "Nous avons commencé en 2005 en faisant des visites guidées avec des architectes à Barcelone et depuis lors, notre vocation a été de nous développer en couvrant de nouveaux pays et de nouvelles villes du monde entier avec nos services de visites guidées faites par des architectes, d'événements conçus par des architectes et de voyages axés sur l'architecture.",
+    "about.p2":
+      "Notre équipe formée d'architectes collaborateurs locaux à travers le monde s'emploie à diffuser l'architecture, l'urbanisme et le design à travers leur passion et leurs connaissances.",
+    "about.p3":
+      "Nous sommes une agence mondiale de voyages et d'événements qui offre ses services aux acteurs du secteur de la construction (universités, entreprises privées, organismes publics), ainsi qu'au secteur des voyages de motivation, du tourisme et des congrès dans le monde entier.",
+    "about.p4":
+      "Nos clients viennent de différents pays du monde entier et voyagent vers d'autres pays du globe.",
+    "about.p5_part1":
+      "Notre siège social est à Barcelone (Espagne), d'où notre équipe d'architectes concevra et préparera votre voyage ou événement sur mesure, et choisira les architectes les plus appropriés pour votre ",
+    "about.p5_part2":
+      " axé sur l'architecture, en fonction de votre groupe ou de votre destination.",
+    "about.p6_part1":
+      "Si vous souhaitez obtenir de plus amples informations sur Artchitectours, n'hésitez pas à nous contacter à l'adresse ",
     "about.p6_part2": ".",
     "about.title": "Une agence de voyage animée par des architectes",
     "badge.new": "NOUVEAU",
-    "blog.intro": "Explorez l'architecture, le design, les villes et les voyages à travers des articles d'experts, des récits inspirants et des perspectives uniques du monde entier.",
+    "blog.intro":
+      "Explorez l'architecture, le design, les villes et les voyages à travers des articles d'experts, des récits inspirants et des perspectives uniques du monde entier.",
     "blog.read_article": "Lire l'article",
-    "blog.title": "BLOG ·",
+    "blog.title": "Journal de voyages d'architecture",
     "booking.account_number": "Numéro de Compte :",
     "booking.additional_comments": "Commentaires supplémentaires pour le guide",
     "booking.address_label": "Adresse :",
@@ -1120,11 +1423,14 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "booking.bank_receipt_notice": "Votre réservation sera confirmée dès réception du paiement",
     "booking.bank_status.balance": "Solde restant",
     "booking.bank_status.check_again": "Vérifier à nouveau",
-    "booking.bank_status.checking_body": "Veuillez garder cette page ouverte pendant que nous confirmons le paiement auprès de votre banque.",
+    "booking.bank_status.checking_body":
+      "Veuillez garder cette page ouverte pendant que nous confirmons le paiement auprès de votre banque.",
     "booking.bank_status.checking_title": "Confirmation de votre paiement bancaire…",
-    "booking.bank_status.email_sent": "Un email de confirmation avec les détails de votre réservation est en route.",
+    "booking.bank_status.email_sent":
+      "Un email de confirmation avec les détails de votre réservation est en route.",
     "booking.bank_status.error_title": "Impossible de vérifier l'état du paiement",
-    "booking.bank_status.failed_body": "Le paiement a été annulé ou refusé par votre banque. Aucun montant n'a été prélevé et votre réservation est conservée ; vous pouvez retenter le paiement bancaire.",
+    "booking.bank_status.failed_body":
+      "Le paiement a été annulé ou refusé par votre banque. Aucun montant n'a été prélevé et votre réservation est conservée ; vous pouvez retenter le paiement bancaire.",
     "booking.bank_status.failed_title": "Paiement bancaire non abouti",
     "booking.bank_status.paid_now": "Payé maintenant",
     "booking.bank_status.paid_title": "Paiement confirmé",
@@ -1139,7 +1445,8 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "booking.card_fee": "FRAIS DE TRAITEMENT CARTE (+2,2%)",
     "booking.close": "Fermer",
     "booking.comments_placeholder": "Demandes particulières ou lieu de prise en charge...",
-    "booking.confirm_contact_shortly": "Nous vous contacterons sous peu par email pour confirmer tous les détails.",
+    "booking.confirm_contact_shortly":
+      "Nous vous contacterons sous peu par email pour confirmer tous les détails.",
     "booking.confirm_manual_wire": "CONFIRMER LA RÉSERVATION (VIREMENT MANUEL)",
     "booking.confirm_title": "Réservation Confirmée !",
     "booking.date_label": "Date :",
@@ -1150,7 +1457,8 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "booking.duration_8h": "8 Heures",
     "booking.email_address": "Adresse e-mail",
     "booking.email_address_req": "Adresse Email *",
-    "booking.email_confirm_text": "Un e-mail de confirmation avec votre itinéraire détaillé et votre reçu a été envoyé à l'adresse :",
+    "booking.email_confirm_text":
+      "Un e-mail de confirmation avec votre itinéraire détaillé et votre reçu a été envoyé à l'adresse :",
     "booking.email_confirmation": "Confirmation par Email :",
     "booking.estimated_pax": "Nombre Estimé de Personnes",
     "booking.fri": "Ven",
@@ -1159,15 +1467,20 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "booking.fully_booked": "Complet (0 visite/guide disponible)",
     "booking.holder_name": "Titulaire :",
     "booking.iban": "IBAN :",
-    "booking.instant_bank_bullet1": "✓ Redirection sécurisée vers l'application ou le site de votre banque",
+    "booking.instant_bank_bullet1":
+      "✓ Redirection sécurisée vers l'application ou le site de votre banque",
     "booking.instant_bank_bullet2": "✓ Confirmation instantanée sans délais de virement manuel",
     "booking.instant_bank_bullet3": "✓ Sans frais supplémentaires de traitement par carte",
-    "booking.instant_bank_desc": "Autorisez le paiement directement depuis votre compte bancaire via Global Payments Open Banking. Instantané, sécurisé et vérifié automatiquement.",
+    "booking.instant_bank_desc":
+      "Autorisez le paiement directement depuis votre compte bancaire via Global Payments Open Banking. Instantané, sécurisé et vérifié automatiquement.",
     "booking.instant_bank_title": "VIREMENT BANCAIRE INSTANTANÉ",
     "booking.large_group": "(Grand groupe)",
-    "booking.locked_desc_prefix": "La réservation directe en ligne est sur demande pour cette visite afin de confirmer la disponibilité du guide. Veuillez soumettre votre demande ci-dessous et notre architecte coordinateur local à",
-    "booking.locked_desc_suffix": "vous répondra avec une proposition personnalisée sous 24 heures.",
-    "booking.locked_placeholder": "Précisez les dates souhaitées, préférences de langue ou intérêts architecturaux particuliers...",
+    "booking.locked_desc_prefix":
+      "La réservation directe en ligne est sur demande pour cette visite afin de confirmer la disponibilité du guide. Veuillez soumettre votre demande ci-dessous et notre architecte coordinateur local à",
+    "booking.locked_desc_suffix":
+      "vous répondra avec une proposition personnalisée sous 24 heures.",
+    "booking.locked_placeholder":
+      "Précisez les dates souhaitées, préférences de langue ou intérêts architecturaux particuliers...",
     "booking.locked_title": "Réservation en ligne sur demande",
     "booking.manual_bank_btn": "Virement Bancaire Manuel",
     "booking.modal_title": "RÉSERVEZ VOTRE VISITE D'ARCHITECTURE",
@@ -1212,7 +1525,8 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "booking.subtotal": "SOUS-TOTAL",
     "booking.sun": "Dim",
     "booking.swift": "BIC (SWIFT) :",
-    "booking.terms_agree": "J'ai lu et j'accepte les conditions de réservation et la politique de confidentialité",
+    "booking.terms_agree":
+      "J'ai lu et j'accepte les conditions de réservation et la politique de confidentialité",
     "booking.thank_you_title": "MERCI POUR VOTRE RÉSERVATION !",
     "booking.thu": "Jeu",
     "booking.total": "TOTAL",
@@ -1234,7 +1548,8 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "breadcrumbs.back": "Retour",
     "breadcrumbs.home": "Accueil",
     "breadcrumbs.more_tours": "Plus de visites d'architecture",
-    "breadcrumbs.no_other_tours_city": "Aucune autre visite actuellement programmée dans cette ville. Découvrez d'autres destinations ci-dessous.",
+    "breadcrumbs.no_other_tours_city":
+      "Aucune autre visite actuellement programmée dans cette ville. Découvrez d'autres destinations ci-dessous.",
     "breadcrumbs.other_tours_in": "Autres visites à",
     "breadcrumbs.see_all_city": "Voir toutes les visites à",
     "common.clear_search": "Effacer la Recherche ×",
@@ -1250,26 +1565,32 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "contact.call_center": "Centre d'appels",
     "contact.eyebrow": "· Contact",
     "contact.follow_our_journey": "Suivez notre parcours",
-    "contact.intro": "Nous répondons sous 48 heures. Envoyez-nous la ville, le groupe et les dates — notre équipe d'architectes reviendra vers vous avec une proposition.",
+    "contact.intro":
+      "Nous répondons sous 48 heures. Envoyez-nous la ville, le groupe et les dates — notre équipe d'architectes reviendra vers vous avec une proposition.",
     "contact.mail": "E-mail",
     "contact.mail_response": "Réponse sous 24/48 heures (Lun-Ven)",
     "contact.reach_us": "Nous contacter",
     "contact.skype": "Skype",
     "contact.title": "Faites-nous part de votre projet de visite d'architecture",
-    "csr.co2_p1": "Notre engagement envers l'environnement est une priorité qui guide l'ensemble de nos actions. Grâce à notre partenariat avec Sustainable Travel International (STI) — qui met en relation voyageurs et entreprises avec des projets vérifiés de compensation carbone depuis 2002 — nous compensons 100 % des émissions de CO₂ générées par nos voyages, en investissant dans des projets internationaux audités qui protègent les écosystèmes vulnérables et encouragent les énergies renouvelables.",
+    "csr.co2_p1":
+      "Notre engagement envers l'environnement est une priorité qui guide l'ensemble de nos actions. Grâce à notre partenariat avec Sustainable Travel International (STI) — qui met en relation voyageurs et entreprises avec des projets vérifiés de compensation carbone depuis 2002 — nous compensons 100 % des émissions de CO₂ générées par nos voyages, en investissant dans des projets internationaux audités qui protègent les écosystèmes vulnérables et encouragent les énergies renouvelables.",
     "csr.co2_projects_title": "Projets que nous soutenons",
     "csr.co2_tab_subtitle": "Compensation des émissions de voyage",
     "csr.co2_tab_title": "Compensation CO2 · Durabilité",
     "csr.eyebrow": "RSE",
     "csr.initiatives_title": "Nos Initiatives RSE",
-    "csr.intro": "Nous reconnaissons l'impact profond des voyages et de l'architecture sur les communautés locales et l'environnement.",
+    "csr.intro":
+      "Nous reconnaissons l'impact profond des voyages et de l'architecture sur les communautés locales et l'environnement.",
     "csr.table_days": "Jours",
     "csr.table_offset": "Compensation CO₂",
     "csr.table_trip": "Voyage",
     "csr.title": "Responsabilité Sociale des Entreprises",
-    "csr.unicef_caption": "Le PDG d'Artchitectours, M. Jordi Puig, avec Mme Anna Folch, membre du conseil d'administration du comité espagnol de l'UNICEF.",
-    "csr.unicef_p1": "Depuis 2021, Artchitectours fait partie du programme Pymes Amigas de l'UNICEF — une initiative conçue pour les petites et moyennes entreprises, les associations professionnelles et d'autres acteurs du secteur privé engagés en faveur de l'enfance et du développement durable. Nous versons un don annuel au programme « Multiplica por la Infancia » d'UNICEF Espagne pour démultiplier l'impact sur le terrain.",
-    "csr.unicef_p2": "Les membres de Multiplica font des dons à Escuelas para África (Écoles pour l'Afrique), une initiative fondée en 2004 avec la Fondation Nelson Mandela et la Fondation Peter Krämer pour bâtir des écoles amies des enfants — des espaces sûrs combinant éducation et accès à l'eau, aux soins, à la nutrition et à l'assainissement.",
+    "csr.unicef_caption":
+      "Le PDG d'Artchitectours, M. Jordi Puig, avec Mme Anna Folch, membre du conseil d'administration du comité espagnol de l'UNICEF.",
+    "csr.unicef_p1":
+      "Depuis 2021, Artchitectours fait partie du programme Pymes Amigas de l'UNICEF — une initiative conçue pour les petites et moyennes entreprises, les associations professionnelles et d'autres acteurs du secteur privé engagés en faveur de l'enfance et du développement durable. Nous versons un don annuel au programme « Multiplica por la Infancia » d'UNICEF Espagne pour démultiplier l'impact sur le terrain.",
+    "csr.unicef_p2":
+      "Les membres de Multiplica font des dons à Escuelas para África (Écoles pour l'Afrique), une initiative fondée en 2004 avec la Fondation Nelson Mandela et la Fondation Peter Krämer pour bâtir des écoles amies des enfants — des espaces sûrs combinant éducation et accès à l'eau, aux soins, à la nutrition et à l'assainissement.",
     "csr.unicef_partner_since": "Partenaire depuis 2021",
     "csr.unicef_stat1_label": "Enfants accompagnés depuis 2005",
     "csr.unicef_stat2_label": "Pays africains, avec une attention portée aux enfants handicapés",
@@ -1277,10 +1598,12 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "destinations.all_regions": "Toutes les régions",
     "destinations.back_to_destinations": "Retour aux destinations",
     "destinations.guided_tours_in": "Visites Guidées à",
-    "destinations.intro": "Un index vivant des villes où nos guides-architectes mènent des visites: des monuments modernistes canoniques, des icônes contemporaines et des joyaux urbains cachés à travers plus de 90 destinations dans le monde.",
+    "destinations.intro":
+      "Un index vivant des villes où nos guides-architectes mènent des visites: des monuments modernistes canoniques, des icônes contemporaines et des joyaux urbains cachés à travers plus de 90 destinations dans le monde.",
     "destinations.no_matches": "Aucune ville ne correspond à votre recherche",
     "destinations.no_matches_tip": "Essayez un autre nom de ville ou effacez le filtre de pays.",
-    "destinations.no_scheduled_departures": "Aucun départ programmé pour {city} actuellement. Vous pouvez demander une proposition personnalisée via le bouton ci-dessus.",
+    "destinations.no_scheduled_departures":
+      "Aucun départ programmé pour {city} actuellement. Vous pouvez demander une proposition personnalisée via le bouton ci-dessus.",
     "destinations.not_found": "Destination introuvable",
     "destinations.other_destinations": "Autres destinations",
     "destinations.search_placeholder": "Rechercher des villes...",
@@ -1295,9 +1618,12 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "events.gallery_eyebrow": "· GALERIE D'ÉVÉNEMENTS",
     "events.gallery_heading": "De nos congrès et événements d'architecture",
     "events.how_we_work": "Comment nous travaillons",
-    "events.intro": "Nous sommes une agence événementielle formée d'architectes, spécialisée dans la construction, l'architecture, l'urbanisme et le design. Nous coordonnons de bout en bout l'aspect architectural de votre événement : lieu, parcours thématiques, intervenants et guides-architectes.",
-    "events.intro_p1": "Nous organisons des événements professionnels d'architecture — congrès, parcours thématiques, visites guidées et conférences — adaptés à votre organisation.",
-    "events.intro_p2": "Nos architectes-guides s'occupent des intervenants, des itinéraires, des services et du traiteur afin que vous puissiez vous concentrer sur les objectifs de votre événement.",
+    "events.intro":
+      "Nous sommes une agence événementielle formée d'architectes, spécialisée dans la construction, l'architecture, l'urbanisme et le design. Nous coordonnons de bout en bout l'aspect architectural de votre événement : lieu, parcours thématiques, intervenants et guides-architectes.",
+    "events.intro_p1":
+      "Nous organisons des événements professionnels d'architecture — congrès, parcours thématiques, visites guidées et conférences — adaptés à votre organisation.",
+    "events.intro_p2":
+      "Nos architectes-guides s'occupent des intervenants, des itinéraires, des services et du traiteur afin que vous puissiez vous concentrer sur les objectifs de votre événement.",
     "events.planning_title": "Vous planifiez un congrès ou une délégation ?",
     "events.reference_images": "Images de référence",
     "events.request_category": "Demander cette catégorie",
@@ -1306,14 +1632,22 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "events.select_timeline": "Sélectionnez une étape de la chronologie pour voir les détails",
     "events.talk_team": "Parlez à notre équipe événementielle",
     "events.title": "Événements d'Architecture et Soutien aux Congrès",
-    "faq.a1": "Une visite d'architecture est une visite guidée axée sur les bâtiments, l'urbanisme et l'histoire architecturale d'une ville, animée par un architecte local professionnel.",
-    "faq.a2": "Nos visites sont animées par des architectes locaux, des urbanistes, des professeurs et des professionnels de l'architecture vivant et travaillant dans la ville visitée.",
-    "faq.a3": "Nos visites d'architecture sont ouvertes à toute personne intéressée par l'architecture, le design et la ville. Aucun prérequis professionnel n'est exigé.",
-    "faq.a4": "Nous organisons des visites d'architecture dans des villes avant-gardistes du monde entier avec de nouvelles destinations ajoutées régulièrement.",
-    "faq.a5": "Non. Toutes nos visites sont privées et personnalisées selon les intérêts, l'emploi du temps et le niveau de chaque client.",
-    "faq.a6": "Consultez notre page de visites pour voir les itinéraires disponibles ou contactez-nous directement pour concevoir un voyage sur mesure.",
-    "faq.a7": "Une visite d'architecture offre une autre façon de comprendre la ville à travers ses espaces, son histoire et les idées de ses concepteurs.",
-    "faq.a8": "Les langues disponibles dépendent de la destination et de nos guides locaux.\n\nNous proposons des visites en plusieurs langues. N'hésitez pas à nous contacter pour toute demande spécifique.",
+    "faq.a1":
+      "Une visite d'architecture est une visite guidée axée sur les bâtiments, l'urbanisme et l'histoire architecturale d'une ville, animée par un architecte local professionnel.",
+    "faq.a2":
+      "Nos visites sont animées par des architectes locaux, des urbanistes, des professeurs et des professionnels de l'architecture vivant et travaillant dans la ville visitée.",
+    "faq.a3":
+      "Nos visites d'architecture sont ouvertes à toute personne intéressée par l'architecture, le design et la ville. Aucun prérequis professionnel n'est exigé.",
+    "faq.a4":
+      "Nous organisons des visites d'architecture dans des villes avant-gardistes du monde entier avec de nouvelles destinations ajoutées régulièrement.",
+    "faq.a5":
+      "Non. Toutes nos visites sont privées et personnalisées selon les intérêts, l'emploi du temps et le niveau de chaque client.",
+    "faq.a6":
+      "Consultez notre page de visites pour voir les itinéraires disponibles ou contactez-nous directement pour concevoir un voyage sur mesure.",
+    "faq.a7":
+      "Une visite d'architecture offre une autre façon de comprendre la ville à travers ses espaces, son histoire et les idées de ses concepteurs.",
+    "faq.a8":
+      "Les langues disponibles dépendent de la destination et de nos guides locaux.\n\nNous proposons des visites en plusieurs langues. N'hésitez pas à nous contacter pour toute demande spécifique.",
     "faq.q1": "Qu'est-ce qu'une visite d'architecture ?",
     "faq.q2": "Qui anime les visites d'Artchitectours ?",
     "faq.q3": "Qui peut participer à une visite d'architecture ?",
@@ -1326,7 +1660,8 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "footer.address_label": "Adresse :",
     "footer.address_val": "C/ Trafalgar 10, 2º Piso 2C, 08010 Barcelone, Espagne",
     "footer.all_tours": "Toutes les Visites Guidées",
-    "footer.col1_desc": "Artchitectours est une agence de voyages internationale agréée concevant des visites d'architecture spécialisées dirigées par des architectes en exercice dans le monde entier.",
+    "footer.col1_desc":
+      "Artchitectours est une agence de voyages internationale agréée concevant des visites d'architecture spécialisées dirigées par des architectes en exercice dans le monde entier.",
     "footer.col1_hours": "Lundi–Jeudi : 9.30h–18.00h | Vendredi : 9.30h–15.00h",
     "footer.col1_title": "Siège Social",
     "footer.col2_title": "Visites Guidées",
@@ -1335,11 +1670,14 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "footer.destinations": "Toutes les Destinations",
     "footer.events": "Événements d'Architecture",
     "footer.follow_us": "Suivez-nous :",
-    "footer.guides_desc": "Chaque visite est conçue et animée exclusivement par des architectes locaux en exercice dans chaque ville.",
+    "footer.guides_desc":
+      "Chaque visite est conçue et animée exclusivement par des architectes locaux en exercice dans chaque ville.",
     "footer.guides_title": "Guides Architectes Diplômés",
-    "footer.hero_desc": "Nos architectes conseillers en voyages vous accompagnent pour vos visites privées sur mesure, groupes universitaires et itinéraires personnalisés.",
+    "footer.hero_desc":
+      "Nos architectes conseillers en voyages vous accompagnent pour vos visites privées sur mesure, groupes universitaires et itinéraires personnalisés.",
     "footer.hero_eyebrow": "Visites d'Architecture sur Mesure",
-    "footer.hero_title": "Vous planifiez un groupe, un voyage d'études ou un itinéraire sur mesure ?",
+    "footer.hero_title":
+      "Vous planifiez un groupe, un voyage d'études ou un itinéraire sur mesure ?",
     "footer.inquire_now": "Demander un Devis",
     "footer.legal_note": "Mentions Légales",
     "footer.less_info": "Moins d'Infos",
@@ -1347,7 +1685,8 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "footer.license_title": "Licence GC-002148",
     "footer.more_info": "Plus d'Infos",
     "footer.office_title": "Siège Social",
-    "footer.payment_desc": "Cartes bancaires, PayPal, virements et facturation pour entreprises disponibles.",
+    "footer.payment_desc":
+      "Cartes bancaires, PayPal, virements et facturation pour entreprises disponibles.",
     "footer.payment_title": "Paiement et Facturation",
     "footer.phone_label": "Téléphone :",
     "footer.phone_val": "+34 935 196 690",
@@ -1357,14 +1696,16 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "footer.schedule_mon_thu": "Lundi–Jeudi : 9.30h–18.00h",
     "footer.security_desc": "Paiement Sécurisé PCI-DSS Niveau 1",
     "footer.security_title": "Sécurisé SSL 256 bits",
-    "footer.sustainability_desc": "Reforestation Vérifiée",
+    "footer.sustainability_desc": "Nos engagements RSE et CO₂",
     "footer.sustainability_title": "100% Neutre en Carbone",
     "footer.trips": "Voyages d'Études d'Architecture",
-    "footer.unicef_desc": "Soutien au bien-être des enfants et aux initiatives de voyages éducatifs durables à l'international.",
+    "footer.unicef_desc":
+      "Soutien au bien-être des enfants et aux initiatives de voyages éducatifs durables à l'international.",
     "footer.unicef_title": "Partenaire Entreprise UNICEF",
     "footer.whatsapp_chat": "Chat WhatsApp",
     "form.community": "Communauté Artchitectours",
-    "form.error.date_advance": "Les réservations et demandes de visite doivent être effectuées au moins 20 jours à l'avance.",
+    "form.error.date_advance":
+      "Les réservations et demandes de visite doivent être effectuées au moins 20 jours à l'avance.",
     "form.error.generic": "Une erreur s'est produite. Veuillez réessayer.",
     "form.error.rate_limit": "Trop de requêtes. Veuillez réessayer dans une minute.",
     "form.label.anything_else": "Autre chose ?",
@@ -1372,8 +1713,10 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "form.label.clear_date": "Effacer la date",
     "form.label.consent_legal_link": "Mentions Légales et Politique de Confidentialité",
     "form.label.consent_prefix": "J'ai lu et j'accepte les",
-    "form.label.consent_required": "Veuillez accepter les mentions légales et la politique de confidentialité pour envoyer.",
-    "form.label.consent_suffix": "et je consens au traitement de mes données personnelles pour la gestion de ma demande.",
+    "form.label.consent_required":
+      "Veuillez accepter les mentions légales et la politique de confidentialité pour envoyer.",
+    "form.label.consent_suffix":
+      "et je consens au traitement de mes données personnelles pour la gestion de ma demande.",
     "form.label.country": "Pays",
     "form.label.date": "Date souhaitée",
     "form.label.destination": "Pays",
@@ -1405,14 +1748,17 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "form.label.select_date": "Choisir une date...",
     "form.label.send_subscription": "Envoyer l'abonnement",
     "form.label.subscribe_newsletter": "Oui, je souhaite recevoir la newsletter d'Artchitectours",
-    "form.legal.disclaimer": "Responsable du traitement : Artchitectours Travel S.L. Finalité : Traiter votre demande et vous fournir les devis souhaités. Droits : Accès, rectification et suppression à info@artchitectours.com.",
+    "form.legal.disclaimer":
+      "Responsable du traitement : Artchitectours Travel S.L. Finalité : Traiter votre demande et vous fournir les devis souhaités. Droits : Accès, rectification et suppression à info@artchitectours.com.",
     "form.official_enquiry": "Demande Officielle Artchitectours",
     "form.other_multiple_countries": "🌐 Autre / Plusieurs pays",
     "form.placeholder.destination_eg": "ex. Espagne, France, Japon",
     "form.placeholder.inquiry_choose": "Choisissez une option",
     "form.placeholder.language": "Choisissez la langue",
-    "form.placeholder.message_requirements": "Parlez-nous de votre groupe, de vos centres d'intérêt architecturaux, de vos dates souhaitées...",
-    "form.placeholder.newsletter_notes": "Notes facultatives ou destinations qui vous intéressent le plus...",
+    "form.placeholder.message_requirements":
+      "Parlez-nous de votre groupe, de vos centres d'intérêt architecturaux, de vos dates souhaitées...",
+    "form.placeholder.newsletter_notes":
+      "Notes facultatives ou destinations qui vous intéressent le plus...",
     "form.privacy_notice": "Avis de Confidentialité",
     "form.section.contact_info": "1. Coordonnées",
     "form.section.message": "3. Votre Message et Besoins",
@@ -1420,13 +1766,16 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "form.send_message": "Envoyer le message",
     "form.sending": "Envoi en cours…",
     "form.status.news_success": "Merci pour votre abonnement !",
-    "form.status.news_success_details": "Nous avons bien reçu votre demande d'abonnement. Vous êtes désormais inscrit pour recevoir notre newsletter et nos actualités.",
+    "form.status.news_success_details":
+      "Nous avons bien reçu votre demande d'abonnement. Vous êtes désormais inscrit pour recevoir notre newsletter et nos actualités.",
     "form.status.reply_time": "Nous répondons sous 24 à 48 heures.",
-    "form.status.reply_time_detailed": "Notre équipe d'architectes-guides examinera vos souhaits et vous répondra avec une proposition personnalisée sous 24 à 48 heures.",
+    "form.status.reply_time_detailed":
+      "Notre équipe d'architectes-guides examinera vos souhaits et vous répondra avec une proposition personnalisée sous 24 à 48 heures.",
     "form.status.send_another": "Envoyer une autre demande",
     "form.status.submitting": "Envoi de votre message...",
     "form.status.success": "Message reçu. Nous répondrons sous 24/48h.",
-    "form.status.success_email_sent": "Un e-mail de confirmation contenant une copie de votre demande a été envoyé à",
+    "form.status.success_email_sent":
+      "Un e-mail de confirmation contenant une copie de votre demande a été envoyé à",
     "form.status.success_title": "Demande Envoyée avec Succès",
     "form.summary.contact_name": "Nom du Contact",
     "form.summary.country": "Pays Sélectionné",
@@ -1442,22 +1791,29 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "form.summary.travelers": "voyageurs",
     "form.tell_us_idea": "Partagez votre projet de visite d'architecture",
     "gallery.reference_title": "Galerie de Référence",
-    "guides.description": "Nos guides sont des professionnels du bâtiment et des travaux publics : urbanistes, architectes, paysagistes, ingénieurs… Tous résidents des villes de nos visites et voyages. Ne manquez pas l'opportunité de vivre cette expérience unique où vous profiterez de l'expérience et du professionnalisme de nos guides.",
+    "guides.description":
+      "Nos guides sont des professionnels du bâtiment et des travaux publics : urbanistes, architectes, paysagistes, ingénieurs… Tous résidents des villes de nos visites et voyages. Ne manquez pas l'opportunité de vivre cette expérience unique où vous profiterez de l'expérience et du professionnalisme de nos guides.",
     "hero.typography": "TYPOGRAPHIE:\nTT INTERPHASES\nMONO",
-    "home.congresses_desc": "En tant qu'experts en architecture, nous trouverons le meilleur lieu pour votre congrès, des hôtels axés sur le design et l'architecture, les activités thématiques les plus adaptées à votre cible, les meilleurs conférenciers, itinéraires, guides-architectes, services et traiteurs.",
+    "home.congresses_desc":
+      "En tant qu'experts en architecture, nous trouverons le meilleur lieu pour votre congrès, des hôtels axés sur le design et l'architecture, les activités thématiques les plus adaptées à votre cible, les meilleurs conférenciers, itinéraires, guides-architectes, services et traiteurs.",
     "home.congresses_title": "Congrès et Voyages en Groupe",
-    "home.destinations_intro": "Chaque itinéraire est conçu autour des bâtiments et non d'une simple liste touristique. Nos visites d'architecture sont guidées par des architectes locaux qui connaissent l'histoire du design, les projets actuels et les studios incontournables — des logements modernistes de Copenhague à l'architecture résidentielle expérimentale de Tokyo.",
+    "home.destinations_intro":
+      "Chaque itinéraire est conçu autour des bâtiments et non d'une simple liste touristique. Nos visites d'architecture sont guidées par des architectes locaux qui connaissent l'histoire du design, les projets actuels et les studios incontournables — des logements modernistes de Copenhague à l'architecture résidentielle expérimentale de Tokyo.",
     "home.destinations_title": "Visites Architecturales dans les Villes les Plus Design au Monde",
     "home.events_talks_title": "Événements d'Architecture et Conférences Guidées",
     "home.faq_title": "Foire Aux Questions",
-    "home.hero_subtitle": "Visites architecturales privées, événements, conférences et ateliers animés par des architectes locaux.",
+    "home.hero_subtitle":
+      "Visites architecturales privées, événements, conférences et ateliers animés par des architectes locaux.",
     "home.hero_title": "Découvrez les Villes\nà Travers l'Architecture",
     "home.instagram": "Instagram",
-    "home.services_intro": "Que vous voyagiez seul, organisiez un voyage d'études pour votre équipe ou planifiez un congrès, nous concevons des voyages axés sur l'architecture selon les intérêts de votre groupe — visites publiques, événements privés et voyages d'affaires entièrement gérés.",
+    "home.services_intro":
+      "Que vous voyagiez seul, organisiez un voyage d'études pour votre équipe ou planifiiez un congrès, nous concevons des voyages axés sur l'architecture selon les intérêts de votre groupe — visites privées, événements privés et voyages d'affaires entièrement gérés.",
     "home.services_title": "Visites Guidées d'Architecture, Événements et Voyages d'Entreprise",
-    "home.stories_intro": "Découvrez les témoignages de voyageurs guidés par des architectes locaux, suivez-nous sur Instagram et lisez nos derniers récits d'architecture et de voyage à travers le monde.",
+    "home.stories_intro":
+      "Découvrez les témoignages de voyageurs guidés par des architectes locaux, suivez-nous sur Instagram et lisez nos derniers récits d'architecture et de voyage à travers le monde.",
     "home.stories_title": "Avis de Voyageurs, Instagram et Récits d'Architecture",
-    "home.study_trips_desc": "Organisez un tour d'entreprise pour inspirer votre équipe, offrir une expérience unique à vos clients ou renforcer vos relations avec vos fournisseurs. Nous adaptons chaque tour aux intérêts et aux objectifs de votre entreprise ou institution. Confiez la réussite de vos projets à nos professionnels pour créer une expérience mémorable tout en optimisant votre budget.",
+    "home.study_trips_desc":
+      "Organisez un tour d'entreprise pour inspirer votre équipe, offrir une expérience unique à vos clients ou renforcer vos relations avec vos fournisseurs. Nous adaptons chaque tour aux intérêts et aux objectifs de votre entreprise ou institution. Confiez la réussite de vos projets à nos professionnels pour créer une expérience mémorable tout en optimisant votre budget.",
     "home.study_trips_title": "Tours d'Études d'Entreprise",
     "lang.catalan": "Catalan",
     "lang.english": "Anglais",
@@ -1481,16 +1837,19 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "nav.tours": "VISITES",
     "nav.trips": "Voyages",
     "newsletter.eyebrow": "· Newsletter",
-    "newsletter.intro": "Abonnez-vous à notre newsletter pour recevoir nos dernières actualités et mises à jour",
+    "newsletter.intro":
+      "Abonnez-vous à notre newsletter pour recevoir nos dernières actualités et mises à jour",
     "newsletter.title": "Abonnez-vous à notre newsletter",
     "packages.example_tour": "Exemple de visite : voir un itinéraire complet",
     "packages.eyebrow": "· Catalogue de Tours",
     "packages.form_title": "Réserver une visite du catalogue",
     "packages.heading": "CATALOGUE DE TOURS",
-    "packages.intro": "Notre catalogue de visites d'architecture propose des itinéraires soigneusement conçus avec une durée et un parcours fixes — généralement 4 ou 8 heures, mais ils peuvent s'étendre sur deux ou trois jours en combinant différentes visites. Laissez nos architectes vous conseiller pour optimiser votre visite guidée dans chaque ville.",
+    "packages.intro":
+      "Notre catalogue de visites d'architecture propose des itinéraires soigneusement conçus avec une durée et un parcours fixes — généralement 4 ou 8 heures, mais ils peuvent s'étendre sur deux ou trois jours en combinant différentes visites. Laissez nos architectes vous conseiller pour optimiser votre visite guidée dans chaque ville.",
     "packages.submit": "Demander la visite du catalogue",
     "packages.title": "Visites d'architecture de 4h, 8h, 2 jours et 3 jours",
-    "reviews.disclaimer": "Avis clients vérifiés disponibles sur nos profils officiels Google et TripAdvisor. Consultez nos avis certifiés pour découvrir les retours d'architectes et de voyageurs sur Artchitectours.",
+    "reviews.disclaimer":
+      "Avis clients vérifiés disponibles sur nos profils officiels Google et TripAdvisor. Consultez nos avis certifiés pour découvrir les retours d'architectes et de voyageurs sur Artchitectours.",
     "reviews.excellent_rating": "Évaluation Excellente des Voyageurs",
     "reviews.eyebrow": "· Avis",
     "reviews.g1": "Amélioration continue des itinéraires",
@@ -1498,7 +1857,8 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "reviews.g3": "Expériences sur mesure",
     "reviews.g4": "Expertise locale approfondie",
     "reviews.guarantee_title": "Notre garantie de qualité basée sur vos retours",
-    "reviews.intro": "Une sélection d'avis récents de nos visites d'architecture à travers le monde.",
+    "reviews.intro":
+      "Une sélection d'avis récents de nos visites d'architecture à travers le monde.",
     "reviews.rating_google": "Note vérifiée des voyageurs",
     "reviews.rating_tripadvisor": "Excellente appréciation des voyageurs",
     "reviews.title": "Ce que disent nos voyageurs",
@@ -1511,47 +1871,63 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "stats.collaborators": "Collaborateurs",
     "stats.countries": "Pays",
     "stats.persons_per_year": "Personnes par an",
-    "tailor.competition_p": "Si vous préparez un concours d'architecture, il est judicieux d'explorer et d'étudier le terrain et les thèmes associés lors des phases préparatoires. Contactez-nous et nous vous accompagnerons.",
+    "tailor.competition_p":
+      "Si vous préparez un concours d'architecture, il est judicieux d'explorer et d'étudier le terrain et les thèmes associés lors des phases préparatoires. Contactez-nous et nous vous accompagnerons.",
     "tailor.competition_title": "Accompagnement aux concours d'architecture",
     "tailor.form_title": "Concevoir ma visite sur mesure",
-    "tailor.p1": "Expliquez-nous l'idée ou l'objectif que vous souhaitez atteindre lors de la visite guidée avec notre guide-architecte selon la ville où vous voyagez, et nous créerons des visites sur mesure en fonction du temps dont vous disposez.",
-    "tailor.p2": "Si vous le souhaitez, nous pouvons organiser des visites d'intérieurs de bâtiments publics ou privés qu'un voyageur individuel ne pourrait visiter sans l'aide d'Artchitectours.",
-    "tailor.p3": "Nos visites d'architecture sur mesure et guidées sur le design sont minutieusement planifiées pour s'adapter à chaque groupe : de l'attribution du guide-architecte idéal aux pauses de repos, type de transport, etc.",
-    "tailor.p4": "En tant qu'agence de voyage, nous proposons des restaurants, des transports, des billets d'entrée, des suppléments, des hôtels... pour faire de votre visite guidée une expérience sensorielle complète.",
+    "tailor.p1":
+      "Expliquez-nous l'idée ou l'objectif que vous souhaitez atteindre lors de la visite guidée avec notre guide-architecte selon la ville où vous voyagez, et nous créerons des visites sur mesure en fonction du temps dont vous disposez.",
+    "tailor.p2":
+      "Si vous le souhaitez, nous pouvons organiser des visites d'intérieurs de bâtiments publics ou privés qu'un voyageur individuel ne pourrait visiter sans l'aide d'Artchitectours.",
+    "tailor.p3":
+      "Nos visites d'architecture sur mesure et guidées sur le design sont minutieusement planifiées pour s'adapter à chaque groupe : de l'attribution du guide-architecte idéal aux pauses de repos, type de transport, etc.",
+    "tailor.p4":
+      "En tant qu'agence de voyage, nous proposons des restaurants, des transports, des billets d'entrée, des suppléments, des hôtels... pour faire de votre visite guidée une expérience sensorielle complète.",
     "tailor.submit": "Demander une proposition",
     "tailor.title": "VISITES SUR MESURE",
     "talks.advise": "et nous vous conseillerons.",
-    "talks.p1": "Vous souhaitez ajouter un élément à forte valeur ajoutée à votre voyage ou visite guidée d'architecture, d'urbanisme ou de design ?",
-    "talks.p2": "Notre équipe cherchera dans notre réseau local afin de sélectionner le meilleur professionnel du secteur du bâtiment ou du design avec des garanties d'apporter une forte valeur ajoutée au groupe lors de ses activités à travers une présentation professionnelle.",
-    "talks.p3": "Présentations sur des sujets concrets suggérés par nos clients ou suggérés par Artchitectours, réalisées dans des lieux singuliers.",
-    "talks.p4": "Une présentation ou une conférence d'introduction par un professionnel de l'architecture ou du design au début des activités permettra de concentrer le groupe sur le sujet souhaité, de lui donner des instructions clés et de l'aider à tirer le meilleur parti de votre visite architecturale guidée.",
-    "talks.p5": "Nous proposons un service de traduction simultanée, d'interprétation, etc. afin de ne pas devoir renoncer au meilleur orateur pour des raisons linguistiques.",
+    "talks.p1":
+      "Vous souhaitez ajouter un élément à forte valeur ajoutée à votre voyage ou visite guidée d'architecture, d'urbanisme ou de design ?",
+    "talks.p2":
+      "Notre équipe cherchera dans notre réseau local afin de sélectionner le meilleur professionnel du secteur du bâtiment ou du design avec des garanties d'apporter une forte valeur ajoutée au groupe lors de ses activités à travers une présentation professionnelle.",
+    "talks.p3":
+      "Présentations sur des sujets concrets suggérés par nos clients ou suggérés par Artchitectours, réalisées dans des lieux singuliers.",
+    "talks.p4":
+      "Une présentation ou une conférence d'introduction par un professionnel de l'architecture ou du design au début des activités permettra de concentrer le groupe sur le sujet souhaité, de lui donner des instructions clés et de l'aider à tirer le meilleur parti de votre visite architecturale guidée.",
+    "talks.p5":
+      "Nous proposons un service de traduction simultanée, d'interprétation, etc. afin de ne pas devoir renoncer au meilleur orateur pour des raisons linguistiques.",
     "talks.title": "CONFÉRENCES D'ARCHITECTURE",
     "tours.all_architecture_tours": "Toutes les Visites d'Architecture",
     "tours.all_cities": "TOUTES LES VILLES",
     "tours.all_tours_filter": "Toutes les Visites",
-    "tours.all_tours_intro": "Découvrez notre catalogue complet de visites guidées menées par des architectes dans le monde entier.",
+    "tours.all_tours_intro":
+      "Découvrez notre catalogue complet de visites guidées menées par des architectes dans le monde entier.",
     "tours.back_to_tours": "Retour aux visites",
     "tours.book_this_tour": "Réserver ce tour",
     "tours.book_tour_cta": "Réservez votre visite d'architecture",
-    "tours.book_your_architecture_tour": "Réservez votre visite d'architecture",
+    "tours.book_your_architecture_tour": "Planifier ma visite d'architecture",
     "tours.catalogue_eyebrow": "Catalogue",
     "tours.clear_filters": "Effacer les filtres",
     "tours.clear_search": "Effacer la recherche",
     "tours.customizable": "Personnalisable",
     "tours.description": "Description",
-    "tours.display_intro": "Parcourez notre catalogue complet de visites guidées par des architectes dans le monde entier.",
+    "tours.display_intro":
+      "Parcourez notre catalogue complet de visites guidées par des architectes dans le monde entier.",
     "tours.display_title": "Toutes les Visites d'Architecture",
     "tours.duration": "Durée",
-    "tours.exclusive_p1": "Nos visites avec des architectes sont privées et personnalisées pour chaque client. Nous ne proposons pas de visites programmées.",
-    "tours.exclusive_p2": "Les itinéraires proposés sont des idées de parcours dans chaque ville ; nous personnaliserons tout selon vos préférences et vos intérêts.",
-    "tours.exclusive_p3": "Nous vous prions de bien vouloir nous prévenir à l'avance, car nous ne pouvons pas accepter les demandes de dernière minute. Cela nous permet de planifier soigneusement et d'offrir la meilleure expérience possible.",
-    "tours.exclusive_p4": "Contactez-nous pour demander un devis pour votre visite individuelle ou pour votre groupe.",
+    "tours.exclusive_p1":
+      "Nos visites avec des architectes sont privées et personnalisées pour chaque client. Nous ne proposons pas de visites programmées.",
+    "tours.exclusive_p2":
+      "Les itinéraires proposés sont des idées de parcours dans chaque ville ; nous personnaliserons tout selon vos préférences et vos intérêts.",
+    "tours.exclusive_p3":
+      "Nous vous prions de bien vouloir nous prévenir à l'avance, car nous ne pouvons pas accepter les demandes de dernière minute. Cela nous permet de planifier soigneusement et d'offrir la meilleure expérience possible.",
+    "tours.exclusive_p4":
+      "Contactez-nous pour demander un devis pour votre visite individuelle ou pour votre groupe.",
     "tours.exclusive_title": "Visites d'architecture exclusives et privées",
     "tours.featured_itineraries": "Itinéraires Vedettes",
     "tours.filter_all": "Toutes les Visites",
-    "tours.filter_locked": "Sur Demande · Disponibilité",
-    "tours.filter_unlocked": "Disponibles · Réservation en Ligne",
+    "tours.filter_locked": "Sur demande · devis",
+    "tours.filter_unlocked": "Réservation en ligne",
     "tours.group_size": "Taille du groupe",
     "tours.languages_available": "Langues Disponibles",
     "tours.latest_news": "Dernières actualités des visites",
@@ -1564,37 +1940,46 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "tours.no_tours_match": "Aucune visite ne correspond à votre recherche",
     "tours.not_found": "Visite introuvable",
     "tours.packages_badge": "CATALOGUE DE TOURS",
-    "tours.packages_desc": "Nos visites architecturales standard proposent des itinéraires soigneusement conçus avec des parcours et des durées fixes, offrant une introduction idéale aux points forts de chaque destination. Animées par des architectes locaux experts, les visites durent généralement 4 ou 8 heures, avec la possibilité de combiner des itinéraires dans des programmes sur plusieurs jours.",
-    "tours.page_intro": "Un catalogue mondial d'itinéraires menés par des architectes : icônes contemporaines, patrimoine moderniste, promenades urbanistiques et itinéraires axés sur le design.",
+    "tours.packages_desc":
+      "Nos visites architecturales standard proposent des itinéraires soigneusement conçus avec des parcours et des durées fixes, offrant une introduction idéale aux points forts de chaque destination. Animées par des architectes locaux experts, les visites durent généralement 4 ou 8 heures, avec la possibilité de combiner des itinéraires dans des programmes sur plusieurs jours.",
+    "tours.page_intro":
+      "Un catalogue mondial d'itinéraires menés par des architectes : icônes contemporaines, patrimoine moderniste, promenades urbanistiques et itinéraires axés sur le design.",
     "tours.page_title": "Visites guidées d'architecture dans plus de 90 villes",
     "tours.popular": "Visites Recommandées",
     "tours.recommended_blog_posts": "Articles Recommandés du Blog",
-    "tours.request_tour_email": "Demander le tour par e-mail",
+    "tours.request_tour_email": "Demander un devis",
     "tours.search_placeholder": "Rechercher par nom de visite ou destination...",
     "tours.search_results": "Résultats de la Recherche",
     "tours.search_tour_or_city": "RECHERCHER VISITE OU VILLE...",
     "tours.see_all": "Voir Tout",
     "tours.tailor_cta_btn": "Contactez-nous et demandez votre visite sur mesure !",
     "tours.tailor_made_badge": "TOURS SUR MESURE",
-    "tours.tailor_made_desc": "Chaque projet, groupe et voyage est unique. Partagez vos intérêts, vos objectifs ou le but de votre visite, et nous créerons une visite d'architecture ou de design sur mesure avec l'un de nos architectes locaux experts. Chaque itinéraire est adapté à vos objectifs, vous aidant à tirer le meilleur parti de votre temps.",
+    "tours.tailor_made_desc":
+      "Chaque projet, groupe et voyage est unique. Partagez vos intérêts, vos objectifs ou le but de votre visite, et nous créerons une visite d'architecture ou de design sur mesure avec l'un de nos architectes locaux experts. Chaque itinéraire est adapté à vos objectifs, vous aidant à tirer le meilleur parti de votre temps.",
     "tours.talks_badge": "CONFÉRENCES D'ARCHITECTURE",
-    "tours.talks_desc": "Enrichissez votre voyage d'architecture, d'urbanisme ou de design avec une conférence exclusive animée par un architecte, un designer ou un expert local. Adaptées aux intérêts de votre groupe et organisées dans des lieux uniques, ces sessions offrent des perspectives précieuses. Une interprétation et une traduction simultanées peuvent également être organisées si nécessaire.",
+    "tours.talks_desc":
+      "Enrichissez votre voyage d'architecture, d'urbanisme ou de design avec une conférence exclusive animée par un architecte, un designer ou un expert local. Adaptées aux intérêts de votre groupe et organisées dans des lieux uniques, ces sessions offrent des perspectives précieuses. Une interprétation et une traduction simultanées peuvent également être organisées si nécessaire.",
     "tours.tour": "visite",
     "tours.tour_highlights": "Points forts du tour",
     "tours.tours": "visites",
     "tours.try_different": "Essayez un autre terme de recherche ou effacez le filtre de ville.",
-    "tours.try_different_city": "Essayez de rechercher par une autre ville (ex. Barcelone, Tokyo, Copenhague) ou mot-clé.",
-    "tours.try_different_search": "Essayez un autre terme de recherche ou effacez le filtre de ville.",
+    "tours.try_different_city":
+      "Essayez de rechercher par une autre ville (ex. Barcelone, Tokyo, Copenhague) ou mot-clé.",
+    "tours.try_different_search":
+      "Essayez un autre terme de recherche ou effacez le filtre de ville.",
     "tours.unlocked_filter": "Disponibles · Réservation en Ligne",
     "tours.view_all_blog_posts": "Voir tous les articles du blog",
     "tours.view_all_destinations": "Voir toutes les destinations",
     "tours.view_all_tours": "Voir tous les tours",
     "tours.workshops_badge": "ATELIERS",
-    "tours.workshops_desc": "Nos ateliers d'architecture sont conçus pour les étudiants, les professionnels et toute personne intéressée par l'architecture et le design. Alliant activités pratiques et conseils d'experts, ils explorent les principes de l'architecture tout en encourageant la créativité, l'esprit critique et une compréhension plus approfondie des bâtiments, des espaces et des villes que visitent les participants.",
-    "trips.catalogue_p": "Vous pouvez consulter notre catalogue complet de voyages et d'itinéraires de plusieurs jours sur notre portail dédié :",
+    "tours.workshops_desc":
+      "Nos ateliers d'architecture sont conçus pour les étudiants, les professionnels et toute personne intéressée par l'architecture et le design. Alliant activités pratiques et conseils d'experts, ils explorent les principes de l'architecture tout en encourageant la créativité, l'esprit critique et une compréhension plus approfondie des bâtiments, des espaces et des villes que visitent les participants.",
+    "trips.catalogue_p":
+      "Vous pouvez consulter notre catalogue complet de voyages et d'itinéraires de plusieurs jours sur notre portail dédié :",
     "trips.charge_of": "Ce dont nous nous occupons pour nos voyages d'architecture",
     "trips.eyebrow": "· Voyages d'Architecture",
-    "trips.intro": "Depuis notre siège à Barcelone, nos architectes conçoivent votre programme de voyage en espagnol, anglais, français, portugais, allemand ou catalan. En tant qu'experts des destinations, des itinéraires et des voyages d'architecture, nombre de nos itinéraires, parcours et bâtiments ne font pas partie du circuit touristique habituel.",
+    "trips.intro":
+      "Depuis notre siège à Barcelone, nos architectes conçoivent votre programme de voyage en espagnol, anglais, français, portugais, allemand ou catalan. En tant qu'experts des destinations, des itinéraires et des voyages d'architecture, nombre de nos itinéraires, parcours et bâtiments ne font pas partie du circuit touristique habituel.",
     "trips.li1": "Guides architectes spécialisés dans chaque destination",
     "trips.li2": "Itinéraires techniques et culturels sur mesure",
     "trips.li3": "Réservations de visites architecturales privées et rencontres d'ateliers",
@@ -1602,40 +1987,108 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "trips.li5": "Hôtels sélectionnés avec une valeur architecturale et de design",
     "trips.li6": "Restauration dans des lieux singuliers et gastronomie de design",
     "trips.plan_button": "Planifier un voyage",
-    "trips.section_desc": "Les voyages comprennent des visites guidées de bâtiments emblématiques, des rencontres avec des agences locales lorsque cela est possible, des transferts, des hôtels sélectionnés pour leur intérêt architectural, et un guide-architecte à plein temps.",
+    "trips.section_desc":
+      "Les voyages comprennent des visites guidées de bâtiments emblématiques, des rencontres avec des agences locales lorsque cela est possible, des transferts, des hôtels sélectionnés pour leur intérêt architectural, et un guide-architecte à plein temps.",
     "trips.section_title": "Voyages d'architecture programmés & sur mesure",
     "trips.tag": "Artchitectours Travel",
     "trips.tailor_button": "Sur mesure",
     "trips.title": "Voyages d'architecture de plusieurs jours dirigés par des architectes",
     "workshops.advise": "et nous vous informerons.",
-    "workshops.p1": "Ateliers pédagogiques d'architecture pour étudiants ou grand public pour apprendre les bases fondamentales de l'architecture et saisir l'approche architecturale de chaque bâtiment ou activité.",
-    "workshops.p2": "Les ateliers sont très utiles comme outil de motivation, encourageant le travail d'équipe, poussant les participants à réfléchir et collaborer dans le cadre d'une activité manuelle et intellectuelle positive qui rassemble les groupes.",
-    "workshops.p3": "L'architecture et le design font partie de notre vie quotidienne, les participants se souviendront donc longtemps de nos ateliers d'architecture et de design.",
-    "workshops.p4": "Ateliers d'architecture et workshops pour étudiants, nous concevons votre atelier d'architecture dans les universités locales, d'une mini-session de 4 heures à des cours de 2-3 jours. Ces ateliers mettent les étudiants en contact avec des professionnels locaux, apportent une formation complémentaire précieuse au voyage et, dans certains cas, peuvent être validés comme crédits d'études dans leur université d'origine.",
+    "workshops.p1":
+      "Ateliers pédagogiques d'architecture pour étudiants ou grand public pour apprendre les bases fondamentales de l'architecture et saisir l'approche architecturale de chaque bâtiment ou activité.",
+    "workshops.p2":
+      "Les ateliers sont très utiles comme outil de motivation, encourageant le travail d'équipe, poussant les participants à réfléchir et collaborer dans le cadre d'une activité manuelle et intellectuelle positive qui rassemble les groupes.",
+    "workshops.p3":
+      "L'architecture et le design font partie de notre vie quotidienne, les participants se souviendront donc longtemps de nos ateliers d'architecture et de design.",
+    "workshops.p4":
+      "Ateliers d'architecture et workshops pour étudiants, nous concevons votre atelier d'architecture dans les universités locales, d'une mini-session de 4 heures à des cours de 2-3 jours. Ces ateliers mettent les étudiants en contact avec des professionnels locaux, apportent une formation complémentaire précieuse au voyage et, dans certains cas, peuvent être validés comme crédits d'études dans leur université d'origine.",
     "workshops.title": "ATELIERS D'ARCHITECTURE",
+    default_marquee:
+      "Découvrez les villes à travers l'architecture · Visites privées guidées par des architectes locaux · Depuis 2005",
+    home_marquee:
+      "Visites, événements, conférences et ateliers d'architecture dans le monde entier · Animés par des architectes locaux",
+    clear: "Effacer",
+    city: "ville",
+    cities: "villes",
+    found: "trouvées",
+    events: "Événements",
+    "trips.academic": "Voyages académiques",
+    "trips.professional": "Voyages professionnels",
+    "trips.ludic": "Voyages de loisirs",
+    "trips.university": "Voyages universitaires",
+    "form.label.subscribeNewsletter": "Newsletter",
+    "form.label.packageType": "Formule / option",
+    "destinations.h1_template": "Visites d'architecture à {city} avec des architectes locaux",
+    "destinations.about_title": "L'architecture à {city}",
+    "destinations.itineraries_title": "Visites privées et itinéraires à {city}",
+    "destinations.no_tours":
+      "Nous concevons des itinéraires d'architecture privés à {city} sur demande. Indiquez-nous votre groupe, vos dates et vos centres d'intérêt et un architecte local préparera une proposition.",
+    "destinations.plan_cta": "Planifier ma visite d'architecture à {city}",
+    "destinations.related_articles": "Articles sur {city}",
+    "destinations.all_articles": "Tous les articles sur {city}",
+    "destinations.faq_title": "Questions fréquentes sur {city}",
+    "destinations.guides_title": "Vos guides architectes locaux",
+    "destinations.themes_title": "Thèmes d'architecture à {city}",
+    "destinations.booking_legacy": "Réserver en ligne",
+    "blog.all_categories": "Tous les articles",
+    "blog.page": "Page",
+    "blog.previous": "Précédent",
+    "blog.next": "Suivant",
+    "blog.results": "articles",
+    "blog.no_results": "Aucun article ne correspond à cette sélection.",
+    "blog.categories": "Catégories",
+    "blog.published": "Publié",
+    "blog.updated": "Mis à jour",
+    "blog.by": "Par",
+    "blog.related_destinations": "Visites d'architecture dans cette destination",
+    "blog.related_posts": "Articles associés",
+    "blog.tags": "Mots-clés",
+    "blog.newer": "Article plus récent",
+    "blog.older": "Article plus ancien",
+    "blog.not_found": "Article introuvable",
+    "blog.back_to_blog": "Retour au blog",
+    "common.retry": "Réessayer",
+    "tours.catalogue_error": "Impossible de charger le catalogue des visites.",
+    "tours.booking_filter": "Type de réservation",
+    "tours.search_label": "Rechercher des visites",
+    "tours.city_filter_label": "Filtrer par ville",
+    "home.preview_destination": "Aperçu de {city}",
+    "home.hide_preview": "Masquer l'aperçu de {city}",
+    "home.read_more_about": "En savoir plus sur {city}",
   },
   PORT: {
     "about.eyebrow": "· Sobre Nós",
-    "about.heading": "Artchitectours é a agência de viagens, tours e eventos de referência mundial relacionados com a arquitetura e o planejamento urbano em todo o mundo.",
-    "about.intro": "Artchitectours é a agência de viagens, tours e eventos de referência mundial relacionados à arquitetura e ao planejamento urbano em todo o mundo. Nossos guias são arquitetos atuantes, urbanistas, paisagistas e engenheiros — residentes das cidades que mostram.",
+    "about.heading":
+      "Artchitectours é a agência de viagens, tours e eventos de referência mundial relacionados com a arquitetura e o planejamento urbano em todo o mundo.",
+    "about.intro":
+      "Artchitectours é a agência de viagens, tours e eventos de referência mundial relacionados à arquitetura e ao planejamento urbano em todo o mundo. Nossos guias são arquitetos atuantes, urbanistas, paisagistas e engenheiros — residentes das cidades que mostram.",
     "about.keep_updated": "Manter-se atualizado",
-    "about.mission_desc": "Tornar as viagens de arquitetura significativas. Cada roteiro é construído com os mesmos critérios que um arquiteto atuante aplicaria em sua própria viagem — com a logística, o acesso e as relações locais de uma agência de viagens completa.",
+    "about.mission_desc":
+      "Tornar as viagens de arquitetura significativas. Cada roteiro é construído com os mesmos critérios que um arquiteto atuante aplicaria em sua própria viagem — com a logística, o acesso e as relações locais de uma agência de viagens completa.",
     "about.mission_title": "· Nossa missão",
-    "about.newsletter_desc": "Inscreva-se no nosso boletim informativo para receber as nossas últimas notícias e atualizações",
+    "about.newsletter_desc":
+      "Inscreva-se no nosso boletim informativo para receber as nossas últimas notícias e atualizações",
     "about.newsletter_title": "· Inscrição na Newsletter",
-    "about.p1": "Começamos em 2005 fazendo visitas guiadas com arquitetos em Barcelona e desde então a nossa vocação tem sido expandirmo-nos cobrando novos países e cidades de todo o mundo com os nossos serviços de visitas guiadas feitas por arquitetos, eventos concebidos por arquitetos e viagens focadas na arquitetura.",
-    "about.p2": "A nossa equipe formada por arquitetos colaboradores locais de todo o mundo trabalha para divulgar a arquitetura, o urbanismo e o design através da sua paixão e conhecimento.",
-    "about.p3": "Somos uma agência global de viagens e eventos que presta serviços a agentes relacionados com o setor da construção (universidades, empresas privadas, organismos públicos), bem como ao setor de incentivos, turismo e convenções em todo o mundo.",
-    "about.p4": "Os nossos clientes vêm de diferentes países espalhados por todo o mundo e viajam para outros países do globo.",
-    "about.p5_part1": "A nossa sede é em Barcelona (Espanha), de onde a nossa equipe de arquitetos irá desenhar e preparar a sua viagem ou evento sob medida, bem como escolher os arquitetos mais adequados para o seu ",
+    "about.p1":
+      "Começamos em 2005 fazendo visitas guiadas com arquitetos em Barcelona e desde então a nossa vocação tem sido expandirmo-nos cobrando novos países e cidades de todo o mundo com os nossos serviços de visitas guiadas feitas por arquitetos, eventos concebidos por arquitetos e viagens focadas na arquitetura.",
+    "about.p2":
+      "A nossa equipe formada por arquitetos colaboradores locais de todo o mundo trabalha para divulgar a arquitetura, o urbanismo e o design através da sua paixão e conhecimento.",
+    "about.p3":
+      "Somos uma agência global de viagens e eventos que presta serviços a agentes relacionados com o setor da construção (universidades, empresas privadas, organismos públicos), bem como ao setor de incentivos, turismo e convenções em todo o mundo.",
+    "about.p4":
+      "Os nossos clientes vêm de diferentes países espalhados por todo o mundo e viajam para outros países do globo.",
+    "about.p5_part1":
+      "A nossa sede é em Barcelona (Espanha), de onde a nossa equipe de arquitetos irá desenhar e preparar a sua viagem ou evento sob medida, bem como escolher os arquitetos mais adequados para o seu ",
     "about.p5_part2": " focado na arquitetura, dependendo do seu grupo ou destino.",
-    "about.p6_part1": "Se deseja obter mais informações sobre a Artchitectours, não hesite em contactar-nos em ",
+    "about.p6_part1":
+      "Se deseja obter mais informações sobre a Artchitectours, não hesite em contactar-nos em ",
     "about.p6_part2": ".",
     "about.title": "Uma agência de viagens curada por arquitetos",
     "badge.new": "NOVO",
-    "blog.intro": "Explore a arquitetura, o design, as cidades e as viagens através de artigos de especialistas, histórias inspiradoras e perspectivas únicas de todo o mundo.",
+    "blog.intro":
+      "Explore a arquitetura, o design, as cidades e as viagens através de artigos de especialistas, histórias inspiradoras e perspectivas únicas de todo o mundo.",
     "blog.read_article": "Ler artigo",
-    "blog.title": "BLOG ·",
+    "blog.title": "Diário de viagens de arquitetura",
     "booking.account_number": "Número de Conta:",
     "booking.additional_comments": "Comentários adicionais para o guia",
     "booking.address_label": "Endereço:",
@@ -1655,11 +2108,14 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "booking.bank_receipt_notice": "A sua reserva será confirmada após a receção do pagamento",
     "booking.bank_status.balance": "Saldo a pagar",
     "booking.bank_status.check_again": "Verificar novamente",
-    "booking.bank_status.checking_body": "Por favor, mantenha esta página aberta enquanto confirmamos o pagamento com seu banco.",
+    "booking.bank_status.checking_body":
+      "Por favor, mantenha esta página aberta enquanto confirmamos o pagamento com seu banco.",
     "booking.bank_status.checking_title": "Confirmando seu pagamento bancário…",
-    "booking.bank_status.email_sent": "Um email de confirmação com os detalhes da sua reserva foi enviado.",
+    "booking.bank_status.email_sent":
+      "Um email de confirmação com os detalhes da sua reserva foi enviado.",
     "booking.bank_status.error_title": "Não foi possível verificar o pagamento",
-    "booking.bank_status.failed_body": "O pagamento foi cancelado ou recusado pelo seu banco. Nenhum valor foi debitado e sua reserva continua garantida — você pode tentar o pagamento novamente.",
+    "booking.bank_status.failed_body":
+      "O pagamento foi cancelado ou recusado pelo seu banco. Nenhum valor foi debitado e sua reserva continua garantida — você pode tentar o pagamento novamente.",
     "booking.bank_status.failed_title": "Pagamento bancário não concluído",
     "booking.bank_status.paid_now": "Pago agora",
     "booking.bank_status.paid_title": "Pagamento confirmado",
@@ -1674,7 +2130,8 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "booking.card_fee": "TAXA DE PROCESSAMENTO DE CARTÃO (+2,2%)",
     "booking.close": "Fechar",
     "booking.comments_placeholder": "Pedidos especiais ou ponto de encontro...",
-    "booking.confirm_contact_shortly": "Entraremos em contacto consigo em breve por email para confirmar todos os detalhes.",
+    "booking.confirm_contact_shortly":
+      "Entraremos em contacto consigo em breve por email para confirmar todos os detalhes.",
     "booking.confirm_manual_wire": "CONFIRMAR RESERVA (TRANSFERÊNCIA MANUAL)",
     "booking.confirm_title": "Reserva Confirmada!",
     "booking.date_label": "Data:",
@@ -1685,7 +2142,8 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "booking.duration_8h": "8 Horas",
     "booking.email_address": "E-mail",
     "booking.email_address_req": "Endereço de Email *",
-    "booking.email_confirm_text": "Um e-mail de confirmação com seu itinerário detalhado e recibo foi enviado para:",
+    "booking.email_confirm_text":
+      "Um e-mail de confirmação com seu itinerário detalhado e recibo foi enviado para:",
     "booking.email_confirmation": "Confirmação por Email:",
     "booking.estimated_pax": "Número Estimado de Pessoas",
     "booking.fri": "Sex",
@@ -1694,15 +2152,19 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "booking.fully_booked": "Esgotado (0 tours/guias disponíveis)",
     "booking.holder_name": "Titular:",
     "booking.iban": "IBAN:",
-    "booking.instant_bank_bullet1": "✓ Redirecionamento seguro para o aplicativo ou site do seu banco",
+    "booking.instant_bank_bullet1":
+      "✓ Redirecionamento seguro para o aplicativo ou site do seu banco",
     "booking.instant_bank_bullet2": "✓ Confirmação instantânea sem atrasos de transferência manual",
     "booking.instant_bank_bullet3": "✓ Sem taxas adicionais de processamento de cartão",
-    "booking.instant_bank_desc": "Autorize o pagamento diretamente da sua conta bancária via Global Payments Open Banking. Instantâneo, seguro e verificado automaticamente.",
+    "booking.instant_bank_desc":
+      "Autorize o pagamento diretamente da sua conta bancária via Global Payments Open Banking. Instantâneo, seguro e verificado automaticamente.",
     "booking.instant_bank_title": "TRANSFERÊNCIA BANCÁRIA INSTANTÂNEA",
     "booking.large_group": "(Grupo grande)",
-    "booking.locked_desc_prefix": "A reserva online direta está sob consulta para este tour pois a disponibilidade do guia precisa ser confirmada. Envie sua solicitação abaixo e nosso arquiteto coordenador local em",
+    "booking.locked_desc_prefix":
+      "A reserva online direta está sob consulta para este tour pois a disponibilidade do guia precisa ser confirmada. Envie sua solicitação abaixo e nosso arquiteto coordenador local em",
     "booking.locked_desc_suffix": "responderá com uma proposta personalizada em até 24 horas.",
-    "booking.locked_placeholder": "Especifique datas preferenciais, preferências de idioma ou interesses arquitetônicos específicos...",
+    "booking.locked_placeholder":
+      "Especifique datas preferenciais, preferências de idioma ou interesses arquitetônicos específicos...",
     "booking.locked_title": "Reserva Online Sob Consulta",
     "booking.manual_bank_btn": "Transferência Bancária Manual",
     "booking.modal_title": "RESERVE SEU TOUR DE ARQUITETURA",
@@ -1737,7 +2199,8 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "booking.schedule_afternoon": "Tarde",
     "booking.schedule_label": "Horário:",
     "booking.schedule_morning": "Manhã",
-    "booking.select_date_hint": "Selecione uma data disponível (em destaque a laranja) para reservar",
+    "booking.select_date_hint":
+      "Selecione uma data disponível (em destaque a laranja) para reservar",
     "booking.starting_time": "Horário de início:",
     "booking.step1_label": "Selecione o tour e a data",
     "booking.step2_label": "Informe seus dados",
@@ -1769,7 +2232,8 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "breadcrumbs.back": "Voltar",
     "breadcrumbs.home": "Início",
     "breadcrumbs.more_tours": "Mais passeios de arquitetura",
-    "breadcrumbs.no_other_tours_city": "Não há outros passeios programados nesta cidade no momento. Explore outros destinos abaixo.",
+    "breadcrumbs.no_other_tours_city":
+      "Não há outros passeios programados nesta cidade no momento. Explore outros destinos abaixo.",
     "breadcrumbs.other_tours_in": "Outros passeios em",
     "breadcrumbs.see_all_city": "Ver todos os passeios em",
     "common.clear_search": "Limpar Pesquisa ×",
@@ -1785,26 +2249,32 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "contact.call_center": "Call center",
     "contact.eyebrow": "· Contato",
     "contact.follow_our_journey": "Siga a nossa jornada",
-    "contact.intro": "Respondemos em até 48 horas. Envie-nos a cidade, o grupo e as datas — nossa equipe de arquitetos retornará com uma proposta.",
+    "contact.intro":
+      "Respondemos em até 48 horas. Envie-nos a cidade, o grupo e as datas — nossa equipe de arquitetos retornará com uma proposta.",
     "contact.mail": "E-mail",
     "contact.mail_response": "Resposta em 24/48 horas (Seg-Sex)",
     "contact.reach_us": "Contate-nos",
     "contact.skype": "Skype",
     "contact.title": "Envie sua ideia de tour arquitetônico",
-    "csr.co2_p1": "Nosso compromisso com o meio ambiente é uma prioridade que orienta todas as nossas ações. Por meio de nossa parceria com a Sustainable Travel International (STI) — organização que conecta viajantes e empresas a projetos verificados de compensação de carbono desde 2002 — compensamos 100% das emissões de CO₂ geradas por nossas viagens, investindo em projetos internacionais auditados que protegem ecossistemas vulneráveis e incentivam energias renováveis.",
+    "csr.co2_p1":
+      "Nosso compromisso com o meio ambiente é uma prioridade que orienta todas as nossas ações. Por meio de nossa parceria com a Sustainable Travel International (STI) — organização que conecta viajantes e empresas a projetos verificados de compensação de carbono desde 2002 — compensamos 100% das emissões de CO₂ geradas por nossas viagens, investindo em projetos internacionais auditados que protegem ecossistemas vulneráveis e incentivam energias renováveis.",
     "csr.co2_projects_title": "Projetos que ajudamos a apoiar",
     "csr.co2_tab_subtitle": "Compensando as emissões das viagens",
     "csr.co2_tab_title": "Compensação de CO2 · Sustentabilidade",
     "csr.eyebrow": "RSC",
     "csr.initiatives_title": "Nossas Iniciativas de RSC",
-    "csr.intro": "Reconhecemos o profundo impacto das viagens e da arquitetura nas comunidades locais e no meio ambiente.",
+    "csr.intro":
+      "Reconhecemos o profundo impacto das viagens e da arquitetura nas comunidades locais e no meio ambiente.",
     "csr.table_days": "Dias",
     "csr.table_offset": "Compensação CO₂",
     "csr.table_trip": "Viagem",
     "csr.title": "Responsabilidade Social Corporativa",
-    "csr.unicef_caption": "O CEO da Artchitectours, Sr. Jordi Puig, com a Membro do Conselho Curador do Comitê Espanhol da UNICEF, Sra. Anna Folch.",
-    "csr.unicef_p1": "Desde 2021, a Artchitectours faz parte do programa Pymes Amigas da UNICEF — uma iniciativa voltada para pequenas e médias empresas, associações profissionais e outros grupos do setor privado comprometidos com a infância e o desenvolvimento sustentável. Contribuímos com uma doação anual para a iniciativa \"Multiplica por la Infancia\" da UNICEF Espanha, multiplicando o impacto conjunto.",
-    "csr.unicef_p2": "As entidades do Multiplica apoiam a Escuelas para África (Escolas para a África), iniciativa criada em 2004 com a Fundação Nelson Mandela e a Fundação Peter Krämer para erguer escolas amigas das crianças — espaços seguros que unem educação ao acesso a água, saúde, alimentação e saneamento básico.",
+    "csr.unicef_caption":
+      "O CEO da Artchitectours, Sr. Jordi Puig, com a Membro do Conselho Curador do Comitê Espanhol da UNICEF, Sra. Anna Folch.",
+    "csr.unicef_p1":
+      'Desde 2021, a Artchitectours faz parte do programa Pymes Amigas da UNICEF — uma iniciativa voltada para pequenas e médias empresas, associações profissionais e outros grupos do setor privado comprometidos com a infância e o desenvolvimento sustentável. Contribuímos com uma doação anual para a iniciativa "Multiplica por la Infancia" da UNICEF Espanha, multiplicando o impacto conjunto.',
+    "csr.unicef_p2":
+      "As entidades do Multiplica apoiam a Escuelas para África (Escolas para a África), iniciativa criada em 2004 com a Fundação Nelson Mandela e a Fundação Peter Krämer para erguer escolas amigas das crianças — espaços seguros que unem educação ao acesso a água, saúde, alimentação e saneamento básico.",
     "csr.unicef_partner_since": "Parceiro desde 2021",
     "csr.unicef_stat1_label": "Crianças alcançadas desde 2005",
     "csr.unicef_stat2_label": "Países africanos, com foco em crianças com deficiência",
@@ -1812,10 +2282,12 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "destinations.all_regions": "Todas as regiões",
     "destinations.back_to_destinations": "Voltar aos destinos",
     "destinations.guided_tours_in": "Tours Guiados em",
-    "destinations.intro": "Um índice vivo de cidades onde os nossos arquitetos-guias realizam tours: marcos modernistas canônicos, ícones contemporâneos e joias urbanas escondidas em mais de 90 destinos em todo o mundo.",
+    "destinations.intro":
+      "Um índice vivo de cidades onde os nossos arquitetos-guias realizam tours: marcos modernistas canônicos, ícones contemporâneos e joias urbanas escondidas em mais de 90 destinos em todo o mundo.",
     "destinations.no_matches": "Nenhuma cidade corresponde à sua pesquisa",
     "destinations.no_matches_tip": "Tente um nome de cidade diferente ou limpe o filtro de país.",
-    "destinations.no_scheduled_departures": "Nenhuma saída programada para {city} no momento. Você pode solicitar uma proposta personalizada pelo botão acima.",
+    "destinations.no_scheduled_departures":
+      "Nenhuma saída programada para {city} no momento. Você pode solicitar uma proposta personalizada pelo botão acima.",
     "destinations.not_found": "Destino não encontrado",
     "destinations.other_destinations": "Outros destinos",
     "destinations.search_placeholder": "Pesquisar cidades...",
@@ -1830,9 +2302,12 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "events.gallery_eyebrow": "· GALERIA DE EVENTOS",
     "events.gallery_heading": "Dos nossos congressos e eventos de arquitetura",
     "events.how_we_work": "Como trabalhamos",
-    "events.intro": "Somos uma agência de eventos formada por arquitetos, especializada em edificações, arquitetura, urbanismo e design. Coordenamos o lado arquitetônico de seu evento de ponta a ponta: local, rotas temáticas, palestrantes e guias-arquitetos.",
-    "events.intro_p1": "Organizamos eventos profissionais de arquitetura — congressos, roteiros temáticos, visitas guiadas e palestras — adaptados à sua organização.",
-    "events.intro_p2": "Nossos arquitetos-guias cuidam dos palestrantes, itinerários, serviços e catering para que você possa focar nos objetivos do seu evento.",
+    "events.intro":
+      "Somos uma agência de eventos formada por arquitetos, especializada em edificações, arquitetura, urbanismo e design. Coordenamos o lado arquitetônico de seu evento de ponta a ponta: local, rotas temáticas, palestrantes e guias-arquitetos.",
+    "events.intro_p1":
+      "Organizamos eventos profissionais de arquitetura — congressos, roteiros temáticos, visitas guiadas e palestras — adaptados à sua organização.",
+    "events.intro_p2":
+      "Nossos arquitetos-guias cuidam dos palestrantes, itinerários, serviços e catering para que você possa focar nos objetivos do seu evento.",
     "events.planning_title": "Planejando um congresso ou uma delegação?",
     "events.reference_images": "Imagens de referência",
     "events.request_category": "Solicitar esta categoria",
@@ -1841,14 +2316,22 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "events.select_timeline": "Selecione uma etapa do cronograma para ver detalhes",
     "events.talk_team": "Fale com a nossa equipe de eventos",
     "events.title": "Eventos de Arquitetura e Apoio a Congressos",
-    "faq.a1": "Um tour de arquitetura é uma visita guiada focada nos edifícios, no desenho urbano e na história arquitetônica de uma cidade, conduzida por um arquiteto local profissional.",
-    "faq.a2": "Nossos tours são conduzidos por arquitetos locais, urbanistas, professores e designers que vivem e trabalham na cidade que você visita.",
-    "faq.a3": "Nossos tours estão abertos a qualquer pessoa interessada em arquitetura, design e urbanismo. Não é necessária experiência profissional prévia.",
-    "faq.a4": "Realizamos tours de arquitetura nas principais cidades do mundo com novos destinos adicionados regularmente. Confira nossa lista de destinos.",
-    "faq.a5": "Não. Todos os nossos tours são privados e personalizados de acordo com os interesses, horário e nível de cada cliente.",
-    "faq.a6": "Explore nossa página de tours para ver os itinerários atuais ou entre em contato diretamente para planejar uma viagem personalizada.",
-    "faq.a7": "Um tour de arquitetura oferece uma maneira diferente de descobrir e compreender a cidade através de seus edifícios, espaços e histórias por trás de cada projeto.",
-    "faq.a8": "Os idiomas disponíveis dependem do destino e da disponibilidade de nossos guías locais.\n\nOferecemos tours em diversos idiomas. Fale conosco se tiver uma solicitação específica.",
+    "faq.a1":
+      "Um tour de arquitetura é uma visita guiada focada nos edifícios, no desenho urbano e na história arquitetônica de uma cidade, conduzida por um arquiteto local profissional.",
+    "faq.a2":
+      "Nossos tours são conduzidos por arquitetos locais, urbanistas, professores e designers que vivem e trabalham na cidade que você visita.",
+    "faq.a3":
+      "Nossos tours estão abertos a qualquer pessoa interessada em arquitetura, design e urbanismo. Não é necessária experiência profissional prévia.",
+    "faq.a4":
+      "Realizamos tours de arquitetura nas principais cidades do mundo com novos destinos adicionados regularmente. Confira nossa lista de destinos.",
+    "faq.a5":
+      "Não. Todos os nossos tours são privados e personalizados de acordo com os interesses, horário e nível de cada cliente.",
+    "faq.a6":
+      "Explore nossa página de tours para ver os itinerários atuais ou entre em contato diretamente para planejar uma viagem personalizada.",
+    "faq.a7":
+      "Um tour de arquitetura oferece uma maneira diferente de descobrir e compreender a cidade através de seus edifícios, espaços e histórias por trás de cada projeto.",
+    "faq.a8":
+      "Os idiomas disponíveis dependem do destino e da disponibilidade de nossos guías locais.\n\nOferecemos tours em diversos idiomas. Fale conosco se tiver uma solicitação específica.",
     "faq.q1": "O que é um tour de arquitetura?",
     "faq.q2": "Quem lidera os tours da Artchitectours?",
     "faq.q3": "Quem pode participar de um tour de arquitetura?",
@@ -1861,7 +2344,8 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "footer.address_label": "Endereço:",
     "footer.address_val": "C/ Trafalgar 10, 2º Piso 2C, 08010 Barcelona, Espanha",
     "footer.all_tours": "Todos os Tours Guiados",
-    "footer.col1_desc": "Artchitectours é uma agência de viagens internacional licenciada que cria tours especializados de arquitetura conduzidos por arquitetos atuantes em todo o mundo.",
+    "footer.col1_desc":
+      "Artchitectours é uma agência de viagens internacional licenciada que cria tours especializados de arquitetura conduzidos por arquitetos atuantes em todo o mundo.",
     "footer.col1_hours": "Segunda–Quinta: 9.30h–18.00h | Sexta: 9.30h–15.00h",
     "footer.col1_title": "Sede Central",
     "footer.col2_title": "Tours Especializados",
@@ -1870,9 +2354,11 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "footer.destinations": "Todos os Destinos",
     "footer.events": "Eventos de Arquitetura",
     "footer.follow_us": "Siga-nos:",
-    "footer.guides_desc": "Cada tour é elaborado e conduzido exclusivamente por arquitetos locais atuantes em cada cidade.",
+    "footer.guides_desc":
+      "Cada tour é elaborado e conduzido exclusivamente por arquitetos locais atuantes em cada cidade.",
     "footer.guides_title": "Guias Arquitetos Titulados",
-    "footer.hero_desc": "Nossos arquitetos consultores de viagens auxiliam em visitas privadas sob medida, grupos universitários e planejamento de rotas personalizadas.",
+    "footer.hero_desc":
+      "Nossos arquitetos consultores de viagens auxiliam em visitas privadas sob medida, grupos universitários e planejamento de rotas personalizadas.",
     "footer.hero_eyebrow": "Tours de Arquitetura sob Medida",
     "footer.hero_title": "Planejando um grupo, viagem corporativa ou roteiro sob medida?",
     "footer.inquire_now": "Consultar Agora",
@@ -1882,7 +2368,8 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "footer.license_title": "Licença GC-002148",
     "footer.more_info": "Mais Informações",
     "footer.office_title": "Sede Central",
-    "footer.payment_desc": "Cartões de crédito, PayPal, transferências bancárias e faturamento corporativo disponíveis.",
+    "footer.payment_desc":
+      "Cartões de crédito, PayPal, transferências bancárias e faturamento corporativo disponíveis.",
     "footer.payment_title": "Pagamento e Faturamento",
     "footer.phone_label": "Telefone:",
     "footer.phone_val": "+34 935 196 690",
@@ -1892,14 +2379,16 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "footer.schedule_mon_thu": "Segunda–Quinta: 9.30h–18.00h",
     "footer.security_desc": "Pagamento Seguro PCI-DSS Nível 1",
     "footer.security_title": "Segurança SSL de 256 bits",
-    "footer.sustainability_desc": "Reflorestamento Verificado",
+    "footer.sustainability_desc": "Os nossos compromissos de RSC e CO₂",
     "footer.sustainability_title": "100% Neutro em Carbono",
     "footer.trips": "Viagens de Estudo de Arquitetura",
-    "footer.unicef_desc": "Apoiando o bem-estar infantil e iniciativas de viagens educativas sustentáveis internacionalmente.",
+    "footer.unicef_desc":
+      "Apoiando o bem-estar infantil e iniciativas de viagens educativas sustentáveis internacionalmente.",
     "footer.unicef_title": "Parceiro Corporativo da UNICEF",
     "footer.whatsapp_chat": "Chat WhatsApp",
     "form.community": "Comunidade Artchitectours",
-    "form.error.date_advance": "As reservas e solicitações de tour devem ser feitas com pelo menos 20 dias de antecedência.",
+    "form.error.date_advance":
+      "As reservas e solicitações de tour devem ser feitas com pelo menos 20 dias de antecedência.",
     "form.error.generic": "Algo deu errado. Por favor, tente novamente.",
     "form.error.rate_limit": "Muitas solicitações. Tente novamente em um minuto.",
     "form.label.anything_else": "Mais alguma coisa?",
@@ -1907,8 +2396,10 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "form.label.clear_date": "Limpar data",
     "form.label.consent_legal_link": "Aviso Legal e Política de Privacidade",
     "form.label.consent_prefix": "Li e aceito o",
-    "form.label.consent_required": "Você deve aceitar o aviso legal e a política de privacidade para continuar.",
-    "form.label.consent_suffix": "e consinto com o tratamento dos meus dados pessoais para a gestão da minha consulta.",
+    "form.label.consent_required":
+      "Você deve aceitar o aviso legal e a política de privacidade para continuar.",
+    "form.label.consent_suffix":
+      "e consinto com o tratamento dos meus dados pessoais para a gestão da minha consulta.",
     "form.label.country": "País",
     "form.label.date": "Data preferida",
     "form.label.destination": "País",
@@ -1924,7 +2415,8 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "form.label.inquiry_tailor": "Tour sob medida",
     "form.label.inquiry_talk": "Palestra de arquitetura",
     "form.label.inquiry_workshop": "Workshop de arquitetura",
-    "form.label.interests": "Interesses (contemporâneo, modernismo, urbanismo, paisagismo, interiores…)",
+    "form.label.interests":
+      "Interesses (contemporâneo, modernismo, urbanismo, paisagismo, interiores…)",
     "form.label.language": "Idioma preferido",
     "form.label.lastName": "Sobrenome",
     "form.label.message": "Sua ideia de tour de arquitetura e mensagem",
@@ -1940,13 +2432,15 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "form.label.select_date": "Selecionar data...",
     "form.label.send_subscription": "Enviar inscrição",
     "form.label.subscribe_newsletter": "Sim, eu quero receber a newsletter da Artchitectours",
-    "form.legal.disclaimer": "Responsável: Artchitectours Travel S.L. Finalidade: Gestão de solicitações. Direitos: Acesso, retificação e exclusão em info@artchitectours.com.",
+    "form.legal.disclaimer":
+      "Responsável: Artchitectours Travel S.L. Finalidade: Gestão de solicitações. Direitos: Acesso, retificação e exclusão em info@artchitectours.com.",
     "form.official_enquiry": "Consulta Oficial Artchitectours",
     "form.other_multiple_countries": "🌐 Outro / Múltiplos países",
     "form.placeholder.destination_eg": "ex. Espanha, França, Japão",
     "form.placeholder.inquiry_choose": "Escolha uma opção",
     "form.placeholder.language": "Escolha o idioma",
-    "form.placeholder.message_requirements": "Fale-nos sobre seu grupo, interesses arquitetônicos, datas preferenciais ou requisitos...",
+    "form.placeholder.message_requirements":
+      "Fale-nos sobre seu grupo, interesses arquitetônicos, datas preferenciais ou requisitos...",
     "form.placeholder.newsletter_notes": "Notas opcionais ou destinos de maior interesse...",
     "form.privacy_notice": "Aviso de Privacidade",
     "form.section.contact_info": "1. Informações de Contato",
@@ -1955,13 +2449,16 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "form.send_message": "Enviar mensagem",
     "form.sending": "Enviando…",
     "form.status.news_success": "Obrigado por se inscrever!",
-    "form.status.news_success_details": "Recebemos sua solicitação de inscrição. Agora você está cadastrado para receber nossa newsletter e atualizações.",
+    "form.status.news_success_details":
+      "Recebemos sua solicitação de inscrição. Agora você está cadastrado para receber nossa newsletter e atualizações.",
     "form.status.reply_time": "Respondemos em até 24–48 horas.",
-    "form.status.reply_time_detailed": "Nossa equipe de arquitetos guias revisará seu pedido e responderá com uma proposta personalizada em 24 a 48 horas.",
+    "form.status.reply_time_detailed":
+      "Nossa equipe de arquitetos guias revisará seu pedido e responderá com uma proposta personalizada em 24 a 48 horas.",
     "form.status.send_another": "Enviar outra solicitação",
     "form.status.submitting": "Enviando sua mensagem...",
     "form.status.success": "Mensagem recebida. Responderemos em 24/48h.",
-    "form.status.success_email_sent": "Um e-mail de confirmação com a cópia da sua solicitação foi enviado para",
+    "form.status.success_email_sent":
+      "Um e-mail de confirmação com a cópia da sua solicitação foi enviado para",
     "form.status.success_title": "Solicitação Enviada com Sucesso",
     "form.summary.contact_name": "Nome de Contato",
     "form.summary.country": "País Selecionado",
@@ -1977,22 +2474,29 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "form.summary.travelers": "viajantes",
     "form.tell_us_idea": "Conte-nos sua ideia de tour de arquitetura",
     "gallery.reference_title": "Galeria de Referência",
-    "guides.description": "Nossos guias são profissionais da área de construção civil: urbanistas, arquitetos, paisagistas, engenheiros… Todos residentes nas cidades de nossos tours e viagens. Não perca a oportunidade de viver esta experiência única onde você desfrutará da experiência e profissionalismo dos nossos guias.",
+    "guides.description":
+      "Nossos guias são profissionais da área de construção civil: urbanistas, arquitetos, paisagistas, engenheiros… Todos residentes nas cidades de nossos tours e viagens. Não perca a oportunidade de viver esta experiência única onde você desfrutará da experiência e profissionalismo dos nossos guias.",
     "hero.typography": "TIPOGRAFIA:\nTT INTERPHASES\nMONO",
-    "home.congresses_desc": "Como especialistas em arquitetura, encontraremos o melhor local para o seu congresso, hotéis com foco em design e arquitetura, as atividades temáticas mais adequadas para o seu grupo, os melhores palestrantes, rotas, guias-arquitetos, serviços e buffet.",
+    "home.congresses_desc":
+      "Como especialistas em arquitetura, encontraremos o melhor local para o seu congresso, hotéis com foco em design e arquitetura, as atividades temáticas mais adequadas para o seu grupo, os melhores palestrantes, rotas, guias-arquitetos, serviços e buffet.",
     "home.congresses_title": "Congressos e Viagens em Grupo",
-    "home.destinations_intro": "Cada itinerário é construído em torno dos edifícios, não de roteiros turísticos convencionais. Nossos tours de arquitetura são guiados por arquitetos locais que conhecem a história do design de cada cidade, os projetos atuais e os estúdios imperdíveis — das habitações modernistas de Copenhague à arquitetura residencial experimental de Tóquio.",
+    "home.destinations_intro":
+      "Cada itinerário é construído em torno dos edifícios, não de roteiros turísticos convencionais. Nossos tours de arquitetura são guiados por arquitetos locais que conhecem a história do design de cada cidade, os projetos atuais e os estúdios imperdíveis — das habitações modernistas de Copenhague à arquitetura residencial experimental de Tóquio.",
     "home.destinations_title": "Tours de Arquitetura nas Cidades Mais Vanguardistas do Mundo",
     "home.events_talks_title": "Eventos de Arquitetura e Palestras Guiadas",
     "home.faq_title": "Perguntas Frequentes",
-    "home.hero_subtitle": "Tours privados de arquitetura, eventos, palestras e workshops liderados por arquitetos locais.",
+    "home.hero_subtitle":
+      "Tours privados de arquitetura, eventos, palestras e workshops liderados por arquitetos locais.",
     "home.hero_title": "Descubra Cidades\natravés da Arquitetura",
     "home.instagram": "Instagram",
-    "home.services_intro": "Quer viaje sozinho, planeje uma viagem de estudos para sua equipe ou organize um congresso, projetamos viagens com foco em arquitetura de acordo com os interesses do seu grupo — tours públicos, eventos privados e viagens corporativas totalmente gerenciadas.",
+    "home.services_intro":
+      "Quer viaje sozinho, planeje uma viagem de estudos para sua equipe ou organize um congresso, projetamos viagens com foco em arquitetura de acordo com os interesses do seu grupo — tours privados, eventos privados e viagens corporativas totalmente gerenciadas.",
     "home.services_title": "Tours Guiados de Arquitetura, Eventos e Viagens Corporativas",
-    "home.stories_intro": "Veja o que outros viajantes dizem sobre viajar com arquitetos locais, acompanhe no Instagram e leia nossas últimas histórias sobre arquitetura e viagens ao redor do mundo.",
+    "home.stories_intro":
+      "Veja o que outros viajantes dizem sobre viajar com arquitetos locais, acompanhe no Instagram e leia nossas últimas histórias sobre arquitetura e viagens ao redor do mundo.",
     "home.stories_title": "Avaliações de Viajantes, Instagram e Histórias de Arquitetura",
-    "home.study_trips_desc": "Organize um tour corporativo para inspirar sua equipe, oferecer uma experiência única aos seus clientes ou fortalecer o relacionamento com seus fornecedores. Adaptamos cada tour aos interesses e objetivos da sua empresa ou instituição. Confie em nossos profissionais para criar uma experiência memorável aproveitando ao máximo o seu orçamento.",
+    "home.study_trips_desc":
+      "Organize um tour corporativo para inspirar sua equipe, oferecer uma experiência única aos seus clientes ou fortalecer o relacionamento com seus fornecedores. Adaptamos cada tour aos interesses e objetivos da sua empresa ou instituição. Confie em nossos profissionais para criar uma experiência memorável aproveitando ao máximo o seu orçamento.",
     "home.study_trips_title": "Tours de Estudo Corporativos",
     "lang.catalan": "Catalão",
     "lang.english": "Inglês",
@@ -2016,16 +2520,19 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "nav.tours": "TOURS",
     "nav.trips": "Viagens",
     "newsletter.eyebrow": "· Boletim",
-    "newsletter.intro": "Inscreva-se no nosso boletim informativo para receber as nossas últimas notícias e atualizações",
+    "newsletter.intro":
+      "Inscreva-se no nosso boletim informativo para receber as nossas últimas notícias e atualizações",
     "newsletter.title": "Inscreva-se no nosso boletim informativo",
     "packages.example_tour": "Tour de exemplo: ver um itinerário completo",
     "packages.eyebrow": "· Catálogo de Tours",
     "packages.form_title": "Reservar um tour do catálogo",
     "packages.heading": "CATÁLOGO DE TOURS",
-    "packages.intro": "Nosso catálogo de tours de arquitetura conta com roteiros cuidadosamente projetados de duração e rota fixas — geralmente 4 ou 8 horas, mas ao conectar diferentes visitas podem se estender por dois ou três dias. Deixe que nossos arquitetos o aconselhem sobre como aproveitar ao máximo sua visita guiada em cada cidade.",
+    "packages.intro":
+      "Nosso catálogo de tours de arquitetura conta com roteiros cuidadosamente projetados de duração e rota fixas — geralmente 4 ou 8 horas, mas ao conectar diferentes visitas podem se estender por dois ou três dias. Deixe que nossos arquitetos o aconselhem sobre como aproveitar ao máximo sua visita guiada em cada cidade.",
     "packages.submit": "Solicitar tour do catálogo",
     "packages.title": "Tours de arquitetura de 4 horas, 8 horas, 2 dias e 3 dias",
-    "reviews.disclaimer": "Avaliações verificadas de clientes disponíveis em nossos perfis oficiais do Google e TripAdvisor. Confira nossos comentários e veja o que arquitetos e viajantes dizem sobre a Artchitectours.",
+    "reviews.disclaimer":
+      "Avaliações verificadas de clientes disponíveis em nossos perfis oficiais do Google e TripAdvisor. Confira nossos comentários e veja o que arquitetos e viajantes dizem sobre a Artchitectours.",
     "reviews.excellent_rating": "Classificação Excelente de Viajantes",
     "reviews.eyebrow": "· Avaliações",
     "reviews.g1": "Aprimoramento contínuo dos roteiros",
@@ -2033,7 +2540,8 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "reviews.g3": "Experiências sob medida",
     "reviews.g4": "Conhecimento local especializado",
     "reviews.guarantee_title": "Nossa garantia de qualidade com base em sua avaliação",
-    "reviews.intro": "Uma seleção de avaliações recentes de nossos tours de arquitetura pelo mundo.",
+    "reviews.intro":
+      "Uma seleção de avaliações recentes de nossos tours de arquitetura pelo mundo.",
     "reviews.rating_google": "Avaliação verificada de viajantes",
     "reviews.rating_tripadvisor": "Avaliação excelente de viajantes",
     "reviews.title": "O que dizem os nossos viajantes",
@@ -2046,47 +2554,63 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "stats.collaborators": "Colaboradores",
     "stats.countries": "Países",
     "stats.persons_per_year": "Pessoas por ano",
-    "tailor.competition_p": "Caso esteja planejando um concurso de arquitetura, uma boa ideia é explorar e estudar o terreno e os tópicos relevantes envolvidos durante os trabalhos preparatórios. Contate-nos e nós o apoiaremos.",
+    "tailor.competition_p":
+      "Caso esteja planejando um concurso de arquitetura, uma boa ideia é explorar e estudar o terreno e os tópicos relevantes envolvidos durante os trabalhos preparatórios. Contate-nos e nós o apoiaremos.",
     "tailor.competition_title": "Suporte para concursos de arquitetura",
     "tailor.form_title": "Projetar meu tour sob medida",
-    "tailor.p1": "Explique-nos a ideia ou objetivo que deseja alcançar ao realizar a visita guiada com nosso guia-arquiteto dependendo da cidade para onde viaja e criaremos visitas sob medida de acordo com o tempo disponível para a visita guiada de arquitetura ou design.",
-    "tailor.p2": "Caso tenha interesse, podemos organizar visitas ao interior de edifícios públicos ou privados nos quais alguém viajando por conta própria não conseguiria visitar sem a ajuda da Artchitectours.",
-    "tailor.p3": "Nossos tours sob medida de arquitetura e visitas guiadas de design são cuidadosamente planejados para se adaptarem a cada grupo em particular: desde a atribuição do guia de arquitetura adequado até as pausas para descanso, o tipo de transporte, etc.",
-    "tailor.p4": "Como agência de viagens oferecemos restaurantes, transporte, ingressos, extras, hotéis... para fazer da sua visita guiada uma experiência sensorial completa.",
+    "tailor.p1":
+      "Explique-nos a ideia ou objetivo que deseja alcançar ao realizar a visita guiada com nosso guia-arquiteto dependendo da cidade para onde viaja e criaremos visitas sob medida de acordo com o tempo disponível para a visita guiada de arquitetura ou design.",
+    "tailor.p2":
+      "Caso tenha interesse, podemos organizar visitas ao interior de edifícios públicos ou privados nos quais alguém viajando por conta própria não conseguiria visitar sem a ajuda da Artchitectours.",
+    "tailor.p3":
+      "Nossos tours sob medida de arquitetura e visitas guiadas de design são cuidadosamente planejados para se adaptarem a cada grupo em particular: desde a atribuição do guia de arquitetura adequado até as pausas para descanso, o tipo de transporte, etc.",
+    "tailor.p4":
+      "Como agência de viagens oferecemos restaurantes, transporte, ingressos, extras, hotéis... para fazer da sua visita guiada uma experiência sensorial completa.",
     "tailor.submit": "Solicitar proposta",
     "tailor.title": "TOURS SOB MEDIDA",
     "talks.advise": "e nós o aconselharemos.",
-    "talks.p1": "Você quer adicionar um componente de alto valor agregado à sua viagem ou visita guiada de arquitetura, urbanismo ou design?",
-    "talks.p2": "A nossa equipa procurará na nossa rede local de forma a selecionar o melhor profissional do setor da construção ou do design com garantias de trazer um elevado valor acrescentado ao grupo durante as suas atividades através de uma apresentação profissional.",
-    "talks.p3": "Apresentações sobre temas concretos sugeridos pelos nossos clientes ou sugeridos pela Artchitectours, realizadas em locais singulares.",
-    "talks.p4": "Uma palestra ou palestra de introdução por um profissional de arquitetura ou design no início das atividades centrará o grupo no tema pretendido, dará instruções fundamentais e ajudará a tirar o melhor partido da sua visita guiada de arquitetura.",
-    "talks.p5": "Oferecemos serviço de tradução simultânea, interpretação, etc. para não ter de renunciar ao melhor orador por problemas de idioma.",
+    "talks.p1":
+      "Você quer adicionar um componente de alto valor agregado à sua viagem ou visita guiada de arquitetura, urbanismo ou design?",
+    "talks.p2":
+      "A nossa equipa procurará na nossa rede local de forma a selecionar o melhor profissional do setor da construção ou do design com garantias de trazer um elevado valor acrescentado ao grupo durante as suas atividades através de uma apresentação profissional.",
+    "talks.p3":
+      "Apresentações sobre temas concretos sugeridos pelos nossos clientes ou sugeridos pela Artchitectours, realizadas em locais singulares.",
+    "talks.p4":
+      "Uma palestra ou palestra de introdução por um profissional de arquitetura ou design no início das atividades centrará o grupo no tema pretendido, dará instruções fundamentais e ajudará a tirar o melhor partido da sua visita guiada de arquitetura.",
+    "talks.p5":
+      "Oferecemos serviço de tradução simultânea, interpretação, etc. para não ter de renunciar ao melhor orador por problemas de idioma.",
     "talks.title": "PALESTRAS DE ARQUITETURA",
     "tours.all_architecture_tours": "Todos os Tours de Arquitetura",
     "tours.all_cities": "TODAS AS CIDADES",
     "tours.all_tours_filter": "Todos os Tours",
-    "tours.all_tours_intro": "Explore nosso catálogo completo de tours guiados por arquitetos em cidades do mundo todo.",
+    "tours.all_tours_intro":
+      "Explore nosso catálogo completo de tours guiados por arquitetos em cidades do mundo todo.",
     "tours.back_to_tours": "Voltar aos tours",
     "tours.book_this_tour": "Reservar este tour",
     "tours.book_tour_cta": "Reserve seu tour de arquitetura",
-    "tours.book_your_architecture_tour": "Reserve seu tour de arquitetura",
+    "tours.book_your_architecture_tour": "Planejar meu tour de arquitetura",
     "tours.catalogue_eyebrow": "Catálogo",
     "tours.clear_filters": "Limpar filtros",
     "tours.clear_search": "Limpar busca",
     "tours.customizable": "Personalizável",
     "tours.description": "Descrição",
-    "tours.display_intro": "Explore nosso catálogo completo de tours guiados por arquitetos em cidades do mundo todo.",
+    "tours.display_intro":
+      "Explore nosso catálogo completo de tours guiados por arquitetos em cidades do mundo todo.",
     "tours.display_title": "Todos os Tours de Arquitetura",
     "tours.duration": "Duração",
-    "tours.exclusive_p1": "Nossos tours com arquitetos são privados e personalizados para cada cliente. Não oferecemos tours programados.",
-    "tours.exclusive_p2": "Os itinerários propostos são ideias de rotas em cada cidade; personalizaremos tudo de acordo com suas preferências e interesses.",
-    "tours.exclusive_p3": "Pedimos a gentileza de avisar com antecedência, pois não podemos atender pedidos de última hora. Isso nos permite planejar cuidadosamente e proporcionar a melhor experiência possível.",
-    "tours.exclusive_p4": "Entre em contato conosco para solicitar um orçamento para seu tour individual ou para seu grupo.",
+    "tours.exclusive_p1":
+      "Nossos tours com arquitetos são privados e personalizados para cada cliente. Não oferecemos tours programados.",
+    "tours.exclusive_p2":
+      "Os itinerários propostos são ideias de rotas em cada cidade; personalizaremos tudo de acordo com suas preferências e interesses.",
+    "tours.exclusive_p3":
+      "Pedimos a gentileza de avisar com antecedência, pois não podemos atender pedidos de última hora. Isso nos permite planejar cuidadosamente e proporcionar a melhor experiência possível.",
+    "tours.exclusive_p4":
+      "Entre em contato conosco para solicitar um orçamento para seu tour individual ou para seu grupo.",
     "tours.exclusive_title": "Tours de arquitetura exclusivos e privados",
     "tours.featured_itineraries": "Itinerários em Destaque",
     "tours.filter_all": "Todos os Tours",
-    "tours.filter_locked": "Sob Consulta · Sob Pedido",
-    "tours.filter_unlocked": "Disponíveis · Reserva Online",
+    "tours.filter_locked": "Sob pedido · orçamento",
+    "tours.filter_unlocked": "Reserva online",
     "tours.group_size": "Tamanho do grupo",
     "tours.languages_available": "Idiomas Disponíveis",
     "tours.latest_news": "Últimas notícias dos tours",
@@ -2099,37 +2623,45 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "tours.no_tours_match": "Nenhum tour corresponde à sua pesquisa",
     "tours.not_found": "Tour não encontrado",
     "tours.packages_badge": "CATÁLOGO DE TOURS",
-    "tours.packages_desc": "Nossos tours de arquitetura padrão apresentam itinerários cuidadosamente projetados com rotas e durações fixas, oferecendo uma introdução ideal aos destaques de cada destino. Conduzidos por arquitetos locais especialistas, os tours costumam durar 4 ou 8 horas, com a opção de combinar itinerários em programas de vários dias.",
-    "tours.page_intro": "Um catálogo mundial de rotas lideradas por arquitetos: ícones contemporâneos, patrimônio modernista, caminhadas urbanas e itinerários focados em design.",
+    "tours.packages_desc":
+      "Nossos tours de arquitetura padrão apresentam itinerários cuidadosamente projetados com rotas e durações fixas, oferecendo uma introdução ideal aos destaques de cada destino. Conduzidos por arquitetos locais especialistas, os tours costumam durar 4 ou 8 horas, com a opção de combinar itinerários em programas de vários dias.",
+    "tours.page_intro":
+      "Um catálogo mundial de rotas lideradas por arquitetos: ícones contemporâneos, patrimônio modernista, caminhadas urbanas e itinerários focados em design.",
     "tours.page_title": "Tours de arquitetura guiados em mais de 90 cidades",
     "tours.popular": "Tours Recomendados",
     "tours.recommended_blog_posts": "Artigos Recomendados do Blog",
-    "tours.request_tour_email": "Solicitar tour por e-mail",
+    "tours.request_tour_email": "Solicitar orçamento",
     "tours.search_placeholder": "Buscar por nome do tour ou destino...",
     "tours.search_results": "Resultados da Pesquisa",
     "tours.search_tour_or_city": "BUSCAR TOUR OU CIDADE...",
     "tours.see_all": "Ver Todos",
     "tours.tailor_cta_btn": "Fale conosco e solicite seu tour sob medida!",
     "tours.tailor_made_badge": "TOURS SOB MEDIDA",
-    "tours.tailor_made_desc": "Cada projeto, grupo e viagem é único. Compartilhe seus interesses, objetivos ou a finalidade da sua visita e criaremos um tour de arquitetura ou design sob medida com um de nossos arquitetos locais especialistas. Cada itinerário é adaptado aos seus objetivos, ajudando você a aproveitar ao máximo seu tempo.",
+    "tours.tailor_made_desc":
+      "Cada projeto, grupo e viagem é único. Compartilhe seus interesses, objetivos ou a finalidade da sua visita e criaremos um tour de arquitetura ou design sob medida com um de nossos arquitetos locais especialistas. Cada itinerário é adaptado aos seus objetivos, ajudando você a aproveitar ao máximo seu tempo.",
     "tours.talks_badge": "PALESTRAS DE ARQUITETURA",
-    "tours.talks_desc": "Aprimore sua viagem de arquitetura, urbanismo ou design com uma palestra exclusiva de um arquiteto, designer ou especialista local do setor. Adaptadas aos interesses do seu grupo e realizadas em locais singulares, essas sessões oferecem insights valiosos que enriquecem sua experiência. Interpretação e tradução simultâneas também podem ser organizadas, se necessário.",
+    "tours.talks_desc":
+      "Aprimore sua viagem de arquitetura, urbanismo ou design com uma palestra exclusiva de um arquiteto, designer ou especialista local do setor. Adaptadas aos interesses do seu grupo e realizadas em locais singulares, essas sessões oferecem insights valiosos que enriquecem sua experiência. Interpretação e tradução simultâneas também podem ser organizadas, se necessário.",
     "tours.tour": "tour",
     "tours.tour_highlights": "Destaques do tour",
     "tours.tours": "tours",
     "tours.try_different": "Tente outro termo de busca ou limpe o filtro de cidade.",
-    "tours.try_different_city": "Tente pesquisar por outra cidade (ex. Barcelona, Tóquio, Copenhague) ou palavra-chave.",
+    "tours.try_different_city":
+      "Tente pesquisar por outra cidade (ex. Barcelona, Tóquio, Copenhague) ou palavra-chave.",
     "tours.try_different_search": "Tente outro termo de pesquisa ou limpe o filtro de cidade.",
     "tours.unlocked_filter": "Disponíveis · Reserva Online",
     "tours.view_all_blog_posts": "Ver todos os posts do blog",
     "tours.view_all_destinations": "Ver todos os destinos",
     "tours.view_all_tours": "Ver todos os tours",
     "tours.workshops_badge": "WORKSHOPS",
-    "tours.workshops_desc": "Nossos workshops de arquitetura são projetados para estudantes, profissionais e qualquer pessoa interessada em arquitetura e design. Combinando atividades práticas com orientação especializada, eles exploram os princípios de l'arquitetura, incentivando a criatividade, o pensamento crítico e uma compreensão mais profunda dos edifícios, espaços e cidades visitados.",
-    "trips.catalogue_p": "Você pode consultar nosso catálogo completo de viagens e roteiros de vários dias em nosso portal especializado:",
+    "tours.workshops_desc":
+      "Nossos workshops de arquitetura são projetados para estudantes, profissionais e qualquer pessoa interessada em arquitetura e design. Combinando atividades práticas com orientação especializada, eles exploram os princípios de l'arquitetura, incentivando a criatividade, o pensamento crítico e uma compreensão mais profunda dos edifícios, espaços e cidades visitados.",
+    "trips.catalogue_p":
+      "Você pode consultar nosso catálogo completo de viagens e roteiros de vários dias em nosso portal especializado:",
     "trips.charge_of": "Do que cuidamos em nossas viagens de arquitetura",
     "trips.eyebrow": "· Viagens de Arquitetura",
-    "trips.intro": "A partir da nossa sede em Barcelona, os nossos arquitetos desenham o seu programa de viagem em espanhol, inglês, francês, português, alemão ou catalão. Como especialistas em destinos, roteiros e viagens de arquitetura, muitos dos nossos roteiros, itinerários e edifícios não fazem parte do circuito turístico habitual.",
+    "trips.intro":
+      "A partir da nossa sede em Barcelona, os nossos arquitetos desenham o seu programa de viagem em espanhol, inglês, francês, português, alemão ou catalão. Como especialistas em destinos, roteiros e viagens de arquitetura, muitos dos nossos roteiros, itinerários e edifícios não fazem parte do circuito turístico habitual.",
     "trips.li1": "Guias arquitetos especializados em cada destino",
     "trips.li2": "Itinerários técnicos e culturais sob medida",
     "trips.li3": "Reservas para visitas arquitetônicas privadas e reuniões com estúdios",
@@ -2137,40 +2669,108 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "trips.li5": "Hotéis selecionados com valor arquitetônico e de design",
     "trips.li6": "Refeições em restaurantes singulares e gastronomia de design",
     "trips.plan_button": "Planejar viagem",
-    "trips.section_desc": "As viagens incluem visitas guiadas a edifícios emblemáticos, encontros com estúdios locais quando possível, transfers, hotéis selecionados sob uma perspectiva arquitetônica e um guia-arquiteto em tempo integral.",
+    "trips.section_desc":
+      "As viagens incluem visitas guiadas a edifícios emblemáticos, encontros com estúdios locais quando possível, transfers, hotéis selecionados sob uma perspectiva arquitetônica e um guia-arquiteto em tempo integral.",
     "trips.section_title": "Viagens de arquitetura programadas e sob medida",
     "trips.tag": "Artchitectours Travel",
     "trips.tailor_button": "Sob medida",
     "trips.title": "Viagens de arquitetura de vários dias dirigidas por arquitetos",
     "workshops.advise": "e nós o informaremos.",
-    "workshops.p1": "Workshops educativos de arquitetura para estudantes ou para o público em geral para aprender os fundamentos básicos da arquitetura e captar o foco arquitetônico de cada edifício ou atividade.",
-    "workshops.p2": "Os workshops são muito úteis como incentivo, motivando o trabalho em equipe, fazendo as pessoas pensarem e colaborarem em uma atividade manual e intelectual que pode ser muito positiva e unir os grupos.",
-    "workshops.p3": "A arquitetura e o design fazem parte do nosso dia a dia, de modo que os participantes se lembrarão de nossos workshops de arquitetura e design por muito tempo.",
-    "workshops.p4": "Workshops de arquitetura e workshops para estudantes, projetamos seu workshop em universidades locais de arquitetura e design, desde um mini workshop de 4 horas até cursos de 2-3 dias. Esses workshops colocam os estudantes em contato com os locais, proporcionam uma formação complementar necessária na viagem e, em alguns casos, podem ser validados como créditos de estudo na sua universidade de origem.",
+    "workshops.p1":
+      "Workshops educativos de arquitetura para estudantes ou para o público em geral para aprender os fundamentos básicos da arquitetura e captar o foco arquitetônico de cada edifício ou atividade.",
+    "workshops.p2":
+      "Os workshops são muito úteis como incentivo, motivando o trabalho em equipe, fazendo as pessoas pensarem e colaborarem em uma atividade manual e intelectual que pode ser muito positiva e unir os grupos.",
+    "workshops.p3":
+      "A arquitetura e o design fazem parte do nosso dia a dia, de modo que os participantes se lembrarão de nossos workshops de arquitetura e design por muito tempo.",
+    "workshops.p4":
+      "Workshops de arquitetura e workshops para estudantes, projetamos seu workshop em universidades locais de arquitetura e design, desde um mini workshop de 4 horas até cursos de 2-3 dias. Esses workshops colocam os estudantes em contato com os locais, proporcionam uma formação complementar necessária na viagem e, em alguns casos, podem ser validados como créditos de estudo na sua universidade de origem.",
     "workshops.title": "WORKSHOPS DE ARQUITETURA",
+    default_marquee:
+      "Descubra cidades através da arquitetura · Tours privados guiados por arquitetos locais · Desde 2005",
+    home_marquee:
+      "Tours, eventos, palestras e workshops de arquitetura em todo o mundo · Guiados por arquitetos locais",
+    clear: "Limpar",
+    city: "cidade",
+    cities: "cidades",
+    found: "encontradas",
+    events: "Eventos",
+    "trips.academic": "Viagens acadêmicas",
+    "trips.professional": "Viagens profissionais",
+    "trips.ludic": "Viagens de lazer",
+    "trips.university": "Viagens universitárias",
+    "form.label.subscribeNewsletter": "Newsletter",
+    "form.label.packageType": "Pacote / opção",
+    "destinations.h1_template": "Tours de arquitetura em {city} com arquitetos locais",
+    "destinations.about_title": "Arquitetura em {city}",
+    "destinations.itineraries_title": "Tours privados e roteiros em {city}",
+    "destinations.no_tours":
+      "Criamos roteiros privados de arquitetura em {city} sob pedido. Conte-nos sobre o seu grupo, datas e interesses e um arquiteto local preparará uma proposta.",
+    "destinations.plan_cta": "Planejar meu tour de arquitetura em {city}",
+    "destinations.related_articles": "Artigos sobre {city}",
+    "destinations.all_articles": "Todos os artigos sobre {city}",
+    "destinations.faq_title": "Perguntas frequentes sobre {city}",
+    "destinations.guides_title": "Seus guias arquitetos locais",
+    "destinations.themes_title": "Temas de arquitetura em {city}",
+    "destinations.booking_legacy": "Reservar online",
+    "blog.all_categories": "Todos os artigos",
+    "blog.page": "Página",
+    "blog.previous": "Anterior",
+    "blog.next": "Seguinte",
+    "blog.results": "artigos",
+    "blog.no_results": "Nenhum artigo corresponde a esta seleção.",
+    "blog.categories": "Categorias",
+    "blog.published": "Publicado",
+    "blog.updated": "Atualizado",
+    "blog.by": "Por",
+    "blog.related_destinations": "Tours de arquitetura neste destino",
+    "blog.related_posts": "Artigos relacionados",
+    "blog.tags": "Tags",
+    "blog.newer": "Artigo mais recente",
+    "blog.older": "Artigo anterior",
+    "blog.not_found": "Artigo não encontrado",
+    "blog.back_to_blog": "Voltar ao blog",
+    "common.retry": "Tentar novamente",
+    "tours.catalogue_error": "Não foi possível carregar o catálogo de tours.",
+    "tours.booking_filter": "Tipo de reserva",
+    "tours.search_label": "Pesquisar tours",
+    "tours.city_filter_label": "Filtrar por cidade",
+    "home.preview_destination": "Pré-visualizar {city}",
+    "home.hide_preview": "Ocultar a pré-visualização de {city}",
+    "home.read_more_about": "Ler mais sobre {city}",
   },
   CAT: {
     "about.eyebrow": "· Sobre Nosaltres",
-    "about.heading": "Artchitectours és l'agència de viatges, tours i esdeveniments de referència mundial relacionats amb l'arquitectura i l'urbanisme a tot el món.",
-    "about.intro": "Artchitectours és l'agència de viatges, tours i esdeveniments de referència mundial relacionats amb l'arquitectura i l'urbanisme a tot el món. Els nostres guies són arquitectes en exercici, urbanistes, paisatgistes i enginyers — residents de les ciutats que mostren.",
+    "about.heading":
+      "Artchitectours és l'agència de viatges, tours i esdeveniments de referència mundial relacionats amb l'arquitectura i l'urbanisme a tot el món.",
+    "about.intro":
+      "Artchitectours és l'agència de viatges, tours i esdeveniments de referència mundial relacionats amb l'arquitectura i l'urbanisme a tot el món. Els nostres guies són arquitectes en exercici, urbanistes, paisatgistes i enginyers — residents de les ciutats que mostren.",
     "about.keep_updated": "Mantenir-se actualitzat",
-    "about.mission_desc": "Fer que els viatges d'arquitectura tinguin sentit. Cada ruta està construïda amb els mateixos criteris que un arquitecte en exercici aplicaria en el seu propi viatge, amb la logística, l'accés i les relacions locals d'una agència de viatges completa.",
+    "about.mission_desc":
+      "Fer que els viatges d'arquitectura tinguin sentit. Cada ruta està construïda amb els mateixos criteris que un arquitecte en exercici aplicaria en el seu propi viatge, amb la logística, l'accés i les relacions locals d'una agència de viatges completa.",
     "about.mission_title": "· La nostra missió",
-    "about.newsletter_desc": "Subscriu-te al nostre butlletí per rebre les nostres últimes notícies i actualitzacions",
+    "about.newsletter_desc":
+      "Subscriu-te al nostre butlletí per rebre les nostres últimes notícies i actualitzacions",
     "about.newsletter_title": "· Subscripció al Butlletí",
-    "about.p1": "Vam començar el 2005 fent visites guiades amb arquitectes a Barcelona i des de llavors la nostra vocació ha estat expandir-nos cobrint nous països i ciutats de tot el món com els nostres serveis de visites guiades fetes per arquitectes, esdeveniments dissenyats per arquitectes i viatges enfocats en l'arquitectura.",
-    "about.p2": "El nostre equip format per arquitectes col·laboradors locals de tot el món treballa per difondre l'arquitectura, l'urbanisme i el disseny a través de la seva passió i coneixement.",
-    "about.p3": "Som una agència global de viatges i esdeveniments que dóna serveis a agents relacionats amb el sector de la construcció (universitats, empreses privades, organismes públics), així com al sector d'incentius, turisme i convencions a tot el món.",
-    "about.p4": "Els nostres clients provenen de diferents països repartits per tot el món i viatgen a altres països de la terra.",
-    "about.p5_part1": "La nostra seu central és a Barcelona (Espanya), des d'on el nostre equip d'arquitectes dissenyarà i prepararà el vostre viatge o esdeveniment a mida, així com triarà els arquitectes més adequats per al vostre ",
+    "about.p1":
+      "Vam començar el 2005 fent visites guiades amb arquitectes a Barcelona i des de llavors la nostra vocació ha estat expandir-nos cobrint nous països i ciutats de tot el món com els nostres serveis de visites guiades fetes per arquitectes, esdeveniments dissenyats per arquitectes i viatges enfocats en l'arquitectura.",
+    "about.p2":
+      "El nostre equip format per arquitectes col·laboradors locals de tot el món treballa per difondre l'arquitectura, l'urbanisme i el disseny a través de la seva passió i coneixement.",
+    "about.p3":
+      "Som una agència global de viatges i esdeveniments que dóna serveis a agents relacionats amb el sector de la construcció (universitats, empreses privades, organismes públics), així com al sector d'incentius, turisme i convencions a tot el món.",
+    "about.p4":
+      "Els nostres clients provenen de diferents països repartits per tot el món i viatgen a altres països de la terra.",
+    "about.p5_part1":
+      "La nostra seu central és a Barcelona (Espanya), des d'on el nostre equip d'arquitectes dissenyarà i prepararà el vostre viatge o esdeveniment a mida, així com triarà els arquitectes més adequats per al vostre ",
     "about.p5_part2": " enfocat en l'arquitectura, depenent del vostre grup o destinació.",
-    "about.p6_part1": "Si voleu tenir més informació sobre Artchitectours, no dubteu a posar-vos en contacte amb nosaltres a ",
+    "about.p6_part1":
+      "Si voleu tenir més informació sobre Artchitectours, no dubteu a posar-vos en contacte amb nosaltres a ",
     "about.p6_part2": ".",
     "about.title": "Una agència de viatges comissariada per arquitectes",
     "badge.new": "NOU",
-    "blog.intro": "Explora l'arquitectura, el disseny, les ciutats i els viatges a través d'articles d'experts, històries inspiradores i perspectives úniques de tot el món.",
+    "blog.intro":
+      "Explora l'arquitectura, el disseny, les ciutats i els viatges a través d'articles d'experts, històries inspiradores i perspectives úniques de tot el món.",
     "blog.read_article": "Llegir article",
-    "blog.title": "BLOG ·",
+    "blog.title": "Diari de viatges d'arquitectura",
     "booking.account_number": "Número de Compte:",
     "booking.additional_comments": "Comentaris addicionals per al guia",
     "booking.address_label": "Adreça:",
@@ -2190,11 +2790,14 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "booking.bank_receipt_notice": "La vostra reserva es confirmarà un cop rebut el pagament",
     "booking.bank_status.balance": "Saldo a pagar",
     "booking.bank_status.check_again": "Comprovar de nou",
-    "booking.bank_status.checking_body": "Si us plau, mantingueu aquesta pàgina oberta mentre confirmem el pagament amb el vostre banc.",
+    "booking.bank_status.checking_body":
+      "Si us plau, mantingueu aquesta pàgina oberta mentre confirmem el pagament amb el vostre banc.",
     "booking.bank_status.checking_title": "Confirmant el vostre pagament bancari…",
-    "booking.bank_status.email_sent": "Un correu electrònic de confirmació amb els detalls de la vostra reserva està en camí.",
+    "booking.bank_status.email_sent":
+      "Un correu electrònic de confirmació amb els detalls de la vostra reserva està en camí.",
     "booking.bank_status.error_title": "No hem pogut comprovar l'estat del pagament",
-    "booking.bank_status.failed_body": "El pagament ha estat cancel·lat o rebutjat pel vostre banc. No s'ha cobrat cap import i la vostra reserva es manté; podeu tornar a provar el pagament bancari.",
+    "booking.bank_status.failed_body":
+      "El pagament ha estat cancel·lat o rebutjat pel vostre banc. No s'ha cobrat cap import i la vostra reserva es manté; podeu tornar a provar el pagament bancari.",
     "booking.bank_status.failed_title": "Pagament bancari no completat",
     "booking.bank_status.paid_now": "Pagat ara",
     "booking.bank_status.paid_title": "Pagament confirmat",
@@ -2209,7 +2812,8 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "booking.card_fee": "COMISSIÓ DE PAGAMENT AMB TARGETA (+2.2%)",
     "booking.close": "Tancar",
     "booking.comments_placeholder": "Peticions especials o lloc de recollida...",
-    "booking.confirm_contact_shortly": "Ens posarem en contacte amb vosaltres ben aviat per correu electrònic per confirmar tots els detalls.",
+    "booking.confirm_contact_shortly":
+      "Ens posarem en contacte amb vosaltres ben aviat per correu electrònic per confirmar tots els detalls.",
     "booking.confirm_manual_wire": "CONFIRMAR RESERVA (TRANSFERÈNCIA MANUAL)",
     "booking.confirm_title": "Reserva Confirmada!",
     "booking.date_label": "Data:",
@@ -2220,7 +2824,8 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "booking.duration_8h": "8 Hores",
     "booking.email_address": "Correu electrònic",
     "booking.email_address_req": "Correu Electrònic *",
-    "booking.email_confirm_text": "S'ha enviat un correu electrònic de confirmació amb el vostre itinerari detallat i rebut a l'adreça:",
+    "booking.email_confirm_text":
+      "S'ha enviat un correu electrònic de confirmació amb el vostre itinerari detallat i rebut a l'adreça:",
     "booking.email_confirmation": "Confirmació per Correu:",
     "booking.estimated_pax": "Nombre Estimat de Persones",
     "booking.fri": "Dv",
@@ -2230,14 +2835,19 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "booking.holder_name": "Titular:",
     "booking.iban": "IBAN:",
     "booking.instant_bank_bullet1": "✓ Redirecció segura a l'app o web del vostre banc",
-    "booking.instant_bank_bullet2": "✓ Confirmació immediata sense esperes de transferències habituals",
+    "booking.instant_bank_bullet2":
+      "✓ Confirmació immediata sense esperes de transferències habituals",
     "booking.instant_bank_bullet3": "✓ Sense comissions addicionals per processament de targeta",
-    "booking.instant_bank_desc": "Autoritzeu el pagament directament des del vostre compte bancari mitjançant Global Payments Open Banking. Immediat, segur i verificat automàticament.",
+    "booking.instant_bank_desc":
+      "Autoritzeu el pagament directament des del vostre compte bancari mitjançant Global Payments Open Banking. Immediat, segur i verificat automàticament.",
     "booking.instant_bank_title": "TRANSFERÈNCIA BANCÀRIA IMMEDIATA",
     "booking.large_group": "(Grup gran)",
-    "booking.locked_desc_prefix": "La reserva directa online és sota petició per a aquest tour ja que cal confirmar la disponibilitat del guia. Envieu la vostra consulta a continuació i el nostre coordinador arquitecte local a",
-    "booking.locked_desc_suffix": "us respondrà amb una proposta personalitzada en un termini de 24 hores.",
-    "booking.locked_placeholder": "Especifiqueu dates preferides, preferències d'idioma o interessos arquitectònics específics...",
+    "booking.locked_desc_prefix":
+      "La reserva directa online és sota petició per a aquest tour ja que cal confirmar la disponibilitat del guia. Envieu la vostra consulta a continuació i el nostre coordinador arquitecte local a",
+    "booking.locked_desc_suffix":
+      "us respondrà amb una proposta personalitzada en un termini de 24 hores.",
+    "booking.locked_placeholder":
+      "Especifiqueu dates preferides, preferències d'idioma o interessos arquitectònics específics...",
     "booking.locked_title": "Reserva Online Sota Petició",
     "booking.manual_bank_btn": "Transferència Bancària Manual",
     "booking.modal_title": "RESERVA EL TEU TOUR D'ARQUITECTURA",
@@ -2272,7 +2882,8 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "booking.schedule_afternoon": "Tarda",
     "booking.schedule_label": "Horari:",
     "booking.schedule_morning": "Matí",
-    "booking.select_date_hint": "Seleccioneu una data disponible (ressaltada en taronja) per reservar",
+    "booking.select_date_hint":
+      "Seleccioneu una data disponible (ressaltada en taronja) per reservar",
     "booking.starting_time": "Hora d'inici:",
     "booking.step1_label": "Selecciona tour i data",
     "booking.step2_label": "Introdueix les teves dades",
@@ -2282,7 +2893,8 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "booking.subtotal": "SUBTOTAL",
     "booking.sun": "Dg",
     "booking.swift": "BIC (SWIFT):",
-    "booking.terms_agree": "He llegit i accepto les condicions de reserva i la política de privacitat",
+    "booking.terms_agree":
+      "He llegit i accepto les condicions de reserva i la política de privacitat",
     "booking.thank_you_title": "GRÀCIES PER LA VOSTRA RESERVA!",
     "booking.thu": "Dj",
     "booking.total": "TOTAL",
@@ -2304,7 +2916,8 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "breadcrumbs.back": "Tornar",
     "breadcrumbs.home": "Inici",
     "breadcrumbs.more_tours": "Més tours d'arquitectura",
-    "breadcrumbs.no_other_tours_city": "No hi ha altres tours programats actualment en aquesta ciutat. Explora altres destinacions d'arquitectura a continuació.",
+    "breadcrumbs.no_other_tours_city":
+      "No hi ha altres tours programats actualment en aquesta ciutat. Explora altres destinacions d'arquitectura a continuació.",
     "breadcrumbs.other_tours_in": "Altres tours a",
     "breadcrumbs.see_all_city": "Veure tots els tours a",
     "common.clear_search": "Netejar Cerca ×",
@@ -2320,26 +2933,32 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "contact.call_center": "Call center",
     "contact.eyebrow": "· Contacte",
     "contact.follow_our_journey": "Seguiu el nostre viatge",
-    "contact.intro": "Responem en menys de 48 hores. Envia'ns la ciutat, el grup i les dates — el nostre equip d'arquitectes et respondrà amb una proposta.",
+    "contact.intro":
+      "Responem en menys de 48 hores. Envia'ns la ciutat, el grup i les dates — el nostre equip d'arquitectes et respondrà amb una proposta.",
     "contact.mail": "Correu",
     "contact.mail_response": "Resposta en 24/48 hores (Dll-Div)",
     "contact.reach_us": "Troba'ns",
     "contact.skype": "Skype",
     "contact.title": "Explica'ns la teva idea de viatge arquitectònic",
-    "csr.co2_p1": "El nostre compromís amb el medi ambient és una prioritat que guia totes les nostres accions. A través de la nostra col·laboració amb Sustainable Travel International (STI), entitat que connecta viatgers i empreses amb projectes verificats de compensació de carboni des de 2002, compensem el 100% de les emissions de CO₂ generades pels nostres viatges, invertint en projectes internacionals auditats que protegeixen ecosistemes vulnerables i impulsen les energies renovables.",
+    "csr.co2_p1":
+      "El nostre compromís amb el medi ambient és una prioritat que guia totes les nostres accions. A través de la nostra col·laboració amb Sustainable Travel International (STI), entitat que connecta viatgers i empreses amb projectes verificats de compensació de carboni des de 2002, compensem el 100% de les emissions de CO₂ generades pels nostres viatges, invertint en projectes internacionals auditats que protegeixen ecosistemes vulnerables i impulsen les energies renovables.",
     "csr.co2_projects_title": "Projectes als quals donem suport",
     "csr.co2_tab_subtitle": "Compensant les emissions de viatge",
     "csr.co2_tab_title": "Compensació de CO2 · Sostenibilitat",
     "csr.eyebrow": "RSC",
     "csr.initiatives_title": "Les Nostres Iniciatives de RSC",
-    "csr.intro": "Reconeixem el profund impacte dels viatges i l'arquitectura en les comunitats locals i el medi ambient.",
+    "csr.intro":
+      "Reconeixem el profund impacte dels viatges i l'arquitectura en les comunitats locals i el medi ambient.",
     "csr.table_days": "Dies",
     "csr.table_offset": "Compensació CO₂",
     "csr.table_trip": "Viatge",
     "csr.title": "Responsabilitat Social Corporativa",
-    "csr.unicef_caption": "El CEO d'Artchitectours, el Sr. Jordi Puig, amb la Membre del Patronat del Comitè Espanyol d'UNICEF, la Sra. Anna Folch.",
-    "csr.unicef_p1": "Des del 2021, Artchitectours forma part del programa Pymes Amigas d'UNICEF — una iniciativa dissenyada per a petites i mitjanes empreses, associacions professionals i altres col·lectius del sector privat compromesos amb la infància i el desenvolupament sostenible. Contribuïm amb una donació anual a la iniciativa \"Multiplica por la Infancia\" d'UNICEF Espanya per multiplicar l'impacte.",
-    "csr.unicef_p2": "Les entitats de Multiplica donen a Escuelas para África, una iniciativa fundada el 2004 amb la Fundació Nelson Mandela i la Fundació Peter Krämer per construir escoles amigues de la infància — espais segurs que uneixen l'educació amb l'accés a l'aigua, salut, alimentació i sanejament.",
+    "csr.unicef_caption":
+      "El CEO d'Artchitectours, el Sr. Jordi Puig, amb la Membre del Patronat del Comitè Espanyol d'UNICEF, la Sra. Anna Folch.",
+    "csr.unicef_p1":
+      "Des del 2021, Artchitectours forma part del programa Pymes Amigas d'UNICEF — una iniciativa dissenyada per a petites i mitjanes empreses, associacions professionals i altres col·lectius del sector privat compromesos amb la infància i el desenvolupament sostenible. Contribuïm amb una donació anual a la iniciativa \"Multiplica por la Infancia\" d'UNICEF Espanya per multiplicar l'impacte.",
+    "csr.unicef_p2":
+      "Les entitats de Multiplica donen a Escuelas para África, una iniciativa fundada el 2004 amb la Fundació Nelson Mandela i la Fundació Peter Krämer per construir escoles amigues de la infància — espais segurs que uneixen l'educació amb l'accés a l'aigua, salut, alimentació i sanejament.",
     "csr.unicef_partner_since": "Empresa col·laboradora des de 2021",
     "csr.unicef_stat1_label": "Infants beneficiats des de 2005",
     "csr.unicef_stat2_label": "Països africans, amb atenció a infants amb discapacitats",
@@ -2347,10 +2966,12 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "destinations.all_regions": "Totes les regions",
     "destinations.back_to_destinations": "Tornar a destinacions",
     "destinations.guided_tours_in": "Tours Guiats a",
-    "destinations.intro": "Un índex viu de ciutats on els nostres arquitectes-guies realitzen tours: fites modernistes canòniques, icones contemporànies i joies urbanes amagades a més de 90 destinacions a tot el món.",
+    "destinations.intro":
+      "Un índex viu de ciutats on els nostres arquitectes-guies realitzen tours: fites modernistes canòniques, icones contemporànies i joies urbanes amagades a més de 90 destinacions a tot el món.",
     "destinations.no_matches": "Cap ciutat coincideix amb la teva cerca",
     "destinations.no_matches_tip": "Prova amb un altre nom de ciutat o neteja el filtre de país.",
-    "destinations.no_scheduled_departures": "No hi ha sortides programades per a {city} actualment. Podeu sol·licitar una proposta personalitzada utilitzant el botó superior.",
+    "destinations.no_scheduled_departures":
+      "No hi ha sortides programades per a {city} actualment. Podeu sol·licitar una proposta personalitzada utilitzant el botó superior.",
     "destinations.not_found": "Destinació no trobada",
     "destinations.other_destinations": "Altres destinacions",
     "destinations.search_placeholder": "Cercar ciutats...",
@@ -2365,9 +2986,12 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "events.gallery_eyebrow": "· GALERIA D'ESDEVENIMENTS",
     "events.gallery_heading": "Dels nostres congressos i esdeveniments d'arquitectura",
     "events.how_we_work": "Com treballem",
-    "events.intro": "Som una agència d'esdeveniments formada per arquitectes, especialitzats en edificació, arquitectura, urbanisme i disseny. Coordinem l'aspecte arquitectònic del vostre esdeveniment de principi a fi: espai, rutes temàtiques, ponents i arquitectes guia.",
-    "events.intro_p1": "Organitzem esdeveniments professionals d'arquitectura — congressos, rutes temàtiques, visites guiades i xerrades — adaptats a la vostra organització.",
-    "events.intro_p2": "Els nostres guies-arquitectes gestionen ponents, itineraris, serveis i càtering perquè us pugueu centrar en els objectius del vostre esdeveniment.",
+    "events.intro":
+      "Som una agència d'esdeveniments formada per arquitectes, especialitzats en edificació, arquitectura, urbanisme i disseny. Coordinem l'aspecte arquitectònic del vostre esdeveniment de principi a fi: espai, rutes temàtiques, ponents i arquitectes guia.",
+    "events.intro_p1":
+      "Organitzem esdeveniments professionals d'arquitectura — congressos, rutes temàtiques, visites guiades i xerrades — adaptats a la vostra organització.",
+    "events.intro_p2":
+      "Els nostres guies-arquitectes gestionen ponents, itineraris, serveis i càtering perquè us pugueu centrar en els objectius del vostre esdeveniment.",
     "events.planning_title": "Planifica un congrés o una delegació?",
     "events.reference_images": "Imatges de referència",
     "events.request_category": "Sol·licitar aquesta categoria",
@@ -2376,14 +3000,22 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "events.select_timeline": "Seleccioneu un punt del cronograma per veure els detalls",
     "events.talk_team": "Parli amb el nostre equip d'esdeveniments",
     "events.title": "Esdeveniments d'Arquitectura i Suport a Congressos",
-    "faq.a1": "Un tour d'arquitectura és una visita guiada centrada en els edificis, el disseny urbà i la història arquitectònica d'una ciutat, dirigida per un arquitecte local professional.",
-    "faq.a2": "Els nostres tours són dirigits per arquitectes locals, urbanistes, professors, dissenyadors i altres professionals de l'arquitectura que viuen i treballen a la ciutat que visiteu.",
-    "faq.a3": "Els nostres tours d'arquitectura estan oberts a qualsevol persona amb interès per l'arquitectura, el disseny i l'urbanisme. No cal experiència professional prèvia.",
-    "faq.a4": "Oferim tours d'arquitectura a ciutats d'arreu del món reconegudes pel seu disseny, afegint noves destinacions regularment.",
-    "faq.a5": "No. Tots els nostres tours són privats i personalitzats segons els interessos, l'horari i el nivell de coneixements de cada client.",
-    "faq.a6": "Exploreu la nostra pàgina de tours per veure els itineraris actuals o contacteu directament amb nosaltres per planificar un viatge a mida.",
-    "faq.a7": "Un tour d'arquitectura ofereix una manera diferent de descobrir i comprendre una ciutat a través dels seus edificis, espais i de la seva evolució urbana.",
-    "faq.a8": "Els idiomes disponibles depenen de la destinació i de la disponibilitat dels nostres guies locals.\n\nOferim tours en diferents idiomes segons la ciutat. Si teniu una petició específica, contacteu-nos.",
+    "faq.a1":
+      "Un tour d'arquitectura és una visita guiada centrada en els edificis, el disseny urbà i la història arquitectònica d'una ciutat, dirigida per un arquitecte local professional.",
+    "faq.a2":
+      "Els nostres tours són dirigits per arquitectes locals, urbanistes, professors, dissenyadors i altres professionals de l'arquitectura que viuen i treballen a la ciutat que visiteu.",
+    "faq.a3":
+      "Els nostres tours d'arquitectura estan oberts a qualsevol persona amb interès per l'arquitectura, el disseny i l'urbanisme. No cal experiència professional prèvia.",
+    "faq.a4":
+      "Oferim tours d'arquitectura a ciutats d'arreu del món reconegudes pel seu disseny, afegint noves destinacions regularment.",
+    "faq.a5":
+      "No. Tots els nostres tours són privats i personalitzats segons els interessos, l'horari i el nivell de coneixements de cada client.",
+    "faq.a6":
+      "Exploreu la nostra pàgina de tours per veure els itineraris actuals o contacteu directament amb nosaltres per planificar un viatge a mida.",
+    "faq.a7":
+      "Un tour d'arquitectura ofereix una manera diferent de descobrir i comprendre una ciutat a través dels seus edificis, espais i de la seva evolució urbana.",
+    "faq.a8":
+      "Els idiomes disponibles depenen de la destinació i de la disponibilitat dels nostres guies locals.\n\nOferim tours en diferents idiomes segons la ciutat. Si teniu una petició específica, contacteu-nos.",
     "faq.q1": "Què és un tour d'arquitectura?",
     "faq.q2": "Qui dirigeix els tours d'Artchitectours?",
     "faq.q3": "Qui pot unir-se a un tour d'arquitectura?",
@@ -2396,7 +3028,8 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "footer.address_label": "Adreça:",
     "footer.address_val": "C/ Trafalgar 10, 2º Pis 2C, 08010 Barcelona, Espanya",
     "footer.all_tours": "Tots els Tours Guiats",
-    "footer.col1_desc": "Artchitectours és una agència de viatges internacional amb llicència oficial que dissenya tours d'arquitectura especialitzats guiats per arquitectes en actiu a tot el món.",
+    "footer.col1_desc":
+      "Artchitectours és una agència de viatges internacional amb llicència oficial que dissenya tours d'arquitectura especialitzats guiats per arquitectes en actiu a tot el món.",
     "footer.col1_hours": "Dilluns–Dijous: 9.30h–18.00h | Divendres: 9.30h–15.00h",
     "footer.col1_title": "Seu Central",
     "footer.col2_title": "Tours Especialitzats",
@@ -2405,9 +3038,11 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "footer.destinations": "Totes les Destinacions",
     "footer.events": "Esdeveniments d'Arquitectura",
     "footer.follow_us": "Segueix-nos:",
-    "footer.guides_desc": "Cada tour està dissenyat i guiat exclusivament per arquitectes locals en actiu a cada ciutat.",
+    "footer.guides_desc":
+      "Cada tour està dissenyat i guiat exclusivament per arquitectes locals en actiu a cada ciutat.",
     "footer.guides_title": "Guies Arquitectes Titulats",
-    "footer.hero_desc": "Els nostres arquitectes assessors de viatges t'ajuden amb visites privades a mida, grups universitaris i planificació de rutes personalitzades.",
+    "footer.hero_desc":
+      "Els nostres arquitectes assessors de viatges t'ajuden amb visites privades a mida, grups universitaris i planificació de rutes personalitzades.",
     "footer.hero_eyebrow": "Tours d'Arquitectura a Mida",
     "footer.hero_title": "Planeges un grup, viatge corporatiu o itinerari a mida?",
     "footer.inquire_now": "Consultar Ara",
@@ -2417,7 +3052,8 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "footer.license_title": "Llicència GC-002148",
     "footer.more_info": "Més Informació",
     "footer.office_title": "Seu Central",
-    "footer.payment_desc": "Targetes de crèdit, PayPal, transferències bancàries i facturació per a empreses disponibles.",
+    "footer.payment_desc":
+      "Targetes de crèdit, PayPal, transferències bancàries i facturació per a empreses disponibles.",
     "footer.payment_title": "Pagament i Facturació",
     "footer.phone_label": "Telèfon:",
     "footer.phone_val": "+34 935 196 690",
@@ -2427,23 +3063,28 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "footer.schedule_mon_thu": "Dilluns–Dijous: 9.30h–18.00h",
     "footer.security_desc": "Pagament Segur PCI-DSS Nivell 1",
     "footer.security_title": "Seguretat SSL de 256 bits",
-    "footer.sustainability_desc": "Reforestació Verificada",
+    "footer.sustainability_desc": "Els nostres compromisos de RSC i CO₂",
     "footer.sustainability_title": "100% Neutre en Carboni",
     "footer.trips": "Viatges d'Estudis d'Arquitectura",
-    "footer.unicef_desc": "Donant suport al benestar infantil i a iniciatives de viatges educatius sostenibles internacionalment.",
+    "footer.unicef_desc":
+      "Donant suport al benestar infantil i a iniciatives de viatges educatius sostenibles internacionalment.",
     "footer.unicef_title": "Soci Corporatiu d'UNICEF",
     "footer.whatsapp_chat": "Xat WhatsApp",
     "form.community": "Comunitat Artchitectours",
-    "form.error.date_advance": "Les reserves i sol·licituds de tour s'han de fer amb almenys 20 dies d'antelació.",
+    "form.error.date_advance":
+      "Les reserves i sol·licituds de tour s'han de fer amb almenys 20 dies d'antelació.",
     "form.error.generic": "S'ha produït un error. Si us plau, torneu-ho a provar.",
-    "form.error.rate_limit": "Massa sol·licituds. Si us plau, torneu-ho a provar d'aquí a un minut.",
+    "form.error.rate_limit":
+      "Massa sol·licituds. Si us plau, torneu-ho a provar d'aquí a un minut.",
     "form.label.anything_else": "Alguna cosa més?",
     "form.label.city": "Ciutat",
     "form.label.clear_date": "Esborrar data",
     "form.label.consent_legal_link": "Avís Legal i Política de Privadesa",
     "form.label.consent_prefix": "He llegit i accepto l'",
-    "form.label.consent_required": "Has d'acceptar l'avís legal i la política de privadesa per enviar.",
-    "form.label.consent_suffix": "i consento el tractament de les meves dades personals per a la gestió de la meva consulta.",
+    "form.label.consent_required":
+      "Has d'acceptar l'avís legal i la política de privadesa per enviar.",
+    "form.label.consent_suffix":
+      "i consento el tractament de les meves dades personals per a la gestió de la meva consulta.",
     "form.label.country": "País",
     "form.label.date": "Data preferida",
     "form.label.destination": "País",
@@ -2459,7 +3100,8 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "form.label.inquiry_tailor": "Tour a mida",
     "form.label.inquiry_talk": "Xerrada d'arquitectura",
     "form.label.inquiry_workshop": "Taller d'arquitectura",
-    "form.label.interests": "Interessos (contemporani, modernisme, urbanisme, paisagisme, interiors…)",
+    "form.label.interests":
+      "Interessos (contemporani, modernisme, urbanisme, paisagisme, interiors…)",
     "form.label.language": "Idioma preferit",
     "form.label.lastName": "Cognoms",
     "form.label.message": "La teva idea de tour d'arquitectura i missatge",
@@ -2475,13 +3117,15 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "form.label.select_date": "Seleccionar data...",
     "form.label.send_subscription": "Enviar subscripció",
     "form.label.subscribe_newsletter": "Sí, vull rebre la newsletter d'Artchitectours",
-    "form.legal.disclaimer": "Responsable: Artchitectours Travel S.L. Finalitat: Atendre la vostra consulta. Drets: Accés, rectificació i supressió a info@artchitectours.com.",
+    "form.legal.disclaimer":
+      "Responsable: Artchitectours Travel S.L. Finalitat: Atendre la vostra consulta. Drets: Accés, rectificació i supressió a info@artchitectours.com.",
     "form.official_enquiry": "Consulta Oficial Artchitectours",
     "form.other_multiple_countries": "🌐 Altre / Diversos països",
     "form.placeholder.destination_eg": "ex. Espanya, França, Japó",
     "form.placeholder.inquiry_choose": "Tria una opció",
     "form.placeholder.language": "Tria idioma",
-    "form.placeholder.message_requirements": "Explica'ns sobre el teu grup, interessos arquitectònics, horaris preferits o requisits...",
+    "form.placeholder.message_requirements":
+      "Explica'ns sobre el teu grup, interessos arquitectònics, horaris preferits o requisits...",
     "form.placeholder.newsletter_notes": "Notes opcionals o destinacions que més us interessin...",
     "form.privacy_notice": "Avís de Privacitat",
     "form.section.contact_info": "1. Dades de Contacte",
@@ -2490,13 +3134,16 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "form.send_message": "Enviar missatge",
     "form.sending": "Enviant…",
     "form.status.news_success": "Gràcies per subscriure't!",
-    "form.status.news_success_details": "Hem rebut la teva sol·licitud de subscripció. Ja estàs registrat per rebre la nostra newsletter i novetats.",
+    "form.status.news_success_details":
+      "Hem rebut la teva sol·licitud de subscripció. Ja estàs registrat per rebre la nostra newsletter i novetats.",
     "form.status.reply_time": "Respondrem en un termini de 24 a 48 hores.",
-    "form.status.reply_time_detailed": "El nostre equip d'arquitectes guia revisarà la teva sol·licitud i et respondrà amb una proposta personalitzada en 24 a 48 hores.",
+    "form.status.reply_time_detailed":
+      "El nostre equip d'arquitectes guia revisarà la teva sol·licitud i et respondrà amb una proposta personalitzada en 24 a 48 hores.",
     "form.status.send_another": "Enviar una altra sol·licitud",
     "form.status.submitting": "Enviant el teu missatge...",
     "form.status.success": "Missatge rebut. Respondrem en 24/48h.",
-    "form.status.success_email_sent": "S'ha enviat un correu de confirmació amb la còpia de la teva sol·licitud a",
+    "form.status.success_email_sent":
+      "S'ha enviat un correu de confirmació amb la còpia de la teva sol·licitud a",
     "form.status.success_title": "Sol·licitud Enviada amb Èxit",
     "form.summary.contact_name": "Nom de Contacte",
     "form.summary.country": "País Seleccionat",
@@ -2512,22 +3159,29 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "form.summary.travelers": "viatgers",
     "form.tell_us_idea": "Explica'ns la teva idea de tour d'arquitectura",
     "gallery.reference_title": "Galeria de Referència",
-    "guides.description": "Els nostres guies són professionals de l'àmbit de la construcció: urbanistes, arquitectes, paisatgistes, enginyers… Tots ells residents a les ciutats dels nostres tours i viatges. No perdis l'oportunitat de viure aquesta experiència única on gaudiràs de l'experiència i professionalitat dels nostres guies.",
+    "guides.description":
+      "Els nostres guies són professionals de l'àmbit de la construcció: urbanistes, arquitectes, paisatgistes, enginyers… Tots ells residents a les ciutats dels nostres tours i viatges. No perdis l'oportunitat de viure aquesta experiència única on gaudiràs de l'experiència i professionalitat dels nostres guies.",
     "hero.typography": "TIPOGRAFIA:\nTT INTERPHASES\nMONO",
-    "home.congresses_desc": "Com a experts en arquitectura trobarem la millor ubicació per al vostre congrés, hotels amb interès en disseny i arquitectura, les activitats temàtiques més adequades per al vostre públic o grup, els millors ponents, rutes, guies-arquitectes, serveis i càtering.",
+    "home.congresses_desc":
+      "Com a experts en arquitectura trobarem la millor ubicació per al vostre congrés, hotels amb interès en disseny i arquitectura, les activitats temàtiques més adequades per al vostre públic o grup, els millors ponents, rutes, guies-arquitectes, serveis i càtering.",
     "home.congresses_title": "Congressos i Viatges en Grup",
-    "home.destinations_intro": "Cada itinerari es construeix al voltant dels edificis, no pas de llistes turístiques. Els nostres tours d'arquitectura estan guiats per arquitectes locals que coneixen la història del disseny de cada ciutat, els projectes actuals i els estudis que val la pena visitar: des dels habitatges modernistes de Copenhaguen fins a l'arquitectura residencial experimental de Tòquio.",
+    "home.destinations_intro":
+      "Cada itinerari es construeix al voltant dels edificis, no pas de llistes turístiques. Els nostres tours d'arquitectura estan guiats per arquitectes locals que coneixen la història del disseny de cada ciutat, els projectes actuals i els estudis que val la pena visitar: des dels habitatges modernistes de Copenhaguen fins a l'arquitectura residencial experimental de Tòquio.",
     "home.destinations_title": "Tours d'Arquitectura a les Ciutats més Avantguardistes del Món",
     "home.events_talks_title": "Esdeveniments d'Arquitectura i Xerrades Guiades",
     "home.faq_title": "Preguntes Freqüents",
-    "home.hero_subtitle": "Tours privats d'arquitectura, esdeveniments, xerrades i tallers dirigits per arquitectes locals.",
+    "home.hero_subtitle":
+      "Tours privats d'arquitectura, esdeveniments, xerrades i tallers dirigits per arquitectes locals.",
     "home.hero_title": "Descobreix Ciutats\na Través de l'Arquitectura",
     "home.instagram": "Instagram",
-    "home.services_intro": "Tant si viatgeu sol, com si planifiqueu un viatge d'estudis per al vostre equip o organitzeu un congrés, dissenyem viatges centrats en l'arquitectura segons els interessos del vostre grup: tours públics, esdeveniments privats i viatges corporatius totalment gestionats.",
+    "home.services_intro":
+      "Tant si viatgeu sol, com si planifiqueu un viatge d'estudis per al vostre equip o organitzeu un congrés, dissenyem viatges centrats en l'arquitectura segons els interessos del vostre grup: tours privats, esdeveniments privats i viatges corporatius totalment gestionats.",
     "home.services_title": "Tours Guiats d'Arquitectura, Esdeveniments i Viatges Corporatius",
-    "home.stories_intro": "Descobriu què diuen els viatgers sobre recórrer ciutats amb arquitectes locals, seguiu-nos a Instagram i llegiu les nostres últimes històries sobre arquitectura i viatges arreu del món.",
+    "home.stories_intro":
+      "Descobriu què diuen els viatgers sobre recórrer ciutats amb arquitectes locals, seguiu-nos a Instagram i llegiu les nostres últimes històries sobre arquitectura i viatges arreu del món.",
     "home.stories_title": "Opinions de Viatgers, Instagram i Històries d'Arquitectura",
-    "home.study_trips_desc": "Organitzeu un tour corporatiu per inspirar el vostre equip, oferir una experiència única als vostres clients o enfortir les relacions amb els vostres proveïdors. Adaptem cada tour als interessos i objectius de la vostra empresa o institució. Confieu en els nostres professionals per crear una experiència memorable aprofitant al màxim el vostre pressupost.",
+    "home.study_trips_desc":
+      "Organitzeu un tour corporatiu per inspirar el vostre equip, oferir una experiència única als vostres clients o enfortir les relacions amb els vostres proveïdors. Adaptem cada tour als interessos i objectius de la vostra empresa o institució. Confieu en els nostres professionals per crear una experiència memorable aprofitant al màxim el vostre pressupost.",
     "home.study_trips_title": "Tours d'Estudi Corporatius",
     "lang.catalan": "Català",
     "lang.english": "Anglès",
@@ -2551,16 +3205,19 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "nav.tours": "TOURS",
     "nav.trips": "Viatges",
     "newsletter.eyebrow": "· Butlletí",
-    "newsletter.intro": "Subscriu-te al nostre butlletí per rebre les nostres últimes notícies i actualitzacions",
+    "newsletter.intro":
+      "Subscriu-te al nostre butlletí per rebre les nostres últimes notícies i actualitzacions",
     "newsletter.title": "Subscriu-te al nostre butlletí",
     "packages.example_tour": "Tour d'exemple: veure un itinerari complet",
     "packages.eyebrow": "· Catàleg de Tours",
     "packages.form_title": "Reservar un tour del catàleg",
     "packages.heading": "CATÀLEG DE TOURS",
-    "packages.intro": "El nostre catàleg de visites d'arquitectura inclou itineraris acuradament dissenyats amb una durada i ruta fixes — normalment de 4 o 8 hores, de manera que connectant diferents visites es poden ampliar a dos o tres dies. Deixeu que els nostres arquitectes us assessorin sobre com aprofitar al màxim la vostra visita guiada a cada ciutat.",
+    "packages.intro":
+      "El nostre catàleg de visites d'arquitectura inclou itineraris acuradament dissenyats amb una durada i ruta fixes — normalment de 4 o 8 hores, de manera que connectant diferents visites es poden ampliar a dos o tres dies. Deixeu que els nostres arquitectes us assessorin sobre com aprofitar al màxim la vostra visita guiada a cada ciutat.",
     "packages.submit": "Sol·licitar tour del catàleg",
     "packages.title": "Tours d'arquitectura de 4 hores, 8 hores, 2 dies i 3 dies",
-    "reviews.disclaimer": "Opinions verificades de clients disponibles en els nostres perfils oficials de Google i TripAdvisor. Consulteu les nostres ressenyes per conèixer què diuen arquitectes i viatgers sobre Artchitectours.",
+    "reviews.disclaimer":
+      "Opinions verificades de clients disponibles en els nostres perfils oficials de Google i TripAdvisor. Consulteu les nostres ressenyes per conèixer què diuen arquitectes i viatgers sobre Artchitectours.",
     "reviews.excellent_rating": "Qualificació Excel·lent de Viatgers",
     "reviews.eyebrow": "· Opinions",
     "reviews.g1": "Millora contínua dels itineraris",
@@ -2581,47 +3238,63 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "stats.collaborators": "Col·laboradors",
     "stats.countries": "Països",
     "stats.persons_per_year": "Persones per any",
-    "tailor.competition_p": "En cas de planificar un concurso d'arquitectura, una bona idea és explorar i estudiar el terreny i els temes rellevants implicats durant els treballs preparatoris. Contacta'ns i et donarem suport.",
+    "tailor.competition_p":
+      "En cas de planificar un concurso d'arquitectura, una bona idea és explorar i estudiar el terreny i els temes rellevants implicats durant els treballs preparatoris. Contacta'ns i et donarem suport.",
     "tailor.competition_title": "Suport a concursos d'arquitectura",
     "tailor.form_title": "Dissenyar el meu tour a mida",
-    "tailor.p1": "Explica'ns la idea o objectiu que vols aconseguir realitzant la visita guiada amb el nostre guia arquitecte depenent de la ciutat on viatgis i crearem visites a mida en funció del temps disponible per a la visita guiada d'arquitectura o disseny.",
-    "tailor.p2": "En cas d'estar interessat, podem organitzar visites a l'interior d'edificis públics o privats on algú que viatgés pel seu compte no podria entrar sense l'ajuda d'Artchitectours.",
-    "tailor.p3": "Els nostres tours a mida d'arquitectura i visites guiades de disseny estan curosament planificats per adaptar-se a cada grup en particular: des de l'assignació del guia d'arquitectura adequat fins als descansos, el tipus de transport, etc.",
-    "tailor.p4": "Com a agència de viatges oferim restaurants, transport, entrades, extras, hotels... per fer de la vostra visita guiada una experiència completa per als sentits.",
+    "tailor.p1":
+      "Explica'ns la idea o objectiu que vols aconseguir realitzant la visita guiada amb el nostre guia arquitecte depenent de la ciutat on viatgis i crearem visites a mida en funció del temps disponible per a la visita guiada d'arquitectura o disseny.",
+    "tailor.p2":
+      "En cas d'estar interessat, podem organitzar visites a l'interior d'edificis públics o privats on algú que viatgés pel seu compte no podria entrar sense l'ajuda d'Artchitectours.",
+    "tailor.p3":
+      "Els nostres tours a mida d'arquitectura i visites guiades de disseny estan curosament planificats per adaptar-se a cada grup en particular: des de l'assignació del guia d'arquitectura adequat fins als descansos, el tipus de transport, etc.",
+    "tailor.p4":
+      "Com a agència de viatges oferim restaurants, transport, entrades, extras, hotels... per fer de la vostra visita guiada una experiència completa per als sentits.",
     "tailor.submit": "Sol·licitar proposta",
     "tailor.title": "TOURS A MIDA",
     "talks.advise": "i us assessorarem.",
-    "talks.p1": "Vols afegir un component d'alt valor afegit al teu viatge o visita guiada d'arquitectura, urbanisme o disseny?",
-    "talks.p2": "El nostre equip cercarà a la nostra xarxa local per tal de seleccionar el millor professional del sector de la construcció o del disseny amb garanties d'aportar un gran valor afegit al grup durant les seves activitats mitjançant una presentació professional.",
-    "talks.p3": "Presentacions sobre temes concrets suggerits pels nostres clients o per Artchitectours, realitzades en llocs singulars.",
-    "talks.p4": "Una presentació o xerrada introductoria a càrrec d'un professional de l'arquitectura o del disseny a l'inici de les activitats centrarà el grup en el tema desitjat, donarà indicacions clau i ajudarà a treure el millor partit de la vostra visita guiada d'arquitectura.",
-    "talks.p5": "Oferim servei de traducció simultània, interpretació, etc. per no haver de renunciar al millor ponent per problemes d'idioma.",
+    "talks.p1":
+      "Vols afegir un component d'alt valor afegit al teu viatge o visita guiada d'arquitectura, urbanisme o disseny?",
+    "talks.p2":
+      "El nostre equip cercarà a la nostra xarxa local per tal de seleccionar el millor professional del sector de la construcció o del disseny amb garanties d'aportar un gran valor afegit al grup durant les seves activitats mitjançant una presentació professional.",
+    "talks.p3":
+      "Presentacions sobre temes concrets suggerits pels nostres clients o per Artchitectours, realitzades en llocs singulars.",
+    "talks.p4":
+      "Una presentació o xerrada introductoria a càrrec d'un professional de l'arquitectura o del disseny a l'inici de les activitats centrarà el grup en el tema desitjat, donarà indicacions clau i ajudarà a treure el millor partit de la vostra visita guiada d'arquitectura.",
+    "talks.p5":
+      "Oferim servei de traducció simultània, interpretació, etc. per no haver de renunciar al millor ponent per problemes d'idioma.",
     "talks.title": "XERRADES D'ARQUITECTURA",
     "tours.all_architecture_tours": "Tots els Tours d'Arquitectura",
     "tours.all_cities": "TOTES LES CIUTATS",
     "tours.all_tours_filter": "Tots els Tours",
-    "tours.all_tours_intro": "Exploreu el nostre catàleg complet de tours guiats per arquitectes a ciutats de tot el món.",
+    "tours.all_tours_intro":
+      "Exploreu el nostre catàleg complet de tours guiats per arquitectes a ciutats de tot el món.",
     "tours.back_to_tours": "Tornar als tours",
     "tours.book_this_tour": "Reservar aquest tour",
     "tours.book_tour_cta": "Reserva el teu tour d'arquitectura",
-    "tours.book_your_architecture_tour": "Reserveu el vostre tour d'arquitectura",
+    "tours.book_your_architecture_tour": "Planificar el meu tour d'arquitectura",
     "tours.catalogue_eyebrow": "Catàleg",
     "tours.clear_filters": "Netejar filtres",
     "tours.clear_search": "Netejar cerca",
     "tours.customizable": "Personalitzable",
     "tours.description": "Descripció",
-    "tours.display_intro": "Exploreu el nostre catàleg complet de tours guiats per arquitectes a ciutats d'arreu del món.",
+    "tours.display_intro":
+      "Exploreu el nostre catàleg complet de tours guiats per arquitectes a ciutats d'arreu del món.",
     "tours.display_title": "Tots els Tours d'Arquitectura",
     "tours.duration": "Durada",
-    "tours.exclusive_p1": "Els nostres tours amb arquitectes són privats i personalitzats per a cada client. No oferim tours programats.",
-    "tours.exclusive_p2": "Els itineraris proposats són idees de rutes a cada ciutat; personalitzarem tot segons les teves preferències i interessos.",
-    "tours.exclusive_p3": "Et preguem que ens avisis amb antelació, ja que no podem atendre peticions d'última hora. Això ens permet planificar acuradament i oferir la millor experiència possible.",
-    "tours.exclusive_p4": "Posa't en contacte amb nosaltres per sol·licitar un pressupost per al teu tour individual o per al teu grup.",
+    "tours.exclusive_p1":
+      "Els nostres tours amb arquitectes són privats i personalitzats per a cada client. No oferim tours programats.",
+    "tours.exclusive_p2":
+      "Els itineraris proposats són idees de rutes a cada ciutat; personalitzarem tot segons les teves preferències i interessos.",
+    "tours.exclusive_p3":
+      "Et preguem que ens avisis amb antelació, ja que no podem atendre peticions d'última hora. Això ens permet planificar acuradament i oferir la millor experiència possible.",
+    "tours.exclusive_p4":
+      "Posa't en contacte amb nosaltres per sol·licitar un pressupost per al teu tour individual o per al teu grup.",
     "tours.exclusive_title": "Tours d'arquitectura exclusius i privats",
     "tours.featured_itineraries": "Itineraris Destacats",
     "tours.filter_all": "Tots els Tours",
-    "tours.filter_locked": "Sota Petició · A Consultar",
-    "tours.filter_unlocked": "Disponibles · Reserva Online",
+    "tours.filter_locked": "Sota petició · pressupost",
+    "tours.filter_unlocked": "Reserva online",
     "tours.group_size": "Mida del grup",
     "tours.languages_available": "Idiomes Disponibles",
     "tours.latest_news": "Últimes notícies de tours",
@@ -2634,37 +3307,46 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "tours.no_tours_match": "Cap tour coincideix amb la vostra cerca",
     "tours.not_found": "Tour no trobat",
     "tours.packages_badge": "CATÀLEG DE TOURS",
-    "tours.packages_desc": "Els nostres tours d'arquitectura estàndard compten amb itineraris acuradament dissenyats amb rutes i durades fixes, oferint una introducció ideal als aspectes més destacats de cada destinació. Dirigits per arquitectes locals experts, els tours solen durar 4 o 8 hores, com l'opció de combinar itineraris en programes de diversos dies.",
-    "tours.page_intro": "Un catàleg mundial de rutes dirigides per arquitectes: icones contemporànies, patrimoni modernista, passejos urbans i itineraris centrats en el disseny.",
+    "tours.packages_desc":
+      "Els nostres tours d'arquitectura estàndard compten amb itineraris acuradament dissenyats amb rutes i durades fixes, oferint una introducció ideal als aspectes més destacats de cada destinació. Dirigits per arquitectes locals experts, els tours solen durar 4 o 8 hores, com l'opció de combinar itineraris en programes de diversos dies.",
+    "tours.page_intro":
+      "Un catàleg mundial de rutes dirigides per arquitectes: icones contemporànies, patrimoni modernista, passejos urbans i itineraris centrats en el disseny.",
     "tours.page_title": "Tours d'arquitectura guiats en més de 90 ciutats",
     "tours.popular": "Tours Recomanats",
     "tours.recommended_blog_posts": "Articles Recomanats del Blog",
-    "tours.request_tour_email": "Sol·licitar tour per correu electrònic",
+    "tours.request_tour_email": "Sol·licitar pressupost",
     "tours.search_placeholder": "Cercar per nom de tour o destinació...",
     "tours.search_results": "Resultats de la Cerca",
     "tours.search_tour_or_city": "CERCAR TOUR O CIUTAT...",
     "tours.see_all": "Veure Tot",
     "tours.tailor_cta_btn": "Contacteu-nos i sol·liciteu el vostre tour a mida!",
     "tours.tailor_made_badge": "TOURS A MIDA",
-    "tours.tailor_made_desc": "Cada projecte, grup i viatge és únic. Comparteix els teus interessos, objectius o el propòsit de la teva visita i crearem un tour d'arquitectura o disseny a mida amb un dels nostres arquitectes locals experts. Cada itinerari s'adapta als teus objectius, ajudant-te a aprofitar al màxim el teu temps.",
+    "tours.tailor_made_desc":
+      "Cada projecte, grup i viatge és únic. Comparteix els teus interessos, objectius o el propòsit de la teva visita i crearem un tour d'arquitectura o disseny a mida amb un dels nostres arquitectes locals experts. Cada itinerari s'adapta als teus objectius, ajudant-te a aprofitar al màxim el teu temps.",
     "tours.talks_badge": "XERRADES D'ARQUITECTURA",
-    "tours.talks_desc": "Millora el teu viatge d'arquitectura, urbanismo o disseny amb una xerrada exclusiva d'un arquitecte, dissenyador o expert local del sector. Adaptades als interessos del teu grup i realitzades en llocs singulars, aquestes sessions ofereixen informació valuosa que enriqueix la teva experiència. També es pot organitzar interpretació i traducció simultània si cal.",
+    "tours.talks_desc":
+      "Millora el teu viatge d'arquitectura, urbanismo o disseny amb una xerrada exclusiva d'un arquitecte, dissenyador o expert local del sector. Adaptades als interessos del teu grup i realitzades en llocs singulars, aquestes sessions ofereixen informació valuosa que enriqueix la teva experiència. També es pot organitzar interpretació i traducció simultània si cal.",
     "tours.tour": "tour",
     "tours.tour_highlights": "Punts destacats del tour",
     "tours.tours": "tours",
     "tours.try_different": "Proveu un altre terme de cerca o netegeu el filtre de ciutat.",
-    "tours.try_different_city": "Proveu de cercar per una altra ciutat (ex. Barcelona, Tòquio, Copenhaguen) o paraula clau.",
-    "tours.try_different_search": "Proveu amb un altre terme de cerca o elimineu el filtre de ciutat.",
+    "tours.try_different_city":
+      "Proveu de cercar per una altra ciutat (ex. Barcelona, Tòquio, Copenhaguen) o paraula clau.",
+    "tours.try_different_search":
+      "Proveu amb un altre terme de cerca o elimineu el filtre de ciutat.",
     "tours.unlocked_filter": "Disponibles · Reserva Online",
     "tours.view_all_blog_posts": "Veure tots els articles del blog",
     "tours.view_all_destinations": "Veure totes les destinacions",
     "tours.view_all_tours": "Veure tots els tours",
     "tours.workshops_badge": "TALLERS",
-    "tours.workshops_desc": "Els nostres tallers d'arquitectura estan dissenyats per a estudiants, professionals i qualsevol persona interessada en l'arquitectura i el disseny. Combinant activitats pràctiques amb orientació experta, exploren els principis de l'arquitectura alhora que fomenten la creativitat, el pensament crític i una comprensió més profunda dels edificis, espais i ciutats que visiten els participants.",
-    "trips.catalogue_p": "Podeu consultar el nostre catàleg complet de viatges i itineraris de diversos dies al nostre portal especialitzat:",
+    "tours.workshops_desc":
+      "Els nostres tallers d'arquitectura estan dissenyats per a estudiants, professionals i qualsevol persona interessada en l'arquitectura i el disseny. Combinant activitats pràctiques amb orientació experta, exploren els principis de l'arquitectura alhora que fomenten la creativitat, el pensament crític i una comprensió més profunda dels edificis, espais i ciutats que visiten els participants.",
+    "trips.catalogue_p":
+      "Podeu consultar el nostre catàleg complet de viatges i itineraris de diversos dies al nostre portal especialitzat:",
     "trips.charge_of": "De què ens encarreguem en els nostres viatges d'arquitectura",
     "trips.eyebrow": "· Viatges d'Arquitectura",
-    "trips.intro": "Des de la nostra seu a Barcelona, els nostres arquitectes dissenyen el vostre programa de viatge en espanyol, anglès, francès, portuguès, alemany o català. Com a experts en destinacions, rutes i viatges d'arquitectura, moltes de les nostres rutes, itineraris i edificis no formen part del circuit turístic habitual.",
+    "trips.intro":
+      "Des de la nostra seu a Barcelona, els nostres arquitectes dissenyen el vostre programa de viatge en espanyol, anglès, francès, portuguès, alemany o català. Com a experts en destinacions, rutes i viatges d'arquitectura, moltes de les nostres rutes, itineraris i edificis no formen part del circuit turístic habitual.",
     "trips.li1": "Guies arquitectes especialitzats a cada destinació",
     "trips.li2": "Itineraris tècnics i culturals a mida",
     "trips.li3": "Gestió de visites arquitectòniques exclusives i trobades amb estudis",
@@ -2672,43 +3354,144 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "trips.li5": "Hotels seleccionats amb interès arquitectònic i de disseny",
     "trips.li6": "Restauració en espais singulars i gastronomia de disseny",
     "trips.plan_button": "Planificar viatge",
-    "trips.section_desc": "Els viatges inclouen visites guiades a edificis emblemàtics, trobades amb estudis locals quan és possible, trasllats, hotels seleccionats sota una perspectiva arquitectònica i un guia-arquitecte a temps complet.",
+    "trips.section_desc":
+      "Els viatges inclouen visites guiades a edificis emblemàtics, trobades amb estudis locals quan és possible, trasllats, hotels seleccionats sota una perspectiva arquitectònica i un guia-arquitecte a temps complet.",
     "trips.section_title": "Viatges d'arquitectura programats i a mida",
     "trips.tag": "Artchitectours Travel",
     "trips.tailor_button": "A mida",
     "trips.title": "Viatges d'arquitectura de diversos dies dirigits per arquitectes",
     "workshops.advise": "i us informarem.",
-    "workshops.p1": "Tallers educatius d'arquitectura per a estudiants o per al públic en general per aprendre els fonaments bàsics de l'arquitectura i captar l'enfocament arquitectònic de cada edifici o activitat.",
-    "workshops.p2": "Els tallers son molt útils com a incentiu, motivant el treball en equip, fent pensar i col·laborar les persones en una activitat manual i intel·lectual que pot ser molt positiva i fer que els grups s'uneixin.",
-    "workshops.p3": "L'arquitectura i el disseny formen part de la nostra vida quotidiana, per la qual cosa els participants recordaran els nostres tallers d'arquitectura i disseny durant molt de temps.",
-    "workshops.p4": "Tallers d'arquitectura i tallers per a estudiants, dissenyem el vostre taller en universitats locals d'arquitectura i disseny, des d'un mini taller de 4 hores fins a cursos de 2-3 dies. Aquests tallers posen els estudiants en contacte amb els locals, els proporcionen una formació complementària necessària en el viatge i, en alguns casos, poden ser convalidats com a crèdits d'estudi a la seva universitat d'origen.",
+    "workshops.p1":
+      "Tallers educatius d'arquitectura per a estudiants o per al públic en general per aprendre els fonaments bàsics de l'arquitectura i captar l'enfocament arquitectònic de cada edifici o activitat.",
+    "workshops.p2":
+      "Els tallers son molt útils com a incentiu, motivant el treball en equip, fent pensar i col·laborar les persones en una activitat manual i intel·lectual que pot ser molt positiva i fer que els grups s'uneixin.",
+    "workshops.p3":
+      "L'arquitectura i el disseny formen part de la nostra vida quotidiana, per la qual cosa els participants recordaran els nostres tallers d'arquitectura i disseny durant molt de temps.",
+    "workshops.p4":
+      "Tallers d'arquitectura i tallers per a estudiants, dissenyem el vostre taller en universitats locals d'arquitectura i disseny, des d'un mini taller de 4 hores fins a cursos de 2-3 dies. Aquests tallers posen els estudiants en contacte amb els locals, els proporcionen una formació complementària necessària en el viatge i, en alguns casos, poden ser convalidats com a crèdits d'estudi a la seva universitat d'origen.",
     "workshops.title": "TALLERS D'ARQUITECTURA",
+    default_marquee:
+      "Descobreix ciutats a través de l'arquitectura · Tours privats guiats per arquitectes locals · Des de 2005",
+    home_marquee:
+      "Tours, esdeveniments, xerrades i tallers d'arquitectura a tot el món · Guiats per arquitectes locals",
+    clear: "Esborrar",
+    city: "ciutat",
+    cities: "ciutats",
+    found: "trobades",
+    events: "Esdeveniments",
+    "trips.academic": "Viatges acadèmics",
+    "trips.professional": "Viatges professionals",
+    "trips.ludic": "Viatges lúdics",
+    "trips.university": "Viatges universitaris",
+    "form.label.subscribeNewsletter": "Butlletí",
+    "form.label.packageType": "Paquet / opció",
+    "destinations.h1_template": "Tours d'arquitectura a {city} amb arquitectes locals",
+    "destinations.about_title": "Arquitectura a {city}",
+    "destinations.itineraries_title": "Tours privats i itineraris a {city}",
+    "destinations.no_tours":
+      "Dissenyem itineraris privats d'arquitectura a {city} sota petició. Expliqueu-nos el vostre grup, dates i interessos i un arquitecte local prepararà una proposta.",
+    "destinations.plan_cta": "Planificar el meu tour d'arquitectura a {city}",
+    "destinations.related_articles": "Articles sobre {city}",
+    "destinations.all_articles": "Tots els articles sobre {city}",
+    "destinations.faq_title": "Preguntes freqüents sobre {city}",
+    "destinations.guides_title": "Els vostres guies arquitectes locals",
+    "destinations.themes_title": "Temes d'arquitectura a {city}",
+    "destinations.booking_legacy": "Reservar en línia",
+    "blog.all_categories": "Tots els articles",
+    "blog.page": "Pàgina",
+    "blog.previous": "Anterior",
+    "blog.next": "Següent",
+    "blog.results": "articles",
+    "blog.no_results": "Cap article coincideix amb aquesta selecció.",
+    "blog.categories": "Categories",
+    "blog.published": "Publicat",
+    "blog.updated": "Actualitzat",
+    "blog.by": "Per",
+    "blog.related_destinations": "Tours d'arquitectura en aquesta destinació",
+    "blog.related_posts": "Articles relacionats",
+    "blog.tags": "Etiquetes",
+    "blog.newer": "Article més recent",
+    "blog.older": "Article anterior",
+    "blog.not_found": "Article no trobat",
+    "blog.back_to_blog": "Tornar al blog",
+    "common.retry": "Tornar-ho a provar",
+    "tours.catalogue_error": "No s'ha pogut carregar el catàleg de tours.",
+    "tours.booking_filter": "Tipus de reserva",
+    "tours.search_label": "Cercar tours",
+    "tours.city_filter_label": "Filtrar per ciutat",
+    "home.preview_destination": "Vista prèvia de {city}",
+    "home.hide_preview": "Amagar la vista prèvia de {city}",
+    "home.read_more_about": "Llegir més sobre {city}",
   },
 };
 
 const LanguageContext = createContext<LanguageContextProps | undefined>(undefined);
 
-export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguageState] = useState<Language>("ENG");
+const LANGUAGE_CODES: Record<Language, string> = {
+  ENG: "en",
+  ESP: "es",
+  FRA: "fr",
+  PORT: "pt",
+  CAT: "ca",
+};
+const VALID_LANGUAGES: Language[] = ["ENG", "ESP", "FRA", "PORT", "CAT"];
+
+interface LanguageProviderProps {
+  children: ReactNode;
+  /** Language resolved from the URL on the server (SEO-08); defaults to English. */
+  initialLanguage?: Language;
+  /**
+   * When true the URL is the source of truth: choosing a language navigates to
+   * the localized URL instead of switching content in place from localStorage.
+   */
+  urlDriven?: boolean;
+  /** Builds the URL for a language when urlDriven (provided by the root route). */
+  hrefForLanguage?: (lang: Language) => string;
+}
+
+export function LanguageProvider({
+  children,
+  initialLanguage = "ENG",
+  urlDriven = false,
+  hrefForLanguage,
+}: LanguageProviderProps) {
+  const [language, setLanguageState] = useState<Language>(initialLanguage);
 
   useEffect(() => {
-    const saved = localStorage.getItem("app_lang") as Language;
-    const initialLang = saved && ["ENG", "ESP", "FRA", "PORT", "CAT"].includes(saved) ? saved : "ENG";
-    if (saved && initialLang !== language) {
+    if (urlDriven) {
+      // The server already rendered the right language; keep the stored
+      // preference in sync for the single-locale fallback and nothing else.
+      try {
+        localStorage.setItem("app_lang", initialLanguage);
+      } catch {}
+      return;
+    }
+    let saved: Language | null = null;
+    try {
+      saved = localStorage.getItem("app_lang") as Language | null;
+    } catch {}
+    const initialLang = saved && VALID_LANGUAGES.includes(saved) ? saved : initialLanguage;
+    if (initialLang !== language) {
       setLanguageState(initialLang);
     }
     if (typeof document !== "undefined") {
-      const codeMap: Record<Language, string> = { ENG: "en", ESP: "es", FRA: "fr", PORT: "pt", CAT: "ca" };
-      document.documentElement.lang = codeMap[initialLang] || "en";
+      document.documentElement.lang = LANGUAGE_CODES[initialLang] || "en";
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const setLanguage = (lang: Language) => {
+    try {
+      localStorage.setItem("app_lang", lang);
+    } catch {}
+    if (urlDriven && hrefForLanguage && typeof window !== "undefined") {
+      // Full navigation: the localized URL is served by the server in that language.
+      window.location.assign(hrefForLanguage(lang));
+      return;
+    }
     setLanguageState(lang);
-    localStorage.setItem("app_lang", lang);
     if (typeof document !== "undefined") {
-      const codeMap: Record<Language, string> = { ENG: "en", ESP: "es", FRA: "fr", PORT: "pt", CAT: "ca" };
-      document.documentElement.lang = codeMap[lang] || "en";
+      document.documentElement.lang = LANGUAGE_CODES[lang] || "en";
     }
   };
 

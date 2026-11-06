@@ -13,7 +13,7 @@ export function CoralBadge({
 }) {
   return (
     <span
-      className={`inline-flex items-center justify-center rounded-2xl bg-coral text-white font-bold uppercase tracking-wider text-xs md:text-sm px-5 py-2.5 shadow-[2px_2px_0_0_rgba(0,0,0,0.15)] border border-ink ${className}`}
+      className={`inline-flex items-center justify-center rounded-2xl bg-coral text-coral-foreground font-bold uppercase tracking-wider text-xs md:text-sm px-5 py-2.5 shadow-[2px_2px_0_0_rgba(0,0,0,0.15)] border border-ink ${className}`}
     >
       {children}
     </span>
@@ -32,7 +32,7 @@ export function CTAButton({
 }: CTAButtonProps) {
   const styles =
     variant === "coral"
-      ? "bg-coral text-white hover:brightness-95"
+      ? "bg-coral text-coral-foreground border-2 border-ink hover:brightness-95"
       : variant === "ink"
         ? "bg-ink text-paper hover:bg-graphite"
         : "bg-transparent text-ink border-2 border-ink hover:bg-ink hover:text-paper";
@@ -102,17 +102,21 @@ export function PageTitle({
           {title}
         </h1>
         {intro && (
-          <p className="mt-6 max-w-3xl text-sm md:text-base text-graphite leading-relaxed">{intro}</p>
+          <p className="mt-6 max-w-3xl text-sm md:text-base text-graphite leading-relaxed">
+            {intro}
+          </p>
         )}
       </div>
     </div>
   );
 }
 
-export function SectionHeader({ title }: { title: string }) {
+export function SectionHeader({ title, id }: { title: string; id?: string }) {
   return (
     <div className="border-y-2 border-ink bg-ink text-paper px-6 md:px-12 py-3">
-      <h2 className="uppercase font-bold tracking-wider text-sm md:text-base">· {title}</h2>
+      <h2 id={id} className="uppercase font-bold tracking-wider text-sm md:text-base">
+        · {title}
+      </h2>
     </div>
   );
 }
@@ -133,7 +137,9 @@ export function ErrorState({
   const { t } = useLanguage();
   return (
     <div className="px-6 md:px-12 py-20 text-center">
-      <p className="text-lg font-bold uppercase tracking-wider">{t("error.unable_to_load", "Unable to load content")}</p>
+      <p className="text-lg font-bold uppercase tracking-wider">
+        {t("error.unable_to_load", "Unable to load content")}
+      </p>
       <p className="mt-2 text-sm text-graphite">{label}</p>
     </div>
   );
@@ -148,16 +154,19 @@ export function LinkButton({
 }: {
   to: string;
   children: ReactNode;
-  variant?: "coral" | "ink" | "outline";
+  /** "outline-light" is the outline style for dark (ink/graphite) backgrounds. */
+  variant?: "coral" | "ink" | "outline" | "outline-light";
   params?: Record<string, string>;
   search?: Record<string, unknown>;
 }) {
   const styles =
     variant === "coral"
-      ? "bg-coral text-white"
+      ? "bg-coral text-coral-foreground border-2 border-ink"
       : variant === "ink"
         ? "bg-ink text-paper"
-        : "bg-transparent text-ink border-2 border-ink hover:bg-ink hover:text-paper";
+        : variant === "outline-light"
+          ? "bg-transparent text-paper border-2 border-paper hover:bg-paper hover:text-ink"
+          : "bg-transparent text-ink border-2 border-ink hover:bg-ink hover:text-paper";
   return (
     <Link
       to={to as string}

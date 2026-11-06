@@ -19,29 +19,27 @@ import type {
   CmsPageOut,
   CmsFormOut,
 } from "./types";
-import { normalizeLangCode, translateTourData } from "../translator";
+import type { DestinationDetail } from "../destinations/content";
+import type { BlogIndexResponse, BlogPostResponse } from "./catalogue-functions";
+import {
+  EXCLUDED_DESTINATION_SLUGS,
+  fetchBlogIndexFn,
+  fetchBlogPostFn,
+  fetchDestinationFn,
+  fetchDestinationsFn,
+  fetchTourFn,
+  fetchToursFn,
+} from "./catalogue-functions";
+import { API_BASE_URL, TRIP_API_BASE_URL, WE_TRAVEL_API_BASE_URL } from "./endpoints";
 
-export const BACKEND_URL = import.meta.env.VITE_BACKEND_URL ?? "";
-
-export const API_BASE_URL =
-  import.meta.env.VITE_API_URL ??
-  import.meta.env.VITE_TOURS_API_BASE_URL ??
-  (BACKEND_URL ? `${BACKEND_URL}/tours/api` : "");
-
-// Tours are authored in we_travel_service (via the ops "Create Trip" flow) and served
-// from its own public read API, separate from the rest of the content in tours_service.
-export const WE_TRAVEL_API_BASE_URL =
-  import.meta.env.VITE_WE_TRAVEL_API_URL ??
-  (import.meta.env.VITE_API_BASE_URL
-    ? `${import.meta.env.VITE_API_BASE_URL}/public`
-    : BACKEND_URL
-      ? `${BACKEND_URL}/we-travel/api/v1/public`
-      : "http://localhost:8000/we-travel/api/v1/public");
-
-export const WE_TRAVEL_ADMIN_API_BASE_URL =
-  import.meta.env.VITE_WE_TRAVEL_ADMIN_API_URL ??
-  import.meta.env.VITE_API_BASE_URL ??
-  (BACKEND_URL ? `${BACKEND_URL}/we-travel/api/v1` : "http://localhost:8000/we-travel/api/v1");
+export {
+  BACKEND_URL,
+  API_BASE_URL,
+  WE_TRAVEL_API_BASE_URL,
+  WE_TRAVEL_ADMIN_API_BASE_URL,
+  TRIP_API_BASE_URL,
+} from "./endpoints";
+export { EXCLUDED_DESTINATION_SLUGS };
 
 export class ApiError extends Error {
   status: number;
@@ -129,38 +127,19 @@ export interface DestinationsParams {
   destination_type?: string;
 }
 
-// Destinations/tours that were migrated incorrectly (not a real bookable
-// destination, placeholder content, etc.) and should never appear publicly.
-// Keep this list in sync with any backend content clean-up; once the
-// underlying records are removed/fixed in we_travel_service this can shrink.
-const EXCLUDED_DESTINATION_SLUGS = new Set<string>(["17230-palam-s-girona", "hyb"]);
-
-// Fetch destinations from the database-backed we_travel_service
+// Destinations are resolved by the catalogue server function (SSR-prefetched,
+// cached, legacy content sanitised) — see src/server/catalogue.fn.ts.
 export async function getDestinations(
   params?: DestinationsParams,
+  language?: string,
 ): Promise<DestinationListResponse> {
-  const res = await apiFetch<DestinationListResponse>(
-    `/destinations${buildQuery(params)}`,
-    undefined,
-    WE_TRAVEL_API_BASE_URL,
-  );
-  const data = res.data.filter((d) => !EXCLUDED_DESTINATION_SLUGS.has(d.slug));
-  const removed = res.data.length - data.length;
-  return {
-    data,
-    meta: { ...res.meta, total: Math.max(0, (res.meta?.total ?? data.length) - removed) },
-  };
+  return fetchDestinationsFn({ data: { ...(params ?? {}), language } });
 }
 
-export async function getDestination(slug: string): Promise<DestinationOut> {
-  if (EXCLUDED_DESTINATION_SLUGS.has(slug)) {
-    throw new ApiError(404, "Destination not found");
-  }
-  return apiFetch<DestinationOut>(
-    `/destinations/${encodeURIComponent(slug)}`,
-    undefined,
-    WE_TRAVEL_API_BASE_URL,
-  );
+export async function getDestination(slug: string, language?: string): Promise<DestinationDetail> {
+  const dest = await fetchDestinationFn({ data: { slug, language } });
+  if (!dest) throw new ApiError(404, "Destination not found");
+  return dest;
 }
 
 export async function getDestinationRegions(): Promise<RegionsResponse> {
@@ -177,385 +156,27 @@ export async function getDestinationRegions(): Promise<RegionsResponse> {
 export interface ToursParams {
   slugs?: string;
   city?: string;
+  /** Free-text match on title / city / excerpt (server-side). */
+  q?: string;
+  /** "online" = bookable online, "request" = quotation only. */
+  bookable?: "online" | "request";
   limit?: number;
   page?: number;
+  /** Only tours flagged recommended/featured by the admin. */
+  recommendedOnly?: boolean;
 }
 
-// Placeholder/invalid tours left over from the content migration (empty or
-// "Untitled" title, no real content). Hidden from all public listings and
-// recommendations; kept out of getTour() too so direct links 404 cleanly.
-// Keep in sync with any backend clean-up in we_travel_service.
-const EXCLUDED_TOUR_SLUGS = new Set<string>(["untitled"]);
-
-function firstNumber(...values: unknown[]): number | null {
-  for (const v of values) {
-    if (v === null || v === undefined || v === "") continue;
-    const n = typeof v === "number" ? v : Number(v);
-    if (Number.isFinite(n)) return n;
-  }
-  return null;
-}
-
-function rawTripToTourListItem(trip: any, language?: string): TourListItem {
-  let meta: any = {};
-  if (trip.trip_metadata) {
-    try {
-      meta =
-        typeof trip.trip_metadata === "string"
-          ? JSON.parse(trip.trip_metadata)
-          : trip.trip_metadata;
-    } catch {}
-  }
-
-  const langKey = normalizeLangCode(language);
-  const translation: any =
-    langKey !== "en" && meta.translations && typeof meta.translations === "object"
-      ? meta.translations[langKey]
-      : null;
-
-  const isBookable =
-    meta.is_bookable !== undefined ? Boolean(meta.is_bookable) : trip.is_bookable !== false;
-  const rawCity = trip.destination || trip.city || "";
-  const city = translation?.city || translation?.destination || rawCity;
-  const isSpain =
-    city.toLowerCase().includes("spain") ||
-    ["barcelona", "madrid", "seville", "valencia", "bilbao"].some((c) =>
-      city.toLowerCase().includes(c),
-    );
-  const gallery = (meta.gallery || []).filter(Boolean);
-  const heroImage =
-    trip.cover_image ||
-    gallery[0] ||
-    "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=800&auto=format&fit=crop";
-
-  let slug = trip.slug;
-  if (!slug) {
-    slug =
-      (trip.title || "tour")
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/(^-|-$)/g, "") +
-      "-" +
-      (trip.id || "0");
-  }
-
-  // Structured group-size / duration / customizable fields, when the source
-  // record actually has them, so the tour detail page doesn't have to fall
-  // back to parsing them out of the free-text description.
-  const minPax = firstNumber(
-    trip.min_pax,
-    trip.minPax,
-    trip.min_group_size,
-    trip.minGroupSize,
-    meta.min_pax,
-    meta.minPax,
-    meta.min_group_size,
-    meta.minGroupSize,
-  );
-  const maxPax = firstNumber(
-    trip.max_pax,
-    trip.maxPax,
-    trip.max_group_size,
-    trip.maxGroupSize,
-    meta.max_pax,
-    meta.maxPax,
-    meta.max_group_size,
-    meta.maxGroupSize,
-  );
-  const durationDays = firstNumber(trip.duration_days, meta.duration_days, meta.durationDays);
-  const customizableRaw = trip.customizable ?? meta.customizable;
-  const customizable =
-    customizableRaw === undefined || customizableRaw === null ? null : Boolean(customizableRaw);
-
-  const isRecommended =
-    meta.is_recommended !== undefined
-      ? Boolean(meta.is_recommended)
-      : meta.recommended !== undefined
-        ? Boolean(meta.recommended)
-        : trip.is_recommended !== undefined
-          ? Boolean(trip.is_recommended)
-          : false;
-
-  const newTagOverride =
-    meta.new_tag_override ??
-    trip.new_tag_override ??
-    (meta.is_new !== undefined ? (meta.is_new ? "always" : "never") : null);
-
-  const createdAt = trip.created_at || meta.created_at || meta.uploaded_at || null;
-
-  let isNew = false;
-  if (newTagOverride === "always" || meta.is_new === true) {
-    isNew = true;
-  } else if (newTagOverride === "never" || meta.is_new === false) {
-    isNew = false;
-  } else if (createdAt) {
-    const createdTime = new Date(createdAt).getTime();
-    if (!isNaN(createdTime)) {
-      const SIXTY_DAYS_MS = 60 * 24 * 60 * 60 * 1000;
-      isNew = Date.now() - createdTime >= 0 && Date.now() - createdTime <= SIXTY_DAYS_MS;
-    }
-  }
-
-  const isFeatured =
-    meta.is_featured !== undefined
-      ? Boolean(meta.is_featured)
-      : meta.featured !== undefined
-        ? Boolean(meta.featured)
-        : trip.is_featured !== undefined
-          ? Boolean(trip.is_featured)
-          : false;
-
-  const languages =
-    meta.languages ||
-    meta.languages_available ||
-    trip.languages ||
-    trip.languages_available ||
-    null;
-
-  const customVatRate =
-    meta.vat_rate !== undefined
-      ? Number(meta.vat_rate)
-      : trip.vat_rate !== undefined
-        ? Number(trip.vat_rate)
-        : null;
-  const vatRate = customVatRate !== null ? customVatRate : isSpain ? 21 : 0;
-  const basePrice4h = firstNumber(
-    meta.base_price_4h,
-    meta.price_4h,
-    trip.base_price_4h,
-    trip.price_4h,
-  );
-  const basePrice8h = firstNumber(
-    meta.base_price_8h,
-    meta.price_8h,
-    trip.base_price_8h,
-    trip.price_8h,
-  );
-  const pricingMatrix = meta.pricing_matrix || trip.pricing_matrix || undefined;
-  const seoTitle = translation?.seo_title || meta.seo_title || trip.seo_title || null;
-  const seoDescription = translation?.seo_description || meta.seo_description || trip.seo_description || null;
-  const seoKeywords = meta.seo_keywords || trip.seo_keywords || null;
-
-  const highlights = Array.isArray(translation?.highlights) && translation.highlights.length > 0
-    ? translation.highlights
-    : Array.isArray(meta.highlights) && meta.highlights.length > 0
-      ? meta.highlights
-      : undefined;
-
-  return {
-    slug,
-    title: translation?.title || trip.title || "",
-    city: city,
-    description: translation?.description || trip.description || null,
-    heroImage,
-    gallery,
-    meta: [],
-    relatedSlugs: [],
-    duration: trip.duration || (trip.duration_days ? `${trip.duration_days} Days` : "4h"),
-    duration_days: durationDays,
-    min_pax: minPax,
-    max_pax: maxPax,
-    customizable,
-    is_bookable: isBookable,
-    vat_rate: vatRate,
-    base_price_4h: basePrice4h !== null ? basePrice4h : undefined,
-    base_price_8h: basePrice8h !== null ? basePrice8h : undefined,
-    pricing_matrix: pricingMatrix,
-    seo_title: seoTitle,
-    seo_description: seoDescription,
-    seo_keywords: seoKeywords,
-    highlights,
-    departures: Array.isArray(meta.departures)
-      ? meta.departures
-      : Array.isArray(trip.departures)
-        ? trip.departures
-        : [],
-    operating_days: Array.isArray(meta.operating_days)
-      ? meta.operating_days
-      : Array.isArray(trip.operating_days)
-        ? trip.operating_days
-        : [],
-    is_recommended: isRecommended,
-    is_featured: isFeatured,
-    is_new: isNew,
-    new_tag_override: newTagOverride,
-    languages: languages,
-    created_at: createdAt,
-    uploaded_at: meta.uploaded_at || createdAt,
-  };
-}
-
-function isPublicTourItem(item: TourListItem): boolean {
-  if (!item.title || !item.title.trim()) return false;
-  if (item.title.trim().toLowerCase() === "untitled") return false;
-  if (EXCLUDED_TOUR_SLUGS.has(item.slug.toLowerCase())) return false;
-  return true;
-}
-
-async function fetchAllRawTrips(): Promise<any[]> {
-  // Directly use the exact API endpoint used by Admin Portal (http://localhost:8000/we-travel/api/v1/trips?skip=0&limit=2000)
-  const rawResponse = await apiFetch<any>(
-    `/trips?skip=0&limit=2000`,
-    undefined,
-    WE_TRAVEL_ADMIN_API_BASE_URL,
-  );
-
-  return Array.isArray(rawResponse)
-    ? rawResponse
-    : Array.isArray(rawResponse?.data)
-      ? rawResponse.data
-      : Array.isArray(rawResponse?.items)
-        ? rawResponse.items
-        : [];
-}
-
-function filterBookableTripType(rawTrips: any[]): any[] {
-  return rawTrips.filter((t: any) => {
-    if (!t) return false;
-    if (t.status === "draft") return false;
-    let tripType = "";
-    if (t.trip_metadata) {
-      try {
-        const meta =
-          typeof t.trip_metadata === "string" ? JSON.parse(t.trip_metadata) : t.trip_metadata;
-        tripType = (meta.tripType || "").toLowerCase();
-      } catch {}
-    }
-    return !tripType || tripType === "tour" || tripType === "both";
-  });
-}
-
+// Tours are resolved by the catalogue server function (SEO-02): the server reads
+// the inventory once, applies the public status/visibility rules and returns a
+// lean, filtered list — the browser no longer downloads the raw 1.3 MB feed.
 export async function getTours(params?: ToursParams, language?: string): Promise<TourListResponse> {
-  const rawTrips = await fetchAllRawTrips();
-  const filtered = filterBookableTripType(rawTrips);
-
-  let items = filtered.map((t) => rawTripToTourListItem(t, language)).filter(isPublicTourItem);
-
-  // De-duplicate by slug (migrated content occasionally has repeated records).
-  const seenSlugs = new Set<string>();
-  items = items.filter((item) => {
-    if (seenSlugs.has(item.slug)) return false;
-    seenSlugs.add(item.slug);
-    return true;
-  });
-
-  if (params?.city) {
-    const cityQuery = params.city.trim().toLowerCase();
-    if (cityQuery) {
-      items = items.filter((item) => item.city.toLowerCase().includes(cityQuery));
-    }
-  }
-
-  if (params?.slugs) {
-    const slugList = params.slugs
-      .split(",")
-      .map((s) => s.trim())
-      .filter(Boolean);
-    if (slugList.length > 0) {
-      const slugSet = new Set(slugList);
-      items = items.filter((item) => slugSet.has(item.slug));
-    }
-  }
-
-  const total = items.length;
-  const page = params?.page && params.page > 0 ? params.page : 1;
-  if (params?.limit && params.limit > 0) {
-    const start = (page - 1) * params.limit;
-    items = items.slice(start, start + params.limit);
-  }
-
-  return {
-    data: items,
-    meta: { total, page, limit: params?.limit ?? total },
-  };
+  return fetchToursFn({ data: { ...(params ?? {}), language } });
 }
 
 export async function getTour(slug: string, language?: string): Promise<TourDetail> {
-  if (EXCLUDED_TOUR_SLUGS.has(slug.toLowerCase())) {
-    throw new ApiError(404, "Tour not found");
-  }
-
-  const rawTrips = await fetchAllRawTrips();
-
-  const matched = rawTrips.find((t: any) => {
-    const item = rawTripToTourListItem(t);
-    return item.slug === slug || String(t.id) === slug;
-  });
-
-  if (!matched) {
-    throw new ApiError(404, "Tour not found");
-  }
-
-  const baseItem = rawTripToTourListItem(matched, language);
-  if (!isPublicTourItem(baseItem)) {
-    throw new ApiError(404, "Tour not found");
-  }
-
-  let meta: any = {};
-  if (matched.trip_metadata) {
-    try {
-      meta =
-        typeof matched.trip_metadata === "string"
-          ? JSON.parse(matched.trip_metadata)
-          : matched.trip_metadata;
-    } catch {}
-  }
-
-  const langKey = normalizeLangCode(language);
-  const translation = langKey !== "en" && meta.translations ? meta.translations[langKey] : null;
-
-  let descRaw = translation?.description || matched.description || meta.description || "";
-  let highlights = Array.isArray(translation?.highlights) && translation.highlights.length > 0
-    ? translation.highlights
-    : Array.isArray(meta.highlights) && meta.highlights.length > 0
-      ? meta.highlights
-      : undefined;
-
-  let title = translation?.title || baseItem.title;
-  let city = translation?.city || translation?.destination || baseItem.city;
-
-  // If language is not English and no saved translation existed for this tour,
-  // dynamically translate the content on-the-fly as a graceful fallback.
-  if (langKey !== "en" && !translation) {
-    try {
-      const dynamicTrans = await translateTourData({
-        title: baseItem.title,
-        city: baseItem.city,
-        description: descRaw,
-        highlights: highlights || [],
-      }, langKey);
-
-      if (dynamicTrans.title) title = dynamicTrans.title;
-      if (dynamicTrans.city) city = dynamicTrans.city;
-      if (dynamicTrans.description && dynamicTrans.description.length > 0) {
-        descRaw = dynamicTrans.description;
-      }
-      if (dynamicTrans.highlights && dynamicTrans.highlights.length > 0) {
-        highlights = dynamicTrans.highlights;
-      }
-    } catch {
-      // Graceful fallback to original content
-    }
-  }
-
-  let description: string[];
-  if (Array.isArray(descRaw)) {
-    description = descRaw;
-  } else if (typeof descRaw === "string" && descRaw.includes("\n\n")) {
-    description = descRaw.split("\n\n").map((s) => s.trim()).filter(Boolean);
-  } else {
-    description = [String(descRaw)];
-  }
-
-  return {
-    ...baseItem,
-    title,
-    city,
-    description,
-    highlights,
-    sourceUrl: meta.sourceUrl || null,
-    trip_metadata: meta,
-  };
+  const tour = await fetchTourFn({ data: { slug, language } });
+  if (!tour) throw new ApiError(404, "Tour not found");
+  return tour;
 }
 
 export function getTourPackages() {
@@ -583,11 +204,50 @@ export function getTestimonials(params?: TestimonialsParams) {
 
 export interface BlogPostsParams {
   limit?: number;
+  page?: number;
+  /** Category name (kept as `tag` for backwards compatibility). */
   tag?: string;
+  category?: string;
+  q?: string;
 }
 
-export function getBlogPosts(params?: BlogPostsParams) {
-  return apiFetch<BlogPostsResponse>(`/blog-posts${buildQuery(params)}`);
+function blogIndexInput(params?: BlogPostsParams) {
+  return {
+    page: params?.page,
+    limit: params?.limit,
+    category: params?.category ?? params?.tag,
+    q: params?.q,
+  };
+}
+
+/** Card list for homepage/tours modules (full WordPress blog, newest first). */
+export async function getBlogPosts(params?: BlogPostsParams): Promise<BlogPostsResponse> {
+  const res = await fetchBlogIndexFn({ data: blogIndexInput(params) });
+  return {
+    data: res.data.map((card) => ({
+      id: card.id,
+      slug: card.slug,
+      title: card.title,
+      image: card.coverImage ?? "",
+      tag: card.categories.find((c) => c !== "Blog") ?? card.categories[0] ?? "Blog",
+      url: `/blog/${card.slug}`,
+      publishedAt: card.publishedAt ?? "",
+      excerpt: card.excerpt,
+      author: card.author,
+      categories: card.categories,
+    })),
+    meta: res.meta,
+  };
+}
+
+export function getBlogIndex(params?: BlogPostsParams): Promise<BlogIndexResponse> {
+  return fetchBlogIndexFn({ data: blogIndexInput(params) });
+}
+
+export async function getBlogPost(slug: string): Promise<BlogPostResponse> {
+  const res = await fetchBlogPostFn({ data: { slug } });
+  if (!res) throw new ApiError(404, "Article not found");
+  return res;
 }
 
 export interface NewsParams {
@@ -642,10 +302,6 @@ export interface TripInquiryCreate {
   date?: string;
   recaptchaToken?: string;
 }
-
-export const TRIP_API_BASE_URL =
-  import.meta.env.VITE_TRIP_API_BASE_URL ??
-  (BACKEND_URL ? `${BACKEND_URL}/api/v1/trip` : "http://localhost:8000/api/v1/trip");
 
 export function createTripInquiry(payload: TripInquiryCreate) {
   return apiFetch<{ id: string; status: string }>(

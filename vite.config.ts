@@ -4,7 +4,28 @@
 //     componentTagger (dev-only), VITE_* env injection, @ path alias, React/TanStack dedupe,
 //     error logger plugins, and sandbox detection (port/host/strictPort).
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
-import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { loadEnv } from "vite";
+import { defineConfig, type LovableViteTanstackOptions } from "@lovable.dev/vite-tanstack-config";
+import { IMAGE_WIDTHS, imageHosts } from "./src/lib/image-hosts";
+
+// Vercel Image Optimization (SEO-12). With VITE_IMAGE_OPTIMIZER=vercel the site requests
+// `/_vercel/image?url=…&w=…&q=…` for catalogue/legacy photos and Vercel resizes them at the
+// edge — no backend deployment needed. The host allow-list is shared with src/lib/images.ts
+// (a host missing here would make those requests fail with 400). Other Nitro presets ignore it.
+const buildEnv = loadEnv("production", process.cwd(), "VITE_");
+const vercelImageFormats: Array<"image/avif" | "image/webp"> = ["image/avif", "image/webp"];
+const vercelImages = {
+  sizes: [...IMAGE_WIDTHS],
+  domains: [] as string[],
+  remotePatterns: imageHosts(buildEnv.VITE_BACKEND_URL).map((hostname) => ({ hostname })),
+  formats: vercelImageFormats,
+  minimumCacheTTL: 60 * 60 * 24 * 7, // upload filenames are immutable; 7 days
+};
+// The wrapper spreads this object into nitro() unchanged but only types its own keys
+// (preset/output/cloudflare), hence the cast. Verified: `.vercel/output/config.json` carries `images`.
+const nitroOptions = {
+  vercel: { config: { images: vercelImages } },
+} as unknown as LovableViteTanstackOptions["nitro"];
 
 export default defineConfig({
   tanstackStart: {
@@ -12,6 +33,7 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  nitro: nitroOptions,
   // Pinned to 5174 (tours site). artchitectours-grid-journey (trips) uses 5173 and
   // A-T-T (admin) uses 5175 — see ATAT_backend .env CORS_ORIGINS for the allow-list.
   // strictPort: true so a stray process on 5174 fails loudly instead of silently

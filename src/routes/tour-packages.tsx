@@ -1,4 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { localizedSeo } from "@/lib/seo-i18n";
+import { buildHead } from "@/lib/seo";
 import { useMemo, useState } from "react";
 import { Layout } from "@/components/site/Layout";
 import { ContactForm } from "@/components/site/ContactForm";
@@ -8,21 +10,17 @@ import { useLanguage } from "../lib/i18n";
 import { useCmsPage, getCmsSection, useTours } from "@/hooks/use-api";
 import { Search } from "lucide-react";
 
-const TOUR_PACKAGES_URL = "https://architectural-canvas-three.vercel.app/tour-packages";
-
 export const Route = createFileRoute("/tour-packages")({
-  head: () => ({
-    meta: [
-      { title: "Architecture Tour Catalogue: 4h–3 Days · Artchitectours" },
-      {
-        name: "description",
-        content:
+  head: () =>
+    buildHead({
+      ...localizedSeo("tour-packages", {
+        title: "Architecture Tour Catalogue: 4h–3 Days · Artchitectours",
+        description:
           "Choose a 4-hour, 8-hour, 2-day or 3-day guided architecture tour from our catalogue led by local architects, tailored to your interests and schedule.",
-      },
-      { property: "og:url", content: TOUR_PACKAGES_URL },
-    ],
-    links: [{ rel: "canonical", href: TOUR_PACKAGES_URL }],
-  }),
+      }),
+      rawTitle: true,
+      path: "/tour-packages",
+    }),
   component: Page,
 });
 
@@ -225,7 +223,10 @@ function Page() {
               {t("tours.no_search_results", "No tours match your search.")}
             </p>
             <p className="mt-2 text-xs md:text-sm text-graphite">
-              {t("tours.try_different_city", "Try searching by a different city (e.g. Barcelona, Tokyo, Copenhagen) or keyword.")}
+              {t(
+                "tours.try_different_city",
+                "Try searching by a different city (e.g. Barcelona, Tokyo, Copenhagen) or keyword.",
+              )}
             </p>
             <button
               type="button"

@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useRef, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useLanguage } from "../../lib/i18n";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -12,11 +12,30 @@ const TABS = [
   { label: "DESTINATIONS", key: "nav.destinations", to: "/destinations" },
 ] as const;
 
+type TabLabel = (typeof TABS)[number]["label"];
+
+/** Secondary links revealed next to a tab on hover/focus (desktop sidebar). */
+const SUBMENUS: Partial<Record<TabLabel, Array<{ to: string; key: string; fallback: string }>>> = {
+  CONTACT: [{ to: "/newsletter", key: "nav.newsletter", fallback: "Newsletter" }],
+  "ABOUT US": [
+    { to: "/reviews", key: "nav.reviews", fallback: "Reviews" },
+    { to: "/csr", key: "nav.csr", fallback: "CSR" },
+  ],
+  EVENTS: [
+    { to: "/architecture-workshops", key: "tours.workshops_badge", fallback: "Workshops" },
+    { to: "/architecture-talks", key: "tours.talks_badge", fallback: "Architecture talks" },
+  ],
+  TOURS: [
+    { to: "/tours-display", key: "tours.packages_badge", fallback: "Tour catalogue" },
+    { to: "/tailor-made-tours", key: "tours.tailor_made_badge", fallback: "Tailor-made tours" },
+  ],
+};
+
 function getTabStyle(label: string) {
-  let padTop = 7; // visual top (CSS paddingTop)
-  let padBottom = 7; // visual bottom (CSS paddingBottom)
-  let padLeft = 3.5; // visual left (CSS paddingLeft)
-  let padRight = 3.5; // visual right (CSS paddingRight)
+  let padTop = 7;
+  let padBottom = 7;
+  let padLeft = 3.5;
+  let padRight = 3.5;
 
   if (label === "CONTACT") {
     padTop = 8;
@@ -32,11 +51,6 @@ function getTabStyle(label: string) {
     padTop = 8;
     padLeft = 3;
     padRight = 3;
-  } else if (label === "BLOG") {
-    padTop = 7;
-    padBottom = 7;
-    padLeft = 3.5;
-    padRight = 3.5;
   }
 
   return {
@@ -52,126 +66,54 @@ interface VerticalNavProps {
   onToggle: () => void;
 }
 
+/**
+ * Desktop sidebar (SEO-14 / SEO-13):
+ *  - the collapse control is a real <button> with aria-expanded/aria-controls
+ *  - sub-menus open on hover AND keyboard focus, and close on blur/Escape
+ *  - tab colours use the design tokens (slate #6b6b6b on paper = 4.7:1; coral with ink text = 7.5:1)
+ */
 export function VerticalNav({ isOpen, onToggle }: VerticalNavProps) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { t } = useLanguage();
-  const [isToursHovered, setIsToursHovered] = useState(false);
-  const [isEventsHovered, setIsEventsHovered] = useState(false);
-  const [isContactHovered, setIsContactHovered] = useState(false);
-  const [isAboutHovered, setIsAboutHovered] = useState(false);
+  const [openMenu, setOpenMenu] = useState<TabLabel | null>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const toursTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const eventsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const contactTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const aboutTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-
-  const clearAllSubmenus = () => {
-    setIsToursHovered(false);
-    setIsEventsHovered(false);
-    setIsContactHovered(false);
-    setIsAboutHovered(false);
+  const open = (label: TabLabel) => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    setOpenMenu(SUBMENUS[label] ? label : null);
   };
-
-  const clearOtherTimeouts = () => {
-    if (toursTimeoutRef.current) clearTimeout(toursTimeoutRef.current);
-    if (eventsTimeoutRef.current) clearTimeout(eventsTimeoutRef.current);
-    if (contactTimeoutRef.current) clearTimeout(contactTimeoutRef.current);
-    if (aboutTimeoutRef.current) clearTimeout(aboutTimeoutRef.current);
-  };
-
-  const handleToursMouseEnter = () => {
-    clearOtherTimeouts();
-    setIsEventsHovered(false);
-    setIsContactHovered(false);
-    setIsAboutHovered(false);
-    setIsToursHovered(true);
-  };
-
-  const handleToursMouseLeave = () => {
-    toursTimeoutRef.current = setTimeout(() => {
-      setIsToursHovered(false);
-    }, 400);
-  };
-
-  const handleEventsMouseEnter = () => {
-    clearOtherTimeouts();
-    setIsToursHovered(false);
-    setIsContactHovered(false);
-    setIsAboutHovered(false);
-    setIsEventsHovered(true);
-  };
-
-  const handleEventsMouseLeave = () => {
-    eventsTimeoutRef.current = setTimeout(() => {
-      setIsEventsHovered(false);
-    }, 400);
-  };
-
-  const handleContactMouseEnter = () => {
-    clearOtherTimeouts();
-    setIsToursHovered(false);
-    setIsEventsHovered(false);
-    setIsAboutHovered(false);
-    setIsContactHovered(true);
-  };
-
-  const handleContactMouseLeave = () => {
-    contactTimeoutRef.current = setTimeout(() => {
-      setIsContactHovered(false);
-    }, 400);
-  };
-
-  const handleAboutMouseEnter = () => {
-    clearOtherTimeouts();
-    setIsToursHovered(false);
-    setIsEventsHovered(false);
-    setIsContactHovered(false);
-    setIsAboutHovered(true);
-  };
-
-  const handleAboutMouseLeave = () => {
-    aboutTimeoutRef.current = setTimeout(() => {
-      setIsAboutHovered(false);
-    }, 400);
+  const scheduleClose = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setOpenMenu(null), 400);
   };
 
   return (
-    <aside className="hidden md:flex shrink-0 self-stretch border-r-2 border-ink bg-ink text-paper min-h-[520px]">
-      <div className="flex flex-row h-full relative">
+    <aside
+      id="site-vertical-nav"
+      className="hidden md:flex shrink-0 self-stretch border-r-2 border-ink bg-ink text-paper min-h-[520px]"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") setOpenMenu(null);
+      }}
+    >
+      <nav aria-label="Primary" className="flex flex-row h-full relative">
         {isOpen &&
           TABS.map((tab) => {
-            const onMouseEnter =
-              tab.label === "TOURS"
-                ? handleToursMouseEnter
-                : tab.label === "EVENTS"
-                  ? handleEventsMouseEnter
-                  : tab.label === "CONTACT"
-                    ? handleContactMouseEnter
-                    : tab.label === "ABOUT US"
-                      ? handleAboutMouseEnter
-                      : clearAllSubmenus;
-
-            const onMouseLeave =
-              tab.label === "TOURS"
-                ? handleToursMouseLeave
-                : tab.label === "EVENTS"
-                  ? handleEventsMouseLeave
-                  : tab.label === "CONTACT"
-                    ? handleContactMouseLeave
-                    : tab.label === "ABOUT US"
-                      ? handleAboutMouseLeave
-                      : undefined;
-
+            const active = pathname === tab.to || pathname.startsWith(`${tab.to}/`);
             return (
               <Link
                 key={tab.to}
                 to={tab.to}
-                onMouseEnter={onMouseEnter}
-                onMouseLeave={onMouseLeave}
-                className="group relative w-[34px] h-full border-r border-paper/10 flex items-start justify-center"
+                onMouseEnter={() => open(tab.label)}
+                onMouseLeave={scheduleClose}
+                onFocus={() => open(tab.label)}
+                onBlur={scheduleClose}
+                aria-current={active ? "page" : undefined}
+                className="group relative w-[34px] h-full border-r border-paper/10 flex items-start justify-center focus-visible:outline-none"
               >
                 <span
-                  className="sticky top-[20px] inline-flex items-center justify-center whitespace-nowrap uppercase font-mono font-extrabold text-[13px] tracking-[0.05em] border-2 border-ink rounded-[8px] transition-colors bg-[#737373] text-paper group-hover:bg-[#FF6B5A] group-hover:text-white"
+                  className={`sticky top-[20px] inline-flex items-center justify-center whitespace-nowrap uppercase font-mono font-extrabold text-[13px] tracking-[0.05em] border-2 border-ink rounded-[8px] transition-colors ${
+                    active ? "bg-coral text-coral-foreground" : "bg-slate text-paper"
+                  } group-hover:bg-coral group-hover:text-coral-foreground group-focus-visible:bg-coral group-focus-visible:text-coral-foreground group-focus-visible:ring-4 group-focus-visible:ring-paper/70`}
                   style={{
                     writingMode: "vertical-rl",
                     transform: "rotate(180deg)",
@@ -180,149 +122,99 @@ export function VerticalNav({ isOpen, onToggle }: VerticalNavProps) {
                 >
                   <span>
                     {t(tab.key)}
-                    <span className="inline-block translate-y-[3px] text-[13px] font-bold">·</span>
+                    <span
+                      className="inline-block translate-y-[3px] text-[13px] font-bold"
+                      aria-hidden="true"
+                    >
+                      ·
+                    </span>
                   </span>
                 </span>
               </Link>
             );
           })}
 
-        {/* Newsletter sub-menu (Contact hover) - Sticky scroll aligned, positioned higher up */}
-        {isOpen && isContactHovered && (
+        {isOpen && openMenu && SUBMENUS[openMenu] && (
           <div className="absolute inset-y-0 left-0 right-[27px] z-20 pointer-events-none">
             <div
-              onMouseEnter={handleContactMouseEnter}
-              onMouseLeave={handleContactMouseLeave}
+              onMouseEnter={() => open(openMenu)}
+              onMouseLeave={scheduleClose}
               className="sticky top-[195px] w-full pointer-events-auto select-none"
             >
-              {/* Invisible hover bridge connecting tab to submenu */}
-              <div className="absolute -top-12 inset-x-0 h-12 pointer-events-auto" />
-              <Link
-                to="/newsletter"
-                className="absolute top-0 left-[14px] bg-[#FF6B5A] text-white font-mono font-bold text-[11px] uppercase tracking-wider py-2 px-3.5 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border-2 border-[#FF6B5A] shadow-md text-center flex items-center justify-center"
+              <div
+                className="absolute -top-12 inset-x-0 h-12 pointer-events-auto"
+                aria-hidden="true"
+              />
+              <ul
+                className="absolute top-0 left-[14px] flex flex-col gap-2 list-none m-0 p-0"
+                aria-label={`${t(TABS.find((x) => x.label === openMenu)!.key)} submenu`}
               >
-                {t("nav.newsletter", "NEWSLETTER ·")}
-              </Link>
+                {SUBMENUS[openMenu]!.map((item) => (
+                  <li key={item.to}>
+                    <Link
+                      to={item.to}
+                      onFocus={() => open(openMenu)}
+                      onBlur={scheduleClose}
+                      className="bg-coral text-coral-foreground font-mono font-bold text-[11px] uppercase tracking-wider py-2 px-3.5 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-95 active:scale-95 transition-all duration-200 border-2 border-ink shadow-md text-center flex items-center justify-center focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-paper/70"
+                    >
+                      {t(item.key, item.fallback)}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         )}
 
-        {/* Reviews and CSR sub-menu (About hover) - Sticky scroll aligned, positioned higher up */}
-        {isOpen && isAboutHovered && (
-          <div className="absolute inset-y-0 left-0 right-[27px] z-20 pointer-events-none">
-            <div
-              onMouseEnter={handleAboutMouseEnter}
-              onMouseLeave={handleAboutMouseLeave}
-              className="sticky top-[195px] w-full pointer-events-auto select-none"
-            >
-              {/* Invisible hover bridge connecting tab to submenu */}
-              <div className="absolute -top-12 inset-x-0 h-12 pointer-events-auto" />
-              <Link
-                to="/reviews"
-                className="absolute top-0 left-[14px] bg-[#FF6B5A] text-white font-mono font-bold text-[11px] uppercase tracking-wider py-2 px-3.5 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border-2 border-[#FF6B5A] shadow-md text-center flex items-center justify-center"
-              >
-                {t("nav.reviews", "REVIEWS ?")}
-              </Link>
-              <Link
-                to="/csr"
-                className="absolute top-[44px] left-[14px] bg-[#FF6B5A] text-white font-mono font-bold text-[11px] uppercase tracking-wider py-2 px-3.5 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border-2 border-[#FF6B5A] shadow-md text-center flex items-center justify-center"
-              >
-                {t("nav.csr", "CSR ?")}
-              </Link>
-            </div>
-          </div>
-        )}
-
-        {/* Workshops & Architecture Talks sub-menu (Events hover) - Sticky scroll aligned, positioned higher up, left-aligned */}
-        {isOpen && isEventsHovered && (
-          <div className="absolute inset-y-0 left-0 right-[27px] z-20 pointer-events-none">
-            <div
-              onMouseEnter={handleEventsMouseEnter}
-              onMouseLeave={handleEventsMouseLeave}
-              className="sticky top-[195px] w-full pointer-events-auto select-none"
-            >
-              {/* Invisible hover bridge connecting tab to submenu */}
-              <div className="absolute -top-12 inset-x-0 h-12 pointer-events-auto" />
-              {/* WORKSHOPS - Comes from left side */}
-              <Link
-                to="/architecture-workshops"
-                className="absolute top-0 left-[14px] bg-[#FF6B5A] text-white font-mono font-bold text-[11px] uppercase tracking-wider py-2 px-3.5 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border-2 border-[#FF6B5A] shadow-md text-center flex items-center justify-center"
-              >
-                {t("tours.workshops_badge")}
-              </Link>
-
-              {/* ARCHITECTURE TALKS - Comes from left side, prevents cutoff */}
-              <Link
-                to="/architecture-talks"
-                className="absolute top-[44px] left-[14px] bg-[#FF6B5A] text-white font-mono font-bold text-[11px] uppercase tracking-wider py-2 px-3.5 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border-2 border-[#FF6B5A] shadow-md text-center flex items-center justify-center"
-              >
-                {t("tours.talks_badge")}
-              </Link>
-            </div>
-          </div>
-        )}
-
-        {/* Tour Catalogue & Tailor-Made Tours sub-menu (Tours hover) - Sticky scroll aligned, positioned higher up, left-aligned */}
-        {isOpen && isToursHovered && (
-          <div className="absolute inset-y-0 left-0 right-[27px] z-20 pointer-events-none">
-            <div
-              onMouseEnter={handleToursMouseEnter}
-              onMouseLeave={handleToursMouseLeave}
-              className="sticky top-[195px] w-full pointer-events-auto select-none"
-            >
-              {/* Invisible hover bridge connecting tab to submenu */}
-              <div className="absolute -top-12 inset-x-0 h-12 pointer-events-auto" />
-              {/* TOUR CATALOGUE - Comes from left side */}
-              <Link
-                to="/tours-display"
-                className="absolute top-0 left-[14px] bg-[#FF6B5A] text-white font-mono font-bold text-[11px] uppercase tracking-wider py-2 px-3.5 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border-2 border-[#FF6B5A] shadow-md text-center flex items-center justify-center"
-              >
-                {t("tours.packages_badge")}
-              </Link>
-
-              {/* TAILOR MADE TOURS - Comes from left side */}
-              <Link
-                to="/tailor-made-tours"
-                className="absolute top-[44px] left-[14px] bg-[#FF6B5A] text-white font-mono font-bold text-[11px] uppercase tracking-wider py-2 px-3.5 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 border-2 border-[#FF6B5A] shadow-md text-center flex items-center justify-center"
-              >
-                {t("tours.tailor_made_badge")}
-              </Link>
-            </div>
-          </div>
-        )}
-
-        {/* 6th Column for the arrow button (half width: 27px) */}
-        <div
+        <button
+          type="button"
           onClick={onToggle}
-          className="w-[27px] h-full flex items-start justify-center relative cursor-pointer group hover:bg-white/5 transition-colors"
-          role="button"
-          aria-label={isOpen ? "Collapse sidebar" : "Expand sidebar"}
+          aria-expanded={isOpen}
+          aria-controls="site-vertical-nav"
+          aria-label={
+            isOpen
+              ? t("nav.collapse_sidebar", "Collapse navigation")
+              : t("nav.expand_sidebar", "Expand navigation")
+          }
+          className="w-[27px] h-full flex items-start justify-center relative cursor-pointer group hover:bg-white/5 transition-colors focus-visible:outline-none focus-visible:bg-white/10"
         >
-          <div className="sticky top-[280px] flex items-center justify-center w-[27px] h-12 text-white group-hover:text-coral transition-colors">
-            {isOpen ? <ChevronLeft className="h-5 w-5" /> : <ChevronRight className="h-5 w-5" />}
-          </div>
-        </div>
-      </div>
+          <span className="sticky top-[280px] flex items-center justify-center w-[27px] h-12 text-white group-hover:text-coral transition-colors">
+            {isOpen ? (
+              <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <ChevronRight className="h-5 w-5" aria-hidden="true" />
+            )}
+          </span>
+        </button>
+      </nav>
     </aside>
   );
 }
 
+/**
+ * Mobile navigation (SEO-15): all six sections are visible without horizontal
+ * scrolling at 320–767px (two rows of three), with the current page marked.
+ */
 export function MobileNav() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { t } = useLanguage();
 
   return (
-    <nav className="md:hidden border-b-2 border-ink bg-ink text-paper overflow-x-auto">
-      <ul className="flex gap-0 min-w-max">
-        {TABS.map((tab) => {
-          const active = pathname === tab.to;
+    <nav aria-label="Primary" className="md:hidden border-b-2 border-ink bg-ink text-paper">
+      <ul className="grid grid-cols-3 list-none m-0 p-0">
+        {TABS.map((tab, i) => {
+          const active = pathname === tab.to || pathname.startsWith(`${tab.to}/`);
           return (
-            <li key={tab.to} className="border-r border-paper/20">
+            <li
+              key={tab.to}
+              className={`border-paper/20 ${i % 3 !== 2 ? "border-r" : ""} ${i < 3 ? "border-b" : ""}`}
+            >
               <Link
                 to={tab.to}
-                className={`block px-4 py-3 text-xs font-bold uppercase tracking-wider ${
-                  active ? "bg-coral text-white" : "text-paper"
-                }`}
+                aria-current={active ? "page" : undefined}
+                className={`block px-2 py-3 text-center text-[11px] font-bold uppercase tracking-wider leading-tight min-h-[44px] ${
+                  active ? "bg-coral text-coral-foreground" : "text-paper"
+                } focus-visible:outline-none focus-visible:bg-paper/15`}
               >
                 {t(tab.key)}
               </Link>

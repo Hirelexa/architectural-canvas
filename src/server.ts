@@ -1,7 +1,16 @@
 import "./lib/error-capture";
 
+import { AsyncLocalStorage } from "node:async_hooks";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import { resolveLocale, type ResolvedLocale } from "./lib/locale";
+
+// SEO-08: the request's locale (from the URL prefix or the host) is published
+// to the router / head builders through an async-context store, so SSR renders
+// the right language, canonical and <html lang> without any client-side switch.
+const localeStore = new AsyncLocalStorage<ResolvedLocale>();
+(globalThis as { __artchLocaleStore?: AsyncLocalStorage<ResolvedLocale> }).__artchLocaleStore =
+  localeStore;
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -48,7 +57,12 @@ export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
       const handler = await getServerEntry();
-      const response = await handler.fetch(request, env, ctx);
+      const url = new URL(request.url);
+      const locale = resolveLocale(
+        url.pathname,
+        request.headers.get("x-forwarded-host") ?? url.host,
+      );
+      const response = await localeStore.run(locale, () => handler.fetch(request, env, ctx));
       return await normalizeCatastrophicSsrResponse(response);
     } catch (error) {
       console.error(error);

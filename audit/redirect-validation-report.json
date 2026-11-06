@@ -1,0 +1,8 @@
+{
+  "base": "http://localhost:3000",
+  "tested": 820,
+  "okRedirect": 820,
+  "okTarget": 820,
+  "failures": [],
+  "generatedAt": "2026-11-06T01:00:59.924Z"
+}

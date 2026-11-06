@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { localizedSeo } from "@/lib/seo-i18n";
+import { buildHead } from "@/lib/seo";
 import { Layout } from "@/components/site/Layout";
 import { LoadingState, ErrorState } from "@/components/site/ui";
 import { ContactForm } from "@/components/site/ContactForm";
@@ -24,21 +26,17 @@ function getSectionImage(cmsImageUrl: string | undefined | null, fallbackImg: st
   return cmsImageUrl;
 }
 
-const TAILOR_MADE_URL = "https://architectural-canvas-three.vercel.app/tailor-made-tours";
-
 export const Route = createFileRoute("/tailor-made-tours")({
-  head: () => ({
-    meta: [
-      { title: "Tailor-Made Architecture Tours Worldwide · Artchitectours" },
-      {
-        name: "description",
-        content:
+  head: () =>
+    buildHead({
+      ...localizedSeo("tailor-made-tours", {
+        title: "Tailor-Made Architecture Tours Worldwide · Artchitectours",
+        description:
           "Customised architecture and design guided tours, tailored to your group's interests, dates and city — planned with local architects worldwide.",
-      },
-      { property: "og:url", content: TAILOR_MADE_URL },
-    ],
-    links: [{ rel: "canonical", href: TAILOR_MADE_URL }],
-  }),
+      }),
+      rawTitle: true,
+      path: "/tailor-made-tours",
+    }),
   component: Page,
 });
 
@@ -107,7 +105,10 @@ function Page() {
       </div>
 
       {/* Section 1: Explain Us (Light Background) */}
-      <Reveal as="section" className="border-b-2 border-ink bg-paper text-ink px-6 md:px-10 py-8 md:py-12 flex items-center min-h-[300px]">
+      <Reveal
+        as="section"
+        className="border-b-2 border-ink bg-paper text-ink px-6 md:px-10 py-8 md:py-12 flex items-center min-h-[300px]"
+      >
         <div className="max-w-5xl mx-auto w-full grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center">
           <div className="border-2 border-ink bg-paper w-full max-w-full aspect-[4/3] mx-auto overflow-hidden shadow-sm md:col-span-4">
             <img
@@ -125,7 +126,10 @@ function Page() {
       </Reveal>
 
       {/* Section 2: Our Tours & Agency (Dark Background) */}
-      <Reveal as="section" className="border-b-2 border-ink bg-[#383838] text-white px-6 md:px-10 py-8 md:py-12 flex items-center min-h-[300px]">
+      <Reveal
+        as="section"
+        className="border-b-2 border-ink bg-[#383838] text-white px-6 md:px-10 py-8 md:py-12 flex items-center min-h-[300px]"
+      >
         <div className="max-w-5xl mx-auto w-full grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center">
           <div className="font-mono text-xs md:text-sm leading-relaxed text-paper/85 space-y-6 order-2 md:order-1 text-justify flex flex-col justify-center md:col-span-8">
             {s2Paragraphs.map((p, idx) => (
@@ -143,7 +147,10 @@ function Page() {
       </Reveal>
 
       {/* Section 3: Architecture Competitions (Light Background) */}
-      <Reveal as="section" className="border-b-2 border-ink bg-paper text-ink px-6 md:px-10 py-8 md:py-12 flex items-center min-h-[300px]">
+      <Reveal
+        as="section"
+        className="border-b-2 border-ink bg-paper text-ink px-6 md:px-10 py-8 md:py-12 flex items-center min-h-[300px]"
+      >
         <div className="max-w-5xl mx-auto w-full grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center">
           <div className="border-2 border-ink bg-paper w-full max-w-full aspect-[4/3] mx-auto overflow-hidden shadow-sm md:col-span-4 bg-neutral-900">
             <img
@@ -162,7 +169,10 @@ function Page() {
       </Reveal>
 
       {/* Section 4: Why Choose Us (Dark Background) */}
-      <Reveal as="section" className="border-b-2 border-ink bg-[#383838] text-white px-6 md:px-10 py-8 md:py-12 flex items-center min-h-[300px]">
+      <Reveal
+        as="section"
+        className="border-b-2 border-ink bg-[#383838] text-white px-6 md:px-10 py-8 md:py-12 flex items-center min-h-[300px]"
+      >
         <div className="max-w-5xl mx-auto w-full grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center">
           <div className="font-mono text-xs md:text-sm leading-relaxed text-paper/85 order-2 md:order-1 flex flex-col justify-center md:col-span-8">
             <h2 className="font-mono font-bold text-sm md:text-base uppercase tracking-wider text-white mb-6 text-left">
@@ -178,11 +188,7 @@ function Page() {
             </ul>
           </div>
           <div className="border-2 border-ink bg-paper w-full max-w-full aspect-[4/3] mx-auto overflow-hidden shadow-sm order-1 md:order-2 md:col-span-4">
-            <img
-              src={img4}
-              alt="Singapore Group Photo"
-              className="w-full h-full object-cover"
-            />
+            <img src={img4} alt="Singapore Group Photo" className="w-full h-full object-cover" />
           </div>
         </div>
       </Reveal>
