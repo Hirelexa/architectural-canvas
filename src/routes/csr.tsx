@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { localizedSeo } from "@/lib/seo-i18n";
 import { buildHead } from "@/lib/seo";
 import { useState } from "react";
 import { Layout } from "@/components/site/Layout";
@@ -10,10 +11,12 @@ import { useLanguage } from "@/lib/i18n";
 export const Route = createFileRoute("/csr")({
   head: () =>
     buildHead({
-      title: "Corporate Social Responsibility (CSR) · Artchitectours",
+      ...localizedSeo("csr", {
+        title: "Corporate Social Responsibility (CSR) · Artchitectours",
+        description:
+          "At Artchitectours, we recognize travel's impact on communities and the environment. Read about our UNICEF Pymes Amigas partnership and CO2 offset program.",
+      }),
       rawTitle: true,
-      description:
-        "At Artchitectours, we recognize travel's impact on communities and the environment. Read about our UNICEF Pymes Amigas partnership and CO2 offset program.",
       path: "/csr",
     }),
   component: CSRPage,

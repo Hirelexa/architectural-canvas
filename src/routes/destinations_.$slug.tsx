@@ -1,4 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { destinationSeo } from "@/lib/seo-i18n";
 import { Layout } from "@/components/site/Layout";
 import { CoralBadge, ErrorState } from "@/components/site/ui";
 import { LightboxTrigger } from "@/components/site/Lightbox";
@@ -89,11 +90,11 @@ export const Route = createFileRoute("/destinations_/$slug")({
     if (!loaderData?.dest) return notFoundHead("Destination not found");
     const { dest } = loaderData;
     const path = `/destinations/${dest.slug}`;
+    // SEO-08: title/fallback description follow the URL's locale.
+    const seoText = destinationSeo(dest.name, dest.country);
     return buildHead({
-      title: `${dest.name} Architecture Tours with Local Architects`,
-      description:
-        dest.content.excerpt ||
-        `Private architecture tours in ${dest.name}, ${dest.country}, designed and guided by local architects.`,
+      title: seoText.title,
+      description: dest.content.excerpt || seoText.description,
       path,
       image: getDestinationImageUrl(dest),
       imageAlt: `${dest.name} architecture`,

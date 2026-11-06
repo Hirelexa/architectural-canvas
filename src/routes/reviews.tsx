@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { localizedSeo } from "@/lib/seo-i18n";
 import { buildHead } from "@/lib/seo";
 
 import { Layout } from "@/components/site/Layout";
@@ -30,10 +31,12 @@ const TRIPADVISOR_ES_URL =
 export const Route = createFileRoute("/reviews")({
   head: () =>
     buildHead({
-      title: "Reviews — What Our Travellers Say — Artchitectours",
+      ...localizedSeo("reviews", {
+        title: "Reviews — What Our Travellers Say — Artchitectours",
+        description:
+          "Reviews from architects, designers and travellers who joined our guided architecture tours worldwide.",
+      }),
       rawTitle: true,
-      description:
-        "Read verified reviews from architects, designers and travellers who joined our guided architecture tours worldwide — rated 4.9 on Google.",
       path: "/reviews",
     }),
 
@@ -106,7 +109,7 @@ const DEFAULT_REVIEWS: ReviewItem[] = [
 
     context: "Study Trip Madrid",
 
-    body: "I would really like to thank you for preparing our study visit and presenting us through Madrid R?o park and the M30 control centre. We really enjoyed it and so did our students ? we are thinking of revisiting Madrid for our study visit in future years.",
+    body: "I would really like to thank you for preparing our study visit and presenting us through Madrid Río park and the M30 control centre. We really enjoyed it and so did our students ? we are thinking of revisiting Madrid for our study visit in future years.",
 
     authorName: "Ms Nadine Smeyers, Transportation Research Institute (IMOB), Hasselt University",
   },
@@ -116,7 +119,7 @@ const DEFAULT_REVIEWS: ReviewItem[] = [
 
     context: "Workshop Barcelona",
 
-    body: "Thank you for your workshop last week, we had a large group of 160 people and you did a great job with conceptualization, planning, logistics and then performing at the park in front of Sagrada Fam?lia ? congratulations to all 4 architect-guides.",
+    body: "Thank you for your workshop last week, we had a large group of 160 people and you did a great job with conceptualization, planning, logistics and then performing at the park in front of Sagrada Família — congratulations to all 4 architect-guides.",
 
     authorName: "Consultancy, German Firm",
   },
@@ -124,9 +127,9 @@ const DEFAULT_REVIEWS: ReviewItem[] = [
   {
     id: "d8",
 
-    context: "Seminar M?laga",
+    context: "Seminar Málaga",
 
-    body: "We would like to thank you for organizing our study trip. We had a great time ? nice guides, nice program and restaurants. We will gladly recommend you to other companies.",
+    body: "We would like to thank you for organizing our study trip. We had a great time — nice guides, nice program and restaurants. We will gladly recommend you to other companies.",
 
     authorName: "Administrasjonssjef, SPIR (Norway)",
   },
@@ -136,7 +139,7 @@ const DEFAULT_REVIEWS: ReviewItem[] = [
 
     context: "Seminar Barcelona",
 
-    body: "The feedback was great ? from participants, the client and us! The session worked really well and was interesting. I also really liked our guide, she was very engaging. Thank you again!",
+    body: "The feedback was great — from participants, the client and us! The session worked really well and was interesting. I also really liked our guide, she was very engaging. Thank you again!",
 
     authorName: "IESE Continuous Education",
   },
@@ -144,9 +147,9 @@ const DEFAULT_REVIEWS: ReviewItem[] = [
   {
     id: "d10",
 
-    context: "Trip ? Japan",
+    context: "Trip · Japan",
 
-    body: "Voyage tr?s bien organis? malgr? le contexte. Le guide ?tait remarquable par ses connaissances et sa disponibilit? permanente tout au long des visites d'architecture.",
+    body: "Voyage très bien organisé malgré le contexte. Le guide était remarquable par ses connaissances et sa disponibilité permanente tout au long des visites d'architecture.",
 
     authorName: "J. Grimaux",
   },
@@ -154,9 +157,9 @@ const DEFAULT_REVIEWS: ReviewItem[] = [
   {
     id: "d11",
 
-    context: "Trip ? Japan",
+    context: "Trip · Japan",
 
-    body: "Un tr?s beau voyage au pays de l'architecture contemporaine. Les d?couvertes des ?difices embl?matiques ?taient passionnantes et parfaitement document?es.",
+    body: "Un très beau voyage au pays de l'architecture contemporaine. Les découvertes des édifices emblématiques étaient passionnantes et parfaitement documentées.",
 
     authorName: "R. Hortiz",
   },
@@ -164,9 +167,9 @@ const DEFAULT_REVIEWS: ReviewItem[] = [
   {
     id: "d12",
 
-    context: "Trip ? Japan",
+    context: "Trip · Japan",
 
-    body: "Nous gardons le souvenir d'un tr?s beau voyage avec des guides architectes passionn?s qui ont su nous faire partager leur amour pour la culture architecturale.",
+    body: "Nous gardons le souvenir d'un très beau voyage avec des guides architectes passionnés qui ont su nous faire partager leur amour pour la culture architecturale.",
 
     authorName: "M.N. Gillet",
   },
@@ -174,9 +177,9 @@ const DEFAULT_REVIEWS: ReviewItem[] = [
   {
     id: "d13",
 
-    context: "Trip ? Japan",
+    context: "Trip · Japan",
 
-    body: "Merci pour ce voyage agr?able et bien organis?. Les visites architecturales et les ?changes sur le terrain ont ?t? d'une immense richesse.",
+    body: "Merci pour ce voyage agréable et bien organisé. Les visites architecturales et les échanges sur le terrain ont été d'une immense richesse.",
 
     authorName: "J. Patingre",
   },
@@ -216,11 +219,7 @@ function ReviewCard({ r }: { r: ReviewItem }) {
       {r.authorName && (
         <div className="pt-3.5 mt-5 border-t border-ink/15 flex items-center justify-between gap-2">
           <span className="text-[11px] font-bold uppercase tracking-wider text-ink truncate">
-            {r.authorName !== "Traveller" ? r.authorName : "Verified Traveller"}
-          </span>
-
-          <span className="text-[10px] uppercase tracking-widest text-[#FF6B5A] font-bold shrink-0">
-            Verified
+            {r.authorName !== "Traveller" ? r.authorName : "Traveller"}
           </span>
         </div>
       )}
@@ -236,6 +235,10 @@ function Page() {
   const { t, language } = useLanguage();
   const cmsPageQuery = useCmsPage("reviews");
   const heroSection = getCmsSection(cmsPageQuery.data, "hero");
+  // SEO-23: rating figures are shown only when sourced in the CMS (title = value such as
+  // "4.9", subtitle = source and date such as "Google · 312 reviews · Nov 2026").
+  const googleRating = getCmsSection(cmsPageQuery.data, "google_rating");
+  const tripadvisorRating = getCmsSection(cmsPageQuery.data, "tripadvisor_rating");
 
   const tripAdvisorUrl = language === "ESP" ? TRIPADVISOR_ES_URL : TRIPADVISOR_REVIEWS_URL;
 
@@ -281,13 +284,13 @@ function Page() {
 
       <div className="border-b-2 border-ink bg-paper px-6 md:px-12 lg:px-16 pt-10 pb-8 font-mono">
         <div className="max-w-7xl mx-auto w-full">
-          <span className="text-xs uppercase text-graphite/60 tracking-wider">
+          <span className="text-xs uppercase text-graphite tracking-wider">
             {heroSection?.subtitle || `· ${t("reviews.eyebrow", "Reviews")}`}
           </span>
           <h1 className="text-3xl md:text-5xl font-extrabold text-ink mt-2 tracking-widest uppercase">
             {heroSection?.title || t("reviews.title", "What our travellers say")}
           </h1>
-          <p className="text-xs md:text-sm text-graphite/70 mt-2 font-mono max-w-2xl leading-relaxed text-justify">
+          <p className="text-xs md:text-sm text-graphite mt-2 font-mono max-w-2xl leading-relaxed text-justify">
             {heroSection?.body ||
               t(
                 "reviews.intro",
@@ -336,7 +339,7 @@ function Page() {
               </div>
             ) : allReviews.length > INITIAL_COUNT ? (
               <div className="mt-12 text-center font-mono text-xs text-graphite/70 uppercase tracking-widest">
-                ? {t("reviews.all_loaded", "All reviews loaded")} ({allReviews.length}) ?
+                {t("reviews.all_loaded", "All reviews loaded")} ({allReviews.length})
               </div>
             ) : null}
           </div>
@@ -357,22 +360,30 @@ function Page() {
 
               <ul className="flex flex-col gap-2.5 text-xs md:text-sm text-paper/85 mt-4">
                 <li className="flex items-center gap-2">
-                  <span className="text-[#FF6B5A] font-bold">?</span>{" "}
+                  <span aria-hidden className="text-[#FF6B5A] font-bold">
+                    ✓
+                  </span>{" "}
                   {t("reviews.guarantee_item1", "Continuous itinerary improvement")}
                 </li>
 
                 <li className="flex items-center gap-2">
-                  <span className="text-[#FF6B5A] font-bold">?</span>{" "}
+                  <span aria-hidden className="text-[#FF6B5A] font-bold">
+                    ✓
+                  </span>{" "}
                   {t("reviews.guarantee_item2", "Specialized guides")}
                 </li>
 
                 <li className="flex items-center gap-2">
-                  <span className="text-[#FF6B5A] font-bold">?</span>{" "}
+                  <span aria-hidden className="text-[#FF6B5A] font-bold">
+                    ✓
+                  </span>{" "}
                   {t("reviews.guarantee_item3", "Tailor-Made experiences")}
                 </li>
 
                 <li className="flex items-center gap-2">
-                  <span className="text-[#FF6B5A] font-bold">?</span>{" "}
+                  <span aria-hidden className="text-[#FF6B5A] font-bold">
+                    ✓
+                  </span>{" "}
                   {t("reviews.guarantee_item4", "Expert local knowledge")}
                 </li>
               </ul>
@@ -381,7 +392,7 @@ function Page() {
             <p className="text-xs text-paper/75 leading-relaxed text-justify pt-4 border-t border-paper/15">
               {t(
                 "reviews.guarantee_p",
-                "Verified customer feedback available on our official Google and TripAdvisor profiles. Check our verified reviews to see what architects and travellers say about Artchitectours.",
+                "Customer feedback is published on our Google and TripAdvisor profiles. Read what architects and travellers say about Artchitectours.",
               )}
             </p>
           </div>
@@ -413,26 +424,23 @@ function Page() {
                   {t("reviews.google_reviews", "Google Reviews")}
                 </span>
               </div>
-
-              <div className="flex items-baseline justify-center gap-2">
-                <span className="text-5xl md:text-6xl font-extrabold text-white tracking-tighter">
-                  4.9
+              {googleRating?.title ? (
+                <>
+                  <div className="flex items-baseline justify-center gap-2">
+                    <span className="text-5xl md:text-6xl font-extrabold text-white tracking-tighter">
+                      {googleRating?.title}
+                    </span>
+                    <span className="text-xs text-paper/60 uppercase tracking-widest">/ 5.0</span>
+                  </div>
+                  <span className="text-[11px] uppercase tracking-wider text-paper/75 block mt-2">
+                    {googleRating?.subtitle}
+                  </span>
+                </>
+              ) : (
+                <span className="text-sm uppercase tracking-wider text-paper/80 block mt-4">
+                  {t("reviews.read_google", "Read our reviews on Google")}
                 </span>
-
-                <span className="text-xs text-paper/60 uppercase tracking-widest">/ 5.0</span>
-              </div>
-
-              <div className="flex justify-center gap-1 my-2">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <svg key={i} className="w-5 h-5 text-[#FBBC04] fill-current" viewBox="0 0 24 24">
-                    <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
-                  </svg>
-                ))}
-              </div>
-
-              <span className="text-[11px] uppercase tracking-wider text-paper/75 block">
-                {t("reviews.verified_rating", "Verified Traveller Rating")}
-              </span>
+              )}
             </div>
 
             <div className="mt-6 pt-3 border-t border-paper/15 flex items-center justify-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#FF6B5A] group-hover:text-white transition-colors">
@@ -469,26 +477,23 @@ function Page() {
                   {t("reviews.tripadvisor_reviews", "TripAdvisor Reviews")}
                 </span>
               </div>
-
-              <div className="flex items-baseline justify-center gap-2">
-                <span className="text-5xl md:text-6xl font-extrabold text-white tracking-tighter">
-                  5.0
+              {tripadvisorRating?.title ? (
+                <>
+                  <div className="flex items-baseline justify-center gap-2">
+                    <span className="text-5xl md:text-6xl font-extrabold text-white tracking-tighter">
+                      {tripadvisorRating?.title}
+                    </span>
+                    <span className="text-xs text-paper/60 uppercase tracking-widest">/ 5.0</span>
+                  </div>
+                  <span className="text-[11px] uppercase tracking-wider text-paper/75 block mt-2">
+                    {tripadvisorRating?.subtitle}
+                  </span>
+                </>
+              ) : (
+                <span className="text-sm uppercase tracking-wider text-paper/80 block mt-4">
+                  {t("reviews.read_tripadvisor", "Read our reviews on TripAdvisor")}
                 </span>
-
-                <span className="text-xs text-paper/60 uppercase tracking-widest">/ 5.0</span>
-              </div>
-
-              <div className="flex justify-center gap-1 my-2">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <svg key={i} className="w-5 h-5 text-[#00AA6C] fill-current" viewBox="0 0 24 24">
-                    <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
-                  </svg>
-                ))}
-              </div>
-
-              <span className="text-[11px] uppercase tracking-wider text-paper/75 block">
-                {t("reviews.excellent_rating", "Excellent Traveller Rating")}
-              </span>
+              )}
             </div>
 
             <div className="mt-6 pt-3 border-t border-paper/15 flex items-center justify-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#34E0A1] group-hover:text-white transition-colors">

@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { localizedSeo } from "@/lib/seo-i18n";
 import { buildHead } from "@/lib/seo";
 import { useMemo, useState } from "react";
 import { Layout } from "@/components/site/Layout";
@@ -23,10 +24,12 @@ const EVENTS_INTRO_FALLBACK = [
 export const Route = createFileRoute("/events")({
   head: () =>
     buildHead({
-      title: "Architecture Events & Congress Support · Artchitectours",
+      ...localizedSeo("events", {
+        title: "Architecture Events & Congress Support · Artchitectours",
+        description:
+          "Plan a professional architecture event with Artchitectours: congress support, expert speakers, thematic routes, guide-architects, catering and full logistics.",
+      }),
       rawTitle: true,
-      description:
-        "Plan a professional architecture event with Artchitectours: congress support, expert speakers, thematic routes, guide-architects, catering and full logistics.",
       path: "/events",
     }),
   component: Page,

@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { localizedSeo } from "@/lib/seo-i18n";
 import { buildHead } from "@/lib/seo";
 import { Layout } from "@/components/site/Layout";
 import { LoadingState, ErrorState } from "@/components/site/ui";
@@ -10,10 +11,12 @@ import { useTestimonials, useCmsPage, getCmsSection } from "@/hooks/use-api";
 export const Route = createFileRoute("/architecture-workshops")({
   head: () =>
     buildHead({
-      title: "Architecture Workshops — Hands-On Courses · Artchitectours",
+      ...localizedSeo("architecture-workshops", {
+        title: "Architecture Workshops — Hands-On Courses · Artchitectours",
+        description:
+          "Educational architecture workshops for students or the general public, led by local architects, from a 4-hour session to 2-3 day courses.",
+      }),
       rawTitle: true,
-      description:
-        "Educational architecture workshops for students or the general public, led by local architects, from a 4-hour session to 2-3 day courses.",
       path: "/architecture-workshops",
     }),
   component: Page,

@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { localizedSeo } from "@/lib/seo-i18n";
 import { buildHead } from "@/lib/seo";
 import { Layout } from "@/components/site/Layout";
 import { LoadingState, ErrorState } from "@/components/site/ui";
@@ -28,10 +29,12 @@ function getSectionImage(cmsImageUrl: string | undefined | null, fallbackImg: st
 export const Route = createFileRoute("/tailor-made-tours")({
   head: () =>
     buildHead({
-      title: "Tailor-Made Architecture Tours Worldwide · Artchitectours",
+      ...localizedSeo("tailor-made-tours", {
+        title: "Tailor-Made Architecture Tours Worldwide · Artchitectours",
+        description:
+          "Customised architecture and design guided tours, tailored to your group's interests, dates and city — planned with local architects worldwide.",
+      }),
       rawTitle: true,
-      description:
-        "Customised architecture and design guided tours, tailored to your group's interests, dates and city — planned with local architects worldwide.",
       path: "/tailor-made-tours",
     }),
   component: Page,

@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { localizedSeo } from "@/lib/seo-i18n";
 import { Layout } from "@/components/site/Layout";
 import { Reveal } from "@/components/site/Reveal";
 import { useLanguage } from "@/lib/i18n";
@@ -20,10 +21,12 @@ import {
 export const Route = createFileRoute("/legal-note")({
   head: () =>
     buildHead({
-      title: "Legal Note & Notice — Artchitectours",
+      ...localizedSeo("legal-note", {
+        title: "Legal Note & Notice — Artchitectours",
+        description:
+          "Legal notice, terms of use, intellectual property, and data protection privacy information for Artchitectours Travel.",
+      }),
       rawTitle: true,
-      description:
-        "Legal notice, terms of use, intellectual property, and data protection privacy information for Artchitectours Travel.",
       path: "/legal-note",
     }),
   component: LegalNotePage,

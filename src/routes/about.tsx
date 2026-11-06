@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { localizedSeo } from "@/lib/seo-i18n";
 import { buildHead } from "@/lib/seo";
 import { Layout } from "@/components/site/Layout";
 import { StatCounter, LoadingState, ErrorState } from "@/components/site/ui";
@@ -9,10 +10,12 @@ import { useLanguage } from "../lib/i18n";
 export const Route = createFileRoute("/about")({
   head: () =>
     buildHead({
-      title: "About Artchitectours — Architecture Travel Agency Since 2005",
+      ...localizedSeo("about", {
+        title: "About Artchitectours — Architecture Travel Agency Since 2005",
+        description:
+          "Artchitectours started in 2005 with guided architecture visits in Barcelona and grew into a worldwide network of architect-guides in cities.",
+      }),
       rawTitle: true,
-      description:
-        "Artchitectours started in 2005 with guided architecture visits in Barcelona and grew into a worldwide network of architect-guides in cities.",
       path: "/about",
     }),
   component: Page,

@@ -109,3 +109,19 @@ Recommended but not done (needs product decision): protect the admin `GET /we-tr
 - ESLint reports pre-existing `no-explicit-any` usages (e.g. `Breadcrumbs.tsx`, `client.ts`) — formatting of all touched files was normalised with Prettier; the rest of the repo was left untouched.
 - The Vercel project must receive the new environment variables (see `.env.example`) — without `VITE_SITE_URL` the canonical falls back to the preview host (safe) and without `VITE_SEO_INDEXABLE=true` the site stays `noindex` (safe).
 - Email delivery, reCAPTCHA keys and payment flows were not exercised (production endpoints; no staging recipient).
+
+## 5. Update — 6 November 2026 (re-check against the WEDOIT backlog CSV)
+
+Re-validated the committed `seo-frontend` work against `seo-development-backlog-wedoit-en.csv` and fixed what was still open in code. The trips website (`artchitectours-grid-journey`) got the same backlog applied in the same pass; see its `audit/SEO-IMPLEMENTATION.md`.
+
+| ID | Gap found | Fix | Files |
+|---|---|---|---|
+| SEO-08 | `/es/…` pages rendered Spanish content under an **English** `<title>` and meta description | Locale-aware titles/descriptions for 15 static routes and the destination template (ES/FR/PT/CA drafts, English fallback). Editorial review of the translations belongs to pending decision 2 | `src/lib/seo-i18n.ts`, route `head()`s |
+| SEO-23 | Reviews page still hard-coded "4.9 / 5.0" and "5.0 / 5.0" with stars, "Verified Traveller Rating", a "Verified" badge on every card, and a meta description claiming "verified reviews… rated 4.9 on Google"; footer dictionary still said "Verified Reforestation" in 5 languages | Figures shown only when the CMS provides a sourced value (`reviews › google_rating` / `tripadvisor_rating`: title = value, subtitle = source + date); badges and "verified" wording removed; footer line → "Our CSR and CO₂ commitments" | `src/routes/reviews.tsx`, `src/lib/i18n.tsx` |
+| SEO-19 | Fallback testimonials had lost their accents to "?" in an earlier commit (`ff301a7`): "tr?s bien organis?", "M?laga", "Sagrada Fam?lia"; bullet ticks rendered as "?" | Characters restored | `src/routes/reviews.tsx` |
+| SEO-13/14 | axe (4.10, WCAG 2.2 AA): reviews grey text 3.2:1 and 4.11:1; home scrollable text panels not keyboard-focusable | Text darkened; panels `tabIndex=0` + label | `reviews.tsx`, `index.tsx` |
+| SEO-15 | 1 px horizontal overflow on pages using the `-m-[1px]` card pattern | `overflow-x: clip` on `<main>` (no scroll container, sticky unaffected) | `Layout.tsx` |
+| SEO-21 | A visitor who accepted analytics after landing never got the first `page_view` (path cached before consent) | Path only cached when a hit can be sent | `src/lib/analytics.ts` |
+| SEO-16 | "Architecture trips" page hard-coded `www.artchitectourstravel.com` | Uses `VITE_TRIPS_SITE_URL` → `/trips` | `src/routes/architecture-trips.tsx` |
+
+Validation (local Node build, `.env.local`, 6 Nov 2026): `tsc` clean; 820/820 redirects; 11 pages × 390/1440 px — **0 axe violations, 0 hydration errors, 0 console errors, 0 px overflow**; `/es/…` titles, descriptions and `<html lang>` in Spanish.

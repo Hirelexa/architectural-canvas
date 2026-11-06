@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { localizedSeo } from "@/lib/seo-i18n";
 import { useMemo, useState, type CSSProperties } from "react";
 import { Layout } from "@/components/site/Layout";
 import { CoralBadge, SectionHeader } from "@/components/site/ui";
@@ -111,10 +112,12 @@ export const Route = createFileRoute("/")({
   },
   head: () =>
     buildHead({
-      title: "Artchitectours — Private Architecture Tours Led by Local Architects",
+      ...localizedSeo("home", {
+        title: "Artchitectours — Private Architecture Tours Led by Local Architects",
+        description:
+          "Private architecture tours, study trips, events and workshops in design-forward cities worldwide, designed and guided by local architects since 2005.",
+      }),
       rawTitle: true,
-      description:
-        "Private architecture tours, study trips, events and workshops in design-forward cities worldwide, designed and guided by local architects since 2005.",
       path: "/",
     }),
   component: Index,
@@ -342,7 +345,11 @@ function Index() {
                     />
                     <div
                       id={`featured-${activeDest.slug}`}
-                      className="relative aspect-[4/6] border-2 border-ink -m-[1px] bg-graphite text-paper p-4 md:p-6 flex flex-col justify-between overflow-y-auto scrollbar-hide"
+                      // Scrollable text panel: keyboard-focusable (WCAG 2.1.1, axe scrollable-region-focusable)
+                      tabIndex={0}
+                      role="region"
+                      aria-label={activeDest.name}
+                      className="relative aspect-[4/6] border-2 border-ink -m-[1px] bg-graphite text-paper p-4 md:p-6 flex flex-col justify-between overflow-y-auto scrollbar-hide focus-visible:outline-2 focus-visible:outline-coral"
                     >
                       <p className="text-xs md:text-sm leading-relaxed">{activeDest.description}</p>
                       <div className="mt-4 shrink-0">
@@ -550,7 +557,8 @@ function Index() {
               ].map((quote, i) => (
                 <div
                   key={i}
-                  className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-8 flex items-center text-center justify-center w-full h-full overflow-y-auto aspect-[4/3] md:aspect-auto scrollbar-hide"
+                  tabIndex={0}
+                  className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-8 flex items-center text-center justify-center w-full h-full overflow-y-auto aspect-[4/3] md:aspect-auto scrollbar-hide focus-visible:outline-2 focus-visible:outline-coral"
                 >
                   {quote ? (
                     <blockquote className="text-sm md:text-[15px] leading-relaxed">

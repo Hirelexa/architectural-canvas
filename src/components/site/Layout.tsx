@@ -50,7 +50,7 @@ export function Layout({
           <main
             id="main-content"
             tabIndex={-1}
-            className="flex-1 min-w-0 pb-16 md:pb-20 outline-none"
+            className="flex-1 min-w-0 pb-16 md:pb-20 outline-none overflow-x-clip"
           >
             {breadcrumbs && breadcrumbs.length > 0 && (
               <Breadcrumbs

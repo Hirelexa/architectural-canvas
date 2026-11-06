@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { localizedSeo } from "@/lib/seo-i18n";
 import { buildHead } from "@/lib/seo";
 import { Layout } from "@/components/site/Layout";
 import { ContactForm } from "@/components/site/ContactForm";
@@ -8,10 +9,12 @@ import { useLanguage } from "../lib/i18n";
 export const Route = createFileRoute("/newsletter")({
   head: () =>
     buildHead({
-      title: "Subscribe to our Newsletter · Artchitectours",
+      ...localizedSeo("newsletter", {
+        title: "Subscribe to our Newsletter · Artchitectours",
+        description:
+          "Subscribe to the Artchitectours newsletter to receive the latest architecture news, upcoming guided tours, travel updates, and exclusive discounts by email.",
+      }),
       rawTitle: true,
-      description:
-        "Subscribe to the Artchitectours newsletter to receive the latest architecture news, upcoming guided tours, travel updates, and exclusive discounts by email.",
       path: "/newsletter",
     }),
   component: Page,

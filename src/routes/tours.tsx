@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, useRef, useCallback } from "react";
+import { localizedSeo } from "@/lib/seo-i18n";
 import { buildHead } from "@/lib/seo";
 import { DEFAULT_LOCALE, languageForLocale } from "@/lib/locale";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
@@ -69,10 +70,12 @@ export const Route = createFileRoute("/tours")({
   },
   head: () =>
     buildHead({
-      title: "Architecture Tours — Guided by Architects · Artchitectours",
+      ...localizedSeo("tours", {
+        title: "Architecture Tours — Guided by Architects · Artchitectours",
+        description:
+          "Guided architecture tours by local architects worldwide. Explore Tour Catalogue, Tailor-Made Tours, Architecture Workshops, and Architecture Talks.",
+      }),
       rawTitle: true,
-      description:
-        "Guided architecture tours by local architects worldwide. Explore Tour Catalogue, Tailor-Made Tours, Architecture Workshops, and Architecture Talks.",
       path: "/tours",
     }),
   component: ToursPage,

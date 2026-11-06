@@ -329,7 +329,7 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "footer.schedule_mon_thu": "Monday–Thursday: 9.30h–18.00h",
     "footer.security_desc": "PCI-DSS Level 1 Safe",
     "footer.security_title": "256-Bit SSL Secured",
-    "footer.sustainability_desc": "Verified Reforestation",
+    "footer.sustainability_desc": "Our CSR and CO₂ commitments",
     "footer.sustainability_title": "100% Carbon Neutral",
     "footer.trips": "Architecture Study Trips",
     "footer.unicef_desc":
@@ -1010,7 +1010,7 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "footer.schedule_mon_thu": "Lunes–Jueves: 9.30h–18.00h",
     "footer.security_desc": "Pago Seguro PCI-DSS Nivel 1",
     "footer.security_title": "Seguridad SSL de 256 bits",
-    "footer.sustainability_desc": "Reforestación Verificada",
+    "footer.sustainability_desc": "Nuestros compromisos de RSC y CO₂",
     "footer.sustainability_title": "100% Neutro en Carbono",
     "footer.trips": "Viajes de Estudio de Arquitectura",
     "footer.unicef_desc":
@@ -1696,7 +1696,7 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "footer.schedule_mon_thu": "Lundi–Jeudi : 9.30h–18.00h",
     "footer.security_desc": "Paiement Sécurisé PCI-DSS Niveau 1",
     "footer.security_title": "Sécurisé SSL 256 bits",
-    "footer.sustainability_desc": "Reforestation Vérifiée",
+    "footer.sustainability_desc": "Nos engagements RSE et CO₂",
     "footer.sustainability_title": "100% Neutre en Carbone",
     "footer.trips": "Voyages d'Études d'Architecture",
     "footer.unicef_desc":
@@ -2379,7 +2379,7 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "footer.schedule_mon_thu": "Segunda–Quinta: 9.30h–18.00h",
     "footer.security_desc": "Pagamento Seguro PCI-DSS Nível 1",
     "footer.security_title": "Segurança SSL de 256 bits",
-    "footer.sustainability_desc": "Reflorestamento Verificado",
+    "footer.sustainability_desc": "Os nossos compromissos de RSC e CO₂",
     "footer.sustainability_title": "100% Neutro em Carbono",
     "footer.trips": "Viagens de Estudo de Arquitetura",
     "footer.unicef_desc":
@@ -3063,7 +3063,7 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "footer.schedule_mon_thu": "Dilluns–Dijous: 9.30h–18.00h",
     "footer.security_desc": "Pagament Segur PCI-DSS Nivell 1",
     "footer.security_title": "Seguretat SSL de 256 bits",
-    "footer.sustainability_desc": "Reforestació Verificada",
+    "footer.sustainability_desc": "Els nostres compromisos de RSC i CO₂",
     "footer.sustainability_title": "100% Neutre en Carboni",
     "footer.trips": "Viatges d'Estudis d'Arquitectura",
     "footer.unicef_desc":

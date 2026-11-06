@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { localizedSeo } from "@/lib/seo-i18n";
 import { buildHead } from "@/lib/seo";
+import { TRIPS_SITE_URL } from "@/lib/site";
 import { Layout } from "@/components/site/Layout";
 import { PageTitle, LinkButton, CoralBadge } from "@/components/site/ui";
 import { Reveal } from "@/components/site/Reveal";
@@ -9,10 +11,12 @@ import { useLanguage } from "../lib/i18n";
 export const Route = createFileRoute("/architecture-trips")({
   head: () =>
     buildHead({
-      title: "Multi-Day Architecture Study Trips · Artchitectours",
+      ...localizedSeo("architecture-trips", {
+        title: "Multi-Day Architecture Study Trips · Artchitectours",
+        description:
+          "Multi-day architecture study trips, curated and led by local architects. Explore programmed departures and tailor-made expeditions worldwide.",
+      }),
       rawTitle: true,
-      description:
-        "Multi-day architecture study trips, curated and led by local architects. Explore programmed departures and tailor-made expeditions worldwide.",
       path: "/architecture-trips",
     }),
   component: Page,
@@ -92,13 +96,10 @@ function Page() {
         </ul>
         <p className="mt-6 max-w-3xl text-sm md:text-base leading-relaxed text-graphite">
           {t("trips.catalogue_p")}{" "}
-          <a
-            href="https://www.artchitectourstravel.com"
-            target="_blank"
-            rel="noreferrer"
-            className="underline"
-          >
-            artchitectourstravel.com
+          {/* Sibling trips website — same origin setting as the home-page link
+              (VITE_TRIPS_SITE_URL), so preview and production stay consistent. */}
+          <a href={`${TRIPS_SITE_URL}/trips`} className="underline">
+            {new URL(TRIPS_SITE_URL).host.replace(/^www\./, "")}
           </a>
           .
         </p>

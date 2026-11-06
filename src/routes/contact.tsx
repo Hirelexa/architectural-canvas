@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { localizedSeo } from "@/lib/seo-i18n";
 import { buildHead } from "@/lib/seo";
 import { Layout } from "@/components/site/Layout";
 import { PageTitle } from "@/components/site/ui";
@@ -37,10 +38,12 @@ export const Route = createFileRoute("/contact")({
   },
   head: () =>
     buildHead({
-      title: "Contact — Plan Your Architecture Tour · Artchitectours",
+      ...localizedSeo("contact", {
+        title: "Contact — Plan Your Architecture Tour · Artchitectours",
+        description:
+          "Contact Artchitectours to plan your architecture tour. Reach us by email, phone across multiple countries, or Skype — we reply within one business day.",
+      }),
       rawTitle: true,
-      description:
-        "Contact Artchitectours to plan your architecture tour. Reach us by email, phone across multiple countries, or Skype — we reply within one business day.",
       path: "/contact",
     }),
   component: Page,

@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { localizedSeo } from "@/lib/seo-i18n";
 import { buildHead } from "@/lib/seo";
 import { useMemo, useState } from "react";
 import { Layout } from "@/components/site/Layout";
@@ -12,10 +13,12 @@ import { Search } from "lucide-react";
 export const Route = createFileRoute("/tour-packages")({
   head: () =>
     buildHead({
-      title: "Architecture Tour Catalogue: 4h–3 Days · Artchitectours",
+      ...localizedSeo("tour-packages", {
+        title: "Architecture Tour Catalogue: 4h–3 Days · Artchitectours",
+        description:
+          "Choose a 4-hour, 8-hour, 2-day or 3-day guided architecture tour from our catalogue led by local architects, tailored to your interests and schedule.",
+      }),
       rawTitle: true,
-      description:
-        "Choose a 4-hour, 8-hour, 2-day or 3-day guided architecture tour from our catalogue led by local architects, tailored to your interests and schedule.",
       path: "/tour-packages",
     }),
   component: Page,

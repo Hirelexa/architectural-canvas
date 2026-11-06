@@ -110,6 +110,9 @@ let lastPageViewPath: string | null = null;
 
 /** Emits one page_view per distinct location (initial load + client navigations). */
 export function trackPageView(pathname: string, search = ""): void {
+  // Only remember the path once a hit can actually be sent; otherwise the first
+  // page of a visitor who accepts consent later would never be counted.
+  if (!isAnalyticsActive()) return;
   const path = `${pathname}${search}`;
   if (path === lastPageViewPath) return;
   lastPageViewPath = path;
