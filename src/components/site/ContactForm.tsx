@@ -15,21 +15,17 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { CTAButton } from "./ui";
-import { CountryFlag } from "./CountryFlag";
+import { CountrySelect } from "./CountrySelect";
+import { LANGUAGE_OPTIONS, languageOptionLabel } from "@/lib/language-options";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Recaptcha, RECAPTCHA_SITE_KEY, type RecaptchaHandle } from "./Recaptcha";
-import { useCreateInquiry, useCmsForm } from "@/hooks/use-api";
+import { useCreateInquiry, useCmsForm, useDestinations } from "@/hooks/use-api";
 import { ApiError, createTripInquiry } from "@/lib/api/client";
 import type { FormType, InquiryCreate } from "@/lib/api/types";
 import { useLanguage } from "../../lib/i18n";
 import { track } from "@/lib/analytics";
-import {
-  COUNTRIES,
-  getLocalizedCountryName,
-  getDefaultCountry,
-  type CountryItem,
-} from "@/lib/country-data";
+import { COUNTRIES } from "@/lib/country-data";
 
 export interface Field {
   name: string;
@@ -59,7 +55,6 @@ const DEFAULT_FIELDS: Field[] = [
   { name: "lastName", label: "Last name", required: true },
   { name: "email", label: "Email", type: "email", required: true },
   { name: "phone", label: "Phone", type: "tel" },
-  { name: "destination", label: "Country", required: true },
   { name: "groupSize", label: "Group size", type: "number", required: true },
   { name: "date", label: "Preferred date", type: "date" },
   { name: "message", label: "Message", textarea: true, full: true, required: true },
@@ -73,6 +68,7 @@ interface SubmittedInquirySummary {
   email: string;
   phone: string;
   country: string;
+  city?: string;
   date?: string;
   groupSize?: string;
   inquiryType?: string;
@@ -97,20 +93,21 @@ export function ContactForm({
   const { mutate } = useCreateInquiry();
   const { t, language } = useLanguage();
 
-  const defaultCountry = getDefaultCountry(language);
-  const initialCountry =
-    defaultValues?.country || defaultValues?.destination
-      ? COUNTRIES.find((c) => c.name === (defaultValues.country || defaultValues.destination))
-      : defaultCountry;
-  const [selectedCountry, setSelectedCountry] = useState<string>(
-    defaultValues?.country || defaultValues?.destination || defaultCountry.name,
-  );
-  const [phoneCountryCode, setPhoneCountryCode] = useState<string>(
-    initialCountry?.code || defaultCountry.code,
-  );
-  const [phoneDialCode, setPhoneDialCode] = useState<string>(
-    initialCountry?.dial || defaultCountry.dial,
-  );
+  // Client feedback 23/11 §4.1: no country is preselected — the field starts
+  // empty with a placeholder. A country passed in by the page (e.g. a prefilled
+  // link) is only used when it is a real country of the list.
+  const initialCountry = defaultValues?.country
+    ? COUNTRIES.find((c) => c.name === defaultValues.country)
+    : undefined;
+  const [selectedCountry, setSelectedCountry] = useState<string>(initialCountry?.name ?? "");
+  const [phoneCountryCode, setPhoneCountryCode] = useState<string>(initialCountry?.code ?? "");
+  const [phoneDialCode, setPhoneDialCode] = useState<string>(initialCountry?.dial ?? "");
+  // §4.2: the city the visitor wants to visit (prefilled from city/tour pages).
+  const [city, setCity] = useState<string>(defaultValues?.city ?? "");
+  const cityOptionsQuery = useDestinations({ destination_type: "tours", limit: 500 });
+  const cityOptions = Array.from(
+    new Set((cityOptionsQuery.data?.data ?? []).map((d) => d.name).filter(Boolean)),
+  ).sort((a, b) => a.localeCompare(b));
   const [phoneExplicitlyChanged, setPhoneExplicitlyChanged] = useState(false);
   const [phoneNumber, setPhoneNumber] = useState<string>(
     (defaultValues?.phone || "").replace(/^\+\d+\s*/, ""),
@@ -137,15 +134,7 @@ export function ContactForm({
     track("form_start", { form: formType });
   };
 
-  // Synchronize country and dial code when site language changes if untouched
-  useEffect(() => {
-    if (!defaultValues?.destination && !defaultValues?.country && !phoneExplicitlyChanged) {
-      const newDef = getDefaultCountry(language);
-      setSelectedCountry(newDef.name);
-      setPhoneDialCode(newDef.dial);
-      setPhoneCountryCode(newDef.code);
-    }
-  }, [language, defaultValues, phoneExplicitlyChanged]);
+  // No language-based default country any more (§4.1).
 
   // Admin-configurable field list
   const cmsFormQuery = useCmsForm(formType);
@@ -172,29 +161,28 @@ export function ContactForm({
 
   // Resolve active fields
   const baseFields = cmsFields ?? fields;
-  const resolvedFields = [...baseFields];
-
-  // Inject language preference if not present
+  // §4.4: language names are FIXED values — never machine translated (the CMS
+  // options used to come back as "PUERTO" / "GATO" in Spanish). The stored
+  // value is the English language name; the label is the language's own
+  // name in the visitor's language.
+  const langField: Field = {
+    name: "language",
+    label: t("form.label.language", "Preferred Language"),
+    select: true,
+    required: true,
+    options: LANGUAGE_OPTIONS.map((o) => ({
+      value: o.value,
+      label: languageOptionLabel(o, language),
+    })),
+  };
+  const resolvedFields = baseFields
+    // the City field (§4.2) replaces any "destination"/"city" text field
+    .filter((f) => f.name !== "destination" && f.name !== "city")
+    .map((f) => (f.name === "language" ? { ...langField, required: f.required } : f));
   if (!resolvedFields.some((f) => f.name === "language")) {
     const msgIdx = resolvedFields.findIndex((f) => f.textarea);
-    const langField: Field = {
-      name: "language",
-      label: t("form.label.language", "Preferred Language"),
-      select: true,
-      required: true,
-      options: [
-        { value: "English", label: "English" },
-        { value: "Spanish", label: "Spanish" },
-        { value: "French", label: "French" },
-        { value: "Portuguese", label: "Portuguese" },
-        { value: "Catalan", label: "Catalan" },
-      ],
-    };
-    if (msgIdx !== -1) {
-      resolvedFields.splice(msgIdx, 0, langField);
-    } else {
-      resolvedFields.push(langField);
-    }
+    if (msgIdx !== -1) resolvedFields.splice(msgIdx, 0, langField);
+    else resolvedFields.push(langField);
   }
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -236,13 +224,13 @@ export function ContactForm({
       }
     }
 
-    // Force country selector value into destination & country keys
+    // Country (database country format: English name) and City (§4.1 / §4.2).
     values.country = selectedCountry;
-    values.destination = selectedCountry;
+    if (city.trim()) values.city = city.trim();
 
     // Combine phone with dial code if phone entered
     if (phoneNumber.trim()) {
-      values.phone = `${phoneDialCode} ${phoneNumber.trim()}`;
+      values.phone = `${phoneDialCode ? `${phoneDialCode} ` : ""}${phoneNumber.trim()}`;
     }
 
     // Serialize calendar picker date if picked
@@ -290,6 +278,7 @@ export function ContactForm({
     // Collect extra fields to embed into message
     const extraNotes: string[] = [];
     if (values.country) extraNotes.push(`Country: ${values.country}`);
+    if (values.city) extraNotes.push(`City: ${values.city}`);
     if (values.date) extraNotes.push(`Preferred Date: ${values.date}`);
     if (values.packageType) extraNotes.push(`Package / Option: ${values.packageType}`);
     if (values.duration) extraNotes.push(`Duration: ${values.duration}`);
@@ -313,6 +302,7 @@ export function ContactForm({
       email: values.email || "",
       phone: values.phone || "",
       country: selectedCountry,
+      city: values.city,
       date: values.date,
       groupSize: values.groupSize,
       inquiryType: mappedInquiryType,
@@ -321,19 +311,27 @@ export function ContactForm({
       subscribeNewsletter: newsletterChecked || values.subscribeNewsletter === "true",
     };
 
+    // §4: every value goes to its own column of trip.inquiries (see
+    // backend trip-service InquiryCreateSchema) — nothing only inside the message.
+    const groupSizeNumber = values.groupSize ? parseInt(values.groupSize, 10) : NaN;
     const tripPayload = {
       firstName,
       lastName,
       email: values.email || "",
       phone: values.phone || "",
-      country: selectedCountry,
-      destination: selectedCountry,
-      groupSize: values.groupSize ? Number(values.groupSize) : undefined,
+      country: selectedCountry || undefined,
+      city: values.city || undefined,
+      destination: values.city || undefined,
+      groupSize: Number.isFinite(groupSizeNumber) ? groupSizeNumber : undefined,
       inquiryType: mappedInquiryType,
       message: finalMessage,
       language: values.language || "English",
       subscribeNewsletter: summary.subscribeNewsletter,
-      date: values.date,
+      preferredDate: values.date || undefined,
+      packageType: values.packageType || undefined,
+      duration: values.duration || undefined,
+      interests: values.interests || undefined,
+      source: `Tours Website · ${formType}`,
       recaptchaToken: recaptchaToken || undefined,
     };
 
@@ -360,9 +358,9 @@ export function ContactForm({
           formType,
           name: `${firstName} ${lastName}`.trim(),
           email: values.email || "",
-          city: selectedCountry,
+          city: values.city || "",
           country: selectedCountry,
-          destination: selectedCountry,
+          destination: values.city || "",
           phone: values.phone,
           date: values.date,
           packageType: values.packageType,
@@ -430,11 +428,6 @@ export function ContactForm({
   };
 
   const submitting = status === "submitting";
-
-  // Sorted countries by active locale name
-  const sortedCountries = [...COUNTRIES].sort((a, b) =>
-    getLocalizedCountryName(a, language).localeCompare(getLocalizedCountryName(b, language)),
-  );
 
   return (
     <>
@@ -668,36 +661,19 @@ export function ContactForm({
                     {t("form.label.phone", "Teléfono")}
                   </span>
                   <div className="flex border-2 border-ink/70 bg-paper focus-within:border-ink focus-within:ring-2 focus-within:ring-ink/20 transition-colors">
-                    {/* Country calling code dropdown */}
-                    <div className="relative border-r-2 border-ink/40 w-[140px] shrink-0 bg-neutral-50 flex items-center pl-2">
-                      <CountryFlag
-                        code={phoneCountryCode}
-                        name={phoneCountryCode}
-                        className="w-5 h-3.5 object-cover rounded-[2px] shadow-xs border border-ink/20 shrink-0"
-                      />
-                      <select
+                    {/* Country calling code — flag images, no default (§4.1) */}
+                    <div className="relative border-r-2 border-ink/40 w-[118px] shrink-0 bg-neutral-50 flex items-center">
+                      <CountrySelect
+                        variant="dial"
                         value={phoneCountryCode}
-                        onChange={(e) => {
+                        onChange={(c) => {
                           setPhoneExplicitlyChanged(true);
-                          const code = e.target.value;
-                          setPhoneCountryCode(code);
-                          const matched = COUNTRIES.find((c) => c.code === code);
-                          if (matched) {
-                            setPhoneDialCode(matched.dial);
-                          }
+                          setPhoneCountryCode(c?.code ?? "");
+                          setPhoneDialCode(c?.dial ?? "");
                         }}
                         disabled={submitting}
-                        aria-label={t("form.label.phone_country", "Country calling code")}
-                        title={t("form.label.phone_country", "Country calling code")}
-                        className="w-full bg-transparent pl-1.5 pr-6 py-2.5 text-xs font-mono font-bold text-ink outline-none appearance-none cursor-pointer"
-                      >
-                        {sortedCountries.map((c) => (
-                          <option key={c.code} value={c.code} className="font-mono text-xs">
-                            {c.flag} {c.dial} ({c.code})
-                          </option>
-                        ))}
-                      </select>
-                      <ChevronDown className="w-3.5 h-3.5 text-graphite/70 absolute right-1.5 pointer-events-none" />
+                        ariaLabel={t("form.label.phone_country", "Country calling code")}
+                      />
                     </div>
 
                     {/* National phone number input */}
@@ -723,47 +699,56 @@ export function ContactForm({
               <div className="flex items-center gap-2 border-b border-ink/30 pb-2">
                 <Globe className="w-4 h-4 text-coral" />
                 <span className="text-xs uppercase font-extrabold tracking-widest text-ink">
-                  {t("form.section.preferences", "2. Tour & Itinerary Preferences")}
+                  {t("form.section.tour_details", "2. Your Tour Details & Preferences")}
                 </span>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {/* Country Selector (Replacing Destination Field) */}
-                <label className="flex flex-col gap-1.5 group">
+                {/* Country — no default, flags (§4.1) */}
+                <div className="flex flex-col gap-1.5 group">
                   <span className="text-[11px] md:text-xs uppercase tracking-wider font-bold text-graphite group-focus-within:text-ink">
-                    {t("form.label.country", "País / Destino")} *
+                    {t("form.label.country_select", "Country")} *
                   </span>
                   <div className="relative flex items-center border-2 border-ink/70 bg-paper focus-within:border-ink focus-within:ring-2 focus-within:ring-ink/20 transition-colors">
-                    <select
+                    <CountrySelect
+                      name="country"
                       required
-                      name="destination"
+                      allowOther
                       value={selectedCountry}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        setSelectedCountry(val);
-                        const matched = COUNTRIES.find((c) => c.name === val);
-                        if (matched) {
-                          setPhoneDialCode(matched.dial);
-                          setPhoneCountryCode(matched.code);
+                      onChange={(c, value) => {
+                        setSelectedCountry(value);
+                        if (c && !phoneExplicitlyChanged) {
+                          setPhoneDialCode(c.dial);
+                          setPhoneCountryCode(c.code);
                         }
                       }}
                       disabled={submitting}
-                      className="w-full bg-transparent pl-3 pr-8 py-2.5 text-sm font-mono outline-none appearance-none cursor-pointer"
-                    >
-                      <option value="" disabled>
-                        {t("form.label.select_country", "Selecciona un país")}
-                      </option>
-                      {sortedCountries.map((c) => (
-                        <option key={c.code} value={c.name} className="font-mono text-sm">
-                          {c.flag} {getLocalizedCountryName(c, language)} ({c.code})
-                        </option>
-                      ))}
-                      <option value="Other / Multiple countries">
-                        {t("form.other_multiple_countries", "🌐 Other / Multiple countries")}
-                      </option>
-                    </select>
-                    <ChevronDown className="w-4 h-4 text-graphite/70 absolute right-2.5 pointer-events-none" />
+                      ariaLabel={t("form.label.country_select", "Country")}
+                    />
                   </div>
+                </div>
+
+                {/* City the visitor wants to visit (§4.2) */}
+                <label className="flex flex-col gap-1.5 group">
+                  <span className="text-[11px] md:text-xs uppercase tracking-wider font-bold text-graphite group-focus-within:text-ink">
+                    {t("form.label.city", "City")}
+                  </span>
+                  <input
+                    type="text"
+                    name="city"
+                    list="contact-city-options"
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                    disabled={submitting}
+                    autoComplete="off"
+                    placeholder={t("form.placeholder.city", "Which city would you like to visit?")}
+                    className="w-full border-2 border-ink/70 bg-paper px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-ink focus:ring-2 focus:ring-ink/20 disabled:cursor-not-allowed"
+                  />
+                  <datalist id="contact-city-options">
+                    {cityOptions.map((name) => (
+                      <option key={name} value={name} />
+                    ))}
+                  </datalist>
                 </label>
 
                 {/* Group size */}
@@ -859,6 +844,7 @@ export function ContactForm({
                         "email",
                         "phone",
                         "destination",
+                        "city",
                         "country",
                         "groupSize",
                         "date",

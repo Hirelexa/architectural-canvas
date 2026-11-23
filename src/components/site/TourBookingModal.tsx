@@ -4,8 +4,7 @@ import { PayPalScriptProvider, PayPalButtons, FUNDING } from "@paypal/react-payp
 import { createTripInquiry, createPublicBooking, confirmPaypalOrder, fetchBankTransferSettings, type BankTransferSettings } from "@/lib/api/client";
 import { TourBankPaymentStatus, bankReturnUrl, readBankBookingParam } from "./TourBankPaymentStatus";
 import { useLanguage, type Language } from "@/lib/i18n";
-import { COUNTRIES, getLocalizedCountryName, getDefaultCountry } from "@/lib/country-data";
-import { CountryFlag } from "./CountryFlag";
+import { CountrySelect } from "./CountrySelect";
 import { MapPin, Building2, ChevronLeft, Check, Landmark, Zap } from "lucide-react";
 
 const PAYPAL_CLIENT_ID = import.meta.env.VITE_PAYPAL_CLIENT_ID as string;
@@ -204,10 +203,15 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
   const [startingTime, setStartingTime] = useState<string>("10:00");
 
   // Step 2 State (Customer Details)
-  const [fullName, setFullName] = useState("");
-  const defaultCountry = getDefaultCountry(language);
-  const [countryCode, setCountryCode] = useState(defaultCountry.dial);
-  const [phoneCountryCode, setPhoneCountryCode] = useState(defaultCountry.code);
+  // Client feedback 23/11 §10.1: the customer fields match the database —
+  // first name / last name (users.first_name / last_name), email, phone,
+  // country (users.country, no default, flags) and comments (bookings.notes).
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const fullName = `${firstName} ${lastName}`.trim();
+  const [customerCountry, setCustomerCountry] = useState("");
+  const [countryCode, setCountryCode] = useState("");
+  const [phoneCountryCode, setPhoneCountryCode] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [comments, setComments] = useState("");
@@ -483,7 +487,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
 
   const handleStep2Submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!fullName || !email) return;
+    if (!firstName.trim() || !lastName.trim() || !email || !customerCountry) return;
     setStep(3);
     setSubStep3("method");
   };
@@ -502,7 +506,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
 
   const handleLockedInquirySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!fullName || !email) return;
+    if (!firstName.trim() || !lastName.trim() || !email || !customerCountry) return;
 
     setIsSubmitting(true);
     const newInquiryId = `INQ${String(Math.floor(100000 + Math.random() * 900000))}`;
@@ -515,24 +519,28 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
       `Tour Title: ${formattedTourTitle}`,
       `Destination: ${tour.city}`,
       `Full Name: ${fullName}`,
+      `Country: ${customerCountry}`,
       `Email: ${email}`,
-      `Phone: ${countryCode} ${phone}`.trim(),
+      `Phone: ${[countryCode, phone.trim()].filter(Boolean).join(" ")}`,
       `Estimated Group Size: ${numPeople}`,
       `Customer Notes: ${comments || "N/A"}`,
       `----------------------------------`
     ].join("\n");
 
     const payload = {
-      firstName: fullName.split(" ")[0] || fullName,
-      lastName: fullName.split(" ").slice(1).join(" ") || "",
+      firstName: firstName.trim(),
+      lastName: lastName.trim(),
+      country: customerCountry || undefined,
+      city: tour.city || undefined,
       email: email,
-      phone: `${countryCode} ${phone}`.trim(),
+      phone: [countryCode, phone.trim()].filter(Boolean).join(" "),
       destination: tour.city,
       groupSize: numPeople,
       inquiryType: "Locked Tour Quote Request",
       message: fullMessage,
       language: "English",
       subscribeNewsletter: false,
+      source: "Tours Website · tour-quote",
     };
 
     try {
@@ -599,7 +607,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
       numPeople: numPeople,
       fullName: fullName,
       email: email,
-      phone: `${countryCode} ${phone}`.trim(),
+      phone: [countryCode, phone.trim()].filter(Boolean).join(" "),
       comments: comments,
       paymentMethod: method,
       subtotal: subtotal,
@@ -618,23 +626,32 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
     };
 
     const inquiryPayload = {
-      firstName: fullName.split(" ")[0] || fullName,
-      lastName: fullName.split(" ").slice(1).join(" ") || "",
+      firstName: firstName.trim(),
+      lastName: lastName.trim(),
+      country: customerCountry || undefined,
+      city: tour.city || undefined,
       email: email,
-      phone: `${countryCode} ${phone}`.trim(),
+      phone: [countryCode, phone.trim()].filter(Boolean).join(" "),
       destination: tour.city,
       groupSize: numPeople,
       inquiryType: `Tour Booking (${selectedPackage.toUpperCase()} - ${preferredSchedule === "morning" ? "Morning" : "Afternoon"} ${startingTime})`,
       message: fullMessage,
       language: "English",
       subscribeNewsletter: false,
+      packageType: selectedPackage,
+      preferredDate: departureDateIso || undefined,
+      source: "Tours Website · tour-booking",
     };
 
     const bookingPayload = {
       tripSlug: String(tour.slug || tour.id || ""),
       name: fullName,
+      firstName: firstName.trim(),
+      lastName: lastName.trim(),
+      country: customerCountry || undefined,
+      comments: comments.trim() || undefined,
       email: email,
-      phone: `${countryCode} ${phone}`.trim(),
+      phone: [countryCode, phone.trim()].filter(Boolean).join(" "),
       travelers: numPeople,
       paymentMethod: method === "openbank" ? "openbank" : method === "bank" ? "bank" : "paypal",
       tourDuration: selectedPackage,
@@ -932,16 +949,31 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                   </div>
 
                   <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-                    <div>
-                      <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 800, textTransform: "uppercase", marginBottom: "4px" }}>{t("booking.full_name_req", "Full Name *")}</label>
-                      <input
-                        type="text"
-                        required
-                        value={fullName}
-                        onChange={(e) => setFullName(e.target.value)}
-                        placeholder="e.g. John Doe"
-                        style={{ width: "100%", padding: "8px 12px", border: "1.5px solid #000", borderRadius: "6px", fontFamily: "inherit", fontWeight: 600, fontSize: "0.88rem" }}
-                      />
+                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+                      <div>
+                        <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 800, textTransform: "uppercase", marginBottom: "4px" }}>{t("booking.first_name", "First name")} *</label>
+                        <input
+                          type="text"
+                          required
+                          autoComplete="given-name"
+                          value={firstName}
+                          onChange={(e) => setFirstName(e.target.value)}
+                          placeholder="John"
+                          style={{ width: "100%", padding: "8px 12px", border: "1.5px solid #000", borderRadius: "6px", fontFamily: "inherit", fontWeight: 600, fontSize: "0.88rem" }}
+                        />
+                      </div>
+                      <div>
+                        <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 800, textTransform: "uppercase", marginBottom: "4px" }}>{t("booking.last_name", "Last name")} *</label>
+                        <input
+                          type="text"
+                          required
+                          autoComplete="family-name"
+                          value={lastName}
+                          onChange={(e) => setLastName(e.target.value)}
+                          placeholder="Smith"
+                          style={{ width: "100%", padding: "8px 12px", border: "1.5px solid #000", borderRadius: "6px", fontFamily: "inherit", fontWeight: 600, fontSize: "0.88rem" }}
+                        />
+                      </div>
                     </div>
 
                     <div>
@@ -956,28 +988,40 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                       />
                     </div>
 
+                    <div>
+                      <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 800, textTransform: "uppercase", marginBottom: "4px" }}>{t("booking.country", "Country")} *</label>
+                      <div style={{ position: "relative", background: "#fff", color: "#000", border: "1.5px solid #000", borderRadius: "6px" }}>
+                        <CountrySelect
+                          required
+                          value={customerCountry}
+                          onChange={(c, value) => {
+                            setCustomerCountry(value);
+                            if (c && !phoneCountryCode) {
+                              setPhoneCountryCode(c.code);
+                              setCountryCode(c.dial);
+                            }
+                          }}
+                          ariaLabel={t("booking.country", "Country")}
+                        />
+                      </div>
+                    </div>
+
                     <div style={{ display: "grid", gridTemplateColumns: "1.3fr 0.7fr", gap: "10px" }}>
                       <div>
                         <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 800, textTransform: "uppercase", marginBottom: "4px" }}>{t("booking.phone", "Phone")}</label>
                         <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
                           <div style={{ display: "flex", alignItems: "center", gap: "6px", background: "#fff", border: "1.5px solid #000", borderRadius: "6px", padding: "0 6px" }}>
-                            <CountryFlag code={phoneCountryCode} name={phoneCountryCode} className="w-5 h-3.5 object-cover rounded-[2px] shrink-0" />
-                            <select
+                            <div style={{ position: "relative", minWidth: "104px", color: "#000" }}>
+                            <CountrySelect
+                              variant="dial"
                               value={phoneCountryCode}
-                              onChange={(e) => {
-                                const code = e.target.value;
-                                setPhoneCountryCode(code);
-                                const matched = COUNTRIES.find((c) => c.code === code);
-                                if (matched) setCountryCode(matched.dial);
+                              onChange={(c) => {
+                                setPhoneCountryCode(c?.code ?? "");
+                                setCountryCode(c?.dial ?? "");
                               }}
-                              style={{ width: "95px", padding: "8px 2px", border: "none", outline: "none", fontFamily: "inherit", fontWeight: 700, fontSize: "0.75rem", background: "transparent", cursor: "pointer" }}
-                            >
-                              {COUNTRIES.map((c) => (
-                                <option key={c.code} value={c.code}>
-                                  {c.flag} {c.dial} ({c.code})
-                                </option>
-                              ))}
-                            </select>
+                              ariaLabel={t("form.label.phone_country", "Country calling code")}
+                            />
+                          </div>
                           </div>
                           <input
                             type="tel"
@@ -1618,39 +1662,48 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                       {t("booking.step2_title", "Customer Information")}
                     </h3>
 
-                    <div>
-                      <label style={{ display: "block", fontSize: "0.72rem", fontWeight: 700, textTransform: "uppercase", marginBottom: "4px" }}>{t("booking.full_name", "First and last name")}</label>
-                      <input
-                        type="text"
-                        required
-                        value={fullName}
-                        onChange={(e) => setFullName(e.target.value)}
-                        placeholder="John Smith"
-                        style={{ width: "100%", background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "9px 16px", borderRadius: "9999px", border: "1px solid #000", outline: "none", fontSize: "0.85rem", boxSizing: "border-box" }}
-                      />
+                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+                      <div>
+                        <label style={{ display: "block", fontSize: "0.72rem", fontWeight: 700, textTransform: "uppercase", marginBottom: "4px" }}>{t("booking.first_name", "First name")}</label>
+                        <input
+                          type="text"
+                          required
+                          autoComplete="given-name"
+                          value={firstName}
+                          onChange={(e) => setFirstName(e.target.value)}
+                          placeholder="John"
+                          style={{ width: "100%", background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "9px 16px", borderRadius: "9999px", border: "1px solid #000", outline: "none", fontSize: "0.85rem", boxSizing: "border-box" }}
+                        />
+                      </div>
+                      <div>
+                        <label style={{ display: "block", fontSize: "0.72rem", fontWeight: 700, textTransform: "uppercase", marginBottom: "4px" }}>{t("booking.last_name", "Last name")}</label>
+                        <input
+                          type="text"
+                          required
+                          autoComplete="family-name"
+                          value={lastName}
+                          onChange={(e) => setLastName(e.target.value)}
+                          placeholder="Smith"
+                          style={{ width: "100%", background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "9px 16px", borderRadius: "9999px", border: "1px solid #000", outline: "none", fontSize: "0.85rem", boxSizing: "border-box" }}
+                        />
+                      </div>
                     </div>
 
                     <div>
                       <label style={{ display: "block", fontSize: "0.72rem", fontWeight: 700, textTransform: "uppercase", marginBottom: "4px" }}>{t("booking.phone_number", "Phone number")}</label>
                       <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
                         <div style={{ display: "flex", alignItems: "center", gap: "6px", background: "#fff", borderRadius: "9999px", border: "1px solid #000", padding: "0 10px" }}>
-                          <CountryFlag code={phoneCountryCode} name={phoneCountryCode} className="w-5 h-3.5 object-cover rounded-[2px] shrink-0" />
-                          <select
-                            value={phoneCountryCode}
-                            onChange={(e) => {
-                              const code = e.target.value;
-                              setPhoneCountryCode(code);
-                              const matched = COUNTRIES.find((c) => c.code === code);
-                              if (matched) setCountryCode(matched.dial);
-                            }}
-                            style={{ background: "transparent", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "9px 4px", border: "none", outline: "none", fontSize: "0.75rem", cursor: "pointer", maxWidth: "120px" }}
-                          >
-                            {COUNTRIES.map((c) => (
-                              <option key={c.code} value={c.code}>
-                                {c.flag} {c.dial} ({c.code})
-                              </option>
-                            ))}
-                          </select>
+                          <div style={{ position: "relative", minWidth: "104px", color: "#000" }}>
+                            <CountrySelect
+                              variant="dial"
+                              value={phoneCountryCode}
+                              onChange={(c) => {
+                                setPhoneCountryCode(c?.code ?? "");
+                                setCountryCode(c?.dial ?? "");
+                              }}
+                              ariaLabel={t("form.label.phone_country", "Country calling code")}
+                            />
+                          </div>
                         </div>
                         <input
                           type="tel"
@@ -1673,6 +1726,24 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                         placeholder="john.smith@example.com"
                         style={{ width: "100%", background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "9px 16px", borderRadius: "9999px", border: "1px solid #000", outline: "none", fontSize: "0.85rem", boxSizing: "border-box" }}
                       />
+                    </div>
+
+                    <div>
+                      <label style={{ display: "block", fontSize: "0.72rem", fontWeight: 800, textTransform: "uppercase", marginBottom: "4px" }}>{t("booking.country", "Country")} *</label>
+                      <div style={{ position: "relative", background: "#fff", color: "#000", border: "1px solid #000", borderRadius: "9999px" }}>
+                        <CountrySelect
+                          required
+                          value={customerCountry}
+                          onChange={(c, value) => {
+                            setCustomerCountry(value);
+                            if (c && !phoneCountryCode) {
+                              setPhoneCountryCode(c.code);
+                              setCountryCode(c.dial);
+                            }
+                          }}
+                          ariaLabel={t("booking.country", "Country")}
+                        />
+                      </div>
                     </div>
 
                     <div>

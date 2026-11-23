@@ -19,6 +19,12 @@ export const queryKeys = {
   blogPosts: (params?: api.BlogPostsParams) => ["blog-posts", params ?? {}] as const,
   blogIndex: (params?: api.BlogPostsParams) => ["blog-index", params ?? {}] as const,
   blogPost: (slug: string) => ["blog-post", slug] as const,
+  cityPosts: (input: {
+    citySlug?: string;
+    cityName?: string;
+    extraSlugs?: string[];
+    limit?: number;
+  }) => ["city-posts", input] as const,
   news: (params?: api.NewsParams) => ["news", params ?? {}] as const,
   eventsInfo: (lang?: string) => ["events-info", lang ?? ""] as const,
   stats: () => ["stats"] as const,
@@ -77,6 +83,28 @@ export function blogIndexQueryOptions(params?: api.BlogPostsParams) {
     queryKey: queryKeys.blogIndex(params),
     queryFn: () => api.getBlogIndex(params),
     placeholderData: keepPreviousData,
+  });
+}
+
+export function cityPostsQueryOptions(input: {
+  citySlug?: string;
+  cityName?: string;
+  extraSlugs?: string[];
+  limit?: number;
+}) {
+  return queryOptions({
+    queryKey: queryKeys.cityPosts(input),
+    queryFn: () => api.getCityPosts(input),
+  });
+}
+
+export function useCityPosts(
+  input: { citySlug?: string; cityName?: string; extraSlugs?: string[]; limit?: number },
+  options?: { enabled?: boolean },
+) {
+  return useQuery({
+    ...cityPostsQueryOptions(input),
+    enabled: options?.enabled ?? Boolean(input.citySlug || input.cityName),
   });
 }
 

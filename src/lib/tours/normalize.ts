@@ -13,6 +13,7 @@
  *    so SSR payloads stay small; the detail page still receives everything.
  */
 import type { TourDetail, TourListItem } from "../api/types";
+import { originalImageUrl } from "../images";
 import { normalizeLangCode } from "../translator";
 import { excerpt, htmlToText } from "../content/html-sanitize";
 
@@ -98,8 +99,12 @@ export function rawTripToTourListItem(trip: RawTrip, language?: string): TourLis
   const isSpain =
     cityLower.includes("spain") ||
     ["barcelona", "madrid", "seville", "valencia", "bilbao"].some((c) => cityLower.includes(c));
-  const gallery: string[] = (meta.gallery || []).filter(Boolean);
-  const heroImage = trip.cover_image || gallery[0] || FALLBACK_HERO;
+  // §2.2: originals instead of WordPress resized copies (…-300x200.jpg).
+  const gallery: string[] = (meta.gallery || [])
+    .map((g: unknown) => (typeof g === "string" ? g : (g as { url?: string } | null)?.url))
+    .filter(Boolean)
+    .map((g: string) => originalImageUrl(g));
+  const heroImage = originalImageUrl(trip.cover_image) || gallery[0] || FALLBACK_HERO;
 
   const minPax = firstNumber(
     trip.min_pax,

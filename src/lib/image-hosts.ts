@@ -18,7 +18,14 @@ export const LEGACY_IMAGE_HOSTS = [
   "artchitectourstravel.com",
   "www.artchitectours.es",
   "www.artchitectours.fr",
+  "www.artchitectours.cat",
 ] as const;
+
+/**
+ * New-platform media storage (client feedback 23/11 §2.1): admin uploads and
+ * the migrated legacy images live on Cloudinary.
+ */
+export const PLATFORM_IMAGE_HOSTS = ["res.cloudinary.com"] as const;
 
 /**
  * Every width requested through `optimizedSrc` / `srcSetFor` must be listed here:
@@ -37,7 +44,7 @@ export function hostnameOf(url: string | null | undefined): string | null {
 
 /** Legacy hosts plus the backend host (admin uploads), de-duplicated. */
 export function imageHosts(backendUrl?: string | null): string[] {
-  const hosts = new Set<string>(LEGACY_IMAGE_HOSTS);
+  const hosts = new Set<string>([...LEGACY_IMAGE_HOSTS, ...PLATFORM_IMAGE_HOSTS]);
   const backend = hostnameOf(backendUrl);
   if (backend) hosts.add(backend);
   return [...hosts];

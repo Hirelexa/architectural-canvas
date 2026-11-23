@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
 import type { BlogPostCard } from "@/lib/blog/content";
-import { CoralBadge } from "./ui";
 import { useLanguage } from "@/lib/i18n";
 import { optimizedSrc, srcSetFor, SIZES } from "@/lib/images";
 
@@ -34,7 +33,6 @@ interface BlogCardProps {
  */
 export function BlogCard({ post, priority = false, className = "" }: BlogCardProps) {
   const { t } = useLanguage();
-  const category = post.categories.find((c) => c !== "Blog") ?? post.categories[0] ?? null;
   return (
     <article
       className={`group relative flex flex-col border-2 border-ink -m-[1px] bg-paper ${className}`}
@@ -56,11 +54,6 @@ export function BlogCard({ post, priority = false, className = "" }: BlogCardPro
             decoding="async"
             className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
-          {category && (
-            <div className="pointer-events-none absolute top-3 left-3">
-              <CoralBadge>{category}</CoralBadge>
-            </div>
-          )}
         </div>
         <div className="flex flex-col gap-2 p-4 md:p-5 flex-1">
           <h3 className="uppercase font-bold text-xs md:text-sm leading-snug line-clamp-3">

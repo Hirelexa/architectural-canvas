@@ -7,7 +7,10 @@ import { Reveal } from "@/components/site/Reveal";
 import { TourCard } from "@/components/site/TourCard";
 import { TourBookingModal } from "@/components/site/TourBookingModal";
 import { ExclusiveToursInfo } from "@/components/site/ExclusiveToursInfo";
+import { BlogCard } from "@/components/site/BlogCard";
 import {
+  cityPostsQueryOptions,
+  useCityPosts,
   destinationsQueryOptions,
   tourQueryOptions,
   toursQueryOptions,
@@ -425,6 +428,16 @@ export const Route = createFileRoute("/tour/$slug")({
       cityDestinations?.data.find((d) => normalizeCityName(d.name) === wanted) ??
       cityDestinations?.data[0] ??
       null;
+    // §5.3: blog posts tagged with the tour's city (Admin → Blog Posts → City tags).
+    await queryClient
+      .ensureQueryData(
+        cityPostsQueryOptions(
+          cityDestination
+            ? { citySlug: cityDestination.slug, limit: 3 }
+            : { cityName: tour.city, limit: 3 },
+        ),
+      )
+      .catch(() => null);
     return { tour, cityDestination };
   },
   head: ({ loaderData }) => {
@@ -527,6 +540,12 @@ function TourDetail() {
   }, [allToursQuery.data, tour]);
 
   const displayedOtherTours = otherCityTours.length > 0 ? otherCityTours : fallbackTours;
+  const cityPostsQuery = useCityPosts(
+    cityDestination
+      ? { citySlug: cityDestination.slug, limit: 3 }
+      : { cityName: tour?.city, limit: 3 },
+  );
+  const cityPosts = cityPostsQuery.data?.data ?? [];
   const isSameCity = otherCityTours.length > 0;
 
   const breadcrumbs = useMemo(() => {
@@ -536,6 +555,16 @@ function TourDetail() {
         label: t("nav.destinations", "Destinations"),
         to: "/destinations",
       },
+      // Country → City → Tour (§8.3)
+      ...(cityDestination?.country
+        ? [
+            {
+              label: cityDestination.country,
+              to: "/destinations",
+              search: { country: cityDestination.country },
+            },
+          ]
+        : []),
       ...(tour.city
         ? [
             cityDestination
@@ -861,10 +890,44 @@ function TourDetail() {
 
       {/* Exclusive & Private Tours info — same content as the Contact page */}
       <div className="border-b-2 border-ink bg-graphite text-paper px-6 md:px-12 py-8 md:py-10">
-        <div className="max-w-3xl mx-auto w-full">
+        <div className="max-w-3xl mx-auto w-full flex flex-col gap-4">
           <ExclusiveToursInfo />
+          {/* §8.1: "More info" → "Contact us", prefilled with the city and the tour */}
+          <Link
+            to="/contact"
+            search={{ city: tour.city, tour: tour.title }}
+            className="self-center inline-flex items-center gap-2 bg-coral text-ink border-2 border-ink px-6 py-3 text-xs md:text-sm font-bold uppercase tracking-wider hover:brightness-95 active:scale-95 transition-all"
+          >
+            {t("common.contact_us", "Contact us")} →
+          </Link>
         </div>
       </div>
+
+      {/* §5.3: recommended articles for this tour's city */}
+      {cityPosts.length > 0 && (
+        <section aria-labelledby="tour-articles-heading" className="border-b-2 border-ink">
+          <div className="bg-ink text-paper px-6 md:px-12 py-3.5 border-b-2 border-ink flex items-center justify-between gap-2 uppercase font-bold text-sm tracking-wider">
+            <h2 id="tour-articles-heading" className="flex items-center gap-2">
+              <span className="text-coral">·</span>
+              {t("tours.related_articles", "Recommended articles about {city}").replace(
+                "{city}",
+                tour.city,
+              )}
+            </h2>
+            <Link
+              to="/blog"
+              className="text-xs normal-case font-normal hover:text-coral transition-colors underline underline-offset-4"
+            >
+              {t("blog.all_articles", "All articles")} →
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+            {cityPosts.map((post) => (
+              <BlogCard key={post.slug} post={post} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Other Tours in the Same City Section */}
       <section className="border-t-2 border-ink bg-paper">

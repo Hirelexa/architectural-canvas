@@ -6,6 +6,7 @@
 import { convertFusionShortcodes } from "../content/shortcodes";
 import { excerpt, htmlToText, sanitizeHtml } from "../content/html-sanitize";
 import { resolveLegacyRedirect } from "../redirects";
+import { originalImageUrl } from "../images";
 
 export interface BlogPostRaw {
   id: string;
@@ -17,6 +18,8 @@ export interface BlogPostRaw {
   cover_image?: string | null;
   categories?: string | null;
   tags?: string | null;
+  /** Tours city tags (comma-separated destination slugs) — client feedback 23/11 §5.3. */
+  cities?: string | null;
   author_name?: string | null;
   author_id?: string | null;
   is_published?: boolean | null;
@@ -36,6 +39,8 @@ export interface BlogPostCard {
   author: string | null;
   categories: string[];
   tags: string[];
+  /** Destination slugs of the Tours cities the post is tagged with (Admin Portal). */
+  cities: string[];
   /** Path on the old WordPress site, kept for the 301 matrix / canonical history. */
   legacyPath: string;
 }
@@ -68,12 +73,16 @@ export function normaliseTitle(title: string): string {
 const LEGACY_HOSTS = /^(https?:)?\/\/(www\.)?artchitectours\.com(\/|$)/i;
 
 /** Rewrites links inside migrated bodies to the new site when a 301 mapping exists. */
-export function rewriteLegacyUrl(url: string, attr: "href" | "src"): string {
+export function rewriteLegacyUrl(
+  url: string,
+  attr: "href" | "src",
+  /** Lower-cased, decoded post slugs: old `/{slug}/` links become `/blog/{slug}` (§5.2). */
+  postSlugs?: Set<string>,
+): string {
   if (attr !== "href") {
-    // Images: force https on the legacy media host (mixed content otherwise).
-    return url.replace(
-      /^http:\/\/(www\.)?artchitectours\.com\//i,
-      "https://www.artchitectours.com/",
+    // Images: https + the original upload instead of a WordPress resized copy (§2.2).
+    return originalImageUrl(
+      url.replace(/^http:\/\/(www\.)?artchitectours\.com\//i, "https://www.artchitectours.com/"),
     );
   }
   if (!LEGACY_HOSTS.test(url)) return url;
@@ -82,7 +91,18 @@ export function rewriteLegacyUrl(url: string, attr: "href" | "src"): string {
     if (parsed.pathname.startsWith("/wp-content/"))
       return parsed.toString().replace(/^http:/, "https:");
     const target = resolveLegacyRedirect(parsed.pathname, parsed.search);
-    return target ?? (parsed.pathname.replace(/\/+$/, "") || "/");
+    if (target) return target;
+    const single = parsed.pathname.match(/^\/([^/]+)\/?$/);
+    if (single && postSlugs) {
+      let slug = single[1];
+      try {
+        slug = decodeURIComponent(slug);
+      } catch {
+        /* keep raw */
+      }
+      if (postSlugs.has(slug.toLowerCase())) return `/blog/${encodeURIComponent(slug)}`;
+    }
+    return parsed.pathname.replace(/\/+$/, "") || "/";
   } catch {
     return url;
   }
@@ -104,15 +124,16 @@ export function toBlogCard(raw: BlogPostRaw): BlogPostCard {
     author: raw.author_name ?? null,
     categories: splitTerms(raw.categories),
     tags: splitTerms(raw.tags),
+    cities: splitTerms(raw.cities),
     legacyPath: `/${raw.slug}/`,
   };
 }
 
-export function toBlogPostFull(raw: BlogPostRaw): BlogPostFull {
+export function toBlogPostFull(raw: BlogPostRaw, postSlugs?: Set<string>): BlogPostFull {
   const card = toBlogCard(raw);
   const converted = convertFusionShortcodes(raw.body ?? "");
   let html = sanitizeHtml(converted.html, {
-    rewriteUrl: (url, attr) => rewriteLegacyUrl(url, attr),
+    rewriteUrl: (url, attr) => rewriteLegacyUrl(url, attr, postSlugs),
   });
   // Drop a leading heading that merely repeats the title (the page renders its own H1).
   html = html.replace(/^\s*<h[2-6]>([\s\S]*?)<\/h[2-6]>/i, (whole, heading: string) =>

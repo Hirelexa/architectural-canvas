@@ -165,3 +165,43 @@ export function getCountryFlagUrl(countryCode: string): string {
   if (!countryCode || countryCode.length !== 2) return "";
   return `https://flagcdn.com/w40/${countryCode.toLowerCase()}.png`;
 }
+
+const DISPLAY_LOCALE: Record<string, string> = {
+  ENG: "en",
+  ESP: "es",
+  FRA: "fr",
+  PORT: "pt",
+  CAT: "ca",
+};
+const displayNamesCache = new Map<string, Intl.DisplayNames | null>();
+
+/**
+ * Country name in the visitor's language for all five site languages
+ * (Intl.DisplayNames; falls back to the stored ES/FR/EN names). The value
+ * saved in the database is always `country.name` (English).
+ */
+export function localizedCountryName(country: CountryItem, lang: string = "ENG"): string {
+  const locale = DISPLAY_LOCALE[lang.toUpperCase()] ?? "en";
+  if (locale === "en") return country.name;
+  if (!displayNamesCache.has(locale)) {
+    try {
+      displayNamesCache.set(locale, new Intl.DisplayNames([locale], { type: "region" }));
+    } catch {
+      displayNamesCache.set(locale, null);
+    }
+  }
+  const dn = displayNamesCache.get(locale);
+  try {
+    const name = dn?.of(country.code);
+    if (name && name !== country.code) return name;
+  } catch {
+    /* fall through */
+  }
+  return getLocalizedCountryName(country, lang);
+}
+
+/** Flag image (SVG) for a country code — real flags instead of emoji letters. */
+export function getCountryFlagSvgUrl(countryCode: string): string {
+  if (!countryCode || countryCode.length !== 2) return "";
+  return `https://flagcdn.com/${countryCode.toLowerCase()}.svg`;
+}

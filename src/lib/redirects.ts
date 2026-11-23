@@ -8,6 +8,8 @@
  *   - exact matches win; query strings are preserved unless the target has its own
  */
 import { LEGACY_REDIRECTS } from "./redirects.generated";
+import { cityHubRedirect } from "./city-hub-redirects";
+import { DEFAULT_LOCALE, ENABLED_LOCALES, localizePath } from "./locale";
 
 function decodeKey(value: string): string {
   try {
@@ -58,6 +60,13 @@ function decodeURIComponentSafe(value: string): string {
 
 export function resolveLegacyRedirect(pathname: string, search = ""): string | null {
   const normalized = normalizePathname(pathname);
+  // Old city HUB pages of every language → the new city page in that language.
+  const hub = cityHubRedirect(normalized);
+  if (hub) {
+    // A language that is not published yet falls back to the default language page.
+    const locale = ENABLED_LOCALES.includes(hub.locale) ? hub.locale : DEFAULT_LOCALE;
+    return `${localizePath(hub.path, locale)}${search}`;
+  }
   const target = EXACT.get(normalized.toLowerCase());
   if (target) {
     // Never redirect a path onto itself (even with a different query string) —

@@ -15,6 +15,7 @@
  * It is pure and isomorphic so SSR and client render identical output.
  */
 import type { DestinationOut } from "../api/types";
+import { originalImageUrl } from "../images";
 import { applyTextCorrections } from "../content/corrections";
 import { excerpt, htmlToText, sanitizeHtml } from "../content/html-sanitize";
 import { decodeBase64Utf8 } from "../content/shortcodes";
@@ -72,7 +73,7 @@ function extractFromDecodedHtml(html: string, blocks: ContentBlock[], artefacts:
     const src = m[1].trim();
     if (!/^https?:\/\//i.test(src)) continue;
     const alt = (m[0].match(/alt\s*=\s*["']([^"']*)["']/i)?.[1] ?? "").trim();
-    blocks.push({ type: "image", src, alt });
+    blocks.push({ type: "image", src: originalImageUrl(src), alt });
     consumed = consumed.replace(m[0], " ");
   }
   const rest = htmlToText(consumed);

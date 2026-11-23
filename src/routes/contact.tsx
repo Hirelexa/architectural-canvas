@@ -102,9 +102,8 @@ function Page() {
               formType="contact"
               title="Contact form"
               defaultValues={{
+                // §4.2 / §8.1: city and tour pages prefill the City field.
                 city: city ?? destination ?? "",
-                destination:
-                  destination ?? (tour ? `${tour}${city ? ` (${city})` : ""}` : (city ?? "")),
                 groupSize: groupSize ?? "",
                 message:
                   message ??
@@ -117,7 +116,6 @@ function Page() {
                 { name: "lastName", label: "Last name", required: true },
                 { name: "email", label: "Email", type: "email", required: true },
                 { name: "phone", label: "Phone", type: "tel" },
-                { name: "destination", label: "Destination", required: true },
                 { name: "groupSize", label: "Group size", type: "number", required: true },
                 {
                   name: "inquiryType",

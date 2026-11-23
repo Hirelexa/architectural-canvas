@@ -36,8 +36,11 @@ const OPTIMIZER_URL: string =
   (import.meta.env.VITE_IMAGE_OPTIMIZER_URL as string | undefined)?.trim() ||
   `${WE_TRAVEL_API_BASE_URL}/images`;
 
-/** Re-encode quality for Vercel (0–100); 75 is Vercel's own default. */
-const VERCEL_QUALITY = 75;
+/**
+ * Re-encode quality for Vercel (0–100). Client feedback 23/11 §2.2: Vercel's
+ * default (75) visibly softened architectural photos — 85 keeps fine detail.
+ */
+const VERCEL_QUALITY = 85;
 
 const ALLOWED_HOSTS = new Set(imageHosts(BACKEND_URL));
 
@@ -89,3 +92,22 @@ export const SIZES = {
   hero: "(min-width: 1024px) 60vw, 100vw",
   full: "100vw",
 } as const;
+
+const LEGACY_MEDIA_RE =
+  /^(?:https?:)?\/\/(?:www\.)?artchitectours(?:travel)?\.(?:com\.br|com|es|fr|cat)\/wp-content\/uploads\//i;
+const WP_SIZE_SUFFIX_RE = /-\d{2,5}x\d{2,5}(?=\.(?:jpe?g|png|webp|gif)(?:[?#].*)?$)/i;
+
+/**
+ * Client feedback 23/11 §2.2 — blurry images. The WordPress importer stored
+ * many gallery photos as WordPress *resized copies* (`…-300x200.jpg`,
+ * `…-1024x683.jpg`) instead of the original upload, so they were stretched
+ * into large containers. WordPress always keeps the original next to its
+ * resized copies, so for legacy media we request the original file (https)
+ * and let the optimizer produce the responsive sizes. Non-legacy URLs are
+ * returned unchanged. Once `migrate_legacy_images.py` has moved everything to
+ * the new storage this becomes a no-op.
+ */
+export function originalImageUrl<T extends string | null | undefined>(url: T): T {
+  if (!url || typeof url !== "string" || !LEGACY_MEDIA_RE.test(url)) return url;
+  return url.replace(/^(?:https?:)?\/\//i, "https://").replace(WP_SIZE_SUFFIX_RE, "") as T;
+}

@@ -36,6 +36,8 @@ import {
   type RawTrip,
 } from "../tours/normalize";
 import { normalizeLangCode, translateTourData } from "../translator";
+import { isToursDestination, matchesDestinationSlug, withPublicSlugs } from "../destinations/slug";
+import { canonicalCityQuery, normalizeText, queryMatchesCity } from "../search/cities";
 import {
   matchDestinationTerms,
   sortByDateDesc,
@@ -45,6 +47,16 @@ import {
   type BlogPostFull,
   type BlogPostRaw,
 } from "../blog/content";
+
+/**
+ * Client feedback 23/11 §3.1: each language shows the original text of its own
+ * legacy domain (imported by import_language_content.py into
+ * trip_metadata.translations / the city CMS pages) — never an on-the-fly
+ * machine translation of the English text. Where a language has no original
+ * text yet, the English original is shown. Set VITE_ALLOW_MACHINE_TRANSLATION=true
+ * to bring back the old machine-translation fallback.
+ */
+const ALLOW_MACHINE_TRANSLATION = import.meta.env.VITE_ALLOW_MACHINE_TRANSLATION === "true";
 
 // ---------------------------------------------------------------------------
 // Tiny in-memory cache with stale-on-error semantics (per server instance).
@@ -140,14 +152,10 @@ export const fetchToursFn = createServerFn({ method: "GET" })
     let items = all;
 
     if (data.city?.trim()) items = items.filter((item) => tourMatchesCity(item, data.city!));
+    let ranked: Map<string, number> | null = null;
     if (data.q?.trim()) {
-      const q = data.q.trim().toLowerCase();
-      items = items.filter(
-        (item) =>
-          item.title.toLowerCase().includes(q) ||
-          item.city.toLowerCase().includes(q) ||
-          (item.description ?? "").toLowerCase().includes(q),
-      );
+      ranked = await rankToursForQuery(items, data.q);
+      items = items.filter((item) => ranked!.has(item.slug));
     }
     if (data.bookable === "online") items = items.filter((item) => item.is_bookable !== false);
     if (data.bookable === "request") items = items.filter((item) => item.is_bookable === false);
@@ -163,11 +171,13 @@ export const fetchToursFn = createServerFn({ method: "GET" })
     if (data.recommendedOnly)
       items = items.filter((item) => item.is_recommended || item.is_featured);
 
-    // Featured/recommended first, then catalogue order.
+    // Search: relevance tier first (§11.2). Then featured/recommended first,
+    // then catalogue order.
     items = [...items].sort(
       (a, b) =>
+        (ranked ? ranked.get(a.slug)! - ranked.get(b.slug)! : 0) ||
         Number(Boolean(b.is_featured || b.is_recommended)) -
-        Number(Boolean(a.is_featured || a.is_recommended)),
+          Number(Boolean(a.is_featured || a.is_recommended)),
     );
 
     const facets = {
@@ -178,6 +188,49 @@ export const fetchToursFn = createServerFn({ method: "GET" })
     };
     return { ...paginate(items, data.limit, data.page), facets };
   });
+
+/**
+ * Client feedback 23/11 §11.2 — search relevance. Searching "London" used to
+ * list Buenos Aires first (its description mentions London). Now:
+ *   tier 0  the tour's CITY is the searched city (any language: "Londres",
+ *           "Sevilla", "Lisboa"…) — all of that city's tours, grouped together
+ *   tier 1  the tour's COUNTRY or TITLE matches
+ *   tier 2  looser matches (description / keywords) — only when nothing in
+ *           tier 0–1 matched, so they never get mixed into a city search
+ * Returns slug → tier for the tours that match.
+ */
+async function rankToursForQuery(
+  items: Array<{ slug: string; title: string; city: string; description?: string | null }>,
+  query: string,
+): Promise<Map<string, number>> {
+  const q = normalizeText(query);
+  const canonical = canonicalCityQuery(query);
+  const destinations = await loadRawDestinations().catch(() => [] as DestinationOut[]);
+  const countryOfCity = new Map<string, string>();
+  for (const d of destinations.filter(isToursDestination))
+    countryOfCity.set(normalizeText(d.name), normalizeText(d.country));
+
+  const tiers = new Map<string, number>();
+  for (const item of items) {
+    const city = normalizeText(item.city);
+    const title = normalizeText(item.title);
+    const country = countryOfCity.get(city) ?? "";
+    if (city && (city === q || city === canonical || queryMatchesCity(query, item.city))) {
+      tiers.set(item.slug, 0);
+    } else if (
+      (country && (country === q || country.startsWith(q))) ||
+      title.includes(q) ||
+      (canonical !== q && title.includes(canonical))
+    ) {
+      tiers.set(item.slug, 1);
+    } else if (normalizeText(item.description).includes(q)) {
+      tiers.set(item.slug, 2);
+    }
+  }
+  const hasStrong = [...tiers.values()].some((tier) => tier < 2);
+  if (hasStrong) for (const [slug, tier] of tiers) if (tier === 2) tiers.delete(slug);
+  return tiers;
+}
 
 export interface TourInput {
   slug: string;
@@ -200,7 +253,7 @@ export const fetchTourFn = createServerFn({ method: "GET" })
     // (previously ran in the browser; identical behaviour, now in SSR too).
     const langKey = normalizeLangCode(data.language);
     const stored = detail.trip_metadata?.translations?.[langKey];
-    if (langKey !== "en" && !stored) {
+    if (ALLOW_MACHINE_TRANSLATION && langKey !== "en" && !stored) {
       try {
         const translated = await translateTourData(
           {
@@ -241,7 +294,9 @@ async function loadRawDestinations(_language?: string): Promise<DestinationOut[]
     const res = await fetchJson<DestinationListResponse>(
       `${WE_TRAVEL_API_BASE_URL}/destinations?limit=500`,
     );
-    return (res.data ?? []).filter((d) => d.slug && !EXCLUDED_DESTINATION_SLUGS.has(d.slug));
+    return withPublicSlugs(
+      (res.data ?? []).filter((d) => d.slug && !EXCLUDED_DESTINATION_SLUGS.has(d.slug)),
+    );
   });
 }
 
@@ -249,6 +304,7 @@ async function loadTranslatedDestination(
   slug: string,
   language?: string,
 ): Promise<DestinationOut | null> {
+  // `slug` is the database slug (legacy_slug when the public one differs).
   const lang = langParam(language);
   if (!lang) return null;
   return cached(`destination:${slug}:${lang}`, async () => {
@@ -281,7 +337,9 @@ export const fetchDestinationsFn = createServerFn({ method: "GET" })
   .handler(async ({ data }): Promise<DestinationListResponse> => {
     let list = await loadRawDestinations(data.language);
 
-    if (data.destination_type) {
+    // §8.2: each site lists only its own destinations ("both" = legacy shared record).
+    if (data.destination_type === "tours") list = list.filter(isToursDestination);
+    else if (data.destination_type) {
       list = list.filter(
         (d) =>
           !d.destination_type ||
@@ -296,7 +354,10 @@ export const fetchDestinationsFn = createServerFn({ method: "GET" })
     if (data.q?.trim()) {
       // Accent/case-insensitive so "brasilia" finds "Brasília" (tour city → destination).
       const q = normalizeCityName(data.q);
-      list = list.filter((d) => normalizeCityName(d.name).includes(q));
+      // Local city names too ("Londres", "Sevilla" → London, Seville) — §11.2.
+      list = list.filter(
+        (d) => normalizeCityName(d.name).includes(q) || queryMatchesCity(data.q!, d.name),
+      );
     }
     if (data.slugs) {
       const wanted = data.slugs
@@ -305,12 +366,11 @@ export const fetchDestinationsFn = createServerFn({ method: "GET" })
         .filter(Boolean);
       if (wanted.length) {
         const order = new Map(wanted.map((s, i) => [s, i]));
-        list = list
-          .filter((d) => order.has(d.slug))
-          .sort((a, b) => order.get(a.slug)! - order.get(b.slug)!);
+        const rank = (d: DestinationOut) => order.get(d.slug) ?? order.get(d.legacy_slug ?? "");
+        list = list.filter((d) => rank(d) !== undefined).sort((a, b) => rank(a)! - rank(b)!);
       }
     }
-    if (data.exclude) list = list.filter((d) => d.slug !== data.exclude);
+    if (data.exclude) list = list.filter((d) => !matchesDestinationSlug(d, data.exclude!));
 
     const lean = list.map(toLeanDestination);
     return paginate(lean, data.limit, data.page);
@@ -327,11 +387,18 @@ export const fetchDestinationFn = createServerFn({ method: "GET" })
     const slug = String(data.slug ?? "").trim();
     if (!slug || EXCLUDED_DESTINATION_SLUGS.has(slug)) return null;
     const list = await loadRawDestinations();
-    const source = list.find((d) => d.slug === slug);
+    // Tours site: only Tours destinations have pages (§8.2); old database slugs
+    // (barcelona-4) resolve too and the route 301-redirects them (§3.2).
+    const source = list.find((d) => isToursDestination(d) && matchesDestinationSlug(d, slug));
     if (!source) return null;
-    const translated = await loadTranslatedDestination(slug, data.language);
+    const dbSlug = source.legacy_slug ?? source.slug;
+    const translated = ALLOW_MACHINE_TRANSLATION
+      ? await loadTranslatedDestination(dbSlug, data.language)
+      : null;
     const dest: DestinationOut =
-      translated && translated.slug === slug ? { ...source, ...translated } : source;
+      translated && translated.slug === dbSlug
+        ? { ...source, ...translated, slug: source.slug, legacy_slug: source.legacy_slug }
+        : source;
     const content = prepareDestinationContent(dest);
     if (!SHOW_LEGACY_BOOKING_LINKS) {
       // Legacy FareHarbor widgets stay out of the payload until the business
@@ -438,7 +505,8 @@ export const fetchBlogPostFn = createServerFn({ method: "GET" })
     if (!match) return null;
     const cards = cached_cards(raw);
     const index = cards.findIndex((c) => c.slug === match.slug);
-    const post = toBlogPostFull(match);
+    const postSlugs = new Set(raw.map((p) => safeDecode(p.slug).toLowerCase()));
+    const post = toBlogPostFull(match, postSlugs);
     const related = cards
       .filter(
         (c) =>
@@ -447,13 +515,7 @@ export const fetchBlogPostFn = createServerFn({ method: "GET" })
       )
       .slice(0, 3);
     const destinations = await loadRawDestinations().catch(() => [] as DestinationOut[]);
-    const relatedDestinations = matchDestinationTerms(
-      post,
-      destinations.filter(
-        (d) =>
-          !d.destination_type || d.destination_type === "tours" || d.destination_type === "both",
-      ),
-    )
+    const relatedDestinations = matchDestinationTerms(post, destinations.filter(isToursDestination))
       .slice(0, 4)
       .map((d) => ({ slug: d.slug, name: d.name, country: d.country }));
     return {
@@ -462,6 +524,64 @@ export const fetchBlogPostFn = createServerFn({ method: "GET" })
       previous: index > 0 ? cards[index - 1] : null,
       next: index >= 0 && index < cards.length - 1 ? cards[index + 1] : null,
       relatedDestinations,
+    };
+  });
+
+export interface CityPostsInput {
+  /** Public or database slug of the Tours destination (city page). */
+  citySlug?: string;
+  /** City name (tour pages know the city, not the destination slug). */
+  cityName?: string;
+  /** Posts listed on the city page itself (Admin → City Pages → Related posts), shown first. */
+  extraSlugs?: string[];
+  limit?: number;
+}
+
+export interface CityPostsResponse {
+  data: BlogPostCard[];
+  /** How many of `data` are explicitly tagged with the city in the Admin Portal. */
+  tagged: number;
+  destination: { slug: string; name: string } | null;
+}
+
+/**
+ * Recommended blog posts for a city (client feedback 23/11 §5.3, follow-up A7):
+ * posts listed on the city page (extraSlugs) first, then posts the client
+ * tagged with the city in Admin Portal → Content → Blog Posts (newest first).
+ * Used by the city page and by every tour page of that city; the section is
+ * hidden when the list is empty.
+ */
+export const fetchCityPostsFn = createServerFn({ method: "GET" })
+  .validator((input: CityPostsInput) => input ?? {})
+  .handler(async ({ data }): Promise<CityPostsResponse> => {
+    const limit = data.limit && data.limit > 0 ? Math.min(data.limit, 12) : 3;
+    const [raw, destinations] = await Promise.all([
+      loadRawPosts(),
+      loadRawDestinations().catch(() => [] as DestinationOut[]),
+    ]);
+    const tours = destinations.filter(isToursDestination);
+    const wantedName = normalizeCityName(data.cityName);
+    const dest =
+      (data.citySlug ? tours.find((d) => matchesDestinationSlug(d, data.citySlug!)) : undefined) ??
+      (wantedName ? tours.find((d) => normalizeCityName(d.name) === wantedName) : undefined) ??
+      null;
+    const keys = new Set([dest?.slug, dest?.legacy_slug].filter(Boolean) as string[]);
+    const cards = cached_cards(raw);
+    const bySlug = new Map(cards.map((c) => [safeDecode(c.slug).toLowerCase(), c]));
+    const listed = (data.extraSlugs ?? [])
+      .map((slug) => bySlug.get(safeDecode(slug).toLowerCase()))
+      .filter((c): c is BlogPostCard => Boolean(c));
+    const listedSlugs = new Set(listed.map((c) => c.slug));
+    // Follow-up 24/11 (A7): automatic list = posts TAGGED with the city only.
+    // (A category fallback would e.g. put the "Steam of Life" Burning Man post
+    // on Helsinki pages, which the editorial brief excludes.)
+    const tagged = keys.size
+      ? cards.filter((c) => !listedSlugs.has(c.slug) && c.cities.some((s) => keys.has(s)))
+      : [];
+    return {
+      data: [...listed, ...tagged].slice(0, limit),
+      tagged: Math.min(tagged.length, limit),
+      destination: dest ? { slug: dest.slug, name: dest.name } : null,
     };
   });
 
@@ -475,12 +595,7 @@ export const fetchSitemapEntriesFn = createServerFn({ method: "GET" }).handler(a
   const tours = buildPublicTourList(trips);
   return {
     tours: tours.map((t) => ({ slug: t.slug, updatedAt: t.uploaded_at ?? t.created_at ?? null })),
-    destinations: destinations
-      .filter(
-        (d) =>
-          !d.destination_type || d.destination_type === "tours" || d.destination_type === "both",
-      )
-      .map((d) => ({ slug: d.slug })),
+    destinations: destinations.filter(isToursDestination).map((d) => ({ slug: d.slug })),
     posts: posts.map((p) => ({ slug: p.slug, updatedAt: p.updated_at ?? p.published_at ?? null })),
   };
 });
