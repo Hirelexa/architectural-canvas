@@ -1,19 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { localizedSeo } from "@/lib/seo-i18n";
-import { useMemo, useState, type CSSProperties } from "react";
+import { useMemo, useState } from "react";
 import { Layout } from "@/components/site/Layout";
 import { CoralBadge, SectionHeader } from "@/components/site/ui";
 import { Reveal } from "@/components/site/Reveal";
 import { HeroPanel } from "@/components/site/HeroMedia";
-import { MarqueeHeader } from "@/components/site/MarqueeHeader";
+import { MarqueeHeader, useCmsMarquee } from "@/components/site/MarqueeHeader";
 import { InstagramFeedRow } from "@/components/site/InstagramFeed";
 import { getDestinationImageUrl } from "@/components/site/DestinationCard";
-import {
-  Accordion,
-  AccordionItem,
-  AccordionTrigger,
-  AccordionContent,
-} from "@/components/ui/accordion";
+import { FaqAccordion } from "@/components/site/FaqAccordion";
 import {
   blogPostsQueryOptions,
   cmsPageQueryOptions,
@@ -85,8 +80,23 @@ const FAQ_ITEMS = [
   },
 ];
 
-const FEATURED_SLUGS = ["copenhagen-2", "tokyo-2", "milan-2", "oslo-2", "barcelona-4"];
-const FEATURED_PARAMS = { slugs: FEATURED_SLUGS.join(",") } as const;
+// §8.2: the grid shows the Tours destinations marked "Featured on the Tours
+// website" in Admin → Content → Destinations (first five, alphabetical). When
+// none is marked, these five are shown (database or clean slugs both match).
+const FALLBACK_FEATURED_SLUGS = ["copenhagen-2", "milan-2", "barcelona-4", "tokyo-2", "oslo-2"];
+const FEATURED_PARAMS = { is_featured: true, destination_type: "tours", limit: 5 } as const;
+const FALLBACK_PARAMS = {
+  slugs: FALLBACK_FEATURED_SLUGS.join(","),
+  destination_type: "tours",
+} as const;
+// Grid positions (column, row) filled in order by the featured destinations.
+const GRID_POSITIONS: Array<[number, number]> = [
+  [0, 0],
+  [1, 1],
+  [0, 2],
+  [2, 0],
+  [2, 2],
+];
 
 // Non-empty so the hero H1/subtitle are present in the raw server-rendered HTML
 // even when the CMS request fails.
@@ -104,6 +114,11 @@ export const Route = createFileRoute("/")({
     await Promise.all([
       queryClient
         .ensureQueryData(destinationsQueryOptions(FEATURED_PARAMS, language))
+        .then((res) =>
+          res && res.data.length > 0
+            ? res
+            : queryClient.ensureQueryData(destinationsQueryOptions(FALLBACK_PARAMS, language)),
+        )
         .catch(() => null),
       queryClient.ensureQueryData(blogPostsQueryOptions({ limit: 2 }, language)).catch(() => null),
       queryClient.ensureQueryData(reviewsQueryOptions({ limit: 2 }, language)).catch(() => null),
@@ -183,7 +198,10 @@ function FeaturedCell({
 
 function Index() {
   const { t } = useLanguage();
-  const featuredQuery = useDestinations(FEATURED_PARAMS);
+  const featuredFlagged = useDestinations(FEATURED_PARAMS);
+  const useFallback = featuredFlagged.isSuccess && featuredFlagged.data.data.length === 0;
+  const fallbackQuery = useDestinations(FALLBACK_PARAMS);
+  const featuredQuery = useFallback ? fallbackQuery : featuredFlagged;
   const cmsPageQuery = useCmsPage("home");
   const heroSection = getCmsSection(cmsPageQuery.data, "hero");
   const heroTitle = heroSection?.title || t("home.hero_title", HERO_TITLE_FALLBACK);
@@ -196,6 +214,7 @@ function Index() {
   const instagramSection = getCmsSection(cmsPageQuery.data, "instagram");
   const blogSection = getCmsSection(cmsPageQuery.data, "blog");
   const faqSection = getCmsSection(cmsPageQuery.data, "faq");
+  const homeMarquee = useCmsMarquee("marquee", "home_marquee");
 
   const faqTitle = faqSection?.title || t("home.faq_title", "Frequently Asked Questions");
 
@@ -253,13 +272,17 @@ function Index() {
   ];
 
   const columnLayout: Array<Array<string | null>> = [
-    ["copenhagen-2", null, "barcelona-4"],
-    [null, "milan-2", null],
-    ["tokyo-2", null, "oslo-2"],
+    [null, null, null],
+    [null, null, null],
+    [null, null, null],
   ];
+  (featuredQuery.data?.data ?? []).slice(0, GRID_POSITIONS.length).forEach((d, i) => {
+    const [col, row] = GRID_POSITIONS[i];
+    columnLayout[col][row] = d.slug;
+  });
 
   return (
-    <Layout marquee={t("home_marquee")}>
+    <Layout>
       {/* HERO (SEO-11: posters server-side, video only where it can play) */}
       <section className="relative border-b-2 border-ink" aria-labelledby="hero-heading">
         <div className="relative h-[85vh] min-h-[600px] w-full overflow-hidden">
@@ -276,7 +299,8 @@ function Index() {
             ))}
           </div>
 
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-ink/30 px-6 text-center z-10">
+          {/* Client 23/11 §1.1: lighter overlay — a soft vignette behind the text only, so the footage stays clear while the headline keeps its contrast. */}
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.38)_0%,rgba(0,0,0,0.18)_55%,rgba(0,0,0,0.08)_100%)] px-6 text-center z-10">
             <h1
               id="hero-heading"
               className="uppercase font-extrabold tracking-tight text-white text-4xl sm:text-6xl md:text-7xl lg:text-8xl leading-[0.95] max-w-5xl [text-shadow:0_2px_12px_rgba(0,0,0,0.45)]"
@@ -312,7 +336,12 @@ function Index() {
         </div>
       </section>
 
-      <MarqueeHeader text={t("default_marquee")} />
+      <MarqueeHeader
+        items={homeMarquee.items}
+        mode={homeMarquee.mode}
+        linkTo={homeMarquee.linkTo}
+        label={t("common.site_message", "Site message")}
+      />
 
       {/* DESTINATIONS GRID */}
       <section className="border-b-2 border-ink" aria-labelledby="featured-destinations-heading">
@@ -638,32 +667,11 @@ function Index() {
         </Reveal>
       </section>
 
-      {/* FAQ — answers are server-rendered (forceMount) and hidden/shown by an accessible accordion (SEO-25) */}
+      {/* FAQ — collapsed accordion; answers stay in the server HTML (hidden until opened) for SEO-25 */}
       <section className="border-b-2 border-ink bg-paper" aria-labelledby="faq-heading">
         <SectionHeader id="faq-heading" title={faqTitle} />
         <div className="w-full max-w-7xl px-6 md:px-12 py-10 mx-auto">
-          <Accordion
-            type="multiple"
-            className="grid grid-cols-1 md:grid-cols-2 gap-x-12 md:grid-flow-col md:[grid-template-rows:repeat(var(--faq-rows),minmax(0,auto))]"
-            style={{ "--faq-rows": Math.ceil(dynamicFaqs.length / 2) } as CSSProperties}
-          >
-            {dynamicFaqs.map((item, idx) => (
-              <AccordionItem
-                key={item.question || `faq-${idx}`}
-                value={item.question || `faq-${idx}`}
-              >
-                <AccordionTrigger className="text-base md:text-lg font-bold uppercase tracking-wide py-4 text-left">
-                  {item.question}
-                </AccordionTrigger>
-                <AccordionContent
-                  forceMount
-                  className="text-sm md:text-base text-graphite leading-relaxed whitespace-pre-line"
-                >
-                  {item.answer}
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
+          <FaqAccordion twoColumns items={dynamicFaqs} />
         </div>
       </section>
     </Layout>

@@ -12,6 +12,12 @@ import { IMAGE_WIDTHS, imageHosts } from "./src/lib/image-hosts";
 // `/_vercel/image?url=…&w=…&q=…` for catalogue/legacy photos and Vercel resizes them at the
 // edge — no backend deployment needed. The host allow-list is shared with src/lib/images.ts
 // (a host missing here would make those requests fail with 400). Other Nitro presets ignore it.
+// Client feedback 23/11 §2.2: on Vercel builds the optimizer is on unless the project
+// explicitly sets VITE_IMAGE_OPTIMIZER (e.g. "false"), so photos are served as
+// right-sized, high-quality (q=85) responsive variants of the ORIGINAL files.
+if (process.env.VERCEL && process.env.VITE_IMAGE_OPTIMIZER === undefined) {
+  process.env.VITE_IMAGE_OPTIMIZER = "vercel";
+}
 const buildEnv = loadEnv("production", process.cwd(), "VITE_");
 const vercelImageFormats: Array<"image/avif" | "image/webp"> = ["image/avif", "image/webp"];
 const vercelImages = {

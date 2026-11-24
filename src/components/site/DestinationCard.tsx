@@ -1,7 +1,7 @@
+import { originalImageUrl } from "@/lib/images";
 import { Link } from "@tanstack/react-router";
 import type { DestinationOut } from "@/lib/api/types";
 import { CoralBadge } from "./ui";
-import { LightboxTrigger } from "./Lightbox";
 import { track } from "@/lib/analytics";
 import { optimizedSrc, srcSetFor, SIZES } from "@/lib/images";
 
@@ -79,8 +79,14 @@ const COUNTRY_FALLBACKS: Record<string, string> = {
 };
 
 export function getDestinationImageUrl(d: DestinationOut): string {
-  if (d.image && !d.image.startsWith("data:image/svg") && d.image.trim() !== "") {
-    return d.image;
+  if (
+    d.image &&
+    !d.image.startsWith("data:image/svg") &&
+    d.image.trim() !== "" &&
+    // A record saved from a local admin points at localhost — unusable publicly.
+    !/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//i.test(d.image)
+  ) {
+    return originalImageUrl(d.image);
   }
   const slugKey = d.slug?.toLowerCase();
   if (slugKey && DESTINATION_FALLBACKS[slugKey]) {
@@ -104,54 +110,43 @@ export function DestinationCard({
 }: DestinationCardProps) {
   const imageUrl = getDestinationImageUrl(d);
 
+  // Client feedback 23/11 §7.1: the whole card (image + title) is one link to
+  // the destination page — no lightbox on catalogue listings.
   return (
-    <div
-      className={`group relative aspect-[4/3] border-2 border-ink -m-[1px] overflow-hidden bg-paper ${className}`}
+    <Link
+      to="/destinations/$slug"
+      params={{ slug: d.slug }}
+      onClick={() => track("select_destination", { destination: d.slug, country: d.country })}
+      aria-label={`${d.name}, ${d.country}`}
+      className={`group relative block aspect-[4/3] border-2 border-ink -m-[1px] overflow-hidden bg-paper cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-coral/70 ${className}`}
     >
-      <LightboxTrigger
-        src={imageUrl}
+      <img
+        src={optimizedSrc(imageUrl, 800)}
+        srcSet={srcSetFor(imageUrl)}
+        sizes={SIZES.cardThird}
+        width={800}
+        height={600}
         alt={`${d.name} architecture`}
-        caption={`${d.name}, ${d.country}`}
-        linkTo="/destinations/$slug"
-        linkParams={{ slug: d.slug }}
-        linkLabel="View destination →"
-      >
-        <img
-          src={optimizedSrc(imageUrl, 800)}
-          srcSet={srcSetFor(imageUrl)}
-          sizes={SIZES.cardThird}
-          width={800}
-          height={600}
-          alt={`${d.name} architecture`}
-          loading="lazy"
-          decoding="async"
-          className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-          onError={(e) => {
-            e.currentTarget.src =
-              "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=800&auto=format&fit=crop";
-          }}
-        />
-      </LightboxTrigger>
+        loading="lazy"
+        decoding="async"
+        className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+        onError={(e) => {
+          e.currentTarget.src =
+            "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=800&auto=format&fit=crop";
+        }}
+      />
 
       {showCountry && (
-        <div className="pointer-events-none absolute top-3 left-3">
-          <span className="bg-ink text-paper text-[10px] uppercase tracking-widest px-2 py-1">
-            {d.country}
-          </span>
-        </div>
+        <span className="pointer-events-none absolute top-3 left-3 bg-ink text-paper text-[10px] uppercase tracking-widest px-2 py-1">
+          {d.country}
+        </span>
       )}
 
-      <div className="absolute inset-x-0 bottom-4 flex justify-center">
-        <Link
-          to="/destinations/$slug"
-          params={{ slug: d.slug }}
-          onClick={() => track("select_destination", { destination: d.slug, country: d.country })}
-          className="transition-transform hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-coral/70 rounded-2xl"
-          aria-label={`${d.name}, ${d.country}`}
-        >
+      <span className="absolute inset-x-0 bottom-4 flex justify-center">
+        <span className="transition-transform group-hover:scale-105 group-active:scale-95">
           <CoralBadge>{d.name}</CoralBadge>
-        </Link>
-      </div>
-    </div>
+        </span>
+      </span>
+    </Link>
   );
 }

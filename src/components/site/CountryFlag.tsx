@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { getCountryFlagEmoji, getCountryFlagUrl } from "@/lib/country-data";
+import { getCountryFlagEmoji, getCountryFlagSvgUrl } from "@/lib/country-data";
 
 interface CountryFlagProps {
   code: string;
@@ -13,7 +13,7 @@ export function CountryFlag({
   className = "w-5 h-3.5 object-cover rounded-[2px]",
 }: CountryFlagProps) {
   const [hasError, setHasError] = useState(false);
-  const flagUrl = getCountryFlagUrl(code);
+  const flagUrl = getCountryFlagSvgUrl(code);
   const flagEmoji = getCountryFlagEmoji(code);
 
   if (hasError || !flagUrl) {
@@ -30,7 +30,9 @@ export function CountryFlag({
   return (
     <img
       src={flagUrl}
-      alt={name || code}
+      alt={name ?? code}
+      width={20}
+      height={14}
       className={className}
       loading="lazy"
       onError={() => setHasError(true)}

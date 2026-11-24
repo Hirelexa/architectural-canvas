@@ -1,6 +1,6 @@
 import { ReactNode, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { MarqueeHeader } from "./MarqueeHeader";
+import { MarqueeHeader, useCmsMarquee } from "./MarqueeHeader";
 import { VerticalNav, MobileNav } from "./VerticalNav";
 import { Footer } from "./Footer";
 import { LightboxProvider } from "./Lightbox";
@@ -12,7 +12,8 @@ import { useLanguage } from "../../lib/i18n";
 
 interface LayoutProps {
   children: ReactNode;
-  marquee?: string;
+  /** Optional page-specific override of the top strip; normally the Admin Portal value is used. */
+  marquee?: string | string[];
   breadcrumbs?: BreadcrumbItem[];
   showBackButton?: boolean;
   backFallback?: string;
@@ -26,7 +27,7 @@ export function Layout({
   backFallback,
 }: LayoutProps) {
   const { t } = useLanguage();
-  const displayMarquee = marquee ?? t("default_marquee");
+  const headerMarquee = useCmsMarquee("header_marquee", "default_marquee");
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
   return (
@@ -43,7 +44,12 @@ export function Layout({
           </Link>
           <LanguageSelector variant="inline" />
         </div>
-        <MarqueeHeader text={displayMarquee} />
+        <MarqueeHeader
+          items={marquee ?? headerMarquee.items}
+          mode={headerMarquee.mode}
+          linkTo={headerMarquee.linkTo}
+          label={t("common.site_message", "Site message")}
+        />
         <MobileNav />
         <div className="flex flex-1 w-full">
           <VerticalNav isOpen={isSidebarOpen} onToggle={() => setIsSidebarOpen(!isSidebarOpen)} />

@@ -176,7 +176,14 @@
 }
 
 @utility marquee-track {
-  animation: marquee 40s linear infinite;
+  animation: marquee var(--marquee-duration, 40s) linear infinite;
+  will-change: transform;
+}
+
+/* Pause on hover/focus so a phrase can be read or clicked. */
+.marquee-strip:hover .marquee-track,
+.marquee-strip:focus-within .marquee-track {
+  animation-play-state: paused;
 }
 
 @keyframes marquee {
@@ -215,9 +222,17 @@
   .marquee-track {
     animation: none;
     white-space: normal;
+    width: auto;
+    justify-content: center;
   }
-  .marquee-track > [aria-hidden="true"] {
+  .marquee-track > [aria-hidden="true"],
+  .marquee-group > [aria-hidden="true"] {
     display: none;
+  }
+  .marquee-group {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding-right: 2rem;
   }
   .transition-all,
   .transition-transform,

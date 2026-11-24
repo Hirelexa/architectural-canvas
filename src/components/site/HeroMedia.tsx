@@ -62,12 +62,12 @@ export function HeroPanel({ src, poster, alt, index, className = "" }: HeroPanel
           loading={index === 0 ? "eager" : "lazy"}
           fetchPriority={index === 0 ? "high" : "auto"}
           decoding="async"
-          className="absolute inset-0 h-full w-full object-cover opacity-80 transition-transform duration-700 group-hover:scale-105"
+          className="absolute inset-0 h-full w-full object-cover brightness-110 saturate-[1.05] transition-transform duration-700 group-hover:scale-105"
         />
       </picture>
       {isVideo && showVideo && (
         <video
-          className="absolute inset-0 h-full w-full object-cover opacity-80 transition-transform duration-700 group-hover:scale-105"
+          className="absolute inset-0 h-full w-full object-cover brightness-110 saturate-[1.05] transition-transform duration-700 group-hover:scale-105"
           autoPlay
           loop
           muted
@@ -81,7 +81,6 @@ export function HeroPanel({ src, poster, alt, index, className = "" }: HeroPanel
           <source src={src} type={mimeFor(src)} />
         </video>
       )}
-      <div className="absolute inset-0 bg-ink/10" aria-hidden="true" />
     </div>
   );
 }

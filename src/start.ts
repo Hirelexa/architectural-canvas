@@ -2,6 +2,7 @@ import { createStart, createMiddleware } from "@tanstack/react-start";
 
 import { renderErrorPage } from "./lib/error-page";
 import { resolveLegacyRedirect } from "./lib/redirects";
+import { legacyPostRedirect } from "./lib/legacy-posts";
 import { IS_INDEXABLE } from "./lib/site";
 
 /**
@@ -25,7 +26,26 @@ const legacyRedirectMiddleware = createMiddleware({ type: "request" }).server(
         });
       }
     }
-    return next();
+    const result = await next();
+    // §5.2: an old post URL (/{slug}/) not in the static matrix → /blog/{slug}.
+    if (request.method === "GET" || request.method === "HEAD") {
+      const status = (result as { response?: { status?: number } }).response?.status;
+      if (status === 404) {
+        const url = new URL(request.url);
+        const target = await legacyPostRedirect(url.pathname).catch(() => null);
+        if (target) {
+          return new Response(null, {
+            status: 301,
+            headers: {
+              Location: `${target}${url.search}`,
+              "Cache-Control": "public, max-age=86400",
+              "X-Redirect-Reason": "legacy-post-url",
+            },
+          });
+        }
+      }
+    }
+    return result;
   },
 );
 

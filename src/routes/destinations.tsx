@@ -15,10 +15,17 @@ import {
   getCmsSection,
 } from "@/hooks/use-api";
 import { useLanguage } from "../lib/i18n";
+import { isToursDestination } from "@/lib/destinations/slug";
+import { normalizeText, queryMatchesCity } from "@/lib/search/cities";
 
 const DESTINATIONS_QUERY_PARAMS = { limit: 500, destination_type: "tours" } as const;
 
 export const Route = createFileRoute("/destinations")({
+  // ?country= comes from the city page breadcrumb (Country → City → Tour, §8.3).
+  validateSearch: (search: Record<string, unknown>): { country?: string; q?: string } => ({
+    country: typeof search.country === "string" && search.country ? search.country : undefined,
+    q: typeof search.q === "string" && search.q ? search.q : undefined,
+  }),
   // Prefetches into the query cache so the destination grid is present in the raw
   // server-rendered HTML instead of only appearing after client-side hydration.
   loader: ({ context }) =>
@@ -53,8 +60,9 @@ const REGION_ORDER = [
 ];
 
 function DestinationsPage() {
-  const [q, setQ] = useState("");
-  const [country, setCountry] = useState("");
+  const initialSearch = Route.useSearch();
+  const [q, setQ] = useState(initialSearch.q ?? "");
+  const [country, setCountry] = useState(initialSearch.country ?? "");
   const [region, setRegion] = useState("");
 
   const destinationsQuery = useDestinations(DESTINATIONS_QUERY_PARAMS);
@@ -64,26 +72,9 @@ function DestinationsPage() {
   const heroSection = getCmsSection(cmsPageQuery.data, "hero");
 
   const destinations = useMemo(() => {
-    const list = destinationsQuery.data?.data ?? [];
-    return list.filter((d) => {
-      // If destination_type is returned in the API, use it
-      if (d.destination_type !== undefined && d.destination_type !== null) {
-        return d.destination_type === "tours";
-      }
-      // Otherwise, fallback to manually excluding the 9 'both' destinations
-      const bothSlugs = [
-        "japan",
-        "copenhague-dinamarca",
-        "dubai",
-        "tbilisi-and-baku",
-        "london-2",
-        "denmark-sweden",
-        "glasgow-and-edinburgh",
-        "china",
-        "india",
-      ];
-      return !bothSlugs.includes(d.slug);
-    });
+    // §8.2: only Tours destinations — including legacy records shared with the
+    // Trips site ("both", e.g. Seville), which this filter used to drop.
+    return (destinationsQuery.data?.data ?? []).filter(isToursDestination);
   }, [destinationsQuery.data]);
 
   const regionCounts = useMemo(() => {
@@ -114,7 +105,13 @@ function DestinationsPage() {
 
   const filtered = useMemo(() => {
     const list = destinations.filter((d) => {
-      const matchQ = d.name.toLowerCase().includes(q.toLowerCase());
+      // Name, country or a local city name ("Sevilla", "Londres") — §8.2 / §11.2.
+      const nq = normalizeText(q);
+      const matchQ =
+        !nq ||
+        normalizeText(d.name).includes(nq) ||
+        normalizeText(d.country).includes(nq) ||
+        queryMatchesCity(q, d.name);
       const matchC = !country || d.country === country;
       const matchR = !region || d.continent === region;
       return matchQ && matchC && matchR;

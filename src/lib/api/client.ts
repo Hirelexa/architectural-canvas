@@ -20,9 +20,15 @@ import type {
   CmsFormOut,
 } from "./types";
 import type { DestinationDetail } from "../destinations/content";
-import type { BlogIndexResponse, BlogPostResponse } from "./catalogue-functions";
+import type {
+  BlogIndexResponse,
+  BlogPostResponse,
+  CityPostsInput,
+  CityPostsResponse,
+} from "./catalogue-functions";
 import {
   EXCLUDED_DESTINATION_SLUGS,
+  fetchCityPostsFn,
   fetchBlogIndexFn,
   fetchBlogPostFn,
   fetchDestinationFn,
@@ -240,6 +246,11 @@ export async function getBlogPosts(params?: BlogPostsParams): Promise<BlogPostsR
   };
 }
 
+/** Recommended posts for a city page / the tour pages of that city (§5.3). */
+export function getCityPosts(input: CityPostsInput): Promise<CityPostsResponse> {
+  return fetchCityPostsFn({ data: input });
+}
+
 export function getBlogIndex(params?: BlogPostsParams): Promise<BlogIndexResponse> {
   return fetchBlogIndexFn({ data: blogIndexInput(params) });
 }
@@ -299,7 +310,13 @@ export interface TripInquiryCreate {
   interests?: string;
   country?: string;
   favorite_destinations?: string;
-  date?: string;
+  /** Client feedback 23/11 §4: each field has its own column in trip.inquiries. */
+  city?: string;
+  preferredDate?: string;
+  packageType?: string;
+  duration?: string;
+  /** e.g. "Tours Website · contact" — distinguishes Tours from Trips enquiries. */
+  source?: string;
   recaptchaToken?: string;
 }
 
@@ -317,6 +334,12 @@ export function createTripInquiry(payload: TripInquiryCreate) {
 export interface PublicBookingCreatePayload {
   tripSlug: string;
   name: string;
+  /** Client feedback 23/11 §10.1 — stored in users.first_name / last_name / country. */
+  firstName?: string;
+  lastName?: string;
+  country?: string;
+  /** Stored in bookings.notes ("Customer comments"). */
+  comments?: string;
   email: string;
   phone: string;
   travelers: number;

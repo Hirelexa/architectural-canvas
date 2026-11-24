@@ -77,20 +77,23 @@ export function VerticalNav({ isOpen, onToggle }: VerticalNavProps) {
   const { t } = useLanguage();
   const [openMenu, setOpenMenu] = useState<TabLabel | null>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastPointer = useRef<string>("mouse");
 
   const open = (label: TabLabel) => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
     setOpenMenu(SUBMENUS[label] ? label : null);
   };
+  // Client feedback 23/11 §6.2: short close delay so the pointer can travel
+  // from the tab into its submenu without the menu disappearing.
   const scheduleClose = () => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
-    closeTimer.current = setTimeout(() => setOpenMenu(null), 400);
+    closeTimer.current = setTimeout(() => setOpenMenu(null), 250);
   };
 
   return (
     <aside
       id="site-vertical-nav"
-      className="hidden md:flex shrink-0 self-stretch border-r-2 border-ink bg-ink text-paper min-h-[520px]"
+      className="hidden md:flex shrink-0 self-stretch border-r-2 border-ink bg-ink text-paper min-h-[520px] relative z-30"
       onKeyDown={(e) => {
         if (e.key === "Escape") setOpenMenu(null);
       }}
@@ -99,72 +102,94 @@ export function VerticalNav({ isOpen, onToggle }: VerticalNavProps) {
         {isOpen &&
           TABS.map((tab) => {
             const active = pathname === tab.to || pathname.startsWith(`${tab.to}/`);
+            const submenu = SUBMENUS[tab.label];
+            const expanded = openMenu === tab.label;
+            const submenuId = `submenu-${tab.to.slice(1)}`;
             return (
-              <Link
+              // Client feedback 23/11 §6.1: every submenu is anchored to its own
+              // tab (same column, directly under the label) instead of one
+              // fixed position shared by all tabs.
+              <div
                 key={tab.to}
-                to={tab.to}
+                className="relative w-[34px] h-full border-r border-paper/10"
                 onMouseEnter={() => open(tab.label)}
                 onMouseLeave={scheduleClose}
                 onFocus={() => open(tab.label)}
                 onBlur={scheduleClose}
-                aria-current={active ? "page" : undefined}
-                className="group relative w-[34px] h-full border-r border-paper/10 flex items-start justify-center focus-visible:outline-none"
               >
-                <span
-                  className={`sticky top-[20px] inline-flex items-center justify-center whitespace-nowrap uppercase font-mono font-extrabold text-[13px] tracking-[0.05em] border-2 border-ink rounded-[8px] transition-colors ${
-                    active ? "bg-coral text-coral-foreground" : "bg-slate text-paper"
-                  } group-hover:bg-coral group-hover:text-coral-foreground group-focus-visible:bg-coral group-focus-visible:text-coral-foreground group-focus-visible:ring-4 group-focus-visible:ring-paper/70`}
-                  style={{
-                    writingMode: "vertical-rl",
-                    transform: "rotate(180deg)",
-                    ...getTabStyle(tab.label),
-                  }}
-                >
-                  <span>
-                    {t(tab.key)}
+                <div className="sticky top-[20px] flex flex-col items-center">
+                  <Link
+                    to={tab.to}
+                    aria-current={active ? "page" : undefined}
+                    aria-haspopup={submenu ? "true" : undefined}
+                    aria-expanded={submenu ? expanded : undefined}
+                    aria-controls={submenu ? submenuId : undefined}
+                    onPointerDown={(e) => {
+                      lastPointer.current = e.pointerType;
+                    }}
+                    onClick={(e) => {
+                      // Touch: the first tap opens the submenu, the second navigates.
+                      if (submenu && lastPointer.current === "touch" && !expanded) {
+                        e.preventDefault();
+                        open(tab.label);
+                      }
+                    }}
+                    className="group flex justify-center focus-visible:outline-none"
+                  >
                     <span
-                      className="inline-block translate-y-[3px] text-[13px] font-bold"
-                      aria-hidden="true"
+                      className={`inline-flex items-center justify-center whitespace-nowrap uppercase font-mono font-extrabold text-[13px] tracking-[0.05em] border-2 border-ink rounded-[8px] transition-colors ${
+                        active || expanded
+                          ? "bg-coral text-coral-foreground"
+                          : "bg-slate text-paper"
+                      } group-hover:bg-coral group-hover:text-coral-foreground group-focus-visible:bg-coral group-focus-visible:text-coral-foreground group-focus-visible:ring-4 group-focus-visible:ring-paper/70`}
+                      style={{
+                        writingMode: "vertical-rl",
+                        transform: "rotate(180deg)",
+                        ...getTabStyle(tab.label),
+                      }}
                     >
-                      ·
+                      <span>
+                        {t(tab.key)}
+                        <span
+                          className="inline-block translate-y-[3px] text-[13px] font-bold"
+                          aria-hidden="true"
+                        >
+                          ·
+                        </span>
+                      </span>
                     </span>
-                  </span>
-                </span>
-              </Link>
+                  </Link>
+
+                  {submenu && expanded && (
+                    // pt-1 is part of the hover area: no gap between tab and submenu.
+                    <ul
+                      id={submenuId}
+                      aria-label={`${t(tab.key)} submenu`}
+                      className="absolute top-full left-[2px] z-40 pt-1 flex flex-col items-start gap-1.5 list-none m-0 pl-0 pr-2 pb-2"
+                    >
+                      {submenu.map((item) => {
+                        const itemActive = pathname === item.to;
+                        return (
+                          <li key={item.to}>
+                            <Link
+                              to={item.to}
+                              aria-current={itemActive ? "page" : undefined}
+                              onClick={() => setOpenMenu(null)}
+                              className={`${
+                                itemActive ? "bg-ink text-paper" : "bg-coral text-coral-foreground"
+                              } font-mono font-bold text-[11px] uppercase tracking-wider py-2 px-3.5 rounded-[8px] whitespace-nowrap hover:brightness-95 active:scale-95 transition-all duration-150 border-2 border-ink shadow-md flex items-center focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-paper/70`}
+                            >
+                              {t(item.key, item.fallback)}
+                            </Link>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </div>
+              </div>
             );
           })}
-
-        {isOpen && openMenu && SUBMENUS[openMenu] && (
-          <div className="absolute inset-y-0 left-0 right-[27px] z-20 pointer-events-none">
-            <div
-              onMouseEnter={() => open(openMenu)}
-              onMouseLeave={scheduleClose}
-              className="sticky top-[195px] w-full pointer-events-auto select-none"
-            >
-              <div
-                className="absolute -top-12 inset-x-0 h-12 pointer-events-auto"
-                aria-hidden="true"
-              />
-              <ul
-                className="absolute top-0 left-[14px] flex flex-col gap-2 list-none m-0 p-0"
-                aria-label={`${t(TABS.find((x) => x.label === openMenu)!.key)} submenu`}
-              >
-                {SUBMENUS[openMenu]!.map((item) => (
-                  <li key={item.to}>
-                    <Link
-                      to={item.to}
-                      onFocus={() => open(openMenu)}
-                      onBlur={scheduleClose}
-                      className="bg-coral text-coral-foreground font-mono font-bold text-[11px] uppercase tracking-wider py-2 px-3.5 rounded-[8px] whitespace-nowrap hover:scale-105 hover:brightness-95 active:scale-95 transition-all duration-200 border-2 border-ink shadow-md text-center flex items-center justify-center focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-paper/70"
-                    >
-                      {t(item.key, item.fallback)}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        )}
 
         <button
           type="button"

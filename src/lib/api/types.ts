@@ -15,6 +15,8 @@ export interface DestinationOut {
   sourceUrl?: string | null;
   is_featured?: boolean | null;
   destination_type?: string | null;
+  /** Database slug when the Tours site publishes a cleaner one (§3.2), e.g. "barcelona-4". */
+  legacy_slug?: string | null;
   is_bookable?: boolean;
   vat_rate?: number;
   base_price_4h?: number;
@@ -262,6 +264,8 @@ export interface CmsSectionOut {
   subtitle: string | null;
   body: string | null;
   image_url: string | null;
+  /** Language-independent JSON; city pages use {"hidden": true} to hide a section. */
+  media_json?: string | null;
   items: CmsSectionItemOut[];
 }
 

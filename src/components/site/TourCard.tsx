@@ -2,7 +2,6 @@ import { useState, useEffect, useMemo, useRef } from "react";
 import { Link } from "@tanstack/react-router";
 import type { TourListItem } from "@/lib/api/types";
 import { CoralBadge } from "./ui";
-import { LightboxTrigger } from "./Lightbox";
 import { useLanguage } from "@/lib/i18n";
 import { optimizedSrc, srcSetFor, SIZES } from "@/lib/images";
 
@@ -65,17 +64,13 @@ export function TourCard({ tour, className = "" }: TourCardProps) {
   if (images.length <= 1) {
     const activeImage = images[0] || tour.heroImage;
     return (
-      <div
-        className={`group relative aspect-[4/3] sm:aspect-[16/11] border-2 border-ink -m-[1px] overflow-hidden bg-paper ${className}`}
+      <Link
+        to="/tour/$slug"
+        params={{ slug: tour.slug }}
+        aria-label={tour.title}
+        className={`group relative block cursor-pointer aspect-[4/3] sm:aspect-[16/11] border-2 border-ink -m-[1px] overflow-hidden bg-paper focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-coral/70 ${className}`}
       >
-        <LightboxTrigger
-          src={activeImage}
-          alt={tour.title}
-          caption={tour.city}
-          linkTo="/tour/$slug"
-          linkParams={{ slug: tour.slug }}
-          linkLabel="View tour →"
-        >
+        <div className="absolute inset-0">
           <img
             src={optimizedSrc(activeImage, 800)}
             srcSet={srcSetFor(activeImage)}
@@ -91,7 +86,7 @@ export function TourCard({ tour, className = "" }: TourCardProps) {
                 "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=800&auto=format&fit=crop";
             }}
           />
-        </LightboxTrigger>
+        </div>
 
         <div className="pointer-events-none absolute top-2.5 left-2.5 z-10">
           <span className="bg-ink text-paper text-[10px] uppercase tracking-widest px-2 py-1">
@@ -108,17 +103,13 @@ export function TourCard({ tour, className = "" }: TourCardProps) {
         )}
 
         <div className="absolute inset-x-0 bottom-2.5 sm:bottom-3 flex justify-center px-2.5 max-w-full z-10">
-          <Link
-            to="/tour/$slug"
-            params={{ slug: tour.slug }}
-            className="transition-transform hover:scale-105 active:scale-95 max-w-full block"
-          >
+          <span className="transition-transform group-hover:scale-105 group-active:scale-95 max-w-full block">
             <CoralBadge className="max-w-full !inline-block !text-left truncate whitespace-nowrap overflow-hidden text-ellipsis !text-[11px] sm:!text-xs !py-1 !px-2.5">
               {tour.title}
             </CoralBadge>
-          </Link>
+          </span>
         </div>
-      </div>
+      </Link>
     );
   }
 
@@ -126,17 +117,13 @@ export function TourCard({ tour, className = "" }: TourCardProps) {
   const nextImage = images[nextIdx] || tour.heroImage;
 
   return (
-    <div
-      className={`group relative aspect-[4/3] sm:aspect-[16/11] border-2 border-ink -m-[1px] overflow-hidden bg-paper ${className}`}
+    <Link
+      to="/tour/$slug"
+      params={{ slug: tour.slug }}
+      aria-label={tour.title}
+      className={`group relative block cursor-pointer aspect-[4/3] sm:aspect-[16/11] border-2 border-ink -m-[1px] overflow-hidden bg-paper focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-coral/70 ${className}`}
     >
-      <LightboxTrigger
-        src={currentImage}
-        alt={tour.title}
-        caption={tour.city}
-        linkTo="/tour/$slug"
-        linkParams={{ slug: tour.slug }}
-        linkLabel="View tour →"
-      >
+      <div className="absolute inset-0">
         <div
           className="absolute inset-0 flex flex-row"
           style={{
@@ -181,7 +168,7 @@ export function TourCard({ tour, className = "" }: TourCardProps) {
             />
           </div>
         </div>
-      </LightboxTrigger>
+      </div>
 
       <div className="pointer-events-none absolute top-2.5 left-2.5 z-10">
         <span className="bg-ink text-paper text-[10px] uppercase tracking-widest px-2 py-1">
@@ -211,17 +198,12 @@ export function TourCard({ tour, className = "" }: TourCardProps) {
       </div>
 
       <div className="absolute inset-x-0 bottom-2.5 sm:bottom-3 flex justify-center px-2.5 max-w-full z-10">
-        <Link
-          to="/tour/$slug"
-          from="/"
-          params={{ slug: tour.slug }}
-          className="transition-transform hover:scale-105 active:scale-95 max-w-full block"
-        >
+        <span className="transition-transform group-hover:scale-105 group-active:scale-95 max-w-full block">
           <CoralBadge className="max-w-full !inline-block !text-left truncate whitespace-nowrap overflow-hidden text-ellipsis !text-[11px] sm:!text-xs !py-1 !px-2.5">
             {tour.title}
           </CoralBadge>
-        </Link>
+        </span>
       </div>
-    </div>
+    </Link>
   );
 }

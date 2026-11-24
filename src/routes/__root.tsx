@@ -23,6 +23,7 @@ import {
 } from "../lib/locale";
 import { loadAnalytics, onConsentChange, trackPageView } from "../lib/analytics";
 import { ConsentBanner } from "../components/site/ConsentBanner";
+import { cmsPageQueryOptions } from "../hooks/use-api";
 
 import appCss from "../styles.css?url";
 
@@ -95,6 +96,15 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient; locale?: Locale }>()({
+  // The site-wide marquee (Admin Portal → Content → Tours → Home Page → Top
+  // Header Marquee) lives in the "home" CMS page; prefetch it on the server so
+  // the strip is in the first HTML on every route (cached by React Query).
+  loader: async ({ context }) => {
+    const language = languageForLocale(context.locale ?? DEFAULT_LOCALE);
+    await context.queryClient
+      .ensureQueryData(cmsPageQueryOptions("home", language))
+      .catch(() => null);
+  },
   head: () => {
     // Site-wide defaults. Child routes override meta by name/property (TanStack
     // keeps the deepest match); <link> tags are concatenated, so the canonical

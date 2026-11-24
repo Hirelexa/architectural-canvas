@@ -129,11 +129,6 @@ function ToursDisplayPage() {
     });
   };
 
-  const tabClass = (active: boolean) =>
-    `px-4 py-2 border-2 border-ink transition-colors cursor-pointer whitespace-nowrap ${
-      active ? "bg-ink text-paper" : "bg-paper text-ink hover:bg-ink/10"
-    }`;
-
   return (
     <Layout
       breadcrumbs={[
@@ -158,36 +153,10 @@ function ToursDisplayPage() {
         }
       />
 
-      {/* Product type (SEO-18): online booking vs. quotation are different offers */}
-      <nav
-        aria-label={t("tours.booking_filter", "Booking type")}
-        className="border-b-2 border-ink px-6 md:px-12 py-3 flex gap-2 overflow-x-auto bg-paper font-mono text-xs font-bold uppercase tracking-wider"
-      >
-        <Link
-          to="/tours-display"
-          search={cleanSearch({ ...search, bookable: undefined, page: undefined })}
-          className={tabClass(!search.bookable)}
-          aria-current={!search.bookable ? "page" : undefined}
-        >
-          {t("tours.filter_all", "All Tours")} ({facets.total})
-        </Link>
-        <Link
-          to="/tours-display"
-          search={cleanSearch({ ...search, bookable: "online", page: undefined })}
-          className={tabClass(search.bookable === "online")}
-          aria-current={search.bookable === "online" ? "page" : undefined}
-        >
-          {t("tours.filter_unlocked", "Bookable online")} ({facets.online})
-        </Link>
-        <Link
-          to="/tours-display"
-          search={cleanSearch({ ...search, bookable: "request", page: undefined })}
-          className={tabClass(search.bookable === "request")}
-          aria-current={search.bookable === "request" ? "page" : undefined}
-        >
-          {t("tours.filter_locked", "On request · quote")} ({facets.request})
-        </Link>
-      </nav>
+      {/* Client feedback 23/11 §11.1: the "Unlocked · Online Booking" / "Locked · On
+          Request" tabs are internal only and no longer shown publicly (the status is
+          still managed in the Admin Portal and still drives the booking flow). The
+          total is shown in the results line below, so no "All Tours" tab is needed. */}
 
       {/* Search + city filter — a real GET form, so it also works without JavaScript */}
       <form

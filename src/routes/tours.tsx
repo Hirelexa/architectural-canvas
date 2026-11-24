@@ -14,7 +14,6 @@ import {
   ErrorState,
 } from "@/components/site/ui";
 import { Reveal } from "@/components/site/Reveal";
-import { LightboxTrigger } from "@/components/site/Lightbox";
 import {
   blogPostsQueryOptions,
   getCmsSection,
@@ -128,28 +127,23 @@ function BlogRow({ posts }: { posts: BlogPostOut[] }) {
             <article className="h-full flex flex-col justify-between">
               {/* Image section taking 70% height */}
               <div className="relative h-[70%] border-b-2 border-ink overflow-hidden shrink-0">
-                <LightboxTrigger
-                  src={resolveBlogImage(p.image, i)}
-                  alt={p.title}
-                  caption={p.tag}
-                  linkTo="/blog/$slug"
-                  linkParams={{ slug }}
-                  linkLabel={`${t("blog.read_article", "Read article")} →`}
+                <Link
+                  to="/blog/$slug"
+                  params={{ slug }}
+                  aria-label={p.title}
+                  className="group/card absolute inset-0 block cursor-pointer"
                 >
                   <img
                     src={resolveBlogImage(p.image, i)}
                     alt=""
                     loading="lazy"
                     decoding="async"
-                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover/lightbox:scale-105"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover/card:scale-105"
                     onError={(e) => {
                       e.currentTarget.src = resolveBlogImage(null, i);
                     }}
                   />
-                </LightboxTrigger>
-                <div className="pointer-events-none absolute top-3 left-3">
-                  <CoralBadge>{p.tag}</CoralBadge>
-                </div>
+                </Link>
               </div>
 
               {/* Text section taking 30% height — opens the article on this site (SEO-26) */}
