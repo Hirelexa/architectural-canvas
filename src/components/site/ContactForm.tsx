@@ -60,6 +60,14 @@ const DEFAULT_FIELDS: Field[] = [
   { name: "message", label: "Message", textarea: true, full: true, required: true },
 ];
 
+// Keys this form sends in its own payload fields; any other (admin-added)
+// field is sent in `fields` (client feedback 26/11, contact data).
+const KNOWN_FORM_KEYS = new Set([
+  "formType", "source", "firstName", "lastName", "name", "email", "phone", "country", "city",
+  "destination", "date", "groupSize", "packageType", "duration", "interests", "message",
+  "language", "subscribeNewsletter", "inquiryType",
+]);
+
 type Status = "idle" | "submitting" | "success" | "error";
 
 interface SubmittedInquirySummary {
@@ -286,6 +294,18 @@ export function ContactForm({
     if (values.groupSize) extraNotes.push(`Group Size: ${values.groupSize}`);
     if (values.language) extraNotes.push(`Preferred Language: ${values.language}`);
 
+    // Admin-added CMS fields (client feedback 26/11): listed in the message for
+    // humans and sent as a structured `fields` object, which the backend saves
+    // on the inquiry and on the contact through the contact field dictionary.
+    const customFields: Record<string, string> = {};
+    for (const f of resolvedFields) {
+      const key = f.apiField ?? f.name;
+      if (KNOWN_FORM_KEYS.has(key) || !values[key]) continue;
+      customFields[key] = values[key];
+      extraNotes.push(`${f.label}: ${values[key]}`);
+    }
+    const fieldsPayload = Object.keys(customFields).length ? customFields : undefined;
+
     let finalMessage = values.message ?? "";
     if (extraNotes.length > 0) {
       const header = `--- Tour & Request Details ---\n${extraNotes.join("\n")}\n------------------------------`;
@@ -333,6 +353,7 @@ export function ContactForm({
       interests: values.interests || undefined,
       source: `Tours Website · ${formType}`,
       recaptchaToken: recaptchaToken || undefined,
+      fields: fieldsPayload,
     };
 
     try {
@@ -371,6 +392,7 @@ export function ContactForm({
           language: values.language,
           subscribeNewsletter: summary.subscribeNewsletter,
           recaptchaToken: recaptchaToken || undefined,
+          fields: fieldsPayload,
         };
         await new Promise((resolve, reject) => {
           mutate(legacyPayload, {

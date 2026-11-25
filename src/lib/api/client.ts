@@ -318,6 +318,8 @@ export interface TripInquiryCreate {
   /** e.g. "Tours Website · contact" — distinguishes Tours from Trips enquiries. */
   source?: string;
   recaptchaToken?: string;
+  /** Admin-added CMS form fields as {fieldKey: value}; saved on the inquiry and the contact. */
+  fields?: Record<string, string>;
 }
 
 export function createTripInquiry(payload: TripInquiryCreate) {
