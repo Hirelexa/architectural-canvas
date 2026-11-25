@@ -7,6 +7,7 @@ import {
   fetchPublicPaymentLink,
   createPaymentLinkPaypalOrder,
   capturePaymentLinkPaypalOrder,
+  fetchPaymentMethods,
   type PaymentLinkPublicData,
 } from "@/lib/api/client";
 import { PayPalScriptProvider, PayPalButtons, FUNDING } from "@paypal/react-paypal-js";
@@ -44,6 +45,14 @@ function PaymentLinkCheckoutPage() {
   const [paymentMethod, setPaymentMethod] = useState<"card" | "paypal">("card");
   const [processing, setProcessing] = useState(false);
   const [paymentError, setPaymentError] = useState<string | null>(null);
+  // Both options on this page (card and PayPal) are processed by PayPal, so the
+  // admin's PayPal switch governs them. Unknown (settings unreachable) = shown;
+  // the server still refuses a switched-off method.
+  const [paypalEnabled, setPaypalEnabled] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    fetchPaymentMethods().then((pm) => setPaypalEnabled(pm ? pm.paypal_enabled : true));
+  }, []);
 
   const isPlaceholder = !token || token === "{token}" || token === ":token" || token.trim() === "";
 
@@ -398,6 +407,16 @@ function PaymentLinkCheckoutPage() {
                 </div>
               )}
 
+              {paypalEnabled === false ? (
+                <div className="p-4 bg-amber-50 border-2 border-amber-300 rounded-lg text-xs text-amber-900 flex items-start gap-2">
+                  <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                  <div>
+                    Online payment is not available right now. Please contact your Artchitectours
+                    travel consultant to complete this payment.
+                  </div>
+                </div>
+              ) : (
+              <>
               {/* Payment Method Selector */}
               <div>
                 <label className="block text-xs font-mono font-bold uppercase tracking-wider text-ink mb-2">
@@ -480,6 +499,8 @@ function PaymentLinkCheckoutPage() {
                   </PayPalScriptProvider>
                 </div>
               </div>
+              </>
+              )}
 
               {/* Security Footer Note */}
               <div className="pt-2 flex items-center justify-center gap-2 text-[11px] text-graphite text-center">
