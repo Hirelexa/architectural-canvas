@@ -444,6 +444,33 @@ export function fetchBankTransferSettings(): Promise<BankTransferSettings | unde
   ).catch(() => undefined);
 }
 
+// cf261126 payments — Admin → Payments → Payment methods (GET /public/settings/payment-methods).
+// A gateway flag is true only when it is switched on AND configured on the server.
+// Bank details are whatever the team entered; when bank_details_configured is false
+// the checkout says the team will email them — an IBAN is never invented.
+export interface PublicPaymentMethods {
+  paypal_enabled: boolean;
+  stripe_enabled: boolean;
+  openbanking_enabled: boolean;
+  bank_transfer_enabled: boolean;
+  bank_details_configured: boolean;
+  bank_account_holder: string | null;
+  bank_iban: string | null;
+  bank_swift: string | null;
+  bank_name: string | null;
+  bank_transfer_instructions: string | null;
+}
+
+// undefined when unreachable: callers then keep every method visible (the
+// booking endpoint still refuses a method that is switched off).
+export function fetchPaymentMethods(): Promise<PublicPaymentMethods | undefined> {
+  return apiFetch<PublicPaymentMethods>(
+    "/settings/payment-methods",
+    {},
+    WE_TRAVEL_API_BASE_URL,
+  ).catch(() => undefined);
+}
+
 // ── Personalized Payment Links ──────────────────────────────────
 export interface PaymentLinkPublicData {
   token: string;
