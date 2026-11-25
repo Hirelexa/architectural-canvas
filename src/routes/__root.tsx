@@ -10,15 +10,19 @@ import {
 } from "@tanstack/react-router";
 import { type ReactNode, useEffect } from "react";
 import { LanguageProvider, type Language } from "../lib/i18n";
-import { buildHead, graphJsonLd, organizationJsonLd, websiteJsonLd } from "../lib/seo";
+import {
+  buildHead,
+  graphJsonLd,
+  languageSwitchHref,
+  organizationJsonLd,
+  websiteJsonLd,
+} from "../lib/seo";
 import {
   DEFAULT_LOCALE,
   getCurrentLocale,
   IS_MULTILINGUAL,
   LANGUAGE_TO_LOCALE,
   languageForLocale,
-  localizePath,
-  stripLocalePrefix,
   type Locale,
 } from "../lib/locale";
 import { loadAnalytics, onConsentChange, trackPageView } from "../lib/analytics";
@@ -231,12 +235,14 @@ function AnalyticsSync() {
   return null;
 }
 
-/** Localized URL for the current page in another language (prefix or domain strategy). */
+/**
+ * Localized URL for the current page in another language: a path with the prefix
+ * strategy, the locale's own origin with the domain strategy (client 25/11 #2.17).
+ */
 function hrefForLanguage(lang: Language): string {
   if (typeof window === "undefined") return "/";
   const target = LANGUAGE_TO_LOCALE[lang];
-  const path = localizePath(stripLocalePrefix(window.location.pathname), target);
-  return `${path}${window.location.search}`;
+  return languageSwitchHref(window.location.pathname, window.location.search, target);
 }
 
 function RootComponent() {

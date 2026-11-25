@@ -6,9 +6,8 @@ import {
   IS_MULTILINGUAL,
   LANGUAGE_TO_LOCALE,
   LOCALE_TO_LANGUAGE,
-  localizePath,
-  stripLocalePrefix,
 } from "../../lib/locale";
+import { languageSwitchHref } from "../../lib/seo";
 import { Globe, ChevronDown } from "lucide-react";
 
 const LANGUAGES: { code: Language; label: string; lang: string }[] = [
@@ -60,7 +59,6 @@ export function LanguageSelector({ variant = "fixed" }: LanguageSelectorProps) {
   const options = IS_MULTILINGUAL
     ? LANGUAGES.filter((l) => ENABLED_LOCALES.includes(LANGUAGE_TO_LOCALE[l.code]))
     : LANGUAGES;
-  const basePath = stripLocalePrefix(pathname);
 
   return (
     <div
@@ -107,7 +105,8 @@ export function LanguageSelector({ variant = "fixed" }: LanguageSelectorProps) {
             }`;
             if (IS_MULTILINGUAL) {
               const locale = LANGUAGE_TO_LOCALE[lang.code];
-              const href = `${localizePath(basePath, locale)}${search ?? ""}`;
+              // Absolute on the locale's own domain with VITE_LOCALE_DOMAINS (client 25/11 #2.17).
+              const href = languageSwitchHref(pathname, search ?? "", locale);
               return (
                 <li key={lang.code} role="none">
                   <a
