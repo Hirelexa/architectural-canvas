@@ -22,6 +22,7 @@ import {
   ENABLED_LOCALES,
   getCurrentLocale,
   IS_MULTILINGUAL,
+  LOCALE_DOMAINS,
   localeOrigin,
   localizePath,
   stripLocalePrefix,
@@ -33,6 +34,19 @@ export function localizedAbsoluteUrl(path: string, locale: Locale): string {
   const origin = localeOrigin(locale) ?? SITE_URL;
   const localized = localizePath(path, locale);
   return `${origin}${localized === "/" && origin !== SITE_URL ? "/" : localized}`;
+}
+
+/**
+ * Target of the language selector for the current page (client 25/11 #2.17).
+ * Prefix strategy: a site-relative path ("/es/tours?x=1"). Domain strategy
+ * (VITE_LOCALE_DOMAINS set): an absolute URL on the locale's own origin — a
+ * relative link would stay on the current host and therefore in the same language.
+ */
+export function languageSwitchHref(pathname: string, search: string, locale: Locale): string {
+  const base = stripLocalePrefix(pathname || "/");
+  const query = search ?? "";
+  if (Object.keys(LOCALE_DOMAINS).length === 0) return `${localizePath(base, locale)}${query}`;
+  return `${localizedAbsoluteUrl(base, locale)}${query}`;
 }
 
 /** Reciprocal hreflang set for a page (only when more than one locale is published). */

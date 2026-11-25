@@ -17,12 +17,20 @@ const LANGUAGES: { code: Language; label: string }[] = [
   { code: "CAT", label: "Catalan" },
 ];
 
-function getOrdinal(n: number | string): string {
-  const num = typeof n === "string" ? parseInt(n, 10) : n;
-  if (isNaN(num)) return "";
-  const s = ["th", "st", "nd", "rd"];
-  const v = num % 100;
-  return s[(v - 20) % 10] || s[v] || s[0];
+/** DD/MM/YYYY of a local calendar day (client feedback 25/11 #2.4: French format everywhere). */
+function formatDMY(d: Date): string {
+  const dd = String(d.getDate()).padStart(2, "0");
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  return `${dd}/${mm}/${d.getFullYear()}`;
+}
+
+/** Smooth unless the visitor asked for reduced motion. */
+function scrollBehavior(): ScrollBehavior {
+  try {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+  } catch {
+    return "smooth";
+  }
 }
 
 export interface TourBookingModalProps {
@@ -183,6 +191,14 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
   const [mounted, setMounted] = useState(false);
   const [step, setStep] = useState<Step>(1);
   const [subStep3, setSubStep3] = useState<SubStep3>("method");
+
+  // Client feedback 25/11 #2.14: the modal body is the scroll container; every step
+  // (and payment sub-step) change starts at its top instead of where the last one ended.
+  const bodyRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = bodyRef.current;
+    if (el && el.scrollTop > 0) el.scrollTo({ top: 0, behavior: scrollBehavior() });
+  }, [step, subStep3]);
 
   // Step 1 State - Enforce minimum 20-day advance booking requirement
   const minBookingDate = useMemo(() => getMinBookingDate(), []);
@@ -402,19 +418,11 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
   };
   const activeLocale = localeMap[language] || "en-US";
 
-  const monthNames = [
-    "January", "February", "March", "April", "May", "June",
-    "July", "August", "September", "October", "November", "December"
-  ];
-
   const currentMonthName = new Date(currentYear, currentMonth).toLocaleDateString(activeLocale, { month: "long" });
 
+  // DD/MM/YYYY in every language (client feedback 25/11 #2.4).
   const formattedSelectedDate = selectedDate
-    ? new Date(currentYear, currentMonth, selectedDate).toLocaleDateString(activeLocale, {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      })
+    ? formatDMY(new Date(currentYear, currentMonth, selectedDate))
     : "";
 
   const formattedTourTitle = (tour.title || "").toLowerCase().startsWith((tour.city || "").toLowerCase())
@@ -909,13 +917,13 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
           {/* Step 3 & 4 Breadcrumb banner */}
           {step >= 3 && (
             <div style={{ marginTop: "12px", paddingTop: "8px", borderTop: "1px solid #E5E7EB", fontSize: "0.92rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.06em", textAlign: "center", color: "#000" }}>
-              {tour.city} · {tour.title} · {selectedPackage.toUpperCase()} TOUR · {numPeople} PEOPLE · {selectedDate}{getOrdinal(selectedDate || 1).toUpperCase()} {monthNames[currentMonth].toUpperCase()} {currentYear} · {preferredSchedule.toUpperCase()} ({startingTime})
+              {tour.city} · {tour.title} · {selectedPackage.toUpperCase()} TOUR · {numPeople} PEOPLE · {formattedSelectedDate} · {preferredSchedule.toUpperCase()} ({startingTime})
             </div>
           )}
         </div>
 
         {/* Scrollable Modal Content Body */}
-        <div className="booking-modal-body" style={{ padding: "22px 28px", overflowY: "auto", flex: 1, boxSizing: "border-box" }}>
+        <div ref={bodyRef} className="booking-modal-body" style={{ padding: "22px 28px", overflowY: "auto", flex: 1, boxSizing: "border-box" }}>
           {/* STEP 1: SELECT TOUR & DATE OR LOCKED ENQUIRY */}
           {step === 1 && (
             isLocked ? (
@@ -1508,7 +1516,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                                       }}
                                     >
                                       <div style={{ fontWeight: 800, borderBottom: "1px solid #4B5563", paddingBottom: "3px", marginBottom: "3px" }}>
-                                        {monthNames[currentMonth]} {dayNum}, {currentYear}:
+                                        {formatDMY(new Date(currentYear, currentMonth, dayNum))}:
                                       </div>
                                       {isAvailable ? (
                                         <div style={{ color: "#34D399", fontWeight: 700 }}>
@@ -1517,7 +1525,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                                       ) : (
                                         <div style={{ color: "#F87171" }}>
                                           {new Date(currentYear, currentMonth, dayNum) < minBookingDate
-                                            ? `Requires at least 20 days advance notice (earliest available: ${minBookingDate.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })})`
+                                            ? `Requires at least 20 days advance notice (earliest available: ${formatDMY(minBookingDate)})`
                                             : dayAvailableGuides <= 0
                                             ? "Fully booked (0 guides available)"
                                             : "No tours scheduled on this date"}
