@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { PayPalScriptProvider, PayPalButtons, FUNDING } from "@paypal/react-paypal-js";
-import { createTripInquiry, createPublicBooking, confirmPaypalOrder, fetchBankTransferSettings, type BankTransferSettings } from "@/lib/api/client";
+import { createTripInquiry, createPublicBooking, confirmPaypalOrder, fetchPaymentMethods, type PublicPaymentMethods } from "@/lib/api/client";
 import { TourBankPaymentStatus, bankReturnUrl, readBankBookingParam } from "./TourBankPaymentStatus";
 import { useLanguage, type Language } from "@/lib/i18n";
 import { CountrySelect } from "./CountrySelect";
@@ -246,11 +246,32 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
   // Step 4 Confirmation State
   const [bookingId, setBookingId] = useState("G000025");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [bankSettings, setBankSettings] = useState<BankTransferSettings | undefined>(undefined);
+  // cf261126 payments — Admin → Payments → Payment methods: which methods to offer and
+  // the bank details. "card" is PayPal's card funding source (PayPal switch). Until
+  // the settings load (or if they can't) every method shows — the booking endpoint
+  // still refuses one that is switched off.
+  const [paymentSettings, setPaymentSettings] = useState<PublicPaymentMethods | undefined>(undefined);
+  const methodEnabled = (m: PaymentMethod) => {
+    if (!paymentSettings) return true;
+    if (m === "openbank") return paymentSettings.openbanking_enabled;
+    if (m === "bank") return paymentSettings.bank_transfer_enabled;
+    return paymentSettings.paypal_enabled;
+  };
+  const availableMethods = (["openbank", "bank", "card", "paypal"] as PaymentMethod[]).filter(methodEnabled);
+  const methodAvailable = availableMethods.includes(paymentMethod);
+
+  useEffect(() => {
+    if (!methodAvailable && availableMethods.length > 0) {
+      const next = availableMethods[0];
+      setPaymentMethod(next);
+      if (next === "openbank") setBankTransferMode("instant");
+      if (next === "bank") setBankTransferMode("manual");
+    }
+  }, [methodAvailable, availableMethods.length]);
 
   useEffect(() => {
     setMounted(true);
-    fetchBankTransferSettings().then((s) => s && setBankSettings(s));
+    fetchPaymentMethods().then((pm) => pm && setPaymentSettings(pm));
     const paramId = readBankBookingParam();
     if (paramId) {
       setBankBookingId(paramId);
@@ -501,6 +522,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
   };
 
   const handleProceedToPaymentMethod = () => {
+    if (!methodAvailable) return;
     if (paymentMethod === "openbank" || paymentMethod === "bank") {
       setBankTransferMode(paymentMethod === "openbank" ? "instant" : "manual");
       setSubStep3("bank_info");
@@ -667,7 +689,8 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
       departureDate: departureDateIso,
       tourId: tour.id ? String(tour.id) : undefined,
       language: SITE_LANGUAGE_CODES[language],
-      bank_return_url: (method === "openbank" || method === "bank") ? bankReturnUrl() : undefined,
+      // Only Open Banking returns from the bank; "bank" is the manual wire transfer.
+      bank_return_url: method === "openbank" ? bankReturnUrl() : undefined,
     };
 
     return { newBookingObj, inquiryPayload, bookingPayload, departureDateIso };
@@ -1799,6 +1822,12 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                       </h3>
 
                       <div style={{ display: "flex", flexDirection: "column", gap: "12px", fontWeight: 700 }}>
+                        {availableMethods.length === 0 && (
+                          <div role="alert" style={{ padding: "12px 14px", borderRadius: "8px", border: "1px solid #FF6B5A", color: "#FF6B5A", fontSize: "0.85rem" }}>
+                            {t("booking.no_payment_methods", "Online payment isn't available right now. Please contact us to complete this booking.")}
+                          </div>
+                        )}
+                        {methodEnabled("openbank") && (
                         <div
                           onClick={() => { setPaymentMethod("openbank"); setBankTransferMode("instant"); }}
                           style={{
@@ -1816,7 +1845,9 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                             <div style={{ fontSize: "0.72rem", color: paymentMethod === "openbank" ? "#4B5563" : "#9CA3AF", fontWeight: 400 }}>{t("booking.openbank_desc", "Global Payments Open Banking")}</div>
                           </div>
                         </div>
+                        )}
 
+                        {methodEnabled("bank") && (
                         <div
                           onClick={() => { setPaymentMethod("bank"); setBankTransferMode("manual"); }}
                           style={{
@@ -1831,10 +1862,12 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                           </div>
                           <div>
                             <div style={{ fontSize: "0.88rem" }}>{t("booking.pay_bank", "Manual bank wire transfer")}</div>
-                            <div style={{ fontSize: "0.72rem", color: paymentMethod === "bank" ? "#4B5563" : "#9CA3AF", fontWeight: 400 }}>{t("booking.bank_desc", "Direct transfer to CaixaBank")}</div>
+                            <div style={{ fontSize: "0.72rem", color: paymentMethod === "bank" ? "#4B5563" : "#9CA3AF", fontWeight: 400 }}>{t("booking.bank_desc", "Direct transfer to our bank account")}</div>
                           </div>
                         </div>
+                        )}
 
+                        {methodEnabled("card") && (
                         <div
                           onClick={() => setPaymentMethod("card")}
                           style={{
@@ -1849,7 +1882,9 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                           </div>
                           <span>{t("booking.pay_card", "Credit / Debit card (+2.2% fee)")}</span>
                         </div>
+                        )}
 
+                        {methodEnabled("paypal") && (
                         <div
                           onClick={() => setPaymentMethod("paypal")}
                           style={{
@@ -1864,6 +1899,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                           </div>
                           <span>{t("booking.pay_paypal", "PayPal")}</span>
                         </div>
+                        )}
                       </div>
                     </div>
 
@@ -1922,7 +1958,8 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                       <div style={{ paddingTop: "12px", textAlign: "right" }}>
                         <button
                           onClick={handleProceedToPaymentMethod}
-                          style={{ background: "#FF6B5A", color: "#000", fontFamily: "inherit", fontWeight: 900, fontSize: "1.2rem", textTransform: "uppercase", letterSpacing: "0.08em", padding: "14px 42px", borderRadius: "10px", border: "1px solid #FF6B5A", cursor: "pointer", boxShadow: "0 4px 14px rgba(255,107,90,0.3)" }}
+                          disabled={!methodAvailable}
+                          style={{ background: "#FF6B5A", color: "#000", fontFamily: "inherit", fontWeight: 900, fontSize: "1.2rem", textTransform: "uppercase", letterSpacing: "0.08em", padding: "14px 42px", borderRadius: "10px", border: "1px solid #FF6B5A", cursor: methodAvailable ? "pointer" : "not-allowed", opacity: methodAvailable ? 1 : 0.5, boxShadow: "0 4px 14px rgba(255,107,90,0.3)" }}
                         >
                           {t("booking.proceed_payment", "PROCEED TO PAYMENT")}
                         </button>
@@ -2044,6 +2081,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
 
                   {/* Mode Selector Tabs */}
                   <div style={{ display: "flex", gap: "10px", marginBottom: "18px" }}>
+                    {methodEnabled("openbank") && (
                     <button
                       type="button"
                       onClick={() => { setBankTransferMode("instant"); setPaymentMethod("openbank"); }}
@@ -2056,6 +2094,8 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                     >
                       ⚡ {t("booking.pay_instant_btn", "Pay by Instant Transfer (Global Payments)")}
                     </button>
+                    )}
+                    {methodEnabled("bank") && (
                     <button
                       type="button"
                       onClick={() => { setBankTransferMode("manual"); setPaymentMethod("bank"); }}
@@ -2068,6 +2108,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                     >
                       🏦 {t("booking.manual_bank_btn", "Manual Bank Wire")}
                     </button>
+                    )}
                   </div>
 
                   <div className="booking-modal-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "28px", alignItems: "start" }}>
@@ -2106,14 +2147,27 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                             {t("booking.bank_receipt_notice", "Your booking will be confirmed upon receipt of payment")}
                           </p>
 
+                          {/* Bank details come only from Admin → Payments → Payment methods —
+                              never a hardcoded fallback account. */}
                           <div style={{ display: "flex", flexDirection: "column", gap: "5px", fontSize: "0.75rem", borderTop: "1px solid #4B5563", borderBottom: "1px solid #4B5563", padding: "10px 0", lineHeight: 1.4 }}>
-                            <div><span style={{ fontWeight: 700 }}>{t("booking.bank_label", "Bank:")}</span> {bankSettings?.bank_name || bankSettings?.bankName || "CAIXABANK"}</div>
-                            <div><span style={{ fontWeight: 700 }}>{t("booking.holder_name", "Holder's name:")}</span> {bankSettings?.account_holder || bankSettings?.bankAccountHolder || "Arquitectura Lúdica S.L."}</div>
-                            <div><span style={{ fontWeight: 700 }}>{t("booking.account_number", "Account Number:")}</span> {bankSettings?.iban || bankSettings?.bankIban || "2100 0888 11 0200401845"}</div>
-                            <div><span style={{ fontWeight: 700 }}>{t("booking.iban", "IBAN:")}</span> {bankSettings?.iban || bankSettings?.bankIban || "ES93 2100 0888 1102 0040 1845"}</div>
-                            <div><span style={{ fontWeight: 700 }}>{t("booking.swift", "BIC (SWIFT):")}</span> {bankSettings?.swift_bic || bankSettings?.bankSwift || "CAIXESBBXXX"}</div>
-                            <div><span style={{ fontWeight: 700 }}>{t("booking.address_label", "Address:")}</span> {bankSettings?.address || "C/ Via augusta 236 08021 Barcelona. Spain"}</div>
-                            <div style={{ fontStyle: "italic", color: "#FF6B5A", paddingTop: "4px" }}>{t("booking.no_bank_expenses", "DO NOT CHARGE BANK TRANSFER EXPENSES")}</div>
+                            {paymentSettings?.bank_details_configured ? (
+                              <>
+                                {paymentSettings.bank_name && (
+                                  <div><span style={{ fontWeight: 700 }}>{t("booking.bank_label", "Bank:")}</span> {paymentSettings.bank_name}</div>
+                                )}
+                                <div><span style={{ fontWeight: 700 }}>{t("booking.holder_name", "Holder's name:")}</span> {paymentSettings.bank_account_holder}</div>
+                                <div style={{ wordBreak: "break-all" }}><span style={{ fontWeight: 700 }}>{t("booking.iban", "IBAN:")}</span> {paymentSettings.bank_iban}</div>
+                                {paymentSettings.bank_swift && (
+                                  <div><span style={{ fontWeight: 700 }}>{t("booking.swift", "BIC (SWIFT):")}</span> {paymentSettings.bank_swift}</div>
+                                )}
+                                {paymentSettings.bank_transfer_instructions && (
+                                  <div style={{ whiteSpace: "pre-line", paddingTop: "4px" }}>{paymentSettings.bank_transfer_instructions}</div>
+                                )}
+                                <div style={{ fontStyle: "italic", color: "#FF6B5A", paddingTop: "4px" }}>{t("booking.no_bank_expenses", "DO NOT CHARGE BANK TRANSFER EXPENSES")}</div>
+                              </>
+                            ) : (
+                              <div style={{ fontWeight: 700 }}>{t("booking.bank_details_by_email", "Our team will send you the bank transfer details by email.")}</div>
+                            )}
                           </div>
 
                           <div style={{ paddingTop: "10px", textAlign: "center" }}>
@@ -2243,7 +2297,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
 
                   <div>
                     <span style={{ fontWeight: 700 }}>{t("booking.paid_via", "Paid via:")}</span>{" "}
-                    {paymentMethod === "bank" ? t("booking.paid_via_bank", "Bank Transfer (CaixaBank)") : paymentMethod === "card" ? t("booking.paid_via_card", "Credit/Debit Card (via PayPal)") : "PayPal"}
+                    {paymentMethod === "bank" ? t("booking.paid_via_bank", "Bank Transfer") : paymentMethod === "card" ? t("booking.paid_via_card", "Credit/Debit Card (via PayPal)") : "PayPal"}
                   </div>
 
                   <div>
