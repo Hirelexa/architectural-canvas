@@ -219,6 +219,8 @@ export interface InquiryCreate {
   language?: string;
   subscribeNewsletter?: boolean;
   recaptchaToken?: string;
+  /** Admin-added CMS form fields as {fieldKey: value}; saved on the inquiry and the contact. */
+  fields?: Record<string, string>;
 }
 
 export interface InquiryResponse {
