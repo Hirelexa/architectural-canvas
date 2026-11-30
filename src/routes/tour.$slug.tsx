@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate, notFound } from "@tanstack/react-router";
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, type ReactNode } from "react";
 import { Layout } from "@/components/site/Layout";
 import { SectionHeader, LoadingState, ErrorState } from "@/components/site/ui";
 import { LightboxTrigger } from "@/components/site/Lightbox";
@@ -31,7 +31,7 @@ import { track } from "@/lib/analytics";
 import { optimizedSrc, srcSetFor, SIZES } from "@/lib/images";
 import { DEFAULT_LOCALE, languageForLocale } from "@/lib/locale";
 import { normalizeCityName } from "@/lib/tours/normalize";
-import { Globe } from "lucide-react";
+import { Camera, Globe } from "lucide-react";
 
 // Static highlights map for primary tours matching DB slugs
 const TOUR_HIGHLIGHTS: Record<string, string[]> = {
@@ -317,9 +317,23 @@ function splitTourBodyIntoParagraphs(body: string): string[] {
  * SEO-03: legacy descriptions are never injected raw. HTML paragraphs go
  * through the allow-list sanitiser; plain text is rendered as text.
  */
-function renderTourParagraph(para: string, key: string) {
+const PHOTO_CREDIT_MARKER = /^(?:📷|📸|&#x1f4f[78];|&#12824[78];)\s*/iu;
+
+function renderTourParagraph(para: string, key: string): ReactNode {
   const trimmed = para.trim();
   if (!trimmed) return null;
+  // Photo credits come from legacy content prefixed with a camera emoji; show an icon instead.
+  const credit = PHOTO_CREDIT_MARKER.exec(trimmed);
+  if (credit) {
+    const inner = renderTourParagraph(trimmed.slice(credit[0].length), `${key}-credit`);
+    if (!inner) return null;
+    return (
+      <div key={key} className="flex items-start gap-2">
+        <Camera className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
+        <div className="min-w-0">{inner}</div>
+      </div>
+    );
+  }
   if (/<[a-z/][\s\S]*>/i.test(trimmed)) {
     const html = sanitizeHtml(trimmed);
     if (!html) return null;

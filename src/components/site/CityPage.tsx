@@ -26,6 +26,7 @@ import {
   Accessibility,
   Bus,
   CalendarClock,
+  Check,
   ChevronDown,
   Clock,
   Footprints,
@@ -34,6 +35,7 @@ import {
   Microscope,
   Ticket,
   Users,
+  X,
   type LucideIcon,
 } from "lucide-react";
 import type { CmsPageOut, CmsSectionItemOut, CmsSectionOut, TourListItem } from "@/lib/api/types";
@@ -673,13 +675,13 @@ export function CityPage({
                   {
                     label: s.pros?.subtitle || "Pros",
                     list: pros,
-                    mark: "✓",
+                    Mark: Check,
                     tone: "bg-emerald-50",
                   },
                   {
                     label: s.cons?.subtitle || "Cons",
                     list: cons,
-                    mark: "✗",
+                    Mark: X,
                     tone: "bg-neutral-100",
                   },
                 ]
@@ -695,12 +697,11 @@ export function CityPage({
                             key={item.id}
                             className={`flex gap-3 border-b-2 border-ink last:border-b-0 px-5 py-4 text-[15px] leading-relaxed ${col.tone}`}
                           >
-                            <span
+                            <col.Mark
                               aria-hidden="true"
-                              className="font-bold text-lg leading-6 shrink-0"
-                            >
-                              {col.mark}
-                            </span>
+                              className="mt-1 h-4 w-4 shrink-0"
+                              strokeWidth={3}
+                            />
                             <Rich html={html(item.title)} className="text-graphite" />
                           </li>
                         ))}

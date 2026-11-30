@@ -13,6 +13,8 @@ import {
   ShieldCheck,
   ChevronDown,
   RotateCcw,
+  Check,
+  X,
 } from "lucide-react";
 import { CTAButton } from "./ui";
 import { CountrySelect } from "./CountrySelect";
@@ -849,7 +851,7 @@ export function ContactForm({
                         title={t("form.label.clear_date", "Borrar fecha")}
                         className="border-2 border-ink/60 bg-paper hover:bg-ink hover:text-paper px-2.5 py-2.5 text-xs font-bold uppercase transition-colors shrink-0 cursor-pointer"
                       >
-                        ✕
+                        <X className="h-4 w-4" strokeWidth={2.5} aria-hidden="true" />
                       </button>
                     )}
                   </div>
@@ -1109,7 +1111,7 @@ function Toast({ type, message, onClose }: ToastProps) {
       <div className="flex-shrink-0 mt-0.5">
         {isSuccess ? (
           <div className="h-6 w-6 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold text-sm">
-            ✓
+            <Check className="h-4 w-4" strokeWidth={3} aria-hidden="true" />
           </div>
         ) : (
           <div className="h-6 w-6 rounded-full bg-red-500 text-white flex items-center justify-center font-bold text-xs">
@@ -1131,7 +1133,7 @@ function Toast({ type, message, onClose }: ToastProps) {
         className="flex-shrink-0 text-neutral-400 hover:text-neutral-700 transition-colors font-light text-base leading-none -mt-0.5 cursor-pointer"
         aria-label="Close"
       >
-        ✕
+        <X className="h-4 w-4" aria-hidden="true" />
       </button>
     </div>
   );

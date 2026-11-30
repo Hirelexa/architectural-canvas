@@ -7,6 +7,7 @@ import { ContactForm } from "@/components/site/ContactForm";
 import { Reveal } from "@/components/site/Reveal";
 import { useLanguage } from "../lib/i18n";
 import { useCmsPage, getCmsSection } from "@/hooks/use-api";
+import { MapIcon, Landmark, UserRound, Timer, type LucideIcon } from "lucide-react";
 
 import singaporeImg from "@/assets/destinations/singapore.jpg";
 import tailorMadeImg from "@/assets/about17.jpeg";
@@ -78,14 +79,10 @@ function Page() {
         "Flexible duration",
       ];
 
-  const emojis = ["🗺️", "🏛️", "🙋‍♂️", "⏱️"];
-  const getEmoji = (idx: number, text: string) => {
-    const emojiRegex = /^\p{Emoji}/u;
-    if (emojiRegex.test(text)) {
-      return "";
-    }
-    return emojis[idx % emojis.length] + " ";
-  };
+  const itemIcons: LucideIcon[] = [MapIcon, Landmark, UserRound, Timer];
+  // CMS items may still start with a legacy emoji; the icon replaces it.
+  const stripLeadingEmoji = (text: string) =>
+    text.replace(/^(?:\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}]|️|‍)+\s*/u, "");
 
   return (
     <Layout
@@ -181,8 +178,11 @@ function Page() {
             <ul className="space-y-4">
               {s4Items.map((item, idx) => (
                 <li key={idx} className="flex items-center gap-3">
-                  <span className="text-lg">{getEmoji(idx, item)}</span>
-                  <span>{item}</span>
+                  {(() => {
+                    const Icon = itemIcons[idx % itemIcons.length];
+                    return <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />;
+                  })()}
+                  <span>{stripLeadingEmoji(item)}</span>
                 </li>
               ))}
             </ul>

@@ -5,7 +5,7 @@ import { createTripInquiry, createPublicBooking, confirmPaypalOrder, fetchPaymen
 import { TourBankPaymentStatus, bankReturnUrl, readBankBookingParam } from "./TourBankPaymentStatus";
 import { useLanguage, type Language } from "@/lib/i18n";
 import { CountrySelect } from "./CountrySelect";
-import { MapPin, Building2, ChevronLeft, Check, Landmark, Zap } from "lucide-react";
+import { MapPin, Building2, ChevronLeft, Check, Landmark, Zap, Globe, ChevronDown, X, Lock, Mail, Sun, CloudSun } from "lucide-react";
 
 const PAYPAL_CLIENT_ID = import.meta.env.VITE_PAYPAL_CLIENT_ID as string;
 
@@ -882,7 +882,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                     padding: "2px 4px",
                   }}
                 >
-                  🌐 {language} ▾
+                  <Globe size={13} aria-hidden="true" /> {language} <ChevronDown size={12} aria-hidden="true" />
                 </button>
                 {isLangOpen && (
                   <div
@@ -932,7 +932,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                 style={{ background: "none", border: "none", fontSize: "1.25rem", fontWeight: 700, color: "#4B5563", cursor: "pointer", padding: 0 }}
                 aria-label="Close modal"
               >
-                ✕
+                <X size={20} strokeWidth={2.5} aria-hidden="true" style={{ display: "block" }} />
               </button>
             </div>
           </div>
@@ -961,7 +961,8 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
 
                 <div style={{ background: "#FEF2F2", border: "1.5px solid #F87171", borderRadius: "10px", padding: "16px", marginBottom: "20px" }}>
                   <div style={{ fontWeight: 900, fontSize: "1rem", color: "#991B1B", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "4px" }}>
-                    🔒 {t("booking.locked_title", "Direct Online Booking On Request")}
+                    <Lock size={15} strokeWidth={2.5} aria-hidden="true" style={{ display: "inline", verticalAlign: "-2px", marginRight: "6px" }} />
+                    {t("booking.locked_title", "Direct Online Booking On Request")}
                   </div>
                   <div style={{ fontSize: "0.85rem", color: "#7F1D1D", lineHeight: "1.4" }}>
                     {t("booking.locked_desc_prefix", "Direct online booking is locked for this tour as guide availability must be confirmed. Please submit your enquiry below and our local architect coordinator in")} <strong>{tour.city}</strong> {t("booking.locked_desc_suffix", "will send a custom proposal & quotation within 24–48 hours.")}
@@ -1091,7 +1092,12 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                       disabled={isSubmitting}
                       style={{ width: "100%", marginTop: "8px", background: "#FF6B5A", color: "#fff", border: "1.5px solid #FF6B5A", padding: "12px", borderRadius: "8px", fontWeight: 900, textTransform: "uppercase", letterSpacing: "0.08em", fontSize: "0.95rem", cursor: "pointer" }}
                     >
-                      {isSubmitting ? t("form.sending", "Submitting Enquiry...") : t("booking.submit_inquiry", "SEND ENQUIRY BY EMAIL ✉️")}
+                      {isSubmitting ? t("form.sending", "Submitting Enquiry...") : (
+                        <>
+                          {t("booking.submit_inquiry", "SEND ENQUIRY BY EMAIL")}
+                          <Mail size={16} aria-hidden="true" style={{ display: "inline", verticalAlign: "-3px", marginLeft: "8px" }} />
+                        </>
+                      )}
                     </button>
                   </div>
                 </div>
@@ -1203,7 +1209,8 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                                 transition: "all 0.15s ease",
                               }}
                             >
-                              ☀️ {t("booking.schedule_morning", "Morning")}
+                              <Sun size={13} aria-hidden="true" style={{ display: "inline", verticalAlign: "-2px", marginRight: "4px" }} />
+                              {t("booking.schedule_morning", "Morning")}
                             </button>
                             <button
                               type="button"
@@ -1224,7 +1231,8 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                                 transition: "all 0.15s ease",
                               }}
                             >
-                              🌤️ {t("booking.schedule_afternoon", "Afternoon")}
+                              <CloudSun size={13} aria-hidden="true" style={{ display: "inline", verticalAlign: "-2px", marginRight: "4px" }} />
+                              {t("booking.schedule_afternoon", "Afternoon")}
                             </button>
                           </div>
                         </div>
@@ -1543,7 +1551,8 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                                       </div>
                                       {isAvailable ? (
                                         <div style={{ color: "#34D399", fontWeight: 700 }}>
-                                          ✓ {dayAvailableGuides} tour{dayAvailableGuides === 1 ? "" : "s"}/guide{dayAvailableGuides === 1 ? "" : "s"} available
+                                          <Check size={12} strokeWidth={3} aria-hidden="true" style={{ display: "inline", verticalAlign: "-1px", marginRight: "4px" }} />
+                                          {dayAvailableGuides} tour{dayAvailableGuides === 1 ? "" : "s"}/guide{dayAvailableGuides === 1 ? "" : "s"} available
                                         </div>
                                       ) : (
                                         <div style={{ color: "#F87171" }}>
@@ -1599,7 +1608,12 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                           transition: "all 0.15s ease"
                         }}
                       >
-                        {isFullyBooked ? t("booking.submit_inquiry", "SEND ENQUIRY BY EMAIL ✉️") : isExceedingGroupLimit ? t("booking.submit_inquiry", "REQUEST LARGE GROUP QUOTE ✉️") : t("tours.book_this_tour", "BOOK THIS TOUR")}
+                        {isFullyBooked || isExceedingGroupLimit ? (
+                          <>
+                            {isFullyBooked ? t("booking.submit_inquiry", "SEND ENQUIRY BY EMAIL") : t("booking.submit_inquiry", "REQUEST LARGE GROUP QUOTE")}
+                            <Mail size={15} aria-hidden="true" style={{ display: "inline", verticalAlign: "-3px", marginLeft: "8px" }} />
+                          </>
+                        ) : t("tours.book_this_tour", "BOOK THIS TOUR")}
                       </button>
                     </div>
                   )}
@@ -2092,7 +2106,8 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                         boxShadow: bankTransferMode === "instant" ? "2px 2px 0 0 #000" : "none",
                       }}
                     >
-                      ⚡ {t("booking.pay_instant_btn", "Pay by Instant Transfer (Global Payments)")}
+                      <Zap size={15} aria-hidden="true" style={{ display: "inline", verticalAlign: "-3px", marginRight: "6px" }} />
+                      {t("booking.pay_instant_btn", "Pay by Instant Transfer (Global Payments)")}
                     </button>
                     )}
                     {methodEnabled("bank") && (
@@ -2106,7 +2121,8 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                         boxShadow: bankTransferMode === "manual" ? "2px 2px 0 0 #000" : "none",
                       }}
                     >
-                      🏦 {t("booking.manual_bank_btn", "Manual Bank Wire")}
+                      <Landmark size={15} aria-hidden="true" style={{ display: "inline", verticalAlign: "-3px", marginRight: "6px" }} />
+                      {t("booking.manual_bank_btn", "Manual Bank Wire")}
                     </button>
                     )}
                   </div>
@@ -2123,9 +2139,16 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                             {t("booking.instant_bank_desc", "Authorise payment directly from your bank account via Global Payments Open Banking. Instant, secure, and automatically verified.")}
                           </p>
                           <div style={{ padding: "12px", background: "#2d2d2d", borderRadius: "8px", border: "1px solid #4B5563", fontSize: "0.78rem", color: "#9CA3AF" }}>
-                            {t("booking.instant_bank_bullet1", "✓ Secure redirect to your online bank app/site")}<br />
-                            {t("booking.instant_bank_bullet2", "✓ Instant confirmation without manual wire delays")}<br />
-                            {t("booking.instant_bank_bullet3", "✓ No additional card processing fees")}
+                            {[
+                              t("booking.instant_bank_bullet1", "Secure redirect to your online bank app/site"),
+                              t("booking.instant_bank_bullet2", "Instant confirmation without manual wire delays"),
+                              t("booking.instant_bank_bullet3", "No additional card processing fees"),
+                            ].map((line) => (
+                              <div key={line} style={{ display: "flex", alignItems: "flex-start", gap: "6px" }}>
+                                <Check size={13} strokeWidth={3} aria-hidden="true" style={{ flexShrink: 0, marginTop: "2px" }} />
+                                <span>{line}</span>
+                              </div>
+                            ))}
                           </div>
 
                           <div style={{ paddingTop: "18px", textAlign: "center" }}>

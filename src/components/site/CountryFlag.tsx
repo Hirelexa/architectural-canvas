@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { getCountryFlagEmoji, getCountryFlagSvgUrl } from "@/lib/country-data";
+import { getCountryFlagSvgUrl } from "@/lib/country-data";
 
 interface CountryFlagProps {
   code: string;
@@ -14,15 +14,14 @@ export function CountryFlag({
 }: CountryFlagProps) {
   const [hasError, setHasError] = useState(false);
   const flagUrl = getCountryFlagSvgUrl(code);
-  const flagEmoji = getCountryFlagEmoji(code);
 
   if (hasError || !flagUrl) {
     return (
       <span
-        className="text-sm leading-none inline-flex items-center justify-center select-none"
+        className="text-[10px] font-bold uppercase leading-none inline-flex items-center justify-center select-none"
         aria-label={name || code}
       >
-        {flagEmoji}
+        {code.toUpperCase()}
       </span>
     );
   }

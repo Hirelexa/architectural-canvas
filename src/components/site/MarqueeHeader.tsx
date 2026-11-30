@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Fragment, useMemo, type CSSProperties } from "react";
+import { Sparkle } from "lucide-react";
 import { getCmsSection, useCmsPage } from "@/hooks/use-api";
 import { useLanguage } from "@/lib/i18n";
 
@@ -52,7 +53,7 @@ export function MarqueeHeader({
               {phrase}
             </span>
             <span className="shrink-0 pl-8 text-coral" aria-hidden="true">
-              ✦
+              <Sparkle className="h-3.5 w-3.5 fill-current" />
             </span>
           </Fragment>
         );
@@ -67,7 +68,7 @@ export function MarqueeHeader({
           <Fragment key={i}>
             {i > 0 && (
               <span className="text-coral" aria-hidden="true">
-                ✦
+                <Sparkle className="h-3.5 w-3.5 fill-current" />
               </span>
             )}
             <span>{phrase}</span>

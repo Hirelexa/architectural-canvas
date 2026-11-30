@@ -18,7 +18,7 @@ import tripadvisorImg from "@/assets/tripadvisor_owl.svg";
 
 import { Reveal } from "@/components/site/Reveal";
 
-import { ExternalLink, ChevronDown } from "lucide-react";
+import { ExternalLink, ChevronDown, Check } from "lucide-react";
 
 const GOOGLE_REVIEWS_URL = "https://www.google.com/maps/search/?api=1&query=Artchitectours";
 
@@ -360,30 +360,22 @@ function Page() {
 
               <ul className="flex flex-col gap-2.5 text-xs md:text-sm text-paper/85 mt-4">
                 <li className="flex items-center gap-2">
-                  <span aria-hidden className="text-[#FF6B5A] font-bold">
-                    ✓
-                  </span>{" "}
+                  <Check aria-hidden className="h-4 w-4 shrink-0 text-[#FF6B5A]" strokeWidth={3} />
                   {t("reviews.guarantee_item1", "Continuous itinerary improvement")}
                 </li>
 
                 <li className="flex items-center gap-2">
-                  <span aria-hidden className="text-[#FF6B5A] font-bold">
-                    ✓
-                  </span>{" "}
+                  <Check aria-hidden className="h-4 w-4 shrink-0 text-[#FF6B5A]" strokeWidth={3} />
                   {t("reviews.guarantee_item2", "Specialized guides")}
                 </li>
 
                 <li className="flex items-center gap-2">
-                  <span aria-hidden className="text-[#FF6B5A] font-bold">
-                    ✓
-                  </span>{" "}
+                  <Check aria-hidden className="h-4 w-4 shrink-0 text-[#FF6B5A]" strokeWidth={3} />
                   {t("reviews.guarantee_item3", "Tailor-Made experiences")}
                 </li>
 
                 <li className="flex items-center gap-2">
-                  <span aria-hidden className="text-[#FF6B5A] font-bold">
-                    ✓
-                  </span>{" "}
+                  <Check aria-hidden className="h-4 w-4 shrink-0 text-[#FF6B5A]" strokeWidth={3} />
                   {t("reviews.guarantee_item4", "Expert local knowledge")}
                 </li>
               </ul>

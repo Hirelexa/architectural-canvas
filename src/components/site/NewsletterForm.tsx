@@ -252,7 +252,7 @@ export function NewsletterForm() {
                     >
                       {sortedCountries.map((c) => (
                         <option key={c.code} value={c.code} className="font-mono text-xs">
-                          {c.flag} {c.dial} ({c.code})
+                          {c.dial} ({c.code})
                         </option>
                       ))}
                     </select>
@@ -298,10 +298,10 @@ export function NewsletterForm() {
                   >
                     {sortedCountries.map((c) => (
                       <option key={c.code} value={c.name}>
-                        {c.flag} {getLocalizedCountryName(c, language)} ({c.code})
+                        {getLocalizedCountryName(c, language)} ({c.code})
                       </option>
                     ))}
-                    <option value="Other">🌐 Other</option>
+                    <option value="Other">Other</option>
                   </select>
                   <ChevronDown className="w-4 h-4 text-graphite/70 absolute right-2.5 pointer-events-none" />
                 </div>
