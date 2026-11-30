@@ -4,10 +4,10 @@
 const cache = new Map<string, string>();
 
 export const SUPPORTED_LANGUAGES = [
-  { code: "es", label: "Spanish", flag: "🇪🇸", storeCode: "ESP" },
-  { code: "fr", label: "French", flag: "🇫🇷", storeCode: "FRA" },
-  { code: "pt", label: "Portuguese", flag: "🇵🇹", storeCode: "PORT" },
-  { code: "ca", label: "Catalan", flag: "🇦🇩", storeCode: "CAT" },
+  { code: "es", label: "Spanish", storeCode: "ESP" },
+  { code: "fr", label: "French", storeCode: "FRA" },
+  { code: "pt", label: "Portuguese", storeCode: "PORT" },
+  { code: "ca", label: "Catalan", storeCode: "CAT" },
 ] as const;
 
 export function normalizeLangCode(lang?: string | null): string {

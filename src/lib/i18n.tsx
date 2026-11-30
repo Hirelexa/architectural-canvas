@@ -135,9 +135,9 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "booking.fully_booked": "Fully booked (0 tours/guides available)",
     "booking.holder_name": "Holder's name:",
     "booking.iban": "IBAN:",
-    "booking.instant_bank_bullet1": "✓ Secure redirect to your online bank app/site",
-    "booking.instant_bank_bullet2": "✓ Instant confirmation without manual wire delays",
-    "booking.instant_bank_bullet3": "✓ No additional card processing fees",
+    "booking.instant_bank_bullet1": "Secure redirect to your online bank app/site",
+    "booking.instant_bank_bullet2": "Instant confirmation without manual wire delays",
+    "booking.instant_bank_bullet3": "No additional card processing fees",
     "booking.instant_bank_desc":
       "Authorise payment directly from your bank account via Global Payments Open Banking. Instant, secure, and automatically verified.",
     "booking.instant_bank_title": "INSTANT BANK TRANSFER",
@@ -414,7 +414,7 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "form.legal.disclaimer":
       "Controller: Artchitectours Travel S.L. Purpose: Respond to your enquiry and manage requested tour proposals. Lawfulness: User consent. Recipients: Data will not be transferred to third parties without legal obligation. Rights: You may exercise your rights of access, rectification and erasure at info@artchitectours.com.",
     "form.official_enquiry": "Artchitectours Official Enquiry",
-    "form.other_multiple_countries": "🌐 Other / Multiple countries",
+    "form.other_multiple_countries": "Other / Multiple countries",
     "form.placeholder.destination_eg": "e.g. Spain, France, Japan",
     "form.placeholder.inquiry_choose": "Choose one option",
     "form.placeholder.language": "Choose language",
@@ -842,10 +842,10 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "booking.fully_booked": "Completo (0 tours/guías disponibles)",
     "booking.holder_name": "Titular:",
     "booking.iban": "IBAN:",
-    "booking.instant_bank_bullet1": "✓ Redirección segura a la app o web de su banco",
+    "booking.instant_bank_bullet1": "Redirección segura a la app o web de su banco",
     "booking.instant_bank_bullet2":
-      "✓ Confirmación inmediata sin esperas de transferencias habituales",
-    "booking.instant_bank_bullet3": "✓ Sin comisiones adicionales por procesamiento con tarjeta",
+      "Confirmación inmediata sin esperas de transferencias habituales",
+    "booking.instant_bank_bullet3": "Sin comisiones adicionales por procesamiento con tarjeta",
     "booking.instant_bank_desc":
       "Autorice el pago directamente desde su cuenta bancaria mediante Global Payments Open Banking. Inmediato, seguro y verificado automáticamente.",
     "booking.instant_bank_title": "TRANSFERENCIA BANCARIA INMEDIATA",
@@ -1127,7 +1127,7 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "form.legal.disclaimer":
       "Responsable del tratamiento: Artchitectours Travel S.L. Finalidad: Atender tu consulta y remitirte información sobre los tours solicitados. Legitimación: Consentimiento del interesado. Destinatarios: No se cederán datos a terceros salvo obligación legal. Derechos: Puedes ejercer tus derechos de acceso, rectificación, supresión y oposición en info@artchitectours.com.",
     "form.official_enquiry": "Consulta Oficial de Artchitectours",
-    "form.other_multiple_countries": "🌐 Otro / Varios países",
+    "form.other_multiple_countries": "Otro / Varios países",
     "form.placeholder.destination_eg": "ej. España, Francia, Japón",
     "form.placeholder.inquiry_choose": "Selecciona una opción",
     "form.placeholder.language": "Elige idioma",
@@ -1560,9 +1560,9 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "booking.holder_name": "Titulaire :",
     "booking.iban": "IBAN :",
     "booking.instant_bank_bullet1":
-      "✓ Redirection sécurisée vers l'application ou le site de votre banque",
-    "booking.instant_bank_bullet2": "✓ Confirmation instantanée sans délais de virement manuel",
-    "booking.instant_bank_bullet3": "✓ Sans frais supplémentaires de traitement par carte",
+      "Redirection sécurisée vers l'application ou le site de votre banque",
+    "booking.instant_bank_bullet2": "Confirmation instantanée sans délais de virement manuel",
+    "booking.instant_bank_bullet3": "Sans frais supplémentaires de traitement par carte",
     "booking.instant_bank_desc":
       "Autorisez le paiement directement depuis votre compte bancaire via Global Payments Open Banking. Instantané, sécurisé et vérifié automatiquement.",
     "booking.instant_bank_title": "VIREMENT BANCAIRE INSTANTANÉ",
@@ -1843,7 +1843,7 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "form.legal.disclaimer":
       "Responsable du traitement : Artchitectours Travel S.L. Finalité : Traiter votre demande et vous fournir les devis souhaités. Droits : Accès, rectification et suppression à info@artchitectours.com.",
     "form.official_enquiry": "Demande Officielle Artchitectours",
-    "form.other_multiple_countries": "🌐 Autre / Plusieurs pays",
+    "form.other_multiple_countries": "Autre / Plusieurs pays",
     "form.placeholder.destination_eg": "ex. Espagne, France, Japon",
     "form.placeholder.inquiry_choose": "Choisissez une option",
     "form.placeholder.language": "Choisissez la langue",
@@ -2276,9 +2276,9 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "booking.holder_name": "Titular:",
     "booking.iban": "IBAN:",
     "booking.instant_bank_bullet1":
-      "✓ Redirecionamento seguro para o aplicativo ou site do seu banco",
-    "booking.instant_bank_bullet2": "✓ Confirmação instantânea sem atrasos de transferência manual",
-    "booking.instant_bank_bullet3": "✓ Sem taxas adicionais de processamento de cartão",
+      "Redirecionamento seguro para o aplicativo ou site do seu banco",
+    "booking.instant_bank_bullet2": "Confirmação instantânea sem atrasos de transferência manual",
+    "booking.instant_bank_bullet3": "Sem taxas adicionais de processamento de cartão",
     "booking.instant_bank_desc":
       "Autorize o pagamento diretamente da sua conta bancária via Global Payments Open Banking. Instantâneo, seguro e verificado automaticamente.",
     "booking.instant_bank_title": "TRANSFERÊNCIA BANCÁRIA INSTANTÂNEA",
@@ -2558,7 +2558,7 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "form.legal.disclaimer":
       "Responsável: Artchitectours Travel S.L. Finalidade: Gestão de solicitações. Direitos: Acesso, retificação e exclusão em info@artchitectours.com.",
     "form.official_enquiry": "Consulta Oficial Artchitectours",
-    "form.other_multiple_countries": "🌐 Outro / Múltiplos países",
+    "form.other_multiple_countries": "Outro / Múltiplos países",
     "form.placeholder.destination_eg": "ex. Espanha, França, Japão",
     "form.placeholder.inquiry_choose": "Escolha uma opção",
     "form.placeholder.language": "Escolha o idioma",
@@ -2988,10 +2988,10 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "booking.fully_booked": "Complet (0 tours/guies disponibles)",
     "booking.holder_name": "Titular:",
     "booking.iban": "IBAN:",
-    "booking.instant_bank_bullet1": "✓ Redirecció segura a l'app o web del vostre banc",
+    "booking.instant_bank_bullet1": "Redirecció segura a l'app o web del vostre banc",
     "booking.instant_bank_bullet2":
-      "✓ Confirmació immediata sense esperes de transferències habituals",
-    "booking.instant_bank_bullet3": "✓ Sense comissions addicionals per processament de targeta",
+      "Confirmació immediata sense esperes de transferències habituals",
+    "booking.instant_bank_bullet3": "Sense comissions addicionals per processament de targeta",
     "booking.instant_bank_desc":
       "Autoritzeu el pagament directament des del vostre compte bancari mitjançant Global Payments Open Banking. Immediat, segur i verificat automàticament.",
     "booking.instant_bank_title": "TRANSFERÈNCIA BANCÀRIA IMMEDIATA",
@@ -3274,7 +3274,7 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "form.legal.disclaimer":
       "Responsable: Artchitectours Travel S.L. Finalitat: Atendre la vostra consulta. Drets: Accés, rectificació i supressió a info@artchitectours.com.",
     "form.official_enquiry": "Consulta Oficial Artchitectours",
-    "form.other_multiple_countries": "🌐 Altre / Diversos països",
+    "form.other_multiple_countries": "Altre / Diversos països",
     "form.placeholder.destination_eg": "ex. Espanya, França, Japó",
     "form.placeholder.inquiry_choose": "Tria una opció",
     "form.placeholder.language": "Tria idioma",

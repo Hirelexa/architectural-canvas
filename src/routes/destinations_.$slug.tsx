@@ -26,6 +26,7 @@ import { useLanguage } from "@/lib/i18n";
 import { breadcrumbJsonLd, buildHead, graphJsonLd, notFoundHead } from "@/lib/seo";
 import { DEFAULT_LOCALE, getCurrentLocale, languageForLocale } from "@/lib/locale";
 import { richTextToPlain } from "@/lib/content/rich-text";
+import { ArrowUpRight } from "lucide-react";
 
 /**
  * City / destination page (SEO-16, SEO-28; client feedback 23/11 §9, §12).
@@ -241,7 +242,8 @@ function ContentBlocks({ blocks }: { blocks: ContentBlock[] }) {
                   rel="noopener noreferrer"
                   className="underline font-bold text-coral-ink"
                 >
-                  {block.label} ↗
+                  {block.label}
+                  <ArrowUpRight className="ml-0.5 inline h-4 w-4 align-[-2px]" aria-hidden="true" />
                 </a>
               </p>
             );
@@ -255,7 +257,8 @@ function ContentBlocks({ blocks }: { blocks: ContentBlock[] }) {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 border-2 border-ink px-4 py-2 text-xs font-bold uppercase tracking-wider hover:bg-ink hover:text-paper"
                 >
-                  {t("destinations.booking_legacy", "Book online")} ↗
+                  {t("destinations.booking_legacy", "Book online")}
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </a>
               </p>
             );
