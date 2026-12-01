@@ -324,6 +324,8 @@ export interface TripInquiryCreate {
   recaptchaToken?: string;
   /** Admin-added CMS form fields as {fieldKey: value}; saved on the inquiry and the contact. */
   fields?: Record<string, string>;
+  /** Form fields 01/12: the form's privacy checkbox (trip.inquiries.privacy_consent). */
+  privacyConsent?: boolean;
 }
 
 export function createTripInquiry(payload: TripInquiryCreate) {
@@ -361,6 +363,25 @@ export interface PublicBookingCreatePayload {
   // Site language the booking was made from ("en", "es", ...); stored on the booking.
   language?: string;
   bank_return_url?: string;
+  // ── Form fields 01/12: each one has its own we_travel.bookings column ──
+  /** Time slot chosen on step 1 ("morning" | "afternoon") and its start time. */
+  schedule?: string;
+  startingTime?: string;
+  /** Invoice details (bookings.billing_*). */
+  billingName?: string;
+  billingVatNumber?: string;
+  billingStreet?: string;
+  billingNumber?: string;
+  billingFloor?: string;
+  billingPostalCode?: string;
+  billingCity?: string;
+  billingProvince?: string;
+  billingCountry?: string;
+  /** Passport / ID of the person booking (lead participant row). */
+  passportNumber?: string;
+  termsAccepted?: boolean;
+  privacyConsent?: boolean;
+  subscribeNewsletter?: boolean;
 }
 
 export interface PublicBookingResult {

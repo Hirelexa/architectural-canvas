@@ -227,6 +227,8 @@ export interface InquiryCreate {
   recaptchaToken?: string;
   /** Admin-added CMS form fields as {fieldKey: value}; saved on the inquiry and the contact. */
   fields?: Record<string, string>;
+  /** Form fields 01/12: the form's privacy checkbox (tours.inquiries.privacy_consent). */
+  privacyConsent?: boolean;
 }
 
 export interface InquiryResponse {

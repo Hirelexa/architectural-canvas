@@ -356,6 +356,8 @@ export function ContactForm({
       source: `Tours Website · ${formType}`,
       recaptchaToken: recaptchaToken || undefined,
       fields: fieldsPayload,
+      // Form fields 01/12: the required privacy checkbox is stored with its time.
+      privacyConsent: consentChecked || undefined,
     };
 
     try {
@@ -378,7 +380,11 @@ export function ContactForm({
       // Fallback try legacy endpoint
       try {
         const legacyPayload: InquiryCreate = {
-          formType,
+          // tours.inquiries only accepts these five form types (DB CHECK);
+          // event / newsletter enquiries are stored as "contact" there.
+          formType: (["contact", "tour-package", "tailor-made", "talk", "workshop"] as string[]).includes(formType)
+            ? formType
+            : ("contact" as FormType),
           name: `${firstName} ${lastName}`.trim(),
           email: values.email || "",
           city: values.city || "",
@@ -395,6 +401,7 @@ export function ContactForm({
           subscribeNewsletter: summary.subscribeNewsletter,
           recaptchaToken: recaptchaToken || undefined,
           fields: fieldsPayload,
+          privacyConsent: consentChecked || undefined,
         };
         await new Promise((resolve, reject) => {
           mutate(legacyPayload, {
