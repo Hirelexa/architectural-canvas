@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useLanguage } from "../../lib/i18n";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -82,6 +82,23 @@ export function VerticalNav({ isOpen, onToggle }: VerticalNavProps) {
   // down. Read at pointerdown because the emulated mouseenter that follows a tap
   // opens the menu before the click handler runs.
   const openAtPointerDown = useRef(false);
+  // Client feedback 01/12: an open submenu must not cover any tab. The tabs are
+  // vertical labels of different lengths (and longer in some languages), so the
+  // tallest one is measured and every submenu opens just below it, still lined
+  // up under its own tab.
+  const tabLinkRefs = useRef<Array<HTMLAnchorElement | null>>([]);
+  const [labelsHeight, setLabelsHeight] = useState<number | null>(null);
+  useEffect(() => {
+    if (!isOpen) return;
+    const links = tabLinkRefs.current.filter((el): el is HTMLAnchorElement => !!el);
+    if (links.length === 0) return;
+    const measure = () => setLabelsHeight(Math.max(...links.map((el) => el.offsetHeight)));
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    links.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [isOpen]);
 
   const open = (label: TabLabel) => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
@@ -113,18 +130,20 @@ export function VerticalNav({ isOpen, onToggle }: VerticalNavProps) {
     >
       <nav aria-label="Primary" className="flex flex-row h-full relative">
         {isOpen &&
-          TABS.map((tab) => {
+          TABS.map((tab, index) => {
             const active = pathname === tab.to || pathname.startsWith(`${tab.to}/`);
             const submenu = SUBMENUS[tab.label];
             const expanded = openMenu === tab.label;
             const submenuId = `submenu-${tab.to.slice(1)}`;
             return (
               // Client feedback 23/11 §6.1: every submenu is anchored to its own
-              // tab (same column, directly under the label) instead of one
-              // fixed position shared by all tabs. The column with the open
-              // submenu is raised above its siblings: the submenu spans the
-              // tabs to its right, which are later in the DOM and would
-              // otherwise be painted over it (and catch the pointer).
+              // tab column instead of one fixed position shared by all tabs;
+              // 01/12: it opens below the tallest tab, so it never covers a tab.
+              // The column with the open submenu is raised above its siblings:
+              // the submenu spans the columns to its right, which are later in
+              // the DOM and would otherwise catch the pointer. The column is
+              // full height, so the way down from a short tab to its submenu
+              // stays inside the hover area.
               <div
                 key={tab.to}
                 className={`relative w-[34px] h-full border-r border-paper/10 ${expanded ? "z-10" : ""}`}
@@ -135,6 +154,9 @@ export function VerticalNav({ isOpen, onToggle }: VerticalNavProps) {
               >
                 <div className="sticky top-[20px] flex flex-col items-center">
                   <Link
+                    ref={(el) => {
+                      tabLinkRefs.current[index] = el;
+                    }}
                     to={tab.to}
                     aria-current={active ? "page" : undefined}
                     aria-haspopup={submenu ? "true" : undefined}
@@ -182,11 +204,11 @@ export function VerticalNav({ isOpen, onToggle }: VerticalNavProps) {
                   </Link>
 
                   {submenu && expanded && (
-                    // pt-1 is part of the hover area: no gap between tab and submenu.
                     <ul
                       id={submenuId}
                       aria-label={`${t(tab.key)} submenu`}
                       className="absolute top-full left-[2px] z-40 pt-1 flex flex-col items-start gap-1.5 list-none m-0 pl-0 pr-2 pb-2"
+                      style={labelsHeight != null ? { top: labelsHeight + 8 } : undefined}
                     >
                       {submenu.map((item) => {
                         const itemActive = pathname === item.to;
