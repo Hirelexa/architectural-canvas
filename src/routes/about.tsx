@@ -110,13 +110,16 @@ function Page() {
 
       {/* Company Statistics Counters (Stats Grid at the top) */}
       <Reveal>
-        <div className="grid grid-cols-2 md:grid-cols-5 border-b-2 border-ink bg-paper">
+        {/* Five columns only from xl, and the figure grows with the column: with
+            the sidebar open, five columns at md/lg left ~100–160px per cell and
+            "20,000" ran into its neighbours. */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 border-b-2 border-ink bg-paper">
           {stats.map((s) => (
             <div
               key={s.l}
-              className="border-2 border-ink -m-[1px] p-6 md:p-8 min-h-[140px] flex flex-col items-center justify-center text-center bg-paper"
+              className="border-2 border-ink -m-[1px] p-4 md:p-6 min-h-[140px] flex flex-col items-center justify-center text-center bg-paper"
             >
-              <span className="text-3xl md:text-5xl font-bold text-coral">
+              <span className="text-3xl lg:text-4xl 2xl:text-5xl font-bold text-coral whitespace-nowrap">
                 <StatCounter value={s.v} />
               </span>
               <span className="mt-2 uppercase text-[11px] md:text-xs tracking-widest text-graphite">

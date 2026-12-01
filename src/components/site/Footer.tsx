@@ -518,10 +518,18 @@ export function Footer() {
       )}
 
       {/* 5. PERSISTENT FOOTER BAR */}
-      <div className="bg-ink text-paper h-[56px] md:h-[64px] px-4 md:px-8 flex items-center justify-between relative border-t-2 border-ink">
+      {/* Three grid columns (logo | toggle | legal) instead of an absolutely
+          centred toggle: the toggle stays centred while both sides fit, and
+          can never be painted over "Legal note" / the copyright on phones and
+          tablets (it used to cover them from 320px up to 1024px). */}
+      <div className="bg-ink text-paper h-[56px] md:h-[64px] px-3 sm:px-4 md:px-8 grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-3 border-t-2 border-ink">
         {/* Left: Sole Brand Logo */}
-        <Link to="/" className="flex items-center" aria-label="Artchitectours Home">
-          <Logo className="h-7 md:h-9 w-auto text-paper" />
+        <Link
+          to="/"
+          className="flex items-center justify-self-start"
+          aria-label="Artchitectours Home"
+        >
+          <Logo className="h-6 sm:h-7 md:h-9 w-auto text-paper" />
         </Link>
 
         {/* Center: Expand/Collapse "More Info" / "Less Info" Toggle Button */}
@@ -530,7 +538,7 @@ export function Footer() {
           type="button"
           aria-expanded={isExpanded}
           aria-controls="site-footer-details"
-          className="absolute left-1/2 -translate-x-1/2 flex items-center gap-2 px-4 sm:px-5 py-1.5 md:py-2 rounded-full border-2 border-[#FF6B5A] bg-black text-[#FF6B5A] hover:bg-[#FF6B5A] hover:text-ink transition-all duration-200 cursor-pointer shadow-md group focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-paper/70"
+          className="justify-self-center flex items-center gap-2 px-3.5 sm:px-5 py-1.5 md:py-2 rounded-full border-2 border-[#FF6B5A] bg-black text-[#FF6B5A] hover:bg-[#FF6B5A] hover:text-ink transition-all duration-200 cursor-pointer shadow-md group whitespace-nowrap focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-paper/70"
         >
           <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider">
             {isExpanded ? t("footer.less_info", "Less Info") : t("footer.more_info", "More Info")}
@@ -543,16 +551,22 @@ export function Footer() {
         </button>
 
         {/* Right: Legal Note & Copyright */}
-        <div className="flex items-center gap-2 sm:gap-3 text-[10px] sm:text-xs md:text-sm font-medium uppercase tracking-tight text-neutral-300 text-right">
+        {/* Stacked (legal note above the copyright) until there is room for one line. */}
+        <div className="justify-self-end flex flex-col items-end gap-0.5 lg:flex-row lg:items-center lg:gap-3 text-[10px] sm:text-xs lg:text-sm leading-tight font-medium uppercase tracking-tight text-neutral-300 text-right whitespace-nowrap">
           <Link
             to="/legal-note"
             className="hover:text-[#FF6B5A] transition-colors underline decoration-neutral-600 underline-offset-4"
           >
             {t("footer.legal_note", "Legal Note")}
           </Link>
-          <span className="text-neutral-600">|</span>
-          <span className="hidden sm:inline">{copyrightText}</span>
-          <span className="sm:hidden">© {currentYear} ARTCHITECTOURS</span>
+          <span className="hidden lg:inline text-neutral-600" aria-hidden="true">
+            |
+          </span>
+          <span className="hidden xl:inline">{copyrightText}</span>
+          <span className="hidden min-[400px]:inline xl:hidden">
+            © {currentYear} ARTCHITECTOURS
+          </span>
+          <span className="min-[400px]:hidden">© {currentYear}</span>
         </div>
       </div>
     </footer>

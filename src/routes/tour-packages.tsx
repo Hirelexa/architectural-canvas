@@ -29,36 +29,31 @@ const CURATED_FEATURED_ITINERARIES = [
     slug: "hamburg---iba-international-building-exhibition-14561",
     title: "Hamburg - IBA (International Building Exhibition)",
     city: "Hamburg",
-    heroImage:
-      "/images/legacy/IBA_Hamburg_Copyright_Wikimedia_NordNordWest.jpg",
+    heroImage: "/images/legacy/IBA_Hamburg_Copyright_Wikimedia_NordNordWest.jpg",
   },
   {
     slug: "chandigarh---the-chandigarhs-monumental-modernism-10749",
     title: "Chandigarh - The Chandigarh's Monumental Modernism",
     city: "Chandigarh",
-    heroImage:
-      "/images/legacy/modernism-chandigarh-06.jpg",
+    heroImage: "/images/legacy/modernism-chandigarh-06.jpg",
   },
   {
     slug: "venice---carlo-scarpa-tour-11160",
     title: "Venice - Carlo Scarpa Tour",
     city: "Venice",
-    heroImage:
-      "/images/legacy/venice-carlo-scarpa-001.jpg",
+    heroImage: "/images/legacy/venice-carlo-scarpa-001.jpg",
   },
   {
     slug: "são-paulo---modernism-11222",
     title: "São Paulo - Modernism",
     city: "São Paulo",
-    heroImage:
-      "/images/legacy/sao-paulo-modernism-001.jpg",
+    heroImage: "/images/legacy/sao-paulo-modernism-001.jpg",
   },
   {
     slug: "lyon-confluence-phase-1-14436",
     title: "Lyon – Confluence Phase 1",
     city: "Lyon",
-    heroImage:
-      "/images/legacy/Lyon_Confluence_Phase_1_RICIOTTI-OFFICES.jpg",
+    heroImage: "/images/legacy/Lyon_Confluence_Phase_1_RICIOTTI-OFFICES.jpg",
   },
 ];
 
@@ -216,6 +211,9 @@ function Page() {
       </div>
 
       {/* Tours Grid (Checkerboard for Itineraries / Search Results) */}
+      {/* Columns follow the space left by the side menu (2 → 3 → 4 from xl): at md/lg
+          four or three columns left ~130px-tall cards, so long titles grew up under
+          the city badge and out of the card. */}
       <div className="border-b-2 border-ink bg-paper w-full overflow-hidden">
         {isSearching && filteredTours.length === 0 ? (
           <div className="px-6 md:px-12 py-16 text-center font-mono">
@@ -237,7 +235,7 @@ function Page() {
             </button>
           </div>
         ) : isSearching ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-0 w-full">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-0 w-full">
             {filteredTours.map((tour, idx) => (
               <div
                 key={tour.slug || `tour-${idx}`}
@@ -267,7 +265,7 @@ function Page() {
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-0 w-full">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-0 w-full">
             {defaultItineraries.map((tour, idx) => (
               <div
                 key={tour.slug || `tour-${idx}`}
@@ -294,7 +292,9 @@ function Page() {
                       </span>
                     </div>
                   )}
-                  <div className="absolute inset-0 flex items-center justify-center p-3 md:p-4">
+                  <div
+                    className={`absolute inset-0 flex items-center justify-center p-3 md:p-4 ${tour.city ? "pt-10 md:pt-10" : ""}`}
+                  >
                     <span className="bg-[#FF6B5A] text-white font-mono text-[11px] sm:text-xs font-bold px-3 py-2 uppercase tracking-wider text-center max-w-[90%] leading-snug rounded-lg shadow-md group-hover:brightness-105 group-hover:scale-[1.02] transition-all">
                       {formatTourTitle(tour)}
                     </span>

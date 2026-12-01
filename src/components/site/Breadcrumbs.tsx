@@ -39,10 +39,12 @@ export function Breadcrumbs({ items, showBack = true, backFallback, className }:
   };
 
   return (
+    // md:pr-32 keeps the trail clear of the fixed language button (top-right,
+    // desktop) that sits over the right end of this bar.
     <nav
       aria-label="Breadcrumb"
       className={cn(
-        "w-full bg-paper/95 border-b-2 border-ink px-4 sm:px-6 md:px-12 py-2.5 flex items-center justify-between gap-3 text-xs font-mono tracking-wider overflow-x-auto select-none",
+        "w-full bg-paper/95 border-b-2 border-ink px-4 sm:px-6 md:pl-12 md:pr-32 py-2.5 flex items-center justify-between gap-3 text-xs font-mono tracking-wider overflow-x-auto select-none",
         className,
       )}
     >
