@@ -23,6 +23,7 @@ import type { DestinationDetail } from "../destinations/content";
 import type {
   BlogIndexResponse,
   BlogPostResponse,
+  BlogUnavailable,
   CityPostsInput,
   CityPostsResponse,
 } from "./catalogue-functions";
@@ -162,6 +163,8 @@ export async function getDestinationRegions(): Promise<RegionsResponse> {
 export interface ToursParams {
   slugs?: string;
   city?: string;
+  /** City page: slug of its Tours destination — linked tours + tours matched by `city` name (§8.3). */
+  destination?: string;
   /** Free-text match on title / city / excerpt (server-side). */
   q?: string;
   /** "online" = bookable online, "request" = quotation only. */
@@ -255,7 +258,8 @@ export function getBlogIndex(params?: BlogPostsParams): Promise<BlogIndexRespons
   return fetchBlogIndexFn({ data: blogIndexInput(params) });
 }
 
-export async function getBlogPost(slug: string): Promise<BlogPostResponse> {
+/** The post, or `{ unavailable: true }` when the blog backend is down (only a missing post is a 404). */
+export async function getBlogPost(slug: string): Promise<BlogPostResponse | BlogUnavailable> {
   const res = await fetchBlogPostFn({ data: { slug } });
   if (!res) throw new ApiError(404, "Article not found");
   return res;

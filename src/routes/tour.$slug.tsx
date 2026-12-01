@@ -30,7 +30,8 @@ import { decodeEntities, sanitizeHtml } from "@/lib/content/html-sanitize";
 import { track } from "@/lib/analytics";
 import { optimizedSrc, srcSetFor, SIZES } from "@/lib/images";
 import { DEFAULT_LOCALE, languageForLocale } from "@/lib/locale";
-import { normalizeCityName } from "@/lib/tours/normalize";
+// Aliased: TourDetail has its own `isSameCity` flag (other tours in the same city).
+import { isSameCity as isSameCityName } from "@/lib/search/cities";
 import { Camera, Globe } from "lucide-react";
 
 // Static highlights map for primary tours matching DB slugs
@@ -424,34 +425,45 @@ export const Route = createFileRoute("/tour/$slug")({
     }
     // SEO-16: resolve the city entity (breadcrumb/back-link to the destination
     // page) and the sibling itineraries on the server so they are in the HTML.
-    const [cityDestinations] = await Promise.all([
-      queryClient
-        .ensureQueryData(
-          destinationsQueryOptions(
-            { q: tour.city, destination_type: "tours", limit: 10 },
-            language,
-          ),
-        )
-        .catch(() => null),
+    // Client feedback 5.3: the city is the tour's linked Tours destination
+    // (destinationSlug); without a link, the destination whose name is exactly
+    // the tour's city (accents/case/local names) — never just the first search
+    // result. No match = no city (and no city-based related posts).
+    const [linkedDestinations, cityDestinations] = await Promise.all([
+      tour.destinationSlug
+        ? queryClient
+            .ensureQueryData(
+              destinationsQueryOptions(
+                { slugs: tour.destinationSlug, destination_type: "tours" },
+                language,
+              ),
+            )
+            .catch(() => null)
+        : null,
+      tour.city
+        ? queryClient
+            .ensureQueryData(
+              destinationsQueryOptions(
+                { q: tour.city, destination_type: "tours", limit: 10 },
+                language,
+              ),
+            )
+            .catch(() => null)
+        : null,
       queryClient
         .ensureQueryData(toursQueryOptions({ city: tour.city }, language))
         .catch(() => null),
     ]);
-    const wanted = normalizeCityName(tour.city);
     const cityDestination =
-      cityDestinations?.data.find((d) => normalizeCityName(d.name) === wanted) ??
-      cityDestinations?.data[0] ??
+      linkedDestinations?.data[0] ??
+      cityDestinations?.data.find((d) => isSameCityName(d.name, tour.city)) ??
       null;
     // §5.3: blog posts tagged with the tour's city (Admin → Blog Posts → City tags).
-    await queryClient
-      .ensureQueryData(
-        cityPostsQueryOptions(
-          cityDestination
-            ? { citySlug: cityDestination.slug, limit: 3 }
-            : { cityName: tour.city, limit: 3 },
-        ),
-      )
-      .catch(() => null);
+    if (cityDestination) {
+      await queryClient
+        .ensureQueryData(cityPostsQueryOptions({ citySlug: cityDestination.slug, limit: 3 }))
+        .catch(() => null);
+    }
     return { tour, cityDestination };
   },
   head: ({ loaderData }) => {
@@ -554,11 +566,7 @@ function TourDetail() {
   }, [allToursQuery.data, tour]);
 
   const displayedOtherTours = otherCityTours.length > 0 ? otherCityTours : fallbackTours;
-  const cityPostsQuery = useCityPosts(
-    cityDestination
-      ? { citySlug: cityDestination.slug, limit: 3 }
-      : { cityName: tour?.city, limit: 3 },
-  );
+  const cityPostsQuery = useCityPosts({ citySlug: cityDestination?.slug, limit: 3 });
   const cityPosts = cityPostsQuery.data?.data ?? [];
   const isSameCity = otherCityTours.length > 0;
 

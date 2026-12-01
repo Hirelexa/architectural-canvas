@@ -78,6 +78,10 @@ export function VerticalNav({ isOpen, onToggle }: VerticalNavProps) {
   const [openMenu, setOpenMenu] = useState<TabLabel | null>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastPointer = useRef<string>("mouse");
+  // Touch: whether the tapped tab's submenu was already open when the finger went
+  // down. Read at pointerdown because the emulated mouseenter that follows a tap
+  // opens the menu before the click handler runs.
+  const openAtPointerDown = useRef(false);
 
   const open = (label: TabLabel) => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
@@ -88,6 +92,15 @@ export function VerticalNav({ isOpen, onToggle }: VerticalNavProps) {
   const scheduleClose = () => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
     closeTimer.current = setTimeout(() => setOpenMenu(null), 250);
+  };
+  // Client feedback 6.1/6.2: a submenu spans the neighbouring tabs, so on the way
+  // from a tab to one of its items the pointer may cross another tab. While a
+  // submenu is open, hovering a different tab only switches after the same short
+  // delay; reaching the open submenu (or its tab) first cancels the switch.
+  const hoverOpen = (label: TabLabel) => {
+    if (!openMenu || openMenu === label) return open(label);
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setOpenMenu(SUBMENUS[label] ? label : null), 250);
   };
 
   return (
@@ -108,11 +121,14 @@ export function VerticalNav({ isOpen, onToggle }: VerticalNavProps) {
             return (
               // Client feedback 23/11 §6.1: every submenu is anchored to its own
               // tab (same column, directly under the label) instead of one
-              // fixed position shared by all tabs.
+              // fixed position shared by all tabs. The column with the open
+              // submenu is raised above its siblings: the submenu spans the
+              // tabs to its right, which are later in the DOM and would
+              // otherwise be painted over it (and catch the pointer).
               <div
                 key={tab.to}
-                className="relative w-[34px] h-full border-r border-paper/10"
-                onMouseEnter={() => open(tab.label)}
+                className={`relative w-[34px] h-full border-r border-paper/10 ${expanded ? "z-10" : ""}`}
+                onMouseEnter={() => hoverOpen(tab.label)}
                 onMouseLeave={scheduleClose}
                 onFocus={() => open(tab.label)}
                 onBlur={scheduleClose}
@@ -126,10 +142,15 @@ export function VerticalNav({ isOpen, onToggle }: VerticalNavProps) {
                     aria-controls={submenu ? submenuId : undefined}
                     onPointerDown={(e) => {
                       lastPointer.current = e.pointerType;
+                      openAtPointerDown.current = expanded;
                     }}
                     onClick={(e) => {
                       // Touch: the first tap opens the submenu, the second navigates.
-                      if (submenu && lastPointer.current === "touch" && !expanded) {
+                      if (
+                        submenu &&
+                        lastPointer.current === "touch" &&
+                        !openAtPointerDown.current
+                      ) {
                         e.preventDefault();
                         open(tab.label);
                       }

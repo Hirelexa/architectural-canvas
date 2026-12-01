@@ -1020,7 +1020,8 @@ export function CityPage({
         </section>
       )}
 
-      {/* CLOSING CALL TO ACTION + exclusive-tours box (§8.1) */}
+      {/* CLOSING CALL TO ACTION + exclusive-tours box, "Contact us" directly
+          under the box at every breakpoint, as on tour pages (§8.1) */}
       <section className="border-t-2 border-ink bg-coral text-ink">
         <div className="grid gap-8 px-6 md:px-12 py-12 md:py-16 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-center">
           <div>
@@ -1035,15 +1036,18 @@ export function CityPage({
                 className="mt-4 max-w-[70ch] text-base md:text-lg [&_a]:underline [&_a]:font-bold"
               />
             )}
+          </div>
+          <div className="flex flex-col gap-4">
+            <ExclusiveToursInfo />
+            {/* Same button as on tour pages (size, placement); ink fill because this band is coral. */}
             <Link
               to="/contact"
               search={contactSearch}
-              className="mt-6 inline-flex items-center gap-2 bg-ink text-paper border-2 border-ink px-6 py-4 text-sm font-bold uppercase tracking-wider hover:bg-paper hover:text-ink transition-colors"
+              className="self-center inline-flex items-center gap-2 bg-ink text-paper border-2 border-ink px-6 py-3 text-xs md:text-sm font-bold uppercase tracking-wider hover:bg-paper hover:text-ink active:scale-95 transition-all"
             >
               {filled(s.cta?.subtitle) ? s.cta.subtitle : t("common.contact_us", "Contact us")} →
             </Link>
           </div>
-          <ExclusiveToursInfo />
         </div>
       </section>
 

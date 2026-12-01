@@ -59,8 +59,9 @@ export const Route = createFileRoute("/blog")({
         ? `Articles about ${search.category}: reflections, guide-architect essays and photo journals from our architecture tours.`
         : "Notes from the road: reflections, guide-architect essays and photo journals from our architecture tours around the world.",
       path: blogPath({ category: search.category, page }),
-      // Free-text searches are not canonical content.
-      noindex: Boolean(search.q),
+      // Free-text searches are not canonical content; neither is the empty
+      // "articles unavailable" state rendered while the blog backend is down.
+      noindex: Boolean(search.q) || Boolean(loaderData?.unavailable),
       jsonLd: graphJsonLd([breadcrumbJsonLd([{ name: "Blog", path: "/blog" }])]),
     });
     const pages = loaderData?.meta.pages ?? 1;
@@ -93,6 +94,8 @@ function BlogPage() {
   const heroSection = getCmsSection(cmsPageQuery.data, "hero");
 
   const posts = data?.data ?? [];
+  // Blog backend down: the page still renders, with an "articles unavailable" notice.
+  const unavailable = isError || Boolean(data?.unavailable);
   const meta = data?.meta ?? { total: 0, page, limit: PAGE_SIZE, pages: 1 };
   const categories = (data?.categories ?? [])
     .filter((c) => c.name !== "Blog" && c.name !== "Sin categorizar")
@@ -138,18 +141,25 @@ function BlogPage() {
         </nav>
       )}
 
-      <p
-        className="border-b-2 border-ink px-6 md:px-12 py-3 text-xs uppercase tracking-widest text-graphite"
-        aria-live="polite"
-      >
-        {meta.total} {t("blog.results", "articles")}
-        {search.category ? ` · ${search.category}` : ""}
-        {meta.pages > 1 ? ` · ${t("blog.page", "Page")} ${meta.page}/${meta.pages}` : ""}
-      </p>
+      {!unavailable && (
+        <p
+          className="border-b-2 border-ink px-6 md:px-12 py-3 text-xs uppercase tracking-widest text-graphite"
+          aria-live="polite"
+        >
+          {meta.total} {t("blog.results", "articles")}
+          {search.category ? ` · ${search.category}` : ""}
+          {meta.pages > 1 ? ` · ${t("blog.page", "Page")} ${meta.page}/${meta.pages}` : ""}
+        </p>
+      )}
 
-      {isError && posts.length === 0 ? (
+      {unavailable && posts.length === 0 ? (
         <div>
-          <ErrorState />
+          <ErrorState
+            label={t(
+              "blog.unavailable",
+              "The articles are temporarily unavailable. Please try again in a few minutes.",
+            )}
+          />
           <div className="pb-12 text-center">
             <button
               type="button"

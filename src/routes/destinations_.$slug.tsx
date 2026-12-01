@@ -46,6 +46,15 @@ function cmsSlug(slug: string) {
   return `destination-${slug}`;
 }
 
+/**
+ * Client feedback 8.3: the city's tours are the ones linked to this destination
+ * record (destinationSlug — public "barcelona" or database "barcelona-4" slug)
+ * plus, as before, the ones whose city name matches; linked tours first.
+ */
+function cityToursParams(dest: { slug: string; name: string }) {
+  return { destination: dest.slug, city: dest.name, limit: TOURS_PREVIEW_COUNT };
+}
+
 /** Shared blocks for every city page ("Our guides"), Admin → City Pages → Shared blocks. */
 const SHARED_PAGE = "city-pages-shared";
 
@@ -85,9 +94,7 @@ export const Route = createFileRoute("/destinations_/$slug")({
         .catch(() => null),
       queryClient.ensureQueryData(cmsPageQueryOptions(SHARED_PAGE, language)).catch(() => null),
       queryClient
-        .ensureQueryData(
-          toursQueryOptions({ city: dest.name, limit: TOURS_PREVIEW_COUNT }, language),
-        )
+        .ensureQueryData(toursQueryOptions(cityToursParams(dest), language))
         .catch(() => null),
       queryClient
         .ensureQueryData(
@@ -275,10 +282,7 @@ function DestinationDetail() {
   const { slug } = Route.useParams();
   const { data: dest } = useDestination(slug);
 
-  const toursQuery = useTours(
-    { city: dest?.name, limit: TOURS_PREVIEW_COUNT },
-    { enabled: Boolean(dest) },
-  );
+  const toursQuery = useTours(dest ? cityToursParams(dest) : undefined, { enabled: Boolean(dest) });
   const othersQuery = useDestinations({ exclude: slug, destination_type: "tours", limit: 8 });
   const cmsQuery = useCmsPage(cmsSlug(slug));
   const sharedQuery = useCmsPage(SHARED_PAGE);

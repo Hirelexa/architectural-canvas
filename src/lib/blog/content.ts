@@ -5,7 +5,7 @@
  */
 import { convertFusionShortcodes } from "../content/shortcodes";
 import { excerpt, htmlToText, sanitizeHtml } from "../content/html-sanitize";
-import { resolveLegacyRedirect } from "../redirects";
+import { normalizePathname, resolveMappedLegacyUrl } from "../redirects";
 import { originalImageUrl } from "../images";
 
 export interface BlogPostRaw {
@@ -72,7 +72,14 @@ export function normaliseTitle(title: string): string {
 
 const LEGACY_HOSTS = /^(https?:)?\/\/(www\.)?artchitectours\.com(\/|$)/i;
 
-/** Rewrites links inside migrated bodies to the new site when a 301 mapping exists. */
+/**
+ * Rewrites links inside migrated bodies to the new site — only where the new URL
+ * is known (client feedback 5.2): an old post `/{slug}/` whose slug is in the
+ * posts list → `/blog/{slug}`; a city hub or an entry of the 301 matrix
+ * (redirects.generated.ts, incl. the old /tour/… pages) → its target; the home
+ * page → `/`. Any other old link keeps its original absolute URL instead of
+ * becoming a bare path that may 404 here.
+ */
 export function rewriteLegacyUrl(
   url: string,
   attr: "href" | "src",
@@ -90,8 +97,10 @@ export function rewriteLegacyUrl(
     const parsed = new URL(url.startsWith("//") ? `https:${url}` : url);
     if (parsed.pathname.startsWith("/wp-content/"))
       return parsed.toString().replace(/^http:/, "https:");
-    const target = resolveLegacyRedirect(parsed.pathname, parsed.search);
+    const target = resolveMappedLegacyUrl(parsed.pathname, parsed.search);
     if (target) return target;
+    // null: the old path is itself a live route of the new site.
+    if (target === null) return `${parsed.pathname.replace(/\/+$/, "") || "/"}${parsed.search}`;
     const single = parsed.pathname.match(/^\/([^/]+)\/?$/);
     if (single && postSlugs) {
       let slug = single[1];
@@ -102,7 +111,8 @@ export function rewriteLegacyUrl(
       }
       if (postSlugs.has(slug.toLowerCase())) return `/blog/${encodeURIComponent(slug)}`;
     }
-    return parsed.pathname.replace(/\/+$/, "") || "/";
+    if (normalizePathname(parsed.pathname) === "/" && !parsed.search) return "/";
+    return url;
   } catch {
     return url;
   }

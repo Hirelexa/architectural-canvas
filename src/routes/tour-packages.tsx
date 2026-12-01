@@ -30,35 +30,35 @@ const CURATED_FEATURED_ITINERARIES = [
     title: "Hamburg - IBA (International Building Exhibition)",
     city: "Hamburg",
     heroImage:
-      "https://www.artchitectours.com/wp-content/uploads/2020/02/IBA_Hamburg_Copyright_Wikimedia_NordNordWest.jpg",
+      "/images/legacy/IBA_Hamburg_Copyright_Wikimedia_NordNordWest.jpg",
   },
   {
     slug: "chandigarh---the-chandigarhs-monumental-modernism-10749",
     title: "Chandigarh - The Chandigarh's Monumental Modernism",
     city: "Chandigarh",
     heroImage:
-      "https://www.artchitectours.com/wp-content/uploads/2018/12/modernism-chandigarh-06.jpg",
+      "/images/legacy/modernism-chandigarh-06.jpg",
   },
   {
     slug: "venice---carlo-scarpa-tour-11160",
     title: "Venice - Carlo Scarpa Tour",
     city: "Venice",
     heroImage:
-      "https://www.artchitectours.com/wp-content/uploads/2019/01/venice-carlo-scarpa-001.jpg",
+      "/images/legacy/venice-carlo-scarpa-001.jpg",
   },
   {
     slug: "são-paulo---modernism-11222",
     title: "São Paulo - Modernism",
     city: "São Paulo",
     heroImage:
-      "https://www.artchitectours.com/wp-content/uploads/2019/01/são-paulo-modernism-001.jpg",
+      "/images/legacy/sao-paulo-modernism-001.jpg",
   },
   {
     slug: "lyon-confluence-phase-1-14436",
     title: "Lyon – Confluence Phase 1",
     city: "Lyon",
     heroImage:
-      "https://www.artchitectours.com/wp-content/uploads/2020/01/Lyon_Confluence_Phase_1_RICIOTTI-OFFICES.jpg",
+      "/images/legacy/Lyon_Confluence_Phase_1_RICIOTTI-OFFICES.jpg",
   },
 ];
 

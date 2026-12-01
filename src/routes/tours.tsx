@@ -644,7 +644,8 @@ function ToursPage() {
             <div className="p-12 w-full flex justify-center bg-paper border-t-2 border-ink">
               <LoadingState label="Loading blog posts…" />
             </div>
-          ) : blogQuery.isError ? (
+          ) : blogQuery.isError || blogPosts.length === 0 ? (
+            // Also when the blog backend is down (the list comes back empty).
             <div className="p-12 w-full flex justify-center bg-paper border-t-2 border-ink">
               <ErrorState label="Unable to load blog posts" />
             </div>

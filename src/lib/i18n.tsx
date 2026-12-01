@@ -705,6 +705,8 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "blog.newer": "Newer article",
     "blog.older": "Older article",
     "blog.not_found": "Article not found",
+    "blog.unavailable":
+      "The articles are temporarily unavailable. Please try again in a few minutes.",
     "blog.back_to_blog": "Back to the blog",
     "common.retry": "Try again",
     "tours.catalogue_error": "Unable to load the tour catalogue right now.",
@@ -1421,6 +1423,8 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "blog.newer": "Artículo más reciente",
     "blog.older": "Artículo anterior",
     "blog.not_found": "Artículo no encontrado",
+    "blog.unavailable":
+      "Los artículos no están disponibles temporalmente. Inténtalo de nuevo en unos minutos.",
     "blog.back_to_blog": "Volver al blog",
     "common.retry": "Reintentar",
     "tours.catalogue_error": "No se ha podido cargar el catálogo de tours.",
@@ -2138,6 +2142,8 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "blog.newer": "Article plus récent",
     "blog.older": "Article plus ancien",
     "blog.not_found": "Article introuvable",
+    "blog.unavailable":
+      "Les articles sont momentanément indisponibles. Veuillez réessayer dans quelques minutes.",
     "blog.back_to_blog": "Retour au blog",
     "common.retry": "Réessayer",
     "tours.catalogue_error": "Impossible de charger le catalogue des visites.",
@@ -2851,6 +2857,8 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "blog.newer": "Artigo mais recente",
     "blog.older": "Artigo anterior",
     "blog.not_found": "Artigo não encontrado",
+    "blog.unavailable":
+      "Os artigos estão temporariamente indisponíveis. Tente novamente dentro de alguns minutos.",
     "blog.back_to_blog": "Voltar ao blog",
     "common.retry": "Tentar novamente",
     "tours.catalogue_error": "Não foi possível carregar o catálogo de tours.",
@@ -3567,6 +3575,8 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "blog.newer": "Article més recent",
     "blog.older": "Article anterior",
     "blog.not_found": "Article no trobat",
+    "blog.unavailable":
+      "Els articles no estan disponibles temporalment. Torna-ho a provar d'aquí a uns minuts.",
     "blog.back_to_blog": "Tornar al blog",
     "common.retry": "Tornar-ho a provar",
     "tours.catalogue_error": "No s'ha pogut carregar el catàleg de tours.",

@@ -83,13 +83,54 @@ export function tripSlug(trip: RawTrip): string {
   );
 }
 
-export function rawTripToTourListItem(trip: RawTrip, language?: string): TourListItem {
+/** One entry of trip_metadata.translations (title, city, description, highlights, seo_*, source). */
+type TourTranslation = Record<string, any>;
+
+/**
+ * Client feedback 3.1 — the stored translation of a tour that may be displayed.
+ * `trip_metadata.translations[<lang>].source` (contract shared with the backend
+ * and the Admin Portal): "wp:<domain>" = original text of the old language site,
+ * "manual" = written by staff, "mt" = machine draft for staff review (NEVER
+ * displayed — the English original is shown instead), missing = legacy import
+ * (displayed).
+ */
+export function displayableTranslation(
+  meta: TourTranslation,
+  langKey: string,
+): TourTranslation | null {
+  if (langKey === "en" || !meta.translations || typeof meta.translations !== "object") return null;
+  const entry = meta.translations[langKey];
+  if (!entry || typeof entry !== "object") return null;
+  const source = String(entry.source ?? "")
+    .trim()
+    .toLowerCase();
+  return source === "mt" || source.startsWith("mt:") ? null : entry;
+}
+
+/**
+ * Client feedback 5.3 / 8.3 — slug of the Tours destination (city record) a tour
+ * is linked to. Contract with the backend: tour payloads carry `destinationSlug`
+ * (string | null). Payloads without the field (older backend; the admin /trips
+ * feed the catalogue reads) fall back to the trip's `destination_id` link,
+ * resolved through `slugById` (Tours destinations only). null = unknown, the
+ * callers then match the city by name.
+ */
+export function tripDestinationSlug(trip: RawTrip, slugById?: Map<string, string>): string | null {
+  const clean = (value: unknown) =>
+    typeof value === "string" && value.trim() ? value.trim() : null;
+  if ("destinationSlug" in trip) return clean(trip.destinationSlug);
+  if (clean(trip.destination_slug)) return clean(trip.destination_slug);
+  return (trip.destination_id && slugById?.get(String(trip.destination_id))) || null;
+}
+
+export function rawTripToTourListItem(
+  trip: RawTrip,
+  language?: string,
+  slugById?: Map<string, string>,
+): TourListItem {
   const meta = parseTripMetadata(trip);
   const langKey = normalizeLangCode(language);
-  const translation: any =
-    langKey !== "en" && meta.translations && typeof meta.translations === "object"
-      ? meta.translations[langKey]
-      : null;
+  const translation = displayableTranslation(meta, langKey);
 
   const isBookable =
     meta.is_bookable !== undefined ? Boolean(meta.is_bookable) : trip.is_bookable !== false;
@@ -213,6 +254,7 @@ export function rawTripToTourListItem(trip: RawTrip, language?: string): TourLis
     slug: tripSlug(trip),
     title: translation?.title || trip.title || "",
     city,
+    destinationSlug: tripDestinationSlug(trip, slugById),
     description: translation?.description || trip.description || null,
     heroImage,
     gallery,
@@ -278,6 +320,7 @@ export function toLeanTourListItem(item: TourListItem): TourListItem {
     slug: item.slug,
     title: item.title,
     city: item.city,
+    destinationSlug: item.destinationSlug ?? null,
     description: item.description ? excerpt(htmlToText(item.description), 160) : null,
     heroImage: item.heroImage,
     gallery: (item.gallery || []).slice(0, 3),
@@ -296,10 +339,14 @@ export function toLeanTourListItem(item: TourListItem): TourListItem {
 }
 
 /** Full public tour list from raw admin trips (filtered, normalised, deduplicated). */
-export function buildPublicTourList(rawTrips: RawTrip[], language?: string): TourListItem[] {
+export function buildPublicTourList(
+  rawTrips: RawTrip[],
+  language?: string,
+  slugById?: Map<string, string>,
+): TourListItem[] {
   const items = rawTrips
     .filter((t) => isPublicTrip(t, "tour"))
-    .map((t) => rawTripToTourListItem(t, language))
+    .map((t) => rawTripToTourListItem(t, language, slugById))
     .filter(isPublicTourItem);
   return dedupeBySlug(items);
 }
@@ -323,11 +370,15 @@ export function splitDescription(descRaw: unknown): string[] {
 }
 
 /** Build the detail shape (synchronous part; on-the-fly translation happens in the server function). */
-export function buildTourDetail(raw: RawTrip, language?: string): TourDetail {
-  const baseItem = rawTripToTourListItem(raw, language);
+export function buildTourDetail(
+  raw: RawTrip,
+  language?: string,
+  slugById?: Map<string, string>,
+): TourDetail {
+  const baseItem = rawTripToTourListItem(raw, language, slugById);
   const meta = parseTripMetadata(raw);
   const langKey = normalizeLangCode(language);
-  const translation = langKey !== "en" && meta.translations ? meta.translations[langKey] : null;
+  const translation = displayableTranslation(meta, langKey);
   const descRaw = translation?.description || raw.description || meta.description || "";
   const highlights =
     Array.isArray(translation?.highlights) && translation.highlights.length > 0

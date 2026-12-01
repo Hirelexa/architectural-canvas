@@ -92,6 +92,15 @@ export function canonicalCityQuery(query: string): string {
   return normalizeText(ALIAS_TO_CITY.get(q) ?? q);
 }
 
+/**
+ * Exact city equality — accent/case-insensitive and across the known local
+ * names ("Sevilla" = "Seville"), but never a partial match ("Porto" ≠ "Porto Alegre").
+ */
+export function isSameCity(a: string | null | undefined, b: string | null | undefined): boolean {
+  const x = canonicalCityQuery(a ?? "");
+  return Boolean(x) && x === canonicalCityQuery(b ?? "");
+}
+
 /** All normalised spellings of a city (English + local names). */
 export function citySpellings(city: string): string[] {
   const canonical = ALIAS_TO_CITY.get(normalizeText(city)) ?? city;
