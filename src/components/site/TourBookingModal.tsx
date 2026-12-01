@@ -5,6 +5,7 @@ import { createTripInquiry, createPublicBooking, confirmPaypalOrder, fetchPaymen
 import { TourBankPaymentStatus, bankReturnUrl, readBankBookingParam } from "./TourBankPaymentStatus";
 import { useLanguage, type Language } from "@/lib/i18n";
 import { CountrySelect } from "./CountrySelect";
+import { siteLanguageName } from "@/lib/language-options";
 import { MapPin, Building2, ChevronLeft, Check, Landmark, Zap, Globe, ChevronDown, X, Lock, Mail, Sun, CloudSun } from "lucide-react";
 
 const PAYPAL_CLIENT_ID = import.meta.env.VITE_PAYPAL_CLIENT_ID as string;
@@ -568,7 +569,8 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
       groupSize: numPeople,
       inquiryType: "Locked Tour Quote Request",
       message: fullMessage,
-      language: "English",
+      // Client feedback 10.1: the visitor's site language (fixed English name, as the contact form sends).
+      language: siteLanguageName(language),
       subscribeNewsletter: false,
       source: "Tours Website · tour-quote",
     };
@@ -666,7 +668,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
       groupSize: numPeople,
       inquiryType: `Tour Booking (${selectedPackage.toUpperCase()} - ${preferredSchedule === "morning" ? "Morning" : "Afternoon"} ${startingTime})`,
       message: fullMessage,
-      language: "English",
+      language: siteLanguageName(language),
       subscribeNewsletter: false,
       packageType: selectedPackage,
       preferredDate: departureDateIso || undefined,

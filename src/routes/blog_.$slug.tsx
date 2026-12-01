@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Layout } from "@/components/site/Layout";
 import { BlogCard, formatPostDate } from "@/components/site/BlogCard";
-import { CoralBadge } from "@/components/site/ui";
+import { CoralBadge, ErrorState } from "@/components/site/ui";
 import { blogPostQueryOptions, useBlogPost } from "@/hooks/use-api";
 import { ApiError } from "@/lib/api/client";
 import { useLanguage } from "@/lib/i18n";
@@ -17,13 +17,23 @@ export const Route = createFileRoute("/blog_/$slug")({
   loader: async ({ params, context }) => {
     try {
       const result = await context.queryClient.ensureQueryData(blogPostQueryOptions(params.slug));
-      return { post: result.post };
+      // Blog backend down: render the "unavailable" state (200, noindex) — a 404 is
+      // only for a post that really does not exist.
+      if ("unavailable" in result) return { post: null, unavailable: true };
+      return { post: result.post, unavailable: false };
     } catch (err) {
       if (err instanceof ApiError && err.status === 404) throw notFound();
       throw err;
     }
   },
-  head: ({ loaderData }) => {
+  head: ({ loaderData, params }) => {
+    if (loaderData?.unavailable)
+      return buildHead({
+        title: "Article temporarily unavailable",
+        description: "This article is temporarily unavailable. Please try again in a few minutes.",
+        path: `/blog/${params.slug}`,
+        noindex: true,
+      });
     if (!loaderData?.post) return notFoundHead("Article not found");
     const { post } = loaderData;
     const path = `/blog/${post.slug}`;
@@ -82,6 +92,26 @@ function ArticlePage() {
   const { data } = useBlogPost(slug);
 
   if (!data) return null;
+  if ("unavailable" in data) {
+    return (
+      <Layout
+        breadcrumbs={[{ label: t("nav.blog", "Blog"), to: "/blog" }, { label: slug }]}
+        backFallback="/blog"
+      >
+        <ErrorState
+          label={t(
+            "blog.unavailable",
+            "The articles are temporarily unavailable. Please try again in a few minutes.",
+          )}
+        />
+        <div className="pb-12 text-center">
+          <Link to="/blog" className="underline font-bold uppercase text-xs tracking-wider">
+            ← {t("blog.back_to_blog", "Back to the blog")}
+          </Link>
+        </div>
+      </Layout>
+    );
+  }
   const { post, related, previous, next, relatedDestinations } = data;
   const primaryCategory = post.categories.find((c) => c !== "Blog") ?? post.categories[0];
 

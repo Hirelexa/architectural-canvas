@@ -46,6 +46,12 @@ export interface TourListItem {
   slug: string;
   title: string;
   city: string;
+  /**
+   * Database slug of the Tours destination (city record) the tour is linked to,
+   * null when unknown — e.g. "barcelona-4" (public URL /destinations/barcelona).
+   * Client feedback 5.3 / 8.3; see tripDestinationSlug().
+   */
+  destinationSlug?: string | null;
   description?: string | null;
   heroImage: string;
   gallery: string[];

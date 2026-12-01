@@ -14,19 +14,19 @@ interface DestinationCardProps {
 const DESTINATION_FALLBACKS: Record<string, string> = {
   barcelona:
     "https://images.unsplash.com/photo-1539037116277-4db20889f2d4?w=800&auto=format&fit=crop",
-  "barcelona-4": "https://www.artchitectours.com/wp-content/uploads/2017/02/bcn.jpg",
+  "barcelona-4": "/images/legacy/bcn.jpg",
   benidorm:
     "https://images.unsplash.com/photo-1583200424559-99446d32bf64?w=800&auto=format&fit=crop",
   brasilia:
     "https://images.unsplash.com/photo-1596701062351-8c2c14d1fdd0?w=800&auto=format&fit=crop",
-  "bras-lia": "http://www.artchitectours.com/wp-content/uploads/2017/02/tours-in-brasilia-001.jpg",
+  "bras-lia": "/images/legacy/tours-in-brasilia-001.jpg",
   "canc-n":
     "https://images.unsplash.com/photo-1510097467424-192d713fd8b2?w=800&auto=format&fit=crop",
   chile: "https://images.unsplash.com/photo-1518509562904-e7ef99cdcc86?w=800&auto=format&fit=crop",
   copenhague:
     "https://images.unsplash.com/photo-1513622470522-26c3c8a854bc?w=800&auto=format&fit=crop",
   "copenhagen-2":
-    "http://www.artchitectours.com/wp-content/uploads/2017/02/tours-in-copenhagen-001.jpg",
+    "/images/legacy/tours-in-copenhagen-001.jpg",
   "denmark-sweden":
     "https://images.unsplash.com/photo-1513622470522-26c3c8a854bc?w=800&auto=format&fit=crop",
   france: "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=800&auto=format&fit=crop",
@@ -41,9 +41,9 @@ const DESTINATION_FALLBACKS: Record<string, string> = {
   hyb: "https://images.unsplash.com/photo-1605469237567-a39930679526?w=800&auto=format&fit=crop",
   newdelhi:
     "https://images.unsplash.com/photo-1587474260584-136574528ed5?w=800&auto=format&fit=crop",
-  "new-delhi": "https://www.artchitectours.com/wp-content/uploads/2017/03/Nueva-Delhi-1.jpg",
-  ahmedabad: "https://www.artchitectours.com/wp-content/uploads/2017/03/ahmedabad3.jpg",
-  chandigarh: "https://www.artchitectours.com/wp-content/uploads/2018/04/chandigarh.jpg",
+  "new-delhi": "/images/legacy/Nueva-Delhi-1.jpg",
+  ahmedabad: "/images/legacy/ahmedabad3.jpg",
+  chandigarh: "/images/legacy/chandigarh.jpg",
   italy: "https://images.unsplash.com/photo-1520440229-6469a149ac59?w=800&auto=format&fit=crop",
   marseille:
     "https://images.unsplash.com/photo-1589705900592-8051726a4540?w=800&auto=format&fit=crop",

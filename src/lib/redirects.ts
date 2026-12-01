@@ -40,25 +40,12 @@ export function normalizePathname(pathname: string): string {
 const ASSET_LIKE = /\.[a-z0-9]{2,5}$/i;
 
 /**
- * Returns the absolute-path target for a 301, or null when the URL should be
- * served as-is.
+ * The new-site target of an old URL that has a real mapping — a city hub page
+ * (city-hub-redirects.ts) or an entry of the 301 matrix (redirects.generated.ts,
+ * which includes the old /tour/… pages). `null` = the path is itself a live
+ * route (never redirect onto itself), `undefined` = no mapping known.
  */
-/** Percent-encodes a site-relative target (slugs may contain accented characters). */
-function encodeTarget(target: string): string {
-  const [path, query] = target.split("?");
-  const encodedPath = encodeURI(decodeURIComponentSafe(path));
-  return query ? `${encodedPath}?${query}` : encodedPath;
-}
-
-function decodeURIComponentSafe(value: string): string {
-  try {
-    return decodeURI(value);
-  } catch {
-    return value;
-  }
-}
-
-export function resolveLegacyRedirect(pathname: string, search = ""): string | null {
+export function resolveMappedLegacyUrl(pathname: string, search = ""): string | null | undefined {
   const normalized = normalizePathname(pathname);
   // Old city HUB pages of every language → the new city page in that language.
   const hub = cityHubRedirect(normalized);
@@ -76,6 +63,31 @@ export function resolveLegacyRedirect(pathname: string, search = ""): string | n
     const encoded = encodeTarget(target);
     return target.includes("?") || !search ? encoded : `${encoded}${search}`;
   }
+  return undefined;
+}
+
+/** Percent-encodes a site-relative target (slugs may contain accented characters). */
+function encodeTarget(target: string): string {
+  const [path, query] = target.split("?");
+  const encodedPath = encodeURI(decodeURIComponentSafe(path));
+  return query ? `${encodedPath}?${query}` : encodedPath;
+}
+
+function decodeURIComponentSafe(value: string): string {
+  try {
+    return decodeURI(value);
+  } catch {
+    return value;
+  }
+}
+
+/**
+ * Returns the absolute-path target for a 301, or null when the URL should be
+ * served as-is.
+ */
+export function resolveLegacyRedirect(pathname: string, search = ""): string | null {
+  const mapped = resolveMappedLegacyUrl(pathname, search);
+  if (mapped !== undefined) return mapped;
   // Trailing-slash normalisation only (compared on the raw path so percent-encoded
   // characters never trigger a redirect to themselves).
   const withoutSlash = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;

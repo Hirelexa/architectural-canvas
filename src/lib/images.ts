@@ -7,10 +7,13 @@
  *
  *   VITE_IMAGE_OPTIMIZER=vercel  Vercel Image Optimization (`/_vercel/image`),
  *                                declared at build time in vite.config.ts —
- *                                no backend deployment needed.
+ *                                no backend deployment needed. Vercel builds
+ *                                get this value automatically while the variable
+ *                                is UNSET in the Vercel project (client feedback
+ *                                2.2); setting it there, even to "false", wins.
  *   VITE_IMAGE_OPTIMIZER=true    backend variant endpoint
  *                                (we_travel_service/app/routers/v1/images.py).
- *   anything else                off: the original URL is returned unchanged,
+ *   anything else / unset        off: the original URL is returned unchanged,
  *                                so nothing breaks before an optimizer exists.
  *
  * The host allow-list lives in ./image-hosts.ts and is shared with the Vercel

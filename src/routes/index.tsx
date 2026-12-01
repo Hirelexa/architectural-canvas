@@ -444,7 +444,11 @@ function Index() {
         <Reveal>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-0">
             {/* Row 1 */}
-            <div className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-10 flex flex-col items-center justify-center text-center aspect-[4/3] h-full w-full">
+            {/* Text tiles: from md up they take their content height (the 4:3 image
+                tiles beside them set the row height and stretch along), so a long CMS
+                text grows its row instead of spilling over the neighbouring tiles and
+                the next section heading on tablets. */}
+            <div className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-10 flex flex-col items-center justify-center text-center aspect-[4/3] md:aspect-auto min-h-full w-full">
               <h3 className="mb-3 text-xs md:text-sm font-bold uppercase tracking-wider">
                 {t("home.events_talks_title", "Architecture Events & Guided Talks")}
               </h3>
@@ -479,7 +483,7 @@ function Index() {
             >
               <CoralBadge>{t("tours")}</CoralBadge>
             </Link>
-            <div className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-10 flex flex-col items-center justify-center text-center aspect-[4/3] h-full w-full">
+            <div className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-10 flex flex-col items-center justify-center text-center aspect-[4/3] md:aspect-auto min-h-full w-full">
               <h3 className="mb-3 text-xs md:text-sm font-bold uppercase tracking-wider">
                 {t("home.study_trips_title", "Corporate Study Tours")}
               </h3>
@@ -528,7 +532,7 @@ function Index() {
             >
               <CoralBadge>{t("nav.trips", "Trips")}</CoralBadge>
             </a>
-            <div className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-10 flex flex-col items-center justify-center text-center aspect-[4/3] h-full w-full">
+            <div className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-10 flex flex-col items-center justify-center text-center aspect-[4/3] md:aspect-auto min-h-full w-full">
               <h3 className="mb-3 text-xs md:text-sm font-bold uppercase tracking-wider">
                 {t("home.congresses_title", "Congresses & Group Trips")}
               </h3>
@@ -587,10 +591,12 @@ function Index() {
                 <div
                   key={i}
                   tabIndex={0}
-                  className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-8 flex items-center text-center justify-center w-full h-full overflow-y-auto aspect-[4/3] md:aspect-auto scrollbar-hide focus-visible:outline-2 focus-visible:outline-coral"
+                  className="border-2 border-ink -m-[1px] bg-graphite text-paper p-6 md:p-8 flex items-start text-center justify-center w-full h-full overflow-y-auto aspect-[4/3] md:aspect-auto scrollbar-hide focus-visible:outline-2 focus-visible:outline-coral"
                 >
                   {quote ? (
-                    <blockquote className="text-sm md:text-[15px] leading-relaxed">
+                    // my-auto centres a short quote; a long one starts at the top and
+                    // scrolls (items-center pushed its first lines out of reach).
+                    <blockquote className="my-auto text-sm md:text-[15px] leading-relaxed">
                       “{quote}”
                     </blockquote>
                   ) : null}

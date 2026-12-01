@@ -15,6 +15,7 @@ import type {
   DestinationListResponse,
   DestinationOut,
   TourDetail,
+  TourListItem,
   TourListResponse,
 } from "./types";
 import { WE_TRAVEL_ADMIN_API_BASE_URL, WE_TRAVEL_API_BASE_URL } from "./endpoints";
@@ -26,6 +27,7 @@ import {
 import {
   buildPublicTourList,
   buildTourDetail,
+  displayableTranslation,
   EXCLUDED_TOUR_SLUGS,
   findRawTripBySlug,
   isPublicTourItem,
@@ -37,7 +39,7 @@ import {
 } from "../tours/normalize";
 import { normalizeLangCode, translateTourData } from "../translator";
 import { isToursDestination, matchesDestinationSlug, withPublicSlugs } from "../destinations/slug";
-import { canonicalCityQuery, normalizeText, queryMatchesCity } from "../search/cities";
+import { canonicalCityQuery, isSameCity, normalizeText, queryMatchesCity } from "../search/cities";
 import {
   matchDestinationTerms,
   sortByDateDesc,
@@ -51,12 +53,13 @@ import {
 /**
  * Client feedback 23/11 §3.1: each language shows the original text of its own
  * legacy domain (imported by import_language_content.py into
- * trip_metadata.translations / the city CMS pages) — never an on-the-fly
- * machine translation of the English text. Where a language has no original
- * text yet, the English original is shown. Set VITE_ALLOW_MACHINE_TRANSLATION=true
- * to bring back the old machine-translation fallback.
+ * trip_metadata.translations / the city CMS pages) or a translation written by
+ * staff — never a machine translation of the English text (stored "mt" drafts
+ * are skipped too, see displayableTranslation). Where a language has no such
+ * text, the English original is shown. Deliberately a constant (no env switch):
+ * the on-the-fly machine-translation fallback must stay OFF on the site.
  */
-const ALLOW_MACHINE_TRANSLATION = import.meta.env.VITE_ALLOW_MACHINE_TRANSLATION === "true";
+const ALLOW_MACHINE_TRANSLATION = false;
 
 // ---------------------------------------------------------------------------
 // Tiny in-memory cache with stale-on-error semantics (per server instance).
@@ -130,9 +133,38 @@ async function loadRawTrips(): Promise<RawTrip[]> {
   });
 }
 
+/**
+ * Tours destination id → database slug. Resolves the `destination_id` link of
+ * trips whose payload has no `destinationSlug` yet (tripDestinationSlug). Never
+ * throws: without it tours are matched to their city by name only.
+ */
+async function loadDestinationSlugsById(): Promise<Map<string, string>> {
+  return cached("destination-slugs-by-id", async () => {
+    const raw = await fetchJson<unknown>(
+      `${WE_TRAVEL_ADMIN_API_BASE_URL}/tours/destinations?limit=1000`,
+    );
+    const list = (Array.isArray(raw) ? raw : ((raw as { data?: unknown })?.data ?? [])) as Array<{
+      id?: string;
+      slug?: string;
+      destination_type?: string | null;
+    }>;
+    return new Map(
+      list
+        .filter((d) => d?.id && d.slug && isToursDestination(d))
+        .map((d) => [String(d.id), String(d.slug)] as const),
+    );
+  }).catch(() => new Map<string, string>());
+}
+
 export interface ToursInput {
   language?: string;
   city?: string;
+  /**
+   * Public or database slug of a Tours destination (city page, §8.3): its tours
+   * are the ones linked to it (destinationSlug) plus, as before, the ones whose
+   * city name matches — linked tours first.
+   */
+  destination?: string;
   slugs?: string;
   /** Free-text match on title / city / description excerpt. */
   q?: string;
@@ -147,11 +179,15 @@ export interface ToursInput {
 export const fetchToursFn = createServerFn({ method: "GET" })
   .validator((input: ToursInput | undefined) => input ?? {})
   .handler(async ({ data }): Promise<TourListResponse> => {
-    const raw = await loadRawTrips();
-    const all = buildPublicTourList(raw, data.language).map(toLeanTourListItem);
+    const [raw, slugById] = await Promise.all([loadRawTrips(), loadDestinationSlugsById()]);
+    const all = buildPublicTourList(raw, data.language, slugById).map(toLeanTourListItem);
     let items = all;
 
-    if (data.city?.trim()) items = items.filter((item) => tourMatchesCity(item, data.city!));
+    let cityTier: Map<string, number> | null = null;
+    if (data.destination?.trim()) {
+      cityTier = await toursOfDestination(items, data.destination.trim(), data.city);
+      items = items.filter((item) => cityTier!.has(item.slug));
+    } else if (data.city?.trim()) items = items.filter((item) => tourMatchesCity(item, data.city!));
     let ranked: Map<string, number> | null = null;
     if (data.q?.trim()) {
       ranked = await rankToursForQuery(items, data.q);
@@ -171,11 +207,12 @@ export const fetchToursFn = createServerFn({ method: "GET" })
     if (data.recommendedOnly)
       items = items.filter((item) => item.is_recommended || item.is_featured);
 
-    // Search: relevance tier first (§11.2). Then featured/recommended first,
-    // then catalogue order.
+    // Search: relevance tier first (§11.2); city page: linked tours first (§8.3).
+    // Then featured/recommended first, then catalogue order.
     items = [...items].sort(
       (a, b) =>
         (ranked ? ranked.get(a.slug)! - ranked.get(b.slug)! : 0) ||
+        (cityTier ? cityTier.get(a.slug)! - cityTier.get(b.slug)! : 0) ||
         Number(Boolean(b.is_featured || b.is_recommended)) -
           Number(Boolean(a.is_featured || a.is_recommended)),
     );
@@ -188,6 +225,33 @@ export const fetchToursFn = createServerFn({ method: "GET" })
     };
     return { ...paginate(items, data.limit, data.page), facets };
   });
+
+/**
+ * Client feedback 8.3 — the tours of a city page: tours linked to the city's
+ * Tours destination record (destinationSlug, public or database slug) are tier
+ * 0; tours matched by city name only (the previous rule, kept as a fallback for
+ * tours without a link) are tier 1. Returns slug → tier for the matching tours.
+ */
+async function toursOfDestination(
+  items: Array<Pick<TourListItem, "slug" | "city" | "destinationSlug">>,
+  slug: string,
+  cityName?: string,
+): Promise<Map<string, number>> {
+  const destinations = await loadRawDestinations().catch(() => [] as DestinationOut[]);
+  const dest = destinations.find((d) => isToursDestination(d) && matchesDestinationSlug(d, slug));
+  const name = cityName?.trim() || dest?.name;
+  const tiers = new Map<string, number>();
+  for (const item of items) {
+    const linked = item.destinationSlug
+      ? dest
+        ? matchesDestinationSlug(dest, item.destinationSlug)
+        : item.destinationSlug === slug
+      : false;
+    if (linked) tiers.set(item.slug, 0);
+    else if (name && tourMatchesCity(item, name)) tiers.set(item.slug, 1);
+  }
+  return tiers;
+}
 
 /**
  * Client feedback 23/11 §11.2 — search relevance. Searching "London" used to
@@ -246,13 +310,13 @@ export const fetchTourFn = createServerFn({ method: "GET" })
     const matched = findRawTripBySlug(raw, slug);
     if (!matched || !isPublicTrip(matched, "tour")) return null;
 
-    const detail = buildTourDetail(matched, data.language);
+    const detail = buildTourDetail(matched, data.language, await loadDestinationSlugsById());
     if (!isPublicTourItem(detail)) return null;
 
     // Machine-translation fallback for languages without a stored translation
     // (previously ran in the browser; identical behaviour, now in SSR too).
     const langKey = normalizeLangCode(data.language);
-    const stored = detail.trip_metadata?.translations?.[langKey];
+    const stored = displayableTranslation(detail.trip_metadata ?? {}, langKey);
     if (ALLOW_MACHINE_TRANSLATION && langKey !== "en" && !stored) {
       try {
         const translated = await translateTourData(
@@ -424,6 +488,25 @@ async function loadRawPosts(): Promise<BlogPostRaw[]> {
   });
 }
 
+/**
+ * Posts, or null when the blog backend cannot be reached (and nothing is cached).
+ * A failing posts call must never turn a page into a 500: /blog and /blog/<slug>
+ * render an "articles unavailable" state, related-post modules are left out.
+ */
+async function loadRawPostsOrNull(): Promise<BlogPostRaw[] | null> {
+  try {
+    return await loadRawPosts();
+  } catch (error) {
+    console.error("[blog] posts unavailable:", error instanceof Error ? error.message : error);
+    return null;
+  }
+}
+
+/** Returned instead of a post when the blog backend is unavailable (not a 404). */
+export interface BlogUnavailable {
+  unavailable: true;
+}
+
 export interface BlogIndexInput {
   page?: number;
   limit?: number;
@@ -435,12 +518,23 @@ export interface BlogIndexResponse {
   data: BlogPostCard[];
   meta: { total: number; page: number; limit: number; pages: number };
   categories: Array<{ name: string; count: number }>;
+  /** True when the posts could not be loaded (backend down): the list is empty. */
+  unavailable?: boolean;
 }
 
 export const fetchBlogIndexFn = createServerFn({ method: "GET" })
   .validator((input: BlogIndexInput | undefined) => input ?? {})
   .handler(async ({ data }): Promise<BlogIndexResponse> => {
-    const raw = await loadRawPosts();
+    const limit = data.limit && data.limit > 0 ? Math.min(data.limit, 100) : 12;
+    const page = data.page && data.page > 0 ? data.page : 1;
+    const raw = await loadRawPostsOrNull();
+    if (!raw)
+      return {
+        data: [],
+        meta: { total: 0, page, limit, pages: 1 },
+        categories: [],
+        unavailable: true,
+      };
     const cards = cached_cards(raw);
     const counts = new Map<string, number>();
     for (const card of cards)
@@ -458,8 +552,6 @@ export const fetchBlogIndexFn = createServerFn({ method: "GET" })
       );
     }
 
-    const limit = data.limit && data.limit > 0 ? Math.min(data.limit, 100) : 12;
-    const page = data.page && data.page > 0 ? data.page : 1;
     const start = (page - 1) * limit;
     return {
       data: list.slice(start, start + limit),
@@ -495,12 +587,14 @@ export interface BlogPostResponse {
 
 export const fetchBlogPostFn = createServerFn({ method: "GET" })
   .validator((input: BlogPostInput) => input)
-  .handler(async ({ data }): Promise<BlogPostResponse | null> => {
+  .handler(async ({ data }): Promise<BlogPostResponse | BlogUnavailable | null> => {
     // WordPress stores non-ASCII slugs percent-encoded ("southern%e2%80%91france…")
     // while the router hands us the decoded path segment — compare both decoded.
     const slug = safeDecode(String(data.slug ?? "").trim()).toLowerCase();
     if (!slug) return null;
-    const raw = await loadRawPosts();
+    const raw = await loadRawPostsOrNull();
+    // Backend down: we cannot tell whether the post exists — never answer 404 then.
+    if (!raw) return { unavailable: true };
     const match = raw.find((p) => safeDecode(p.slug).toLowerCase() === slug);
     if (!match) return null;
     const cards = cached_cards(raw);
@@ -556,14 +650,15 @@ export const fetchCityPostsFn = createServerFn({ method: "GET" })
   .handler(async ({ data }): Promise<CityPostsResponse> => {
     const limit = data.limit && data.limit > 0 ? Math.min(data.limit, 12) : 3;
     const [raw, destinations] = await Promise.all([
-      loadRawPosts(),
+      // No posts (backend down) = no related posts; the page itself still renders.
+      loadRawPostsOrNull().then((posts) => posts ?? []),
       loadRawDestinations().catch(() => [] as DestinationOut[]),
     ]);
     const tours = destinations.filter(isToursDestination);
-    const wantedName = normalizeCityName(data.cityName);
+    // Exact (accent/case-insensitive, local names) — never a partial or "first" match (§5.3).
     const dest =
       (data.citySlug ? tours.find((d) => matchesDestinationSlug(d, data.citySlug!)) : undefined) ??
-      (wantedName ? tours.find((d) => normalizeCityName(d.name) === wantedName) : undefined) ??
+      (data.cityName?.trim() ? tours.find((d) => isSameCity(d.name, data.cityName)) : undefined) ??
       null;
     const keys = new Set([dest?.slug, dest?.legacy_slug].filter(Boolean) as string[]);
     const cards = cached_cards(raw);
@@ -590,7 +685,8 @@ export const fetchSitemapEntriesFn = createServerFn({ method: "GET" }).handler(a
   const [trips, destinations, posts] = await Promise.all([
     loadRawTrips(),
     loadRawDestinations(),
-    loadRawPosts(),
+    // A blog outage must not drop the tours and destinations from the sitemap.
+    loadRawPostsOrNull().then((list) => list ?? []),
   ]);
   const tours = buildPublicTourList(trips);
   return {
