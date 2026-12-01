@@ -238,9 +238,51 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
   const [bankTransferMode, setBankTransferMode] = useState<"instant" | "manual">("instant");
   const [bankBookingId, setBankBookingId] = useState<string | null>(null);
   const [bankRedirecting, setBankRedirecting] = useState(false);
-  const [billingAddress, setBillingAddress] = useState("");
+  // Form fields 01/12: the billing address is structured (one we_travel.bookings
+  // column per part) instead of one free-text line, plus consents.
+  const [billing, setBilling] = useState({
+    name: "",
+    street: "",
+    number: "",
+    floor: "",
+    postalCode: "",
+    city: "",
+    province: "",
+    country: "",
+  });
+  const setBillingField = (key: keyof typeof billing, value: string) =>
+    setBilling((b) => ({ ...b, [key]: value }));
+  const billingAddress = [
+    [billing.street, billing.number].filter(Boolean).join(" "),
+    billing.floor,
+    [billing.postalCode, billing.city].filter(Boolean).join(" "),
+    billing.province,
+    billing.country || customerCountry,
+  ]
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .join(", ");
   const [vatNumber, setVatNumber] = useState("");
   const [passportNumber, setPassportNumber] = useState("");
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [privacyAccepted, setPrivacyAccepted] = useState(false);
+  const [newsletterOptIn, setNewsletterOptIn] = useState(false);
+  const [billingError, setBillingError] = useState<string | null>(null);
+  /** The first missing required billing / consent field, or null when complete. */
+  const billingProblem = (): string | null => {
+    if (!billing.street.trim() || !billing.postalCode.trim() || !billing.city.trim() || !(billing.country || customerCountry))
+      return t("booking.billing_required", "Please fill in the billing address: street, postal code, city and country.");
+    if (!vatNumber.trim() && !passportNumber.trim())
+      return t("booking.vat_or_passport_required", "Please give a VAT number (company) or a passport number (individual).");
+    if (!termsAccepted || !privacyAccepted)
+      return t("booking.consents_required", "Please accept the booking conditions and the privacy policy.");
+    return null;
+  };
+  const checkBilling = (): boolean => {
+    const problem = billingProblem();
+    setBillingError(problem);
+    return !problem;
+  };
   const [paypalError, setPaypalError] = useState<string | null>(null);
   const pendingPaypalContextRef = useRef<ReturnType<typeof buildBookingContext> | null>(null);
 
@@ -669,7 +711,8 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
       inquiryType: `Tour Booking (${selectedPackage.toUpperCase()} - ${preferredSchedule === "morning" ? "Morning" : "Afternoon"} ${startingTime})`,
       message: fullMessage,
       language: siteLanguageName(language),
-      subscribeNewsletter: false,
+      subscribeNewsletter: newsletterOptIn,
+      privacyConsent: privacyAccepted || undefined,
       packageType: selectedPackage,
       preferredDate: departureDateIso || undefined,
       source: "Tours Website · tour-booking",
@@ -693,12 +736,29 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
       language: SITE_LANGUAGE_CODES[language],
       // Only Open Banking returns from the bank; "bank" is the manual wire transfer.
       bank_return_url: method === "openbank" ? bankReturnUrl() : undefined,
+      // Form fields 01/12: every field of this form has its own bookings column.
+      schedule: preferredSchedule,
+      startingTime: startingTime || undefined,
+      billingName: billing.name.trim() || fullName,
+      billingVatNumber: vatNumber.trim() || undefined,
+      billingStreet: billing.street.trim() || undefined,
+      billingNumber: billing.number.trim() || undefined,
+      billingFloor: billing.floor.trim() || undefined,
+      billingPostalCode: billing.postalCode.trim() || undefined,
+      billingCity: billing.city.trim() || undefined,
+      billingProvince: billing.province.trim() || undefined,
+      billingCountry: billing.country || customerCountry || undefined,
+      passportNumber: passportNumber.trim() || undefined,
+      termsAccepted,
+      privacyConsent: privacyAccepted,
+      subscribeNewsletter: newsletterOptIn,
     };
 
     return { newBookingObj, inquiryPayload, bookingPayload, departureDateIso };
   }
 
   const handleOpenbankSubmit = async () => {
+    if (!checkBilling()) return;
     setIsSubmitting(true);
     setBankRedirecting(true);
     setPaypalError(null);
@@ -721,6 +781,84 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
   };
 
 
+  // Form fields 01/12: structured billing address (shown in both payment views).
+  const billingLabelStyle = { display: "block", fontSize: "0.82rem", fontWeight: 800, textTransform: "uppercase", marginBottom: "4px", color: "#374151" } as const;
+  const billingInputStyle = { width: "100%", background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "9px 16px", borderRadius: "9999px", border: "1.5px solid #9CA3AF", outline: "none", fontSize: "0.9rem", boxSizing: "border-box" } as const;
+  const billingText = (key: keyof typeof billing, label: string, required: boolean, autoComplete: string) => (
+    <div>
+      <label style={billingLabelStyle} htmlFor={`billing-${key}`}>
+        {label}
+        {required ? " *" : ""}
+      </label>
+      <input
+        id={`billing-${key}`}
+        type="text"
+        value={billing[key]}
+        autoComplete={autoComplete}
+        aria-required={required || undefined}
+        onChange={(e) => setBillingField(key, e.target.value)}
+        style={billingInputStyle}
+      />
+    </div>
+  );
+  function renderBillingAddressFields() {
+    return (
+      <div style={{ display: "grid", gap: "10px" }}>
+        {billingText("name", t("booking.billing_name", "Name or company on the invoice"), false, "organization")}
+        <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: "10px" }}>
+          {billingText("street", t("booking.street", "Street"), true, "address-line1")}
+          {billingText("number", t("booking.street_number", "Number"), false, "address-line2")}
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+          {billingText("floor", t("booking.floor_door", "Floor / door"), false, "address-line3")}
+          {billingText("postalCode", t("booking.postal_code", "Postal code"), true, "postal-code")}
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+          {billingText("city", t("booking.city", "City"), true, "address-level2")}
+          {billingText("province", t("booking.province", "Province / state"), false, "address-level1")}
+        </div>
+        <div>
+          <label style={billingLabelStyle}>{t("booking.country", "Country")} *</label>
+          <div style={{ position: "relative", background: "#fff", color: "#000", border: "1.5px solid #9CA3AF", borderRadius: "9999px", padding: "0 8px" }}>
+            <CountrySelect
+              value={billing.country || customerCountry}
+              onChange={(_c, value) => setBillingField("country", value)}
+              ariaLabel={t("booking.country", "Country")}
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
+  function renderConsents() {
+    const row = { display: "flex", alignItems: "flex-start", gap: "8px", fontSize: "0.8rem", fontWeight: 700, color: "#1F2937", cursor: "pointer", lineHeight: 1.35 } as const;
+    return (
+      <div style={{ display: "grid", gap: "8px", paddingTop: "4px" }}>
+        <label style={row}>
+          <input type="checkbox" checked={termsAccepted} onChange={(e) => { setTermsAccepted(e.target.checked); setBillingError(null); }} style={{ marginTop: "2px" }} />
+          <span>{t("booking.accept_terms", "I accept the general booking conditions")} *</span>
+        </label>
+        <label style={row}>
+          <input type="checkbox" checked={privacyAccepted} onChange={(e) => { setPrivacyAccepted(e.target.checked); setBillingError(null); }} style={{ marginTop: "2px" }} />
+          <span>
+            {t("booking.accept_privacy", "I have read and accept the")}{" "}
+            <a href="/legal-note" target="_blank" rel="noopener noreferrer" style={{ textDecoration: "underline" }}>
+              {t("booking.privacy_policy", "Legal notice and privacy policy")}
+            </a>{" "}
+            *
+          </span>
+        </label>
+        <label style={row}>
+          <input type="checkbox" checked={newsletterOptIn} onChange={(e) => setNewsletterOptIn(e.target.checked)} style={{ marginTop: "2px" }} />
+          <span>{t("booking.newsletter_opt_in", "Get future email updates from Artchitectours")}</span>
+        </label>
+        {billingError && (
+          <p role="alert" style={{ color: "#FF6B5A", fontSize: "0.78rem", margin: 0, fontWeight: 700 }}>{billingError}</p>
+        )}
+      </div>
+    );
+  }
+
   function finalizeLocally(newBookingObj: ReturnType<typeof buildBookingContext>["newBookingObj"], departureDateIso: string) {
     setBookingId(newBookingObj.id);
     try {
@@ -741,6 +879,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
   }
 
   const handleFinalizeBooking = async () => {
+    if (!checkBilling()) return;
     setIsSubmitting(true);
     const { newBookingObj, inquiryPayload, bookingPayload, departureDateIso } = buildBookingContext("bank");
     try {
@@ -755,6 +894,9 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
   };
 
   const handlePaypalCreateOrder = async (): Promise<string> => {
+    if (!checkBilling()) {
+      throw new Error(billingProblem() || "Billing details missing");
+    }
     setIsSubmitting(true);
     setPaypalError(null);
     const ctx = buildBookingContext(paymentMethod === "card" ? "card" : "paypal");
@@ -2036,16 +2178,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                           {t("booking.billing_info_title", "Please enter your information for billing purposes")}
                         </h4>
 
-                        <div>
-                          <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 800, textTransform: "uppercase", marginBottom: "4px", color: "#374151" }}>{t("booking.billing_address", "Billing address")}</label>
-                          <input
-                            type="text"
-                            value={billingAddress}
-                            onChange={(e) => setBillingAddress(e.target.value)}
-                            placeholder={t("booking.address_placeholder", "Street Address, City, Postal Code")}
-                            style={{ width: "100%", background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "9px 16px", borderRadius: "9999px", border: "1.5px solid #9CA3AF", outline: "none", fontSize: "0.9rem", boxSizing: "border-box" }}
-                          />
-                        </div>
+                        {renderBillingAddressFields()}
 
                         <div>
                           <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 800, textTransform: "uppercase", marginBottom: "4px", color: "#374151" }}>
@@ -2072,6 +2205,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                             style={{ width: "100%", background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "9px 16px", borderRadius: "9999px", border: "1.5px solid #9CA3AF", outline: "none", fontSize: "0.9rem", boxSizing: "border-box" }}
                           />
                         </div>
+                        {renderConsents()}
                       </div>
 
                       <div style={{ textAlign: "right", paddingTop: "12px", display: "flex", alignItems: "center", justifyContent: "flex-end", gap: "14px" }}>
@@ -2215,16 +2349,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                           {t("booking.billing_info_title", "Please enter your information for billing purposes")}
                         </h4>
 
-                        <div>
-                          <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 800, textTransform: "uppercase", marginBottom: "4px", color: "#374151" }}>{t("booking.billing_address", "Billing address")}</label>
-                          <input
-                            type="text"
-                            value={billingAddress}
-                            onChange={(e) => setBillingAddress(e.target.value)}
-                            placeholder={t("booking.address_placeholder", "Street Address, City, Postal Code")}
-                            style={{ width: "100%", background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "9px 16px", borderRadius: "9999px", border: "1.5px solid #9CA3AF", outline: "none", fontSize: "0.9rem", boxSizing: "border-box" }}
-                          />
-                        </div>
+                        {renderBillingAddressFields()}
 
                         <div>
                           <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 800, textTransform: "uppercase", marginBottom: "4px", color: "#374151" }}>
@@ -2251,6 +2376,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                             style={{ width: "100%", background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "9px 16px", borderRadius: "9999px", border: "1.5px solid #9CA3AF", outline: "none", fontSize: "0.9rem", boxSizing: "border-box" }}
                           />
                         </div>
+                        {renderConsents()}
                       </div>
 
                       <div style={{ textAlign: "right", paddingTop: "12px", display: "flex", alignItems: "center", justifyContent: "flex-end", gap: "14px" }}>
