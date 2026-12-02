@@ -12,6 +12,10 @@ import { useLanguage } from "../lib/i18n";
 
 import { useState, useMemo } from "react";
 
+import { useQuery } from "@tanstack/react-query";
+
+import { WE_TRAVEL_ADMIN_API_BASE_URL } from "@/lib/api/endpoints";
+
 import googleMapImg from "@/assets/google_map.png";
 
 import tripadvisorImg from "@/assets/tripadvisor_owl.svg";
@@ -53,6 +57,33 @@ type ReviewItem = {
   body: string;
 };
 
+type GoogleSummary = { rating: number | null; total: number | null; url: string | null };
+
+/** Google's real rating and number of reviews from the backend (client
+ *  feedback 02/12 §1.2) — only when the figures come live from Google. */
+function useGoogleSummary() {
+  return useQuery({
+    queryKey: ["google-reviews-summary"],
+    queryFn: async (): Promise<GoogleSummary | null> => {
+      const res = await fetch(`${WE_TRAVEL_ADMIN_API_BASE_URL}/site-reviews/summary`);
+      if (!res.ok) return null;
+      const body = (await res.json()) as Record<string, unknown>;
+      if (body?.source !== "google") return null;
+      const rating = Number(body.rating);
+      const total = Number(body.total);
+      return {
+        rating: Number.isFinite(rating) && rating > 0 ? rating : null,
+        total: Number.isFinite(total) && total > 0 ? total : null,
+        url: typeof body.url === "string" && body.url ? body.url : null,
+      };
+    },
+    staleTime: 60 * 60 * 1000,
+    retry: false,
+  });
+}
+
+// Shown only if the reviews API is down or empty. Customers' own words only —
+// copied from the reviews collection, never rewritten.
 const DEFAULT_REVIEWS: ReviewItem[] = [
   {
     id: "d1",
@@ -109,7 +140,7 @@ const DEFAULT_REVIEWS: ReviewItem[] = [
 
     context: "Study Trip Madrid",
 
-    body: "I would really like to thank you for preparing our study visit and presenting us through Madrid Río park and the M30 control centre. We really enjoyed it and so did our students ? we are thinking of revisiting Madrid for our study visit in future years.",
+    body: "I would really like to thank you for preparing our study visit and presenting us through Madrid Río park and the M30 control centre. We really enjoyed it and so did our students — we are thinking of revisiting Madrid for our study visit in future years.",
 
     authorName: "Ms Nadine Smeyers, Transportation Research Institute (IMOB), Hasselt University",
   },
@@ -144,45 +175,6 @@ const DEFAULT_REVIEWS: ReviewItem[] = [
     authorName: "IESE Continuous Education",
   },
 
-  {
-    id: "d10",
-
-    context: "Trip · Japan",
-
-    body: "Voyage très bien organisé malgré le contexte. Le guide était remarquable par ses connaissances et sa disponibilité permanente tout au long des visites d'architecture.",
-
-    authorName: "J. Grimaux",
-  },
-
-  {
-    id: "d11",
-
-    context: "Trip · Japan",
-
-    body: "Un très beau voyage au pays de l'architecture contemporaine. Les découvertes des édifices emblématiques étaient passionnantes et parfaitement documentées.",
-
-    authorName: "R. Hortiz",
-  },
-
-  {
-    id: "d12",
-
-    context: "Trip · Japan",
-
-    body: "Nous gardons le souvenir d'un très beau voyage avec des guides architectes passionnés qui ont su nous faire partager leur amour pour la culture architecturale.",
-
-    authorName: "M.N. Gillet",
-  },
-
-  {
-    id: "d13",
-
-    context: "Trip · Japan",
-
-    body: "Merci pour ce voyage agréable et bien organisé. Les visites architecturales et les échanges sur le terrain ont été d'une immense richesse.",
-
-    authorName: "J. Patingre",
-  },
 ];
 
 function StarRating() {
@@ -228,7 +220,9 @@ function ReviewCard({ r }: { r: ReviewItem }) {
 }
 
 function Page() {
-  const { data, isLoading, isError } = useReviews({ limit: 100 });
+  // All reviews (newest entered first); the page reveals them 9 + 6 at a time.
+  const { data, isLoading, isError } = useReviews();
+  const liveGoogle = useGoogleSummary().data ?? null;
 
   const apiReviews = useMemo(() => data?.data ?? [], [data?.data]);
 
@@ -392,7 +386,7 @@ function Page() {
           {/* Middle Column - Google Rating Card */}
 
           <a
-            href={GOOGLE_REVIEWS_URL}
+            href={liveGoogle?.url || GOOGLE_REVIEWS_URL}
 
             target="_blank"
 
@@ -416,7 +410,25 @@ function Page() {
                   {t("reviews.google_reviews", "Google Reviews")}
                 </span>
               </div>
-              {googleRating?.title ? (
+              {liveGoogle?.rating ? (
+                /* Live from Google (backend connected): real rating and total. */
+                <>
+                  <div className="flex items-baseline justify-center gap-2">
+                    <span className="text-5xl md:text-6xl font-extrabold text-white tracking-tighter">
+                      {liveGoogle.rating.toFixed(1)}
+                    </span>
+                    <span className="text-xs text-paper/60 uppercase tracking-widest">/ 5.0</span>
+                  </div>
+                  {liveGoogle.total ? (
+                    <span className="text-[11px] uppercase tracking-wider text-paper/75 block mt-2">
+                      {t("reviews.google_total", "{count} reviews on Google").replace(
+                        "{count}",
+                        String(liveGoogle.total),
+                      )}
+                    </span>
+                  ) : null}
+                </>
+              ) : googleRating?.title ? (
                 <>
                   <div className="flex items-baseline justify-center gap-2">
                     <span className="text-5xl md:text-6xl font-extrabold text-white tracking-tighter">

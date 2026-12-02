@@ -14,7 +14,7 @@ const DEFAULT_PHONES = [
   { label: "U.S.", href: "tel:+16467412375", display: "+1 646 741 23 75" },
   { label: "U.K.", href: "tel:+442033182153", display: "+44 20 33 18 21 53" },
   { label: "France", href: "tel:+33184886993", display: "+33 184 886 993" },
-  { label: "Brazil", href: "tel:+55113958474", display: "+55 113 958 8474" },
+  { label: "Brazil", href: "tel:+551139588474", display: "+55 113 958 8474" },
   { label: "Mexico", href: "tel:+525541614970", display: "+52 554 161 4970" },
 ];
 

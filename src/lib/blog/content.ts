@@ -7,6 +7,7 @@ import { convertFusionShortcodes } from "../content/shortcodes";
 import { excerpt, htmlToText, sanitizeHtml } from "../content/html-sanitize";
 import { normalizePathname, resolveMappedLegacyUrl } from "../redirects";
 import { originalImageUrl } from "../images";
+import { passportClubTarget } from "../passport";
 
 export interface BlogPostRaw {
   id: string;
@@ -92,6 +93,11 @@ export function rewriteLegacyUrl(
       url.replace(/^http:\/\/(www\.)?artchitectours\.com\//i, "https://www.artchitectours.com/"),
     );
   }
+  // Client 02/12 §1.3: the old WordPress passport page (another form, on
+  // artchitectourstravel.com) is gone — the Passport comes with the Club
+  // membership, so such links open the Club membership form.
+  const club = passportClubTarget(url);
+  if (club) return club;
   if (!LEGACY_HOSTS.test(url)) return url;
   try {
     const parsed = new URL(url.startsWith("//") ? `https:${url}` : url);

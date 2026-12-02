@@ -605,7 +605,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
       lastName: lastName.trim(),
       country: customerCountry || undefined,
       city: tour.city || undefined,
-      email: email,
+      email: email.trim(),
       phone: [countryCode, phone.trim()].filter(Boolean).join(" "),
       destination: tour.city,
       groupSize: numPeople,
@@ -680,7 +680,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
       packageType: selectedPackage,
       numPeople: numPeople,
       fullName: fullName,
-      email: email,
+      email: email.trim(),
       phone: [countryCode, phone.trim()].filter(Boolean).join(" "),
       comments: comments,
       paymentMethod: method,
@@ -704,7 +704,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
       lastName: lastName.trim(),
       country: customerCountry || undefined,
       city: tour.city || undefined,
-      email: email,
+      email: email.trim(),
       phone: [countryCode, phone.trim()].filter(Boolean).join(" "),
       destination: tour.city,
       groupSize: numPeople,
@@ -725,7 +725,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
       lastName: lastName.trim(),
       country: customerCountry || undefined,
       comments: comments.trim() || undefined,
-      email: email,
+      email: email.trim(),
       phone: [countryCode, phone.trim()].filter(Boolean).join(" "),
       travelers: numPeople,
       paymentMethod: method === "openbank" ? "openbank" : method === "bank" ? "bank" : "paypal",
@@ -784,6 +784,11 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
   // Form fields 01/12: structured billing address (shown in both payment views).
   const billingLabelStyle = { display: "block", fontSize: "0.82rem", fontWeight: 800, textTransform: "uppercase", marginBottom: "4px", color: "#374151" } as const;
   const billingInputStyle = { width: "100%", background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "9px 16px", borderRadius: "9999px", border: "1.5px solid #9CA3AF", outline: "none", fontSize: "0.9rem", boxSizing: "border-box" } as const;
+  // Client feedback 02/12 §1.6: never longer than the we_travel.bookings
+  // billing_* column (and the public booking API's max_length).
+  const BILLING_MAX: Record<keyof typeof billing, number> = {
+    name: 200, street: 200, number: 30, floor: 60, postalCode: 20, city: 120, province: 120, country: 120,
+  };
   const billingText = (key: keyof typeof billing, label: string, required: boolean, autoComplete: string) => (
     <div>
       <label style={billingLabelStyle} htmlFor={`billing-${key}`}>
@@ -794,6 +799,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
         id={`billing-${key}`}
         type="text"
         value={billing[key]}
+        maxLength={BILLING_MAX[key]}
         autoComplete={autoComplete}
         aria-required={required || undefined}
         onChange={(e) => setBillingField(key, e.target.value)}
@@ -1133,6 +1139,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                           required
                           autoComplete="given-name"
                           value={firstName}
+                          maxLength={120}
                           onChange={(e) => setFirstName(e.target.value)}
                           placeholder="John"
                           style={{ width: "100%", padding: "8px 12px", border: "1.5px solid #000", borderRadius: "6px", fontFamily: "inherit", fontWeight: 600, fontSize: "0.88rem" }}
@@ -1145,6 +1152,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                           required
                           autoComplete="family-name"
                           value={lastName}
+                          maxLength={120}
                           onChange={(e) => setLastName(e.target.value)}
                           placeholder="Smith"
                           style={{ width: "100%", padding: "8px 12px", border: "1.5px solid #000", borderRadius: "6px", fontFamily: "inherit", fontWeight: 600, fontSize: "0.88rem" }}
@@ -1158,6 +1166,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                         type="email"
                         required
                         value={email}
+                        maxLength={254}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="e.g. john@example.com"
                         style={{ width: "100%", padding: "8px 12px", border: "1.5px solid #000", borderRadius: "6px", fontFamily: "inherit", fontWeight: 600, fontSize: "0.88rem" }}
@@ -1225,6 +1234,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                       <textarea
                         rows={3}
                         value={comments}
+                        maxLength={4000}
                         onChange={(e) => setComments(e.target.value)}
                         placeholder={t("booking.locked_placeholder", "Specify preferred dates, language preferences, or specific architectural interests...")}
                         style={{ width: "100%", padding: "8px 12px", border: "1.5px solid #000", borderRadius: "6px", fontFamily: "inherit", fontWeight: 500, fontSize: "0.82rem", resize: "none" }}
@@ -1859,6 +1869,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                           required
                           autoComplete="given-name"
                           value={firstName}
+                          maxLength={120}
                           onChange={(e) => setFirstName(e.target.value)}
                           placeholder="John"
                           style={{ width: "100%", background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "9px 16px", borderRadius: "9999px", border: "1px solid #000", outline: "none", fontSize: "0.85rem", boxSizing: "border-box" }}
@@ -1871,6 +1882,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                           required
                           autoComplete="family-name"
                           value={lastName}
+                          maxLength={120}
                           onChange={(e) => setLastName(e.target.value)}
                           placeholder="Smith"
                           style={{ width: "100%", background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "9px 16px", borderRadius: "9999px", border: "1px solid #000", outline: "none", fontSize: "0.85rem", boxSizing: "border-box" }}
@@ -1911,6 +1923,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                         type="email"
                         required
                         value={email}
+                        maxLength={254}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="john.smith@example.com"
                         style={{ width: "100%", background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "9px 16px", borderRadius: "9999px", border: "1px solid #000", outline: "none", fontSize: "0.85rem", boxSizing: "border-box" }}
@@ -1940,6 +1953,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                       <textarea
                         rows={3}
                         value={comments}
+                        maxLength={4000}
                         onChange={(e) => setComments(e.target.value)}
                         placeholder={t("booking.comments_placeholder", "Any special requests or pickup notes...")}
                         style={{ width: "100%", background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "10px 16px", borderRadius: "14px", border: "1px solid #000", outline: "none", fontSize: "0.85rem", resize: "none", boxSizing: "border-box" }}
@@ -2187,6 +2201,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                           <input
                             type="text"
                             value={vatNumber}
+                            maxLength={60}
                             onChange={(e) => setVatNumber(e.target.value)}
                             placeholder="ESB12345678"
                             style={{ width: "100%", background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "9px 16px", borderRadius: "9999px", border: "1.5px solid #9CA3AF", outline: "none", fontSize: "0.9rem", boxSizing: "border-box" }}
@@ -2200,6 +2215,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                           <input
                             type="text"
                             value={passportNumber}
+                            maxLength={40}
                             onChange={(e) => setPassportNumber(e.target.value)}
                             placeholder="A12345678"
                             style={{ width: "100%", background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "9px 16px", borderRadius: "9999px", border: "1.5px solid #9CA3AF", outline: "none", fontSize: "0.9rem", boxSizing: "border-box" }}
@@ -2358,6 +2374,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                           <input
                             type="text"
                             value={vatNumber}
+                            maxLength={60}
                             onChange={(e) => setVatNumber(e.target.value)}
                             placeholder="ESB12345678"
                             style={{ width: "100%", background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "9px 16px", borderRadius: "9999px", border: "1.5px solid #9CA3AF", outline: "none", fontSize: "0.9rem", boxSizing: "border-box" }}
@@ -2371,6 +2388,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                           <input
                             type="text"
                             value={passportNumber}
+                            maxLength={40}
                             onChange={(e) => setPassportNumber(e.target.value)}
                             placeholder="A12345678"
                             style={{ width: "100%", background: "#fff", color: "#000", fontFamily: "inherit", fontWeight: 700, padding: "9px 16px", borderRadius: "9999px", border: "1.5px solid #9CA3AF", outline: "none", fontSize: "0.9rem", boxSizing: "border-box" }}

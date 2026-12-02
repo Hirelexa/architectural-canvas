@@ -10,6 +10,7 @@
 import { LEGACY_REDIRECTS } from "./redirects.generated";
 import { cityHubRedirect } from "./city-hub-redirects";
 import { DEFAULT_LOCALE, ENABLED_LOCALES, localizePath } from "./locale";
+import { PASSPORT_CLUB_URL, isPassportPath } from "./passport";
 
 function decodeKey(value: string): string {
   try {
@@ -86,6 +87,9 @@ function decodeURIComponentSafe(value: string): string {
  * served as-is.
  */
 export function resolveLegacyRedirect(pathname: string, search = ""): string | null {
+  // Client 02/12 §1.3: no passport page / form — the Passport is a benefit of
+  // the Architecture Trips Club; /passport… opens its membership form.
+  if (isPassportPath(pathname)) return PASSPORT_CLUB_URL;
   const mapped = resolveMappedLegacyUrl(pathname, search);
   if (mapped !== undefined) return mapped;
   // Trailing-slash normalisation only (compared on the raw path so percent-encoded

@@ -1,23 +1,10 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Logo } from "./Logo";
+import { ObfuscatedEmail } from "./ObfuscatedEmail";
 import { useLanguage } from "../../lib/i18n";
 import { useCmsPage, getCmsSection } from "@/hooks/use-api";
-import {
-  Phone,
-  Mail,
-  MapPin,
-  ShieldCheck,
-  Star,
-  Lock,
-  Leaf,
-  MessageSquare,
-  ArrowRight,
-  Heart,
-  Clock,
-  ChevronUp,
-  ChevronDown,
-} from "lucide-react";
+import { Phone, ShieldCheck, MessageSquare, Clock, ChevronUp, ChevronDown } from "lucide-react";
 
 function LinkedInIcon({ className = "w-5 h-5" }: { className?: string }) {
   return (
@@ -51,6 +38,40 @@ function YoutubeIcon({ className = "w-5 h-5" }: { className?: string }) {
   );
 }
 
+/**
+ * Call-center lines (client feedback 02/12 §1.5: "YES to all call center phone
+ * numbers") — the same list as the trips site footer. Hard-coded on purpose:
+ * the admin "Company & email settings" are not readable by the public site
+ * (staff-only API) and the CMS contact page lists fewer numbers (no Mexico).
+ */
+const CALL_CENTER_NUMBERS = [
+  { country: "Spain / Intl", num: "+34 935 196 690", href: "tel:+34935196690" },
+  { country: "Barcelona Direct", num: "+34 934 141 572", href: "tel:+34934141572" },
+  { country: "WhatsApp", num: "+34 602 25 30 53", href: "https://wa.me/34602253053", isWa: true },
+  { country: "France", num: "+33 184 886 993", href: "tel:+33184886993" },
+  { country: "United States", num: "+1 646 741 2375", href: "tel:+16467412375" },
+  { country: "United Kingdom", num: "+44 203 318 2153", href: "tel:+442033182153" },
+  { country: "Mexico", num: "+52 554 161 4970", href: "tel:+525541614970" },
+  { country: "Brazil", num: "+55 113 958 8474", href: "tel:+551139588474" },
+];
+
+const SOCIAL_LINKS = [
+  { name: "LinkedIn", href: "https://linkedin.com/company/artchitectours", icon: LinkedInIcon },
+  { name: "Instagram", href: "https://instagram.com/artchitectours", icon: InstagramIcon },
+  { name: "Facebook", href: "https://facebook.com/artchitectours", icon: FacebookIcon },
+  { name: "YouTube", href: "https://youtube.com/@artchitectours", icon: YoutubeIcon },
+];
+
+const SECTION_TITLE =
+  "text-xs md:text-sm font-bold uppercase tracking-wider text-[#FF6B5A] border-b border-neutral-800 pb-2 mb-3";
+
+/**
+ * Site footer: a fixed bar (logo · "More info" · legal note) that opens a
+ * minimal contact panel. Client feedback 02/12 §1.5 — basic information only:
+ * every call-center number, the email in anti-spam form, contact form, social
+ * profiles and the legal line (copyright, licence, legal note). No company
+ * address and no commercial copy (taglines, badges, payment logos, CTAs).
+ */
 export function Footer() {
   const { t } = useLanguage();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -58,11 +79,6 @@ export function Footer() {
 
   const cmsPageQuery = useCmsPage("global-footer");
   const copyrightCms = getCmsSection(cmsPageQuery.data, "copyright")?.title;
-  // Optional CMS section "rating" → title = numeric rating (e.g. "4.8"), subtitle = sourced label
-  // (e.g. "Google · 120 reviews · Jan 2026"). Rendered only when the business provides it (SEO-23).
-  const ratingSection = getCmsSection(cmsPageQuery.data, "rating");
-  const ratingValue = ratingSection?.title?.trim() || "";
-  const ratingLabel = ratingSection?.subtitle?.trim() || "";
   const currentYear = new Date().getFullYear();
 
   // Auto-collapse when user navigates to a new page
@@ -76,427 +92,82 @@ export function Footer() {
 
   return (
     <footer className="fixed bottom-0 left-0 right-0 z-50 bg-ink text-paper border-t-2 border-ink max-h-[85vh] overflow-y-auto shadow-2xl transition-all duration-300">
-      {/* EXPANDABLE "MORE INFO" PANEL */}
+      {/* EXPANDABLE "MORE INFO" CONTACT PANEL */}
       {isExpanded && (
         <div
           id="site-footer-details"
-          className="border-b-2 border-neutral-800 divide-y-2 divide-neutral-800/80"
+          className="border-b-2 border-neutral-800 px-4 sm:px-6 md:px-10 pt-6 md:pt-8 pb-5 md:pb-6"
         >
-          {/* 1. ASSISTANCE & INQUIRIES HERO STRIP */}
-          <div className="bg-neutral-950 px-4 sm:px-6 md:px-10 py-6 md:py-8">
-            <div className="w-full flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5 md:gap-8">
-              <div className="space-y-2 max-w-3xl">
-                <span className="text-xs md:text-sm font-bold uppercase tracking-wider text-[#FF6B5A]">
-                  {t("footer.hero_eyebrow", "Bespoke Architectural Tours")}
-                </span>
-                <h3 className="text-lg md:text-2xl font-bold text-white tracking-tight leading-snug">
-                  {t(
-                    "footer.hero_title",
-                    "Planning a group, corporate study, or custom itinerary?",
-                  )}
-                </h3>
-                <p className="text-sm md:text-base text-neutral-300 font-normal leading-relaxed">
-                  {t(
-                    "footer.hero_desc",
-                    "Our practicing architect travel advisors assist with private tailor-made visits, firm trips, and tailored route planning.",
-                  )}
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto flex-shrink-0">
-                <a
-                  href="https://wa.me/34934141572"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-5 py-2.5 rounded-lg bg-[#FF6B5A] hover:bg-[#FF6B5A]/90 text-white font-bold text-sm tracking-wide uppercase transition-all flex items-center gap-2 shadow-md hover:shadow-lg"
-                >
-                  <MessageSquare className="w-4 h-4" />
-                  <span>{t("footer.whatsapp_chat", "WhatsApp Chat")}</span>
-                </a>
-                <Link
-                  to="/contact"
-                  className="px-5 py-2.5 rounded-lg border-2 border-neutral-600 hover:border-white text-white font-bold text-sm tracking-wide uppercase transition-all flex items-center gap-2 shadow-sm"
-                >
-                  <Mail className="w-4 h-4" />
-                  <span>{t("footer.inquire_now", "Inquire Now")}</span>
-                </Link>
-                <a
-                  href="tel:+34935196690"
-                  className="px-5 py-2.5 rounded-lg border-2 border-neutral-800 hover:border-neutral-600 text-neutral-200 hover:text-white font-bold text-sm tracking-wide transition-all flex items-center gap-2 shadow-sm"
-                >
-                  <Phone className="w-4 h-4 text-[#FF6B5A]" />
-                  <span>+34 935 196 690</span>
-                </a>
-              </div>
-            </div>
-          </div>
-
-          {/* 2. CREDIBILITY & TRUST DATA BAR — only claims the business can evidence (SEO-23) */}
-          <div className="bg-neutral-900/50 px-4 sm:px-6 md:px-10 py-4 md:py-5">
-            <div className="w-full grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 items-center">
-              {/* Reviews: rating figures come from the CMS (global-footer › rating) once sourced, never hard-coded */}
-              <Link to="/reviews" className="flex items-center gap-3 group">
-                <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center p-2 shadow-md flex-shrink-0">
-                  <Star className="w-5 h-5 fill-[#FF6B5A] stroke-none" aria-hidden="true" />
-                </div>
-                <div>
-                  {ratingValue ? (
-                    <div className="flex items-center gap-1">
-                      <span className="font-extrabold text-white text-sm md:text-base mr-0.5">
-                        {ratingValue}
-                      </span>
-                      {[...Array(5)].map((_, i) => (
-                        <Star
-                          key={i}
-                          className="w-3.5 h-3.5 fill-[#FF6B5A] stroke-none"
-                          aria-hidden="true"
-                        />
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="font-extrabold text-white text-sm md:text-base group-hover:underline">
-                      {t("footer.reviews_title", "Traveller reviews")}
-                    </p>
-                  )}
-                  <p className="text-xs md:text-sm text-neutral-300 font-semibold">
-                    {ratingLabel ||
-                      t("footer.reviews_read", "Read what travellers say about our tours")}
-                  </p>
-                </div>
-              </Link>
-
-              {/* Official License */}
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-neutral-800 text-[#FF6B5A] flex items-center justify-center flex-shrink-0 shadow-sm">
-                  <ShieldCheck className="w-5 h-5" />
-                </div>
-                <div>
-                  <p className="text-xs md:text-sm font-bold text-white tracking-wide">
-                    {t("footer.license_title", "License GC-002148")}
-                  </p>
-                  <p className="text-xs text-neutral-400">
-                    {t("footer.license_desc", "Official Registered Agency")}
-                  </p>
-                </div>
-              </div>
-
-              {/* Security: factual — the site is served over HTTPS and card payments are processed by PayPal */}
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-neutral-800 text-[#FF6B5A] flex items-center justify-center flex-shrink-0 shadow-sm">
-                  <Lock className="w-5 h-5" aria-hidden="true" />
-                </div>
-                <div>
-                  <p className="text-xs md:text-sm font-bold text-white tracking-wide">
-                    {t("footer.security_title", "Secure checkout")}
-                  </p>
-                  <p className="text-xs text-neutral-400">
-                    {t("footer.security_desc", "HTTPS site · card payments via PayPal")}
-                  </p>
-                </div>
-              </div>
-
-              {/* Sustainability: links to the CSR page, where the actual commitments are described */}
-              <Link to="/csr" className="flex items-center gap-3 group">
-                <div className="w-10 h-10 rounded-full bg-neutral-800 text-[#FF6B5A] flex items-center justify-center flex-shrink-0 shadow-sm">
-                  <Leaf className="w-5 h-5" aria-hidden="true" />
-                </div>
-                <div>
-                  <p className="text-xs md:text-sm font-bold text-white tracking-wide group-hover:underline">
-                    {t("footer.sustainability_title", "Responsible travel")}
-                  </p>
-                  <p className="text-xs text-neutral-400">
-                    {t("footer.sustainability_desc", "Our CSR and CO₂ commitments")}
-                  </p>
-                </div>
-              </Link>
-            </div>
-          </div>
-
-          {/* 3. MAIN MULTI-COLUMN ARCHITECTURAL NAVIGATION */}
-          <div className="px-4 sm:px-6 md:px-10 py-8 md:py-10 w-full">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-10">
-              {/* Column 1: Headquarters & Contact */}
-              <div className="space-y-4">
-                <h4 className="text-xs md:text-sm font-bold uppercase tracking-wider text-[#FF6B5A] border-b border-neutral-800 pb-2">
-                  {t("footer.col1_title", "Headquarters")}
-                </h4>
-                <p className="text-neutral-300 text-xs md:text-sm leading-relaxed">
-                  {t(
-                    "footer.col1_desc",
-                    "Artchitectours is a licensed international travel agency curating specialized architecture tours led by practicing architects worldwide.",
-                  )}
-                </p>
-                <div className="space-y-3 pt-1 text-xs md:text-sm text-neutral-200">
-                  <div className="flex items-start gap-2.5">
-                    <MapPin className="w-4 h-4 text-[#FF6B5A] flex-shrink-0 mt-0.5" />
-                    <div className="flex flex-col">
-                      <span className="font-semibold text-neutral-400 text-[11px] uppercase tracking-wider">
-                        {t("footer.address_label", "Address:")}
-                      </span>
-                      <span>C/ Trafalgar 10, 2º Piso 2C</span>
-                      <span>08010 Barcelona, {t("common.spain", "Spain")}</span>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-2.5">
-                    <Phone className="w-4 h-4 text-[#FF6B5A] flex-shrink-0 mt-0.5" />
-                    <div className="flex flex-col">
-                      <span className="font-semibold text-neutral-400 text-[11px] uppercase tracking-wider">
-                        {t("footer.phone_label", "Phone:")}
-                      </span>
-                      <a
-                        href="tel:+34935196690"
-                        className="hover:text-[#FF6B5A] transition-colors font-medium"
-                      >
-                        +34 935 196 690
-                      </a>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2.5">
-                    <Mail className="w-4 h-4 text-[#FF6B5A] flex-shrink-0" />
-                    <a
-                      href="mailto:info@artchitectours.com"
-                      className="hover:text-[#FF6B5A] transition-colors"
-                    >
-                      info@artchitectours.com
-                    </a>
-                  </div>
-                  <div className="flex items-start gap-2.5">
-                    <Clock className="w-4 h-4 text-[#FF6B5A] flex-shrink-0 mt-0.5" />
-                    <div className="flex flex-col">
-                      <span className="font-semibold text-neutral-400 text-[11px] uppercase tracking-wider">
-                        {t("footer.schedule_label", "Schedule:")}
-                      </span>
-                      <span>{t("footer.schedule_mon_thu", "Monday–Thursday: 9.30h–18.00h")}</span>
-                      <span>{t("footer.schedule_fri", "Friday: 9.30h–15.00h")}</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Column 2: Curated Tours */}
-              <div className="space-y-4">
-                <h4 className="text-xs md:text-sm font-bold uppercase tracking-wider text-[#FF6B5A] border-b border-neutral-800 pb-2">
-                  {t("footer.col2_title", "Curated Tours")}
-                </h4>
-                <ul className="space-y-2 text-xs md:text-sm text-neutral-300 font-medium">
-                  <li>
-                    <Link
-                      to="/tours-display"
-                      className="hover:text-[#FF6B5A] transition-colors flex items-center justify-between group py-0.5"
-                    >
-                      <span className="font-bold text-white group-hover:text-[#FF6B5A]">
-                        {t("footer.all_tours", "All Guided Tours")}
-                      </span>
-                      <ArrowRight className="w-3.5 h-3.5 text-neutral-400 group-hover:text-[#FF6B5A] transition-colors" />
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      to="/tours-display"
-                      className="hover:text-[#FF6B5A] transition-colors block py-0.5"
-                    >
-                      {t("tours.packages_badge", "Tour Catalogue")}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      to="/tailor-made-tours"
-                      className="hover:text-[#FF6B5A] transition-colors block py-0.5"
-                    >
-                      {t("tours.tailor_made_badge", "Tailor-Made Tours")}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      to="/architecture-workshops"
-                      className="hover:text-[#FF6B5A] transition-colors block py-0.5"
-                    >
-                      {t("tours.workshops_badge", "Architecture Workshops")}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      to="/architecture-talks"
-                      className="hover:text-[#FF6B5A] transition-colors block py-0.5"
-                    >
-                      {t("tours.talks_badge", "Architecture Talks")}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      to="/destinations"
-                      className="hover:text-[#FF6B5A] transition-colors block py-0.5"
-                    >
-                      {t("footer.destinations", "All Destinations")}
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-
-              {/* Column 3: Services & Planning */}
-              <div className="space-y-4">
-                <h4 className="text-xs md:text-sm font-bold uppercase tracking-wider text-[#FF6B5A] border-b border-neutral-800 pb-2">
-                  {t("footer.col3_title", "Services & Planning")}
-                </h4>
-                <ul className="space-y-2 text-xs md:text-sm text-neutral-300 font-medium">
-                  <li>
-                    <Link
-                      to="/events"
-                      className="hover:text-[#FF6B5A] transition-colors flex items-center justify-between group py-0.5"
-                    >
-                      <span className="font-bold text-white group-hover:text-[#FF6B5A]">
-                        {t("footer.events", "Architecture Events & Congress")}
-                      </span>
-                      <ArrowRight className="w-3.5 h-3.5 text-neutral-400 group-hover:text-[#FF6B5A] transition-colors" />
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      to="/architecture-trips"
-                      className="hover:text-[#FF6B5A] transition-colors block py-0.5"
-                    >
-                      {t("footer.trips", "Architecture Study Trips")}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      to="/about"
-                      className="hover:text-[#FF6B5A] transition-colors block py-0.5"
-                    >
-                      {t("nav.about", "About Us")}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      to="/reviews"
-                      className="hover:text-[#FF6B5A] transition-colors block py-0.5"
-                    >
-                      {t("nav.reviews", "Reviews & Testimonials")}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/csr" className="hover:text-[#FF6B5A] transition-colors block py-0.5">
-                      {t("nav.csr", "CSR & Responsibility")}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      to="/newsletter"
-                      className="hover:text-[#FF6B5A] transition-colors block py-0.5"
-                    >
-                      {t("nav.newsletter", "Newsletter Subscription")}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      to="/contact"
-                      className="hover:text-[#FF6B5A] transition-colors block py-0.5"
-                    >
-                      {t("nav.contact", "Contact & Inquiries")}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      to="/legal-note"
-                      className="hover:text-[#FF6B5A] transition-colors block py-0.5 font-semibold text-neutral-200"
-                    >
-                      {t("footer.legal_note", "Legal Note & Notice")}
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-
-              {/* Column 4: Global Standards & Impact */}
-              <div className="space-y-4">
-                <h4 className="text-xs md:text-sm font-bold uppercase tracking-wider text-[#FF6B5A] border-b border-neutral-800 pb-2">
-                  {t("footer.col4_title", "Global Standards")}
-                </h4>
-                <div className="p-3.5 rounded-lg bg-neutral-900/80 border border-neutral-800 space-y-1.5">
-                  <div className="flex items-center gap-2 text-white font-bold text-xs md:text-sm">
-                    <Heart className="w-4 h-4 text-[#FF6B5A]" />
-                    <span>{t("footer.unicef_title", "UNICEF Corporate Partner")}</span>
-                  </div>
-                  <p className="text-xs text-neutral-300 leading-relaxed">
-                    {t(
-                      "footer.unicef_desc",
-                      "Supporting child welfare and sustainable educational travel initiatives internationally.",
-                    )}
-                  </p>
-                </div>
-                <div className="p-3.5 rounded-lg bg-neutral-900/80 border border-neutral-800 space-y-1.5">
-                  <div className="flex items-center gap-2 text-white font-bold text-xs md:text-sm">
-                    <ShieldCheck className="w-4 h-4 text-[#FF6B5A]" />
-                    <span>{t("footer.guides_title", "Licensed Architect Guides")}</span>
-                  </div>
-                  <p className="text-xs text-neutral-300 leading-relaxed">
-                    {t(
-                      "footer.guides_desc",
-                      "Every tour curated and led exclusively by practicing local architects in each city.",
-                    )}
-                  </p>
-                </div>
-                <div className="p-3.5 rounded-lg bg-neutral-900/80 border border-neutral-800 space-y-1.5">
-                  <span className="text-xs md:text-sm font-bold text-white block">
-                    {t("footer.payment_title", "Payment & Invoicing")}
-                  </span>
-                  <p className="text-xs text-neutral-300 leading-relaxed">
-                    {t(
-                      "footer.payment_desc",
-                      "Credit cards, PayPal, bank transfers, and corporate invoicing available.",
-                    )}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* 4. BASELINE UTILITY STRIP: PAYMENT & SOCIAL */}
-            <div className="mt-8 pt-6 border-t border-neutral-800 flex flex-col md:flex-row items-center justify-between gap-5">
-              {/* Payment Methods */}
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-neutral-400 mr-1">
-                  {t("footer.accepted_payments", "Accepted Payments:")}
-                </span>
-                {["Visa", "Mastercard", "Amex", "PayPal", "Bank Wire"].map((method) => (
-                  <span
-                    key={method}
-                    className="px-2.5 py-1 rounded bg-neutral-900 border border-neutral-700 text-xs font-bold text-neutral-200 shadow-sm"
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-7 md:gap-10 lg:gap-16">
+            {/* Call center: every number, each a working tel: / WhatsApp link */}
+            <section aria-labelledby="footer-call-center">
+              <h2 id="footer-call-center" className={`${SECTION_TITLE} flex items-center gap-2`}>
+                <Phone className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>{t("footer.call_center", "Call Center")}</span>
+              </h2>
+              <ul className="lg:columns-2 lg:gap-x-8">
+                {CALL_CENTER_NUMBERS.map((item) => (
+                  <li
+                    key={item.href}
+                    className="break-inside-avoid flex items-center justify-between gap-3 py-1 md:py-1.5 border-b border-neutral-800/60"
                   >
-                    {method}
-                  </span>
+                    <span className="min-w-0 text-neutral-400 text-[11px] uppercase tracking-wider">
+                      {item.country}
+                    </span>
+                    <a
+                      href={item.href}
+                      target={item.isWa ? "_blank" : undefined}
+                      rel={item.isWa ? "noopener noreferrer" : undefined}
+                      className="shrink-0 whitespace-nowrap text-white hover:text-[#FF6B5A] transition-colors font-bold text-xs md:text-sm"
+                    >
+                      {item.num}
+                    </a>
+                  </li>
                 ))}
+              </ul>
+              <div className="mt-3 flex items-start gap-2 text-xs text-neutral-400">
+                <Clock className="w-3.5 h-3.5 text-[#FF6B5A] shrink-0 mt-px" aria-hidden="true" />
+                <p className="flex flex-wrap gap-x-4 lg:gap-x-2 gap-y-0.5">
+                  <span className="whitespace-nowrap">
+                    {t("footer.schedule_mon_thu", "Monday–Thursday: 9.30h–18.00h")}
+                  </span>
+                  <span aria-hidden="true" className="hidden lg:inline text-neutral-600">
+                    ·
+                  </span>
+                  <span className="whitespace-nowrap">
+                    {t("footer.schedule_fri", "Friday: 9.30h–15.00h")}
+                  </span>
+                </p>
               </div>
+            </section>
 
-              {/* Social Channels */}
-              <div className="flex items-center gap-3">
+            {/* Contact: email (anti-spam), contact form, social profiles */}
+            <section aria-labelledby="footer-contact">
+              <h2 id="footer-contact" className={SECTION_TITLE}>
+                {t("nav.contact", "Contact")}
+              </h2>
+              <ul className="space-y-2.5 text-xs md:text-sm text-neutral-100">
+                <li>
+                  <ObfuscatedEmail
+                    label={t("footer.email_us", "Email us")}
+                    className="font-medium hover:text-[#FF6B5A] transition-colors"
+                  />
+                </li>
+                <li>
+                  <Link
+                    to="/contact"
+                    className="inline-flex items-center gap-2 font-medium hover:text-[#FF6B5A] transition-colors"
+                  >
+                    <MessageSquare className="w-4 h-4 shrink-0 text-[#FF6B5A]" aria-hidden="true" />
+                    <span>{t("footer.contact_form", "Contact form")}</span>
+                  </Link>
+                </li>
+              </ul>
+              <div className="mt-5 flex flex-wrap items-center gap-2.5">
                 <span className="text-xs font-bold uppercase tracking-wider text-neutral-400 mr-1">
                   {t("footer.follow_us", "Follow Us:")}
                 </span>
-                {[
-                  {
-                    name: "LinkedIn",
-                    href: "https://linkedin.com/company/artchitectours",
-                    icon: LinkedInIcon,
-                    hoverClass: "hover:bg-[#0A66C2] hover:border-[#0A66C2] hover:text-white",
-                  },
-                  {
-                    name: "Instagram",
-                    href: "https://instagram.com/artchitectours",
-                    icon: InstagramIcon,
-                    hoverClass: "hover:bg-[#E4405F] hover:border-[#E4405F] hover:text-white",
-                  },
-                  {
-                    name: "Facebook",
-                    href: "https://facebook.com/artchitectours",
-                    icon: FacebookIcon,
-                    hoverClass: "hover:bg-[#1877F2] hover:border-[#1877F2] hover:text-white",
-                  },
-                  {
-                    name: "YouTube",
-                    href: "https://youtube.com/@artchitectours",
-                    icon: YoutubeIcon,
-                    hoverClass: "hover:bg-[#FF0000] hover:border-[#FF0000] hover:text-white",
-                  },
-                ].map((social) => {
+                {SOCIAL_LINKS.map((social) => {
                   const Icon = social.icon;
                   return (
                     <a
@@ -505,14 +176,38 @@ export function Footer() {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={social.name}
-                      className={`w-9 h-9 md:w-10 md:h-10 rounded-full bg-neutral-900 border border-neutral-700 text-neutral-200 ${social.hoverClass} flex items-center justify-center transition-all duration-200 shadow-md hover:scale-110`}
+                      className="w-9 h-9 rounded-full bg-neutral-900 border border-neutral-700 text-neutral-200 hover:border-[#FF6B5A] hover:text-[#FF6B5A] flex items-center justify-center transition-colors"
                     >
-                      <Icon className="w-4.5 h-4.5 md:w-5 md:h-5" />
+                      <Icon className="w-4 h-4" />
                     </a>
                   );
                 })}
               </div>
-            </div>
+            </section>
+          </div>
+
+          {/* Legal line: copyright · licence (regulatory, kept) · legal note */}
+          <div className="mt-6 pt-4 border-t border-neutral-800 flex flex-wrap items-center gap-x-4 lg:gap-x-3 gap-y-1.5 text-xs text-neutral-400">
+            <span>{copyrightText}</span>
+            <span aria-hidden="true" className="hidden lg:inline text-neutral-600">
+              ·
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#FF6B5A] shrink-0" aria-hidden="true" />
+              <span>
+                {t("footer.license_title", "License GC-002148")} ·{" "}
+                {t("footer.license_desc", "Official Registered Agency")}
+              </span>
+            </span>
+            <span aria-hidden="true" className="hidden lg:inline text-neutral-600">
+              ·
+            </span>
+            <Link
+              to="/legal-note"
+              className="text-neutral-200 hover:text-[#FF6B5A] underline decoration-neutral-600 underline-offset-4 transition-colors"
+            >
+              {t("footer.legal_note", "Legal Note")}
+            </Link>
           </div>
         </div>
       )}
