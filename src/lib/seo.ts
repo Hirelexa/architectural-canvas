@@ -196,7 +196,8 @@ export function organizationJsonLd(): JsonLd {
     legalName: ORGANIZATION.legalName,
     url: `${SITE_URL}/`,
     logo: absoluteUrl("/icon-512.png"),
-    email: ORGANIZATION.email,
+    // Client feedback 02/12 §1.5: the email is shown anti-robot formatted, so it is
+    // not published in plain text in every page's JSON-LD either.
     telephone: ORGANIZATION.telephone,
     foundingDate: ORGANIZATION.foundingYear,
     address: {
