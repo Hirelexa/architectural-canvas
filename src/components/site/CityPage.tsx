@@ -19,15 +19,24 @@
  * for → what makes them unique → tours in the city → which tour is right for
  * you → pros/cons → tips → our guides → resources → (optional legacy modules)
  * → reviews → related blog posts → closing call to action → other destinations.
+ *
+ * Client feedback 2/12: hero photo slideshow (hero.media_json.images); shared
+ * blocks (features, what makes them different, pros/cons, tips, review
+ * widgets) from `city-pages-shared` unless the city has its own; the city's
+ * Tours reviews appear automatically in a compact carousel with arrows; small
+ * grey closing call to action; justified, wider introduction.
  */
 import { Link } from "@tanstack/react-router";
-import { useMemo, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   Accessibility,
+  ArrowUpRight,
   Bus,
   CalendarClock,
   Check,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   Footprints,
   Languages,
@@ -38,7 +47,13 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import type { CmsPageOut, CmsSectionItemOut, CmsSectionOut, TourListItem } from "@/lib/api/types";
+import type {
+  CmsPageOut,
+  CmsSectionItemOut,
+  CmsSectionOut,
+  ReviewOut,
+  TourListItem,
+} from "@/lib/api/types";
 import type { DestinationDetail } from "@/lib/destinations/content";
 import type { BlogPostCard } from "@/lib/blog/content";
 import { getCmsSection } from "@/hooks/use-api";
@@ -52,7 +67,6 @@ import { TourCard } from "./TourCard";
 import { BlogCard } from "./BlogCard";
 import { DestinationCard, getDestinationImageUrl } from "./DestinationCard";
 import { FaqAccordion } from "./FaqAccordion";
-import { ExclusiveToursInfo } from "./ExclusiveToursInfo";
 import { Reveal } from "./Reveal";
 
 export function fill(template: string, values: Record<string, string | number>): string {
@@ -68,6 +82,54 @@ export function isHidden(sec?: CmsSectionOut | null): boolean {
   } catch {
     return false;
   }
+}
+
+/** Hero slideshow photos (Admin → City Pages → Hero images), language-independent. */
+export function heroImagesOf(hero?: CmsSectionOut | null): string[] {
+  let images: unknown = [];
+  try {
+    images = hero?.media_json ? (JSON.parse(hero.media_json) as { images?: unknown }).images : [];
+  } catch {
+    images = [];
+  }
+  const list = (Array.isArray(images) ? images : [])
+    .filter((u): u is string => typeof u === "string" && Boolean(u.trim()))
+    .map((u) => u.trim());
+  if (!list.length && filled(hero?.image_url)) list.push(hero.image_url.trim());
+  return [...new Set(list)];
+}
+
+/**
+ * Shared blocks (client feedback 2/12, Admin §1.1): the city's own section when
+ * it has content, else the one of `city-pages-shared`. A city section switched
+ * to hidden stays hidden (no shared block either).
+ */
+function pickSection(
+  page: CmsPageOut | null | undefined,
+  shared: CmsPageOut | null | undefined,
+  key: string,
+  hasContent: (sec: CmsSectionOut) => boolean,
+): CmsSectionOut | undefined {
+  const own = getCmsSection(page, key);
+  if (own && isHidden(own)) return undefined;
+  if (own && hasContent(own)) return own;
+  const common = getCmsSection(shared, key);
+  return common && !isHidden(common) && hasContent(common) ? common : undefined;
+}
+
+const hasItems = (sec: CmsSectionOut) => sec.items.some((i) => filled(i.title) || filled(i.body));
+const hasBody = (sec: CmsSectionOut) => filled(sec.body);
+
+function escapeText(text: string): string {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+/** Bold lead-in inside the first paragraph of a (rich) text: "<p><strong>Lead</strong> text…". */
+function withLeadIn(lead: string | null | undefined, bodyHtml: string): string {
+  if (!filled(lead)) return bodyHtml;
+  const strong = `<strong>${escapeText(lead.trim())}</strong>`;
+  if (/^<p[\s>]/.test(bodyHtml)) return bodyHtml.replace(/^<p([^>]*)>/, `<p$1>${strong} `);
+  return `<p>${strong}</p>${bodyHtml}`;
 }
 
 /** Items with content in this language, in admin order. */
@@ -111,6 +173,8 @@ export interface CityContent {
   h1: string;
   tagline: string | null;
   heroImage: string;
+  /** Slideshow photos (first = heroImage); empty = the single hero image. */
+  heroImages: string[];
   introHtml: string;
   seoTitle: string | null;
   seoDescription: string | null;
@@ -150,9 +214,10 @@ export function resolveCityContent(
       : isEnglish
         ? dest.content.tagline
         : null,
-    heroImage: filled(hero?.image_url)
-      ? originalImageUrl(hero.image_url)
+    heroImage: heroImagesOf(hero)[0]
+      ? originalImageUrl(heroImagesOf(hero)[0])
       : getDestinationImageUrl(dest),
+    heroImages: heroImagesOf(hero).map(originalImageUrl),
     introHtml: richTextToHtml(intro?.body),
     seoTitle: filled(seo?.title) ? seo.title.trim() : null,
     seoDescription: filled(seo?.subtitle) ? seo.subtitle.trim() : null,
@@ -235,7 +300,7 @@ function Collapsible({
   return (
     <details
       open={open}
-      className="group border-t-2 border-ink py-2 [&_summary::-webkit-details-marker]:hidden"
+      className="group border-t-2 first:border-t-0 border-ink py-2 [&_summary::-webkit-details-marker]:hidden"
     >
       <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral">
         <SectionTitle id={id} index={index}>
@@ -305,6 +370,218 @@ function TrustpilotWidget({
   );
 }
 
+function prefersReducedMotion(): boolean {
+  try {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  } catch {
+    return false;
+  }
+}
+
+const SLIDE_MS = 6000;
+
+/**
+ * Hero photos (client feedback 2/12 §1): one photo, or an automatic crossfade
+ * slideshow when the city has several. The first photo is server-rendered
+ * (LCP); the others load after hydration. Pauses on hover/focus, never
+ * auto-advances with reduced motion; dots pick a photo; click opens it large.
+ */
+function HeroSlideshow({
+  images,
+  alt,
+  caption,
+}: {
+  images: string[];
+  alt: string;
+  caption: string;
+}) {
+  const { t } = useLanguage();
+  const [index, setIndex] = useState(0);
+  const [ready, setReady] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const count = images.length;
+
+  useEffect(() => setReady(true), []);
+  useEffect(() => {
+    setIndex(0);
+  }, [count]);
+  useEffect(() => {
+    if (count < 2 || paused || prefersReducedMotion()) return;
+    const id = window.setInterval(() => setIndex((i) => (i + 1) % count), SLIDE_MS);
+    return () => window.clearInterval(id);
+  }, [count, paused]);
+
+  const current = images[index] ?? images[0];
+  return (
+    <div
+      className="absolute inset-0"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocusCapture={() => setPaused(true)}
+      onBlurCapture={() => setPaused(false)}
+    >
+      <LightboxTrigger src={current} alt={alt} caption={caption} className="cursor-zoom-in">
+        {images.map((src, i) =>
+          i === 0 || ready ? (
+            <img
+              key={src}
+              src={optimizedSrc(src, 1600)}
+              srcSet={srcSetFor(src, [768, 1200, 1600])}
+              sizes={SIZES.hero}
+              alt={i === index ? alt : ""}
+              aria-hidden={i === index ? undefined : true}
+              width={1600}
+              height={1200}
+              fetchPriority={i === 0 ? "high" : undefined}
+              loading={i === 0 ? "eager" : "lazy"}
+              decoding="async"
+              data-hero-slide={i}
+              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-in-out ${
+                i === index ? "opacity-100" : "opacity-0"
+              }`}
+            />
+          ) : null,
+        )}
+      </LightboxTrigger>
+      {count > 1 && (
+        <div
+          className="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 gap-2"
+          role="group"
+          aria-label={t("city.hero_photos", "Photos")}
+        >
+          {images.map((src, i) => (
+            <button
+              key={src}
+              type="button"
+              onClick={() => setIndex(i)}
+              aria-label={`${t("city.show_photo", "Show photo")} ${i + 1} / ${count}`}
+              aria-current={i === index ? "true" : undefined}
+              className={`h-2.5 rounded-full border border-paper transition-all ${
+                i === index ? "w-7 bg-paper" : "w-2.5 bg-paper/30 hover:bg-paper/70"
+              }`}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+interface CityReview {
+  id: string;
+  quote: string;
+  author: string;
+  detail?: string | null;
+}
+
+const LONG_REVIEW = 220;
+
+/** Client reviews (client feedback 2/12 §6): compact cards, arrows to move through them. */
+function ReviewsCarousel({ reviews, heading }: { reviews: CityReview[]; heading: ReactNode }) {
+  const { t } = useLanguage();
+  const track = useRef<HTMLUListElement>(null);
+  const [edges, setEdges] = useState({ start: true, end: true });
+  const [open, setOpen] = useState<Record<string, boolean>>({});
+
+  const measure = useCallback(() => {
+    const el = track.current;
+    if (!el) return;
+    setEdges({
+      start: el.scrollLeft <= 2,
+      end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 2,
+    });
+  }, []);
+  useEffect(() => {
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [measure, reviews.length]);
+
+  const move = (dir: 1 | -1) => {
+    const el = track.current;
+    if (!el) return;
+    const card = el.querySelector("li");
+    const step = card ? card.getBoundingClientRect().width + 12 : el.clientWidth * 0.8;
+    el.scrollBy({ left: dir * step, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+  };
+
+  const arrow =
+    "flex h-10 w-10 items-center justify-center border-2 border-paper text-paper transition-colors hover:bg-paper hover:text-ink disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-paper";
+  return (
+    <div className="pb-10">
+      <div className="flex flex-wrap items-end justify-between gap-4 px-6 md:px-12 pt-12 pb-6">
+        {heading}
+        {!(edges.start && edges.end) && (
+          <div className="flex gap-2">
+            <button
+              type="button"
+              className={arrow}
+              onClick={() => move(-1)}
+              disabled={edges.start}
+              aria-label={t("city.reviews_prev", "Previous reviews")}
+            >
+              <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className={arrow}
+              onClick={() => move(1)}
+              disabled={edges.end}
+              aria-label={t("city.reviews_next", "Next reviews")}
+            >
+              <ChevronRight className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
+        )}
+      </div>
+      <ul
+        ref={track}
+        onScroll={measure}
+        className="flex gap-3 overflow-x-auto snap-x snap-mandatory scrollbar-hide px-6 md:px-12 list-none m-0 scroll-px-6 md:scroll-px-12"
+      >
+        {reviews.map((r) => {
+          const long = r.quote.length > LONG_REVIEW;
+          const expanded = Boolean(open[r.id]);
+          return (
+            <li
+              key={r.id}
+              className="snap-start shrink-0 w-[78%] sm:w-[46%] lg:w-[calc(33.333%-0.5rem)] xl:w-[calc(25%-0.6rem)] border border-paper/50 p-4 flex flex-col justify-between gap-4 bg-ink"
+            >
+              <div>
+                <blockquote
+                  className={`m-0 text-[13px] leading-relaxed text-paper/95 ${long && !expanded ? "line-clamp-6" : ""}`}
+                >
+                  “{r.quote}”
+                </blockquote>
+                {long && (
+                  <button
+                    type="button"
+                    onClick={() => setOpen((o) => ({ ...o, [r.id]: !expanded }))}
+                    aria-expanded={expanded}
+                    className="mt-2 text-[11px] font-bold uppercase tracking-wider text-coral underline-offset-4 hover:underline"
+                  >
+                    {expanded
+                      ? t("common.read_less", "Read less")
+                      : t("common.read_more", "Read more")}
+                  </button>
+                )}
+              </div>
+              <p className="m-0 text-[11px] font-bold uppercase tracking-widest text-coral">
+                — {r.author}
+                {filled(r.detail) && (
+                  <span className="block mt-1 normal-case font-normal tracking-normal text-paper/70">
+                    {r.detail}
+                  </span>
+                )}
+              </p>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
 type OtherDestination = Parameters<typeof DestinationCard>[0]["destination"];
 
 interface CityPageProps {
@@ -316,6 +593,8 @@ interface CityPageProps {
   toursError: boolean;
   articles: BlogPostCard[];
   others: OtherDestination[];
+  /** Tours reviews whose context names this city (Content → Reviews), shown after the city's own. */
+  tourReviews?: ReviewOut[];
   legacyBlocks: ReactNode;
 }
 
@@ -328,6 +607,7 @@ export function CityPage({
   toursError,
   articles,
   others,
+  tourReviews = [],
   legacyBlocks,
 }: CityPageProps) {
   const { t, language } = useLanguage();
@@ -346,17 +626,51 @@ export function CityPage({
         ? sharedGuides
         : undefined;
 
-  const features = itemsOf(s.features).filter((i) => filled(i.body));
+  // Shared blocks (client feedback 2/12): the city's own section, else the shared one.
+  const featuresSec = pickSection(page, shared, "features", hasItems);
+  const uniqueSec = pickSection(page, shared, "unique", (sec) => filled(sec.title) && hasBody(sec));
+  const ownProsCons = [getCmsSection(page, "pros"), getCmsSection(page, "cons")].some(
+    (sec) => sec && !isHidden(sec) && hasItems(sec),
+  );
+  const prosCons =
+    getCmsSection(page, "pros") && isHidden(getCmsSection(page, "pros"))
+      ? { pros: undefined, cons: undefined }
+      : ownProsCons
+        ? { pros: s.pros, cons: s.cons }
+        : {
+            pros: pickSection(null, shared, "pros", hasItems),
+            cons: pickSection(null, shared, "cons", hasItems),
+          };
+  const tipsSec = pickSection(page, shared, "tips", hasItems);
+  const widgets = pickSection(page, shared, "review_widgets", (sec) =>
+    [sec.title, sec.subtitle, sec.body].some(filled),
+  );
+
+  const features = itemsOf(featuresSec).filter((i) => filled(i.body));
   const options = itemsOf(s.which_tour, ["title", "body"]);
-  const pros = itemsOf(s.pros);
-  const cons = itemsOf(s.cons);
-  const tips = itemsOf(s.tips, ["title", "body"]);
+  const pros = itemsOf(prosCons.pros);
+  const cons = itemsOf(prosCons.cons);
+  const prosTitle = prosCons.pros?.title;
+  const tips = itemsOf(tipsSec, ["title", "body"]);
   const resources = itemsOf(s.resources, ["title", "body"]);
   // Per-review show/hide: "hide" in the review's last admin field (brief A6).
-  const reviews = itemsOf(s.reviews).filter(
-    (r) => filled(r.subtitle) && (r.link_url ?? "").trim().toLowerCase() !== "hide",
-  );
-  const widgets = s.review_widgets;
+  // Then the Tours reviews of this city (Content → Reviews), automatically.
+  const reviews: CityReview[] = [
+    ...itemsOf(s.reviews)
+      .filter((r) => filled(r.subtitle) && (r.link_url ?? "").trim().toLowerCase() !== "hide")
+      .map((r) => ({
+        id: `cms-${r.id}`,
+        quote: r.title ?? "",
+        author: r.subtitle ?? "",
+        detail: r.body,
+      })),
+    ...tourReviews.map((r) => ({
+      id: `review-${r.id}`,
+      quote: r.body.trim(),
+      author: r.authorName,
+      detail: r.context,
+    })),
+  ].filter((r, i, all) => all.findIndex((x) => x.quote === r.quote) === i);
   const hasTrustpilot = filled(widgets?.title);
   const googleUrl =
     filled(widgets?.body) && /^https:\/\//.test(widgets.body.trim()) ? widgets.body.trim() : null;
@@ -386,19 +700,20 @@ export function CityPage({
   const firstOpen = () => collapsibleCount++ === 0;
 
   const textSection = (key: "audience" | "unique") => {
-    const sec = s[key];
+    const sec = key === "unique" ? uniqueSec : s[key];
     if (!sec || !filled(sec.title) || !filled(sec.body)) return null;
     return (
       <Collapsible key={key} id={`city-${key}`} index={no()} title={sec.title} open={firstOpen()}>
         <Rich
           html={html(sec.body)}
-          className="max-w-[70ch] text-base md:text-[17px] leading-relaxed text-graphite"
+          className="max-w-[80ch] text-base md:text-[17px] leading-relaxed text-graphite"
         />
       </Collapsible>
     );
   };
+  // Bold lead-in + (rich) text; works with the editor's HTML and with plain text.
   const bold = (lead: string | null | undefined, rest: string | null | undefined) =>
-    html(filled(lead) ? `**${lead.trim()}** ${rest ?? ""}` : rest);
+    withLeadIn(lead, html(rest));
 
   return (
     <>
@@ -406,32 +721,14 @@ export function CityPage({
       <header className="relative border-b-2 border-ink bg-ink text-paper overflow-hidden">
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:min-h-[60vh]">
           <div className="relative aspect-[4/3] lg:aspect-auto border-b-2 lg:border-b-0 lg:border-r-2 border-ink overflow-hidden">
-            <LightboxTrigger
-              src={c.heroImage}
+            <HeroSlideshow
+              images={c.heroImages.length ? c.heroImages : [c.heroImage]}
               alt={c.h1}
               caption={`${c.cityName}, ${c.countryLabel}`}
-              className="cursor-zoom-in"
-            >
-              <img
-                src={optimizedSrc(c.heroImage, 1600)}
-                srcSet={srcSetFor(c.heroImage, [768, 1200, 1600])}
-                sizes={SIZES.hero}
-                alt={c.h1}
-                width={1600}
-                height={1200}
-                fetchPriority="high"
-                decoding="async"
-                className="absolute inset-0 h-full w-full object-cover"
-              />
-            </LightboxTrigger>
+            />
           </div>
+          {/* Client feedback 2/12 §2: no large "HEL"/"BAR" letters behind the title. */}
           <div className="relative flex flex-col justify-end gap-5 p-8 md:p-12 lg:p-14 bg-graphite">
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-4 right-4 select-none font-extrabold uppercase text-[24vw] lg:text-[10vw] leading-none text-paper/[0.05]"
-            >
-              {c.cityName.slice(0, 3)}
-            </span>
             <p className="relative text-xs uppercase tracking-[0.25em] text-paper/85">
               · {c.countryLabel}
             </p>
@@ -500,7 +797,7 @@ export function CityPage({
             >
               {c.h1}
             </h1>
-            <div className="mt-8 max-w-[70ch] text-base md:text-[17px] leading-relaxed text-graphite">
+            <div className="mt-8 text-justify hyphens-auto text-base md:text-[17px] leading-relaxed text-graphite">
               {c.introHtml ? (
                 <Rich html={html(s.intro?.body)} className="city-intro" />
               ) : language === "ENG" ? (
@@ -528,8 +825,8 @@ export function CityPage({
                   id="city-features"
                   className="uppercase font-extrabold tracking-tight text-xl md:text-2xl"
                 >
-                  {filled(s.features?.title)
-                    ? s.features.title
+                  {filled(featuresSec?.title)
+                    ? featuresSec.title
                     : t("city.features_title", "Features of our tours")}
                 </h2>
                 <ol className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3 list-none p-0 m-0">
@@ -559,19 +856,12 @@ export function CityPage({
                     );
                   })}
                 </ol>
-                {filled(s.features?.body) && (
+                {filled(featuresSec?.body) && (
                   <Rich
-                    html={html(s.features.body)}
+                    html={html(featuresSec.body)}
                     className="mt-3 text-xs italic text-graphite"
                   />
                 )}
-                <Link
-                  to="/contact"
-                  search={contactSearch}
-                  className="mt-6 flex justify-center items-center gap-2 bg-ink text-paper border-2 border-ink px-5 py-3 text-xs font-bold uppercase tracking-wider hover:bg-coral hover:text-ink transition-colors"
-                >
-                  {t("common.contact_us", "Contact us")} →
-                </Link>
               </div>
             </aside>
           )}
@@ -579,9 +869,9 @@ export function CityPage({
       </section>
 
       {/* WHO FOR / WHAT MAKES THEM UNIQUE */}
-      {(s.audience || s.unique) && (
+      {(s.audience || uniqueSec) && (
         <section className="bg-paper px-6 md:px-12">
-          <div className="mx-auto max-w-5xl">
+          <div className="max-w-6xl">
             {textSection("audience")}
             {textSection("unique")}
           </div>
@@ -642,7 +932,7 @@ export function CityPage({
 
       {/* WHICH TOUR / PROS & CONS / TIPS / GUIDES / RESOURCES / FAQ */}
       <section className="bg-paper px-6 md:px-12 pt-6 pb-12">
-        <div className="mx-auto max-w-5xl">
+        <div className="max-w-6xl">
           {options.length > 0 && filled(s.which_tour?.title) && (
             <Collapsible id="city-which" index={no()} title={s.which_tour.title} open={firstOpen()}>
               <ol className="grid gap-4 list-none p-0 m-0">
@@ -667,19 +957,19 @@ export function CityPage({
             </Collapsible>
           )}
 
-          {(pros.length > 0 || cons.length > 0) && filled(s.pros?.title) && (
-            <Collapsible id="city-proscons" index={no()} title={s.pros.title} open={firstOpen()}>
+          {(pros.length > 0 || cons.length > 0) && filled(prosTitle) && (
+            <Collapsible id="city-proscons" index={no()} title={prosTitle} open={firstOpen()}>
               {/* Two independent lists — unequal lengths never leave an empty box (brief A3.8). */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
                 {[
                   {
-                    label: s.pros?.subtitle || "Pros",
+                    label: prosCons.pros?.subtitle || "Pros",
                     list: pros,
                     Mark: Check,
                     tone: "bg-emerald-50",
                   },
                   {
-                    label: s.cons?.subtitle || "Cons",
+                    label: prosCons.cons?.subtitle || "Cons",
                     list: cons,
                     Mark: X,
                     tone: "bg-neutral-100",
@@ -712,8 +1002,8 @@ export function CityPage({
             </Collapsible>
           )}
 
-          {tips.length > 0 && filled(s.tips?.title) && (
-            <Collapsible id="city-tips" index={no()} title={s.tips.title} open={firstOpen()}>
+          {tips.length > 0 && filled(tipsSec?.title) && (
+            <Collapsible id="city-tips" index={no()} title={tipsSec.title} open={firstOpen()}>
               <ol className="grid grid-cols-1 md:grid-cols-2 gap-4 list-none p-0 m-0">
                 {tips.map((tip, i) => (
                   <li key={tip.id} className="border-2 border-ink p-5 bg-paper">
@@ -757,14 +1047,36 @@ export function CityPage({
                     key={r.id}
                     className="flex flex-col border-2 border-ink border-t-[6px] border-t-coral p-5 bg-paper"
                   >
-                    {/* "Label: text" exactly as written in the editorial document. */}
-                    <Rich
-                      html={bold(
-                        filled(r.title) ? `${r.title.trim().replace(/:$/, "")}:` : "",
-                        r.body,
-                      )}
-                      className="text-[14px] leading-relaxed text-graphite break-words [&_strong]:block [&_strong]:mb-2 [&_strong]:uppercase [&_strong]:tracking-widest [&_strong]:text-xs [&_strong]:text-coral-ink"
-                    />
+                    {/* "Label: text" exactly as written in the editorial document;
+                        with a link (Admin §8) the label opens the resource. */}
+                    {filled(r.link_url) && /^(https?:\/\/|\/)/.test(r.link_url.trim()) ? (
+                      <>
+                        <a
+                          href={r.link_url.trim()}
+                          {...(/^https?:/.test(r.link_url.trim())
+                            ? { target: "_blank", rel: "noopener noreferrer" }
+                            : {})}
+                          className="mb-2 inline-flex items-start gap-1 text-xs font-bold uppercase tracking-widest text-coral-ink underline-offset-4 hover:underline"
+                        >
+                          <span>
+                            {filled(r.title) ? r.title.trim().replace(/:$/, "") : r.link_url.trim()}
+                          </span>
+                          <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        </a>
+                        <Rich
+                          html={html(r.body)}
+                          className="text-[14px] leading-relaxed text-graphite break-words"
+                        />
+                      </>
+                    ) : (
+                      <Rich
+                        html={bold(
+                          filled(r.title) ? `${r.title.trim().replace(/:$/, "")}:` : "",
+                          r.body,
+                        )}
+                        className="text-[14px] leading-relaxed text-graphite break-words [&_strong]:block [&_strong]:mb-2 [&_strong]:uppercase [&_strong]:tracking-widest [&_strong]:text-xs [&_strong]:text-coral-ink"
+                      />
+                    )}
                   </li>
                 ))}
               </ul>
@@ -790,7 +1102,8 @@ export function CityPage({
                 items={faq.map((item) => ({
                   id: item.id,
                   question: item.title ?? "",
-                  answer: item.body ?? "",
+                  // Rich text from the Admin editor (client feedback 2/12, Admin §2).
+                  answer: <Rich html={html(item.body)} />,
                 }))}
               />
             </Collapsible>
@@ -925,41 +1238,26 @@ export function CityPage({
           aria-labelledby="city-reviews"
           className="border-t-2 border-ink bg-graphite text-paper"
         >
-          <div className="px-6 md:px-12 pt-12">
-            <h2
-              id="city-reviews"
-              className="flex items-baseline gap-4 uppercase font-extrabold tracking-tight text-2xl md:text-3xl"
-            >
-              <span className="font-mono text-sm text-coral">{no()}</span>
-              <span>
-                {filled(s.reviews?.title)
-                  ? s.reviews.title
-                  : t("city.reviews_title", "Client reviews")}
-              </span>
-            </h2>
-          </div>
-          {reviews.length > 0 && (
-            <ul className="flex gap-4 overflow-x-auto snap-x snap-mandatory scrollbar-hide px-6 md:px-12 py-8 list-none m-0">
-              {reviews.map((r) => (
-                <li
-                  key={r.id}
-                  className="snap-start shrink-0 w-[85%] sm:w-[60%] lg:w-[calc(33.333%-0.7rem)] border-2 border-paper/70 p-6 flex flex-col justify-between gap-6 bg-ink"
-                >
-                  <blockquote className="m-0 text-base md:text-lg leading-relaxed">
-                    “{r.title}”
-                  </blockquote>
-                  <p className="m-0 text-xs font-bold uppercase tracking-widest text-coral">
-                    — {r.subtitle}
-                    {filled(r.body) && (
-                      <span className="block mt-1 normal-case font-normal tracking-normal text-paper/70">
-                        {r.body}
-                      </span>
-                    )}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          )}
+          {(() => {
+            const heading = (
+              <h2
+                id="city-reviews"
+                className="flex items-baseline gap-4 uppercase font-extrabold tracking-tight text-2xl md:text-3xl"
+              >
+                <span className="font-mono text-sm text-coral">{no()}</span>
+                <span>
+                  {filled(s.reviews?.title)
+                    ? s.reviews.title
+                    : t("city.reviews_title", "Client reviews")}
+                </span>
+              </h2>
+            );
+            return reviews.length > 0 ? (
+              <ReviewsCarousel reviews={reviews} heading={heading} />
+            ) : (
+              <div className="px-6 md:px-12 pt-12 pb-6">{heading}</div>
+            );
+          })()}
           {(hasTrustpilot || googleUrl) && (
             <div className="px-6 md:px-12 pb-10 bg-paper text-ink">
               {hasTrustpilot && (
@@ -1009,9 +1307,10 @@ export function CityPage({
                 >
                   <BlogCard post={post} />
                   {note && filled(note.body) && (
-                    <p className="m-0 border-2 border-t-0 border-ink -mx-[1px] px-4 py-3 text-[13px] leading-relaxed text-graphite bg-neutral-100 flex-1">
-                      {note.body}
-                    </p>
+                    <Rich
+                      html={html(note.body)}
+                      className="m-0 border-2 border-t-0 border-ink -mx-[1px] px-4 py-3 text-[13px] leading-relaxed text-graphite bg-neutral-100 flex-1"
+                    />
                   )}
                 </li>
               );
@@ -1020,34 +1319,25 @@ export function CityPage({
         </section>
       )}
 
-      {/* CLOSING CALL TO ACTION + exclusive-tours box, "Contact us" directly
-          under the box at every breakpoint, as on tour pages (§8.1) */}
-      <section className="border-t-2 border-ink bg-coral text-ink">
-        <div className="grid gap-8 px-6 md:px-12 py-12 md:py-16 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-center">
-          <div>
-            <p className="m-0 uppercase font-extrabold text-2xl md:text-4xl leading-tight tracking-tight max-w-[24ch]">
-              {filled(s.cta?.title)
-                ? s.cta.title
-                : fill(t("destinations.plan_cta", "Plan my architecture tour in {city}"), vars)}
-            </p>
-            {filled(s.cta?.body) && (
-              <Rich
-                html={html(s.cta.body)}
-                className="mt-4 max-w-[70ch] text-base md:text-lg [&_a]:underline [&_a]:font-bold"
-              />
-            )}
-          </div>
-          <div className="flex flex-col gap-4">
-            <ExclusiveToursInfo />
-            {/* Same button as on tour pages (size, placement); ink fill because this band is coral. */}
-            <Link
-              to="/contact"
-              search={contactSearch}
-              className="self-center inline-flex items-center gap-2 bg-ink text-paper border-2 border-ink px-6 py-3 text-xs md:text-sm font-bold uppercase tracking-wider hover:bg-paper hover:text-ink active:scale-95 transition-all"
-            >
-              {filled(s.cta?.subtitle) ? s.cta.subtitle : t("common.contact_us", "Contact us")} →
-            </Link>
-          </div>
+      {/* CLOSING CALL TO ACTION — client feedback 2/12 §7: a small light-grey
+          band with only the phrase and the "Contact us" button below it. */}
+      <section aria-labelledby="city-cta" className="border-t-2 border-ink bg-neutral-100 text-ink">
+        <div className="flex flex-col items-start gap-4 px-6 md:px-12 py-8 md:py-10">
+          <p
+            id="city-cta"
+            className="m-0 uppercase font-extrabold text-xl md:text-3xl leading-tight tracking-tight max-w-[32ch]"
+          >
+            {filled(s.cta?.title)
+              ? s.cta.title
+              : fill(t("destinations.plan_cta", "Plan my architecture tour in {city}"), vars)}
+          </p>
+          <Link
+            to="/contact"
+            search={contactSearch}
+            className="inline-flex items-center gap-2 bg-ink text-paper border-2 border-ink px-6 py-3 text-xs md:text-sm font-bold uppercase tracking-wider hover:bg-coral hover:text-ink active:scale-95 transition-all"
+          >
+            {filled(s.cta?.subtitle) ? s.cta.subtitle : t("common.contact_us", "Contact us")} →
+          </Link>
         </div>
       </section>
 
@@ -1065,7 +1355,7 @@ export function CityPage({
               to="/destinations"
               className="underline underline-offset-4 hover:text-coral normal-case font-normal text-xs"
             >
-              {t("destinations.view_all_cities", "View all cities")} →
+              {t("destinations.view_all_cities", "View all cities").replace(/\s*→\s*$/, "")} →
             </Link>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4">

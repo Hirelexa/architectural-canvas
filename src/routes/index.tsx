@@ -291,6 +291,7 @@ function Index() {
               <HeroPanel
                 key={i}
                 src={src}
+                fallbackSrc={HERO_VIDEOS[i]}
                 poster={HERO_POSTERS[i] ?? HERO_POSTERS[0]}
                 alt=""
                 index={i}

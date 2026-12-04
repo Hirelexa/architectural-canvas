@@ -242,6 +242,27 @@
 }
 
 /*
+ * Admin Portal rich text (client feedback 2/12): alignment / uppercase set in
+ * the editor toolbar. Only these classes survive html-sanitize.ts.
+ */
+.rt-left {
+  text-align: left;
+}
+.rt-center {
+  text-align: center;
+}
+.rt-right {
+  text-align: right;
+}
+.rt-justify {
+  text-align: justify;
+  hyphens: auto;
+}
+.rt-upper {
+  text-transform: uppercase;
+}
+
+/*
  * Migrated editorial content (blog articles, legacy destination copy).
  * The markup is produced by src/lib/content/html-sanitize.ts.
  */

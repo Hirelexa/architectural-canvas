@@ -51,12 +51,15 @@ export { EXCLUDED_DESTINATION_SLUGS };
 export class ApiError extends Error {
   status: number;
   fields?: Record<string, string>;
+  /** Machine-readable reason from `{"detail": {"code", "message"}}` errors (e.g. "date_closed"). */
+  code?: string;
 
-  constructor(status: number, message: string, fields?: Record<string, string>) {
+  constructor(status: number, message: string, fields?: Record<string, string>, code?: string) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.fields = fields;
+    this.code = code;
   }
 }
 
@@ -111,12 +114,15 @@ async function apiFetch<T>(
       errorMsg = body.detail;
     } else if (Array.isArray(body?.detail)) {
       errorMsg = body.detail.map((e: any) => e.msg || JSON.stringify(e)).join("; ");
+    } else if (typeof body?.detail?.message === "string") {
+      errorMsg = body.detail.message;
     } else if (body?.error) {
       errorMsg = body.error;
     } else if (body?.message) {
       errorMsg = body.message;
     }
-    throw new ApiError(res.status, errorMsg, body?.fields);
+    const code = typeof body?.detail?.code === "string" ? body.detail.code : undefined;
+    throw new ApiError(res.status, errorMsg, body?.fields, code);
   }
 
   return res.json() as Promise<T>;
@@ -132,6 +138,11 @@ export interface DestinationsParams {
   page?: number;
   is_featured?: boolean;
   destination_type?: string;
+  /**
+   * "Other destinations" of a city page (client feedback 2/12 §8): cities of the
+   * same country first, then Featured destinations, then the same continent.
+   */
+  related_to?: string;
 }
 
 // Destinations are resolved by the catalogue server function (SSR-prefetched,
@@ -398,6 +409,25 @@ export interface PublicBookingResult {
   due_now?: number | null;
   pending_balance?: number | null;
   reference?: string | null;
+}
+
+/** Booking calendar rules of a tour (client feedback 04/12), never cached. */
+export interface TourAvailability {
+  leadDays: number;
+  today: string;
+  earliestDate: string;
+  operatingDays: string[];
+  departures: string[];
+  openDates: string[];
+  closedDates: string[];
+}
+
+export function fetchTourAvailability(tripRef: string) {
+  return apiFetch<TourAvailability>(
+    `/bookings/availability/${encodeURIComponent(tripRef)}`,
+    { cache: "no-store" },
+    WE_TRAVEL_API_BASE_URL,
+  );
 }
 
 export function createPublicBooking(payload: PublicBookingCreatePayload) {

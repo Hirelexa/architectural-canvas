@@ -3,22 +3,25 @@ import { destinationSeo } from "@/lib/seo-i18n";
 import { Layout } from "@/components/site/Layout";
 import { ErrorState } from "@/components/site/ui";
 import { getDestinationImageUrl } from "@/components/site/DestinationCard";
-import { CityPage, isHidden } from "@/components/site/CityPage";
+import { CityPage, heroImagesOf, isHidden } from "@/components/site/CityPage";
 import {
   cityPostsQueryOptions,
   cmsPageQueryOptions,
   destinationQueryOptions,
   destinationsQueryOptions,
   getCmsSection,
+  reviewsQueryOptions,
   toursQueryOptions,
   useCityPosts,
   useCmsPage,
   useDestination,
   useDestinations,
+  useReviews,
   useTours,
 } from "@/hooks/use-api";
 import { ApiError } from "@/lib/api/client";
-import type { CmsPageOut } from "@/lib/api/types";
+import type { CmsPageOut, ReviewOut } from "@/lib/api/types";
+import { textMentionsCity } from "@/lib/search/cities";
 import type { ContentBlock } from "@/lib/destinations/content";
 import { originalImageUrl } from "@/lib/images";
 import { COUNTRIES, localizedCountryName } from "@/lib/country-data";
@@ -57,6 +60,21 @@ function cityToursParams(dest: { slug: string; name: string }) {
 
 /** Shared blocks for every city page ("Our guides"), Admin → City Pages → Shared blocks. */
 const SHARED_PAGE = "city-pages-shared";
+
+/** "Other destinations" (client feedback 2/12 §8): same country, then Featured, then same continent. */
+function otherDestinationsParams(slug: string) {
+  return { related_to: slug, destination_type: "tours", limit: 8 };
+}
+
+/**
+ * Client feedback 2/12 (Admin §5): the Tours reviews (Content → Reviews, also on
+ * /reviews) whose context names this city ("Architectural Tour Helsinki")
+ * appear on the city page automatically, after the city's own review rows.
+ */
+const ALL_REVIEWS = { limit: 200 };
+function reviewsForCity(reviews: ReviewOut[] | undefined, city: string): ReviewOut[] {
+  return (reviews ?? []).filter((r) => r.body?.trim() && textMentionsCity(r.context, city));
+}
 
 /** Posts listed on the city page (Related posts items, /blog/<slug>) come first. */
 function cityPostsInput(slug: string, cms: CmsPageOut | null | undefined) {
@@ -97,23 +115,26 @@ export const Route = createFileRoute("/destinations_/$slug")({
         .ensureQueryData(toursQueryOptions(cityToursParams(dest), language))
         .catch(() => null),
       queryClient
-        .ensureQueryData(
-          destinationsQueryOptions(
-            { exclude: dest.slug, destination_type: "tours", limit: 8 },
-            language,
-          ),
-        )
+        .ensureQueryData(destinationsQueryOptions(otherDestinationsParams(dest.slug), language))
         .catch(() => null),
+      queryClient.ensureQueryData(reviewsQueryOptions(ALL_REVIEWS, language)).catch(() => null),
     ]);
+    const reviewsData = queryClient.getQueryData(
+      reviewsQueryOptions(ALL_REVIEWS, language).queryKey,
+    );
     // Related posts: the ones listed on the city page first, then posts tagged with the city.
     await queryClient
       .ensureQueryData(cityPostsQueryOptions(cityPostsInput(dest.slug, cms as CmsPageOut | null)))
       .catch(() => null);
-    return { dest, cms: cms as CmsPageOut | null };
+    return {
+      dest,
+      cms: cms as CmsPageOut | null,
+      cityReviews: reviewsForCity(reviewsData?.data, dest.name),
+    };
   },
   head: ({ loaderData }) => {
     if (!loaderData?.dest) return notFoundHead("Destination not found");
-    const { dest, cms } = loaderData;
+    const { dest, cms, cityReviews } = loaderData;
     const path = `/destinations/${dest.slug}`;
     const seo = getCmsSection(cms, "seo");
     const hero = getCmsSection(cms, "hero");
@@ -131,7 +152,9 @@ export const Route = createFileRoute("/destinations_/$slug")({
     // SEO-08: title/fallback description follow the URL's locale.
     const seoText = destinationSeo(dest.name, dest.country);
     const isEnglish = getCurrentLocale().locale === "en";
-    const image = hero?.image_url ? originalImageUrl(hero.image_url) : getDestinationImageUrl(dest);
+    // First slideshow photo (client feedback 2/12 §1), else the destination cover.
+    const firstHero = heroImagesOf(hero)[0];
+    const image = firstHero ? originalImageUrl(firstHero) : getDestinationImageUrl(dest);
     return buildHead({
       title: seo?.title?.trim() || seoText.title,
       rawTitle: Boolean(seo?.title?.trim()),
@@ -161,6 +184,12 @@ export const Route = createFileRoute("/destinations_/$slug")({
           "@type": "Review",
           reviewBody: r.title,
           author: { "@type": "Person", name: r.subtitle },
+          itemReviewed: { "@type": "TouristTrip", name: h1 || dest.name },
+        })),
+        ...(cityReviews ?? []).map((r) => ({
+          "@type": "Review",
+          reviewBody: r.body,
+          author: { "@type": "Person", name: r.authorName },
           itemReviewed: { "@type": "TouristTrip", name: h1 || dest.name },
         })),
         ...(faq.length
@@ -283,7 +312,8 @@ function DestinationDetail() {
   const { data: dest } = useDestination(slug);
 
   const toursQuery = useTours(dest ? cityToursParams(dest) : undefined, { enabled: Boolean(dest) });
-  const othersQuery = useDestinations({ exclude: slug, destination_type: "tours", limit: 8 });
+  const othersQuery = useDestinations(otherDestinationsParams(slug));
+  const reviewsQuery = useReviews(ALL_REVIEWS);
   const cmsQuery = useCmsPage(cmsSlug(slug));
   const sharedQuery = useCmsPage(SHARED_PAGE);
   const articlesQuery = useCityPosts(cityPostsInput(slug, cmsQuery.data));
@@ -315,6 +345,7 @@ function DestinationDetail() {
         toursError={toursQuery.isError}
         articles={articlesQuery.data?.data ?? []}
         others={othersQuery.data?.data ?? []}
+        tourReviews={reviewsForCity(reviewsQuery.data?.data, dest.name)}
         legacyBlocks={
           dest.content.blocks.length > 0 ? (
             <ContentBlocks blocks={dest.content.blocks} />

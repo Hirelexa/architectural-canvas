@@ -996,7 +996,7 @@ function TourDetail() {
       </section>
 
       {/* Floating Action Button for Tour Booking Modal */}
-      <div className="fixed bottom-[66px] right-6 md:bottom-[84px] md:right-8 z-50 animate-in fade-in slide-in-from-bottom-5 duration-300">
+      <div data-floating-cta className="fixed bottom-[66px] right-6 md:bottom-[84px] md:right-8 z-50 animate-in fade-in slide-in-from-bottom-5 duration-300">
         <button
           onClick={handleActionClick}
           className="font-mono font-extrabold text-sm md:text-base uppercase tracking-widest py-4 px-8 rounded-[8px] hover:scale-105 hover:brightness-110 active:scale-95 transition-all duration-200 block shadow-2xl cursor-pointer bg-coral text-coral-foreground border-2 border-ink"

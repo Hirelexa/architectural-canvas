@@ -4,7 +4,7 @@ import { MarqueeHeader, useCmsMarquee } from "./MarqueeHeader";
 import { VerticalNav, MobileNav } from "./VerticalNav";
 import { Footer } from "./Footer";
 import { LightboxProvider } from "./Lightbox";
-import { ScrollProgress } from "./BackToTop";
+import { BackToTop, ScrollProgress } from "./BackToTop";
 import { LanguageSelector } from "./LanguageSelector";
 import { Logo } from "./Logo";
 import { Breadcrumbs, type BreadcrumbItem } from "./Breadcrumbs";
@@ -69,6 +69,7 @@ export function Layout({
           </main>
         </div>
         <Footer />
+        <BackToTop />
       </div>
     </LightboxProvider>
   );

@@ -24,8 +24,24 @@ const ALLOWED_ATTRS: Record<string, ReadonlySet<string>> = {
   img: new Set(["src", "alt", "width", "height", "title"]),
   td: new Set(["colspan", "rowspan"]),
   th: new Set(["colspan", "rowspan", "scope"]),
-  ol: new Set(["start"]),
+  ol: new Set(["start", "class"]),
+  // Admin Portal rich text (client feedback 2/12): alignment and uppercase are
+  // classes, filtered to RICH_TEXT_CLASSES below — never free-form styles.
+  p: new Set(["class"]),
+  h2: new Set(["class"]),
+  h3: new Set(["class"]),
+  h4: new Set(["class"]),
+  h5: new Set(["class"]),
+  h6: new Set(["class"]),
+  li: new Set(["class"]),
+  ul: new Set(["class"]),
+  blockquote: new Set(["class"]),
+  div: new Set(["class"]),
+  span: new Set(["class"]),
 };
+
+/** The only classes kept: set by the Admin Portal rich text editor (styled in styles.css). */
+const RICH_TEXT_CLASSES = new Set(["rt-left", "rt-center", "rt-right", "rt-justify", "rt-upper"]);
 
 const ALLOWED_TAGS = new Set([
   "p",
@@ -299,6 +315,13 @@ export function sanitizeHtml(
             if (rewritten === null) continue;
             value = rewritten;
           }
+        }
+        if (attrName === "class") {
+          value = value
+            .split(/\s+/)
+            .filter((c) => RICH_TEXT_CLASSES.has(c))
+            .join(" ");
+          if (!value) continue;
         }
         if (attrName === "target") {
           if (value !== "_blank") continue;

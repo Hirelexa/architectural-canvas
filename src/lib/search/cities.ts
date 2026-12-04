@@ -107,6 +107,18 @@ export function citySpellings(city: string): string[] {
   return [normalizeText(canonical), ...(CITY_ALIASES[canonical] ?? []).map(normalizeText)];
 }
 
+/**
+ * True when a text (e.g. a blog post title) names the city in any supported
+ * language, as whole words: "6 projects positioning Barcelona…" → Barcelona.
+ */
+export function textMentionsCity(text: string | null | undefined, city: string): boolean {
+  const t = ` ${normalizeText(text ?? "").replace(/[^a-z0-9]+/g, " ")} `;
+  return citySpellings(city).some((s) => {
+    const word = s.replace(/[^a-z0-9]+/g, " ").trim();
+    return word.length >= 3 && t.includes(` ${word} `);
+  });
+}
+
 /** True when the query names this city in any supported language (whole words, prefix allowed). */
 export function queryMatchesCity(query: string, city: string): boolean {
   const q = normalizeText(query);

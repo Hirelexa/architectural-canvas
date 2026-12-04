@@ -6,6 +6,15 @@ import { TourBankPaymentStatus, bankReturnUrl, readBankBookingParam } from "./To
 import { useLanguage, type Language } from "@/lib/i18n";
 import { CountrySelect } from "./CountrySelect";
 import { siteLanguageName } from "@/lib/language-options";
+import {
+  DEFAULT_LEAD_DAYS,
+  dayStatus,
+  isBookableStatus,
+  isDateRefusal,
+  loadTourCalendar,
+  rulesFromTour,
+  type TourCalendarRules,
+} from "@/lib/tours/availability";
 import { MapPin, Building2, ChevronLeft, Check, Landmark, Zap, Globe, ChevronDown, X, Lock, Mail, Sun, CloudSun } from "lucide-react";
 
 const PAYPAL_CLIENT_ID = import.meta.env.VITE_PAYPAL_CLIENT_ID as string;
@@ -50,6 +59,9 @@ export interface TourBookingModalProps {
     base_price_8h?: number;
     pricing_matrix?: Record<string, Record<string, number>>;
     operating_days?: string[];
+    /** Admin booking calendar (client feedback 04/12): days opened / closed by hand. */
+    open_dates?: string[];
+    closed_dates?: string[];
     departures?: Array<{ date: string; capacity?: number; booked?: number }>;
   };
 }
@@ -175,10 +187,10 @@ function getPaxTier(pax: number): string {
   return "30-40";
 }
 
-function getMinBookingDate(): Date {
+function getMinBookingDate(leadDays: number = DEFAULT_LEAD_DAYS): Date {
   const d = new Date();
   d.setHours(0, 0, 0, 0);
-  d.setDate(d.getDate() + 20);
+  d.setDate(d.getDate() + leadDays);
   return d;
 }
 
@@ -201,8 +213,30 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
     if (el && el.scrollTop > 0) el.scrollTo({ top: 0, behavior: scrollBehavior() });
   }, [step, subStep3]);
 
-  // Step 1 State - Enforce minimum 20-day advance booking requirement
-  const minBookingDate = useMemo(() => getMinBookingDate(), []);
+  // Client feedback 04/12: the admin opens/closes single dates of the tour
+  // (Manage Tour → Dates & Schedule). The page's copy of those rules can be a
+  // few minutes old (server catalogue cache), so the modal reads them fresh
+  // each time it opens; until then (or if that fails) the page's copy is used.
+  const [liveRules, setLiveRules] = useState<TourCalendarRules | null>(null);
+  const [dateRefusedNotice, setDateRefusedNotice] = useState<string | null>(null);
+  const calendarRef = String(tour.slug || tour.id || "");
+  const refreshCalendar = () => {
+    loadTourCalendar(calendarRef).then((rules) => rules && setLiveRules(rules));
+  };
+  useEffect(() => {
+    if (!isOpen || !calendarRef) return;
+    let cancelled = false;
+    loadTourCalendar(calendarRef).then((rules) => {
+      if (!cancelled && rules) setLiveRules(rules);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, calendarRef]);
+  const calendarRules = useMemo(() => liveRules ?? rulesFromTour(tour), [liveRules, tour]);
+
+  // Step 1 State - Enforce minimum advance booking requirement (20 days)
+  const minBookingDate = useMemo(() => getMinBookingDate(calendarRules.leadDays), [calendarRules.leadDays]);
   const today = useMemo(() => {
     const d = new Date();
     d.setHours(0, 0, 0, 0);
@@ -212,6 +246,14 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
   const [currentMonth, setCurrentMonth] = useState<number>(() => minBookingDate.getMonth());
   const [currentYear, setCurrentYear] = useState<number>(() => minBookingDate.getFullYear());
   const [hoveredDate, setHoveredDate] = useState<number | null>(null);
+
+  // A date picked before the fresh rules arrived, and closed in them, is dropped.
+  useEffect(() => {
+    if (selectedDate === null) return;
+    const day = new Date(currentYear, currentMonth, selectedDate);
+    if (!isBookableStatus(dayStatus(calendarRules, day, minBookingDate))) setSelectedDate(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [calendarRules]);
   const [numPeople, setNumPeople] = useState<number>(2);
   const [selectedPackage, setSelectedPackage] = useState<"4h" | "8h">("4h");
 
@@ -428,49 +470,29 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
     return Math.min(MAX_GUIDES, count);
   };
 
-  // Check date availability based on admin schedule, operating days, max 2 guides, and 20-day advance notice
+  // Calendar rules of Manage Tour > Dates & Schedule (advance notice, closed /
+  // opened days, departure list, weekly days — lib/tours/availability.ts).
+  const statusOfDay = (dayNum: number) =>
+    dayStatus(calendarRules, new Date(currentYear, currentMonth, dayNum), minBookingDate);
+
+  // ...plus the client's maximum of 2 tours/guides per day.
   const isDateAvailable = (dayNum: number) => {
-    const dateObj = new Date(currentYear, currentMonth, dayNum);
-
-    // Enforce minimum 20-day advance booking requirement (dates within 19 days or past are unavailable)
-    if (dateObj < minBookingDate) {
-      return false;
-    }
-
+    if (!isBookableStatus(statusOfDay(dayNum))) return false;
     const monthStr = String(currentMonth + 1).padStart(2, "0");
     const dayStr = String(dayNum).padStart(2, "0");
-    const dateFormatted = `${currentYear}-${monthStr}-${dayStr}`;
-
-    // 1. If specific departure dates were configured by admin in Manage Tour > Schedule
-    if (tour.departures && tour.departures.length > 0) {
-      const hasDep = tour.departures.some((d) => {
-        if (!d.date) return false;
-        if (d.date === dateFormatted) return true;
-        const parts = d.date.split("/");
-        if (parts.length === 3) {
-          return `${parts[2]}-${parts[0].padStart(2, "0")}-${parts[1].padStart(2, "0")}` === dateFormatted;
-        }
-        return false;
-      });
-      if (!hasDep) return false;
-    }
-
-    // 2. Check operating days of week configured by admin in Manage Tour > Schedule
-    if (Array.isArray(tour.operating_days) && tour.operating_days.length > 0) {
-      const dayKeys = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
-      const dayKey = dayKeys[dateObj.getDay()];
-      if (!tour.operating_days.includes(dayKey)) {
-        return false;
-      }
-    }
-
-    // 3. Respect client's maximum of 2 available tours/guides per tour
-    const booked = getBookedGuidesForDate(dateFormatted);
-    if (booked >= MAX_GUIDES) {
-      return false;
-    }
-
-    return true;
+    return getBookedGuidesForDate(`${currentYear}-${monthStr}-${dayStr}`) < MAX_GUIDES;
+  };
+  // A booking refused because the date closed meanwhile: back to the calendar
+  // with fresh rules and a notice, never a success screen.
+  const returnToCalendarAfterRefusal = (err: unknown) => {
+    setDateRefusedNotice(
+      (err instanceof Error && err.message) ||
+        t("booking.date_no_longer_available", "This date is no longer available. Please choose another date."),
+    );
+    setSelectedDate(null);
+    setSubStep3("method");
+    setStep(1);
+    refreshCalendar();
   };
 
   const localeMap: Record<Language, string> = {
@@ -773,6 +795,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
       setBankBookingId(res.id);
       setSubStep3("bank_status");
     } catch (err) {
+      if (isDateRefusal(err)) return returnToCalendarAfterRefusal(err);
       setPaypalError(err instanceof Error ? err.message : "Could not start instant bank payment.");
     } finally {
       setIsSubmitting(false);
@@ -888,13 +911,16 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
     if (!checkBilling()) return;
     setIsSubmitting(true);
     const { newBookingObj, inquiryPayload, bookingPayload, departureDateIso } = buildBookingContext("bank");
+    let refusal: unknown = null;
     try {
-      await Promise.allSettled([
+      const [, booking] = await Promise.allSettled([
         createTripInquiry(inquiryPayload),
         createPublicBooking(bookingPayload),
       ]);
+      if (booking.status === "rejected" && isDateRefusal(booking.reason)) refusal = booking.reason;
     } finally {
-      finalizeLocally(newBookingObj, departureDateIso);
+      if (refusal) returnToCalendarAfterRefusal(refusal);
+      else finalizeLocally(newBookingObj, departureDateIso);
       setIsSubmitting(false);
     }
   };
@@ -917,7 +943,8 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
       return booking.paypalOrderId;
     } catch (err) {
       setIsSubmitting(false);
-      setPaypalError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+      if (isDateRefusal(err)) returnToCalendarAfterRefusal(err);
+      else setPaypalError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
       throw err;
     }
   };
@@ -1641,6 +1668,14 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                               const dayDateFormatted = `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}-${String(dayNum).padStart(2, "0")}`;
                               const dayBooked = getBookedGuidesForDate(dayDateFormatted);
                               const dayAvailableGuides = Math.max(0, MAX_GUIDES - dayBooked);
+                              // Tooltip anchored to the cell edge in the first / last column, so it isn't cut off.
+                              const column = (startOffset + dayNum - 1) % 7;
+                              const tooltipPosition =
+                                column === 0
+                                  ? { left: 0, transform: "none" }
+                                  : column === 6
+                                  ? { right: 0, left: "auto", transform: "none" }
+                                  : { left: "50%", transform: "translateX(-50%)" };
 
                               return (
                                 <div
@@ -1650,6 +1685,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                                   onClick={() => {
                                     if (isAvailable) {
                                       setSelectedDate(dayNum);
+                                      setDateRefusedNotice(null);
                                     }
                                   }}
                                   style={{
@@ -1685,8 +1721,7 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                                         position: "absolute",
                                         zIndex: 50,
                                         bottom: "100%",
-                                        left: "50%",
-                                        transform: "translateX(-50%)",
+                                        ...tooltipPosition,
                                         marginBottom: "8px",
                                         width: "200px",
                                         padding: "8px 10px",
@@ -1710,9 +1745,11 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                                         </div>
                                       ) : (
                                         <div style={{ color: "#F87171" }}>
-                                          {new Date(currentYear, currentMonth, dayNum) < minBookingDate
-                                            ? `Requires at least 20 days advance notice (earliest available: ${formatDMY(minBookingDate)})`
-                                            : dayAvailableGuides <= 0
+                                          {statusOfDay(dayNum) === "notice"
+                                            ? `Requires at least ${calendarRules.leadDays} days advance notice (earliest available: ${formatDMY(minBookingDate)})`
+                                            : statusOfDay(dayNum) === "closed"
+                                            ? t("booking.date_closed", "Not available on this date")
+                                            : isBookableStatus(statusOfDay(dayNum)) && dayAvailableGuides <= 0
                                             ? "Fully booked (0 guides available)"
                                             : "No tours scheduled on this date"}
                                         </div>
@@ -1735,6 +1772,11 @@ export function TourBookingModal({ isOpen, onClose, tour }: TourBookingModalProp
                       );
                     })()}
 
+                    {dateRefusedNotice && (
+                      <p role="alert" style={{ textAlign: "center", fontSize: "0.8rem", fontWeight: 800, color: "#B91C1C", background: "#FEF2F2", border: "1.5px solid #B91C1C", borderRadius: "8px", padding: "8px 12px", marginTop: "12px" }}>
+                        {dateRefusedNotice}
+                      </p>
+                    )}
                     <p style={{ textAlign: "center", fontSize: "0.75rem", fontWeight: 700, color: "#4B5563", marginTop: "12px" }}>
                       {t("booking.select_date_hint", "Select an available date (highlighted in orange) to book")}
                     </p>
