@@ -341,6 +341,46 @@ function ImageBand({ src, alt, caption }: { src: string; alt: string; caption?: 
   );
 }
 
+const TRUSTPILOT_BOOTSTRAP =
+  "https://widget.trustpilot.com/bootstrap/v5/tp.widget.bootstrap.min.js";
+/** Site locale → TrustBox data-locale (Trustpilot expects language-COUNTRY). */
+const TRUSTPILOT_LOCALES: Record<string, string> = {
+  en: "en-US",
+  es: "es-ES",
+  fr: "fr-FR",
+  pt: "pt-PT",
+  ca: "es-ES",
+};
+
+type TrustpilotApi = { loadFromElement: (el: HTMLElement, forceReload?: boolean) => void };
+
+/** Trustpilot's bootstrap script, added to the page once. */
+function loadTrustpilot(): Promise<TrustpilotApi> {
+  const w = window as Window & { Trustpilot?: TrustpilotApi };
+  if (w.Trustpilot) return Promise.resolve(w.Trustpilot);
+  return new Promise((resolve, reject) => {
+    let script = document.querySelector<HTMLScriptElement>(`script[src="${TRUSTPILOT_BOOTSTRAP}"]`);
+    if (!script) {
+      script = document.createElement("script");
+      script.src = TRUSTPILOT_BOOTSTRAP;
+      script.async = true;
+      document.head.appendChild(script);
+    }
+    script.addEventListener("load", () => (w.Trustpilot ? resolve(w.Trustpilot) : reject()), {
+      once: true,
+    });
+    script.addEventListener("error", () => reject(), { once: true });
+  });
+}
+
+/**
+ * TrustBox (review widgets, client feedback 2/12 Admin §6). Trustpilot's
+ * documented single-page-app setup: the box is rendered in the browser only
+ * (so hydration never replaces the iframe Trustpilot puts inside it) and is
+ * initialised with Trustpilot.loadFromElement() each time it appears — also
+ * after moving to another city page without a full reload, where the
+ * bootstrap script's one-time scan of the page would not see it.
+ */
 function TrustpilotWidget({
   businessUnitId,
   templateId,
@@ -350,22 +390,42 @@ function TrustpilotWidget({
   templateId?: string;
   locale: string;
 }) {
-  // Official TrustBox markup; Trustpilot's bootstrap script renders the widget.
+  const ref = useRef<HTMLDivElement>(null);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    if (!mounted) return;
+    let cancelled = false;
+    loadTrustpilot()
+      .then((tp) => {
+        if (!cancelled && ref.current) tp.loadFromElement(ref.current, true);
+      })
+      .catch(() => {
+        /* blocked or offline: the fallback link stays */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [mounted, businessUnitId, templateId, locale]);
+
   return (
-    <div className="py-6">
-      <div
-        className="trustpilot-widget"
-        data-locale={locale}
-        data-template-id={templateId || "53aa8912dec7e10d38f59f36"}
-        data-businessunit-id={businessUnitId}
-        data-style-height="140px"
-        data-style-width="100%"
-      >
-        <a href="https://www.trustpilot.com/" target="_blank" rel="noopener noreferrer">
-          Trustpilot
-        </a>
-      </div>
-      <script async src="https://widget.trustpilot.com/bootstrap/v5/tp.widget.bootstrap.min.js" />
+    <div className="py-6 min-h-[164px]">
+      {mounted && (
+        <div
+          key={`${businessUnitId}|${templateId ?? ""}|${locale}`}
+          ref={ref}
+          className="trustpilot-widget"
+          data-locale={TRUSTPILOT_LOCALES[locale] ?? "en-US"}
+          data-template-id={templateId || "53aa8912dec7e10d38f59f36"}
+          data-businessunit-id={businessUnitId}
+          data-style-height="140px"
+          data-style-width="100%"
+        >
+          <a href="https://www.trustpilot.com/" target="_blank" rel="noopener noreferrer">
+            Trustpilot
+          </a>
+        </div>
+      )}
     </div>
   );
 }
