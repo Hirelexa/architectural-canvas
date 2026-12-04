@@ -91,7 +91,7 @@ export function Footer() {
     : `© ${currentYear} ARTCHITECTOURS. ALL RIGHTS RESERVED.`;
 
   return (
-    <footer className="fixed bottom-0 left-0 right-0 z-50 bg-ink text-paper border-t-2 border-ink max-h-[85vh] overflow-y-auto shadow-2xl transition-all duration-300">
+    <footer data-site-footer className="fixed bottom-0 left-0 right-0 z-50 bg-ink text-paper border-t-2 border-ink max-h-[85vh] overflow-y-auto shadow-2xl transition-all duration-300">
       {/* EXPANDABLE "MORE INFO" CONTACT PANEL */}
       {isExpanded && (
         <div

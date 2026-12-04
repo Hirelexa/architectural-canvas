@@ -68,6 +68,9 @@ export interface TourListItem {
   base_price_8h?: number;
   pricing_matrix?: Record<string, Record<string, number>>;
   operating_days?: string[];
+  /** Booking calendar (client feedback 04/12): days opened / closed by hand in the admin. */
+  open_dates?: string[];
+  closed_dates?: string[];
   departures?: Array<{ date: string; capacity?: number; booked?: number }>;
   is_recommended?: boolean;
   is_featured?: boolean;

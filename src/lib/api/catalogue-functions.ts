@@ -39,7 +39,13 @@ import {
 } from "../tours/normalize";
 import { normalizeLangCode, translateTourData } from "../translator";
 import { isToursDestination, matchesDestinationSlug, withPublicSlugs } from "../destinations/slug";
-import { canonicalCityQuery, isSameCity, normalizeText, queryMatchesCity } from "../search/cities";
+import {
+  canonicalCityQuery,
+  isSameCity,
+  normalizeText,
+  queryMatchesCity,
+  textMentionsCity,
+} from "../search/cities";
 import {
   matchDestinationTerms,
   sortByDateDesc,
@@ -394,6 +400,34 @@ export interface DestinationsInput {
   page?: number;
   is_featured?: boolean;
   destination_type?: string;
+  related_to?: string;
+}
+
+/** Minimum number of cards in the "Other destinations" row before it is topped up. */
+const RELATED_ROW = 4;
+
+/**
+ * "Other destinations" of a city page (client feedback 2/12 §8): every other
+ * city of the same country first (Paris → Bordeaux, Lyon, …); when there are
+ * fewer than a row of them, the Featured destinations (Admin → Destinations →
+ * Featured) fill the row, then cities of the same continent. Fully automatic.
+ */
+function relatedDestinations(list: DestinationOut[], slug: string): DestinationOut[] {
+  const target = list.find((d) => matchesDestinationSlug(d, slug));
+  const others = list.filter((d) => d !== target && !matchesDestinationSlug(d, slug));
+  if (!target) return others.filter((d) => d.is_featured);
+  const byName = (a: DestinationOut, b: DestinationOut) => a.name.localeCompare(b.name);
+  const sameCountry = others.filter((d) => d.country && d.country === target.country).sort(byName);
+  const out = [...sameCountry];
+  const add = (candidates: DestinationOut[]) => {
+    for (const d of candidates) {
+      if (out.length >= RELATED_ROW) return;
+      if (!out.includes(d)) out.push(d);
+    }
+  };
+  add(others.filter((d) => d.is_featured).sort(byName));
+  add(others.filter((d) => d.continent && d.continent === target.continent).sort(byName));
+  return out;
 }
 
 export const fetchDestinationsFn = createServerFn({ method: "GET" })
@@ -435,6 +469,7 @@ export const fetchDestinationsFn = createServerFn({ method: "GET" })
       }
     }
     if (data.exclude) list = list.filter((d) => !matchesDestinationSlug(d, data.exclude!));
+    if (data.related_to) list = relatedDestinations(list, data.related_to);
 
     const lean = list.map(toLeanDestination);
     return paginate(lean, data.limit, data.page);
@@ -667,14 +702,35 @@ export const fetchCityPostsFn = createServerFn({ method: "GET" })
       .map((slug) => bySlug.get(safeDecode(slug).toLowerCase()))
       .filter((c): c is BlogPostCard => Boolean(c));
     const listedSlugs = new Set(listed.map((c) => c.slug));
-    // Follow-up 24/11 (A7): automatic list = posts TAGGED with the city only.
-    // (A category fallback would e.g. put the "Steam of Life" Burning Man post
-    // on Helsinki pages, which the editorial brief excludes.)
+    // Follow-up 24/11 (A7): posts TAGGED with the city. (A category fallback
+    // would e.g. put the "Steam of Life" Burning Man post on Helsinki pages,
+    // which the editorial brief excludes.)
     const tagged = keys.size
       ? cards.filter((c) => !listedSlugs.has(c.slug) && c.cities.some((s) => keys.has(s)))
       : [];
+    // Client feedback 2/12 §7: related posts must appear automatically — no post
+    // was tagged yet — so posts whose TITLE names the city come next ("6
+    // projects positioning Barcelona…"), unless the title names a longer city
+    // that contains it ("Porto Alegre" is not Porto).
+    const taken = new Set([...listedSlugs, ...tagged.map((c) => c.slug)]);
+    const cityName = dest?.name ?? data.cityName?.trim() ?? "";
+    const longer = cityName
+      ? tours.filter(
+          (d) =>
+            normalizeText(d.name) !== normalizeText(cityName) &&
+            ` ${normalizeText(d.name)} `.includes(` ${normalizeText(cityName)} `),
+        )
+      : [];
+    const titled = cityName
+      ? cards.filter(
+          (c) =>
+            !taken.has(c.slug) &&
+            textMentionsCity(c.title, cityName) &&
+            !longer.some((d) => textMentionsCity(c.title, d.name)),
+        )
+      : [];
     return {
-      data: [...listed, ...tagged].slice(0, limit),
+      data: [...listed, ...tagged, ...titled].slice(0, limit),
       tagged: Math.min(tagged.length, limit),
       destination: dest ? { slug: dest.slug, name: dest.name } : null,
     };

@@ -284,6 +284,8 @@ export function rawTripToTourListItem(
       : Array.isArray(trip.operating_days)
         ? trip.operating_days
         : [],
+    open_dates: Array.isArray(meta.open_dates) ? meta.open_dates : [],
+    closed_dates: Array.isArray(meta.closed_dates) ? meta.closed_dates : [],
     is_recommended: isRecommended,
     is_featured: isFeatured,
     is_new: isNew,
@@ -335,6 +337,8 @@ export function toLeanTourListItem(item: TourListItem): TourListItem {
     languages: item.languages,
     departures: [],
     operating_days: [],
+    open_dates: [],
+    closed_dates: [],
   };
 }
 
