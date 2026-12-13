@@ -4,6 +4,33 @@ import { renderErrorPage } from "./lib/error-page";
 import { resolveLegacyRedirect } from "./lib/redirects";
 import { legacyPostRedirect } from "./lib/legacy-posts";
 import { isIndexableHost } from "./lib/site";
+import { localizePath, resolveLocale, stripLocalePrefix } from "./lib/locale";
+import { getSeoRedirects, matchSeoRedirect } from "./lib/seoRedirects";
+
+/** Admin → SEO → URL Redirects (SEO Phase 2), in the visitor's language. */
+async function adminRedirect(request: Request): Promise<Response | null> {
+  const url = new URL(request.url);
+  if (url.pathname.startsWith("/_") || /\.[a-z0-9]{2,5}$/i.test(url.pathname)) return null;
+  const table = await getSeoRedirects();
+  if (!table) return null;
+  const host = request.headers.get("x-forwarded-host") || url.host;
+  const resolved = resolveLocale(url.pathname, host);
+  const path = resolved.strategy === "prefix" ? stripLocalePrefix(url.pathname) : url.pathname;
+  const hit = matchSeoRedirect(table, resolved.locale, path);
+  if (!hit) return null;
+  const target = /^https?:\/\//i.test(hit.target)
+    ? hit.target
+    : localizePath(hit.target, resolved.locale);
+  const location = url.search && !target.includes("?") ? `${target}${url.search}` : target;
+  return new Response(null, {
+    status: hit.status,
+    headers: {
+      Location: location,
+      "Cache-Control": hit.status === 301 ? "public, max-age=300" : "no-store",
+      "X-Redirect-Reason": "seo-redirect",
+    },
+  });
+}
 
 /**
  * SEO-06: permanent server-side redirects from the legacy WordPress URL
@@ -14,6 +41,9 @@ const legacyRedirectMiddleware = createMiddleware({ type: "request" }).server(
   async ({ next, request }) => {
     if (request.method === "GET" || request.method === "HEAD") {
       const url = new URL(request.url);
+      // SEO Phase 2: the team's redirects win over the static migration matrix.
+      const admin = await adminRedirect(request).catch(() => null);
+      if (admin) return admin;
       const target = resolveLegacyRedirect(url.pathname, url.search);
       if (target) {
         return new Response(null, {

@@ -4,6 +4,9 @@ import { DEFAULT_LOCALE, ENABLED_LOCALES, IS_MULTILINGUAL } from "@/lib/locale";
 import { hreflangAlternates, localizedAbsoluteUrl } from "@/lib/seo";
 import { fetchSitemapEntriesFn } from "@/lib/api/catalogue-functions";
 import { fetchSeoFn } from "@/lib/api/seo-functions";
+import { fetchLandingListFn } from "@/lib/api/landing-functions";
+import { getSeoRedirects, matchSeoRedirect } from "@/lib/seoRedirects";
+import type { LandingPage } from "@/lib/landing";
 import { normaliseSeoPath, type SeoOverrideMap } from "@/lib/seoOverrides";
 import type { Locale } from "@/lib/locale";
 
@@ -83,6 +86,39 @@ function urlEntry(
     .join("\n");
 }
 
+/**
+ * SEO Phase 2: one <url> per published language of a landing page, at that
+ * language's own path, listing the page's published languages as alternates.
+ */
+function landingEntries(pagesByLocale: Array<[Locale, LandingPage[]]>): string[] {
+  const out: string[] = [];
+  for (const [locale, pages] of pagesByLocale) {
+    for (const page of pages) {
+      const o = hiddenByLocale[locale]?.[normaliseSeoPath(page.path)];
+      if (o?.noindex || o?.sitemapInclude === false) continue;
+      const loc = IS_MULTILINGUAL
+        ? localizedAbsoluteUrl(page.path, locale)
+        : absoluteUrl(page.path);
+      const parts = [`<loc>${xmlEscape(loc)}</loc>`];
+      if (IS_MULTILINGUAL) {
+        for (const [alt, p] of Object.entries(page.alternates)) {
+          if (!p || !ENABLED_LOCALES.includes(alt as Locale)) continue;
+          parts.push(
+            `<xhtml:link rel="alternate" hreflang="${alt}" href="${xmlEscape(localizedAbsoluteUrl(p, alt as Locale))}"/>`,
+          );
+        }
+      }
+      const lastmod = isoDate(page.updatedAt);
+      if (lastmod) parts.push(`<lastmod>${lastmod}</lastmod>`);
+      parts.push(
+        `<changefreq>monthly</changefreq><priority>${page.pageType === "city" ? "0.8" : "0.7"}</priority>`,
+      );
+      out.push(`<url>${parts.join("")}</url>`);
+    }
+  }
+  return out;
+}
+
 async function buildSitemap(): Promise<string> {
   const localesToEmit = IS_MULTILINGUAL ? ENABLED_LOCALES : [DEFAULT_LOCALE];
   const maps = await Promise.all(
@@ -95,11 +131,20 @@ async function buildSitemap(): Promise<string> {
   hiddenByLocale = Object.fromEntries(localesToEmit.map((l, i) => [l, maps[i]]));
   const entries: string[] = STATIC_PATHS.map((s) => urlEntry(s.path, s));
   const seen = new Set<string>();
+  // A city URL that now redirects to its landing page is not listed.
+  const redirects = await getSeoRedirects().catch(() => null);
+  const landing = await Promise.all(
+    localesToEmit.map(
+      async (l) =>
+        [l, await fetchLandingListFn({ data: l }).catch(() => [])] as [Locale, LandingPage[]],
+    ),
+  );
+  entries.push(...landingEntries(landing));
   try {
     const data = await fetchSitemapEntriesFn();
     for (const d of data.destinations) {
       const p = `/destinations/${d.slug}`;
-      if (seen.has(p)) continue;
+      if (seen.has(p) || matchSeoRedirect(redirects, DEFAULT_LOCALE, p)) continue;
       seen.add(p);
       entries.push(urlEntry(p, { changefreq: "monthly", priority: "0.8" }));
     }

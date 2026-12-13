@@ -34,6 +34,7 @@ import { Route as BlogSlugRouteImport } from './routes/blog_.$slug'
 import { Route as DestinationsSlugRouteImport } from './routes/destinations_.$slug'
 import { Route as PayTokenRouteImport } from './routes/pay.$token'
 import { Route as TourSlugRouteImport } from './routes/tour.$slug'
+import { Route as DestinationsCountryCityRouteImport } from './routes/destinations_.$country.$city'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -160,6 +161,11 @@ const TourSlugRoute = TourSlugRouteImport.update({
   path: '/tour/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DestinationsCountryCityRoute = DestinationsCountryCityRouteImport.update({
+  id: '/destinations_/$country/$city',
+  path: '/destinations/$country/$city',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -187,6 +193,7 @@ export interface FileRoutesByFullPath {
   '/destinations/$slug': typeof DestinationsSlugRoute
   '/pay/$token': typeof PayTokenRoute
   '/tour/$slug': typeof TourSlugRoute
+  '/destinations/$country/$city': typeof DestinationsCountryCityRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -214,6 +221,7 @@ export interface FileRoutesByTo {
   '/destinations/$slug': typeof DestinationsSlugRoute
   '/pay/$token': typeof PayTokenRoute
   '/tour/$slug': typeof TourSlugRoute
+  '/destinations/$country/$city': typeof DestinationsCountryCityRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -242,6 +250,7 @@ export interface FileRoutesById {
   '/destinations_/$slug': typeof DestinationsSlugRoute
   '/pay/$token': typeof PayTokenRoute
   '/tour/$slug': typeof TourSlugRoute
+  '/destinations_/$country/$city': typeof DestinationsCountryCityRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -271,6 +280,7 @@ export interface FileRouteTypes {
     | '/destinations/$slug'
     | '/pay/$token'
     | '/tour/$slug'
+    | '/destinations/$country/$city'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -298,6 +308,7 @@ export interface FileRouteTypes {
     | '/destinations/$slug'
     | '/pay/$token'
     | '/tour/$slug'
+    | '/destinations/$country/$city'
   id:
     | '__root__'
     | '/'
@@ -325,6 +336,7 @@ export interface FileRouteTypes {
     | '/destinations_/$slug'
     | '/pay/$token'
     | '/tour/$slug'
+    | '/destinations_/$country/$city'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -353,6 +365,7 @@ export interface RootRouteChildren {
   DestinationsSlugRoute: typeof DestinationsSlugRoute
   PayTokenRoute: typeof PayTokenRoute
   TourSlugRoute: typeof TourSlugRoute
+  DestinationsCountryCityRoute: typeof DestinationsCountryCityRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -532,6 +545,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TourSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/destinations_/$country/$city': {
+      id: '/destinations_/$country/$city'
+      path: '/destinations/$country/$city'
+      fullPath: '/destinations/$country/$city'
+      preLoaderRoute: typeof DestinationsCountryCityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -561,6 +581,7 @@ const rootRouteChildren: RootRouteChildren = {
   DestinationsSlugRoute: DestinationsSlugRoute,
   PayTokenRoute: PayTokenRoute,
   TourSlugRoute: TourSlugRoute,
+  DestinationsCountryCityRoute: DestinationsCountryCityRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
