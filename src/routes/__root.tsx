@@ -28,6 +28,8 @@ import {
 import { loadAnalytics, onConsentChange, trackPageView } from "../lib/analytics";
 import { ConsentBanner } from "../components/site/ConsentBanner";
 import { cmsPageQueryOptions } from "../hooks/use-api";
+import { fetchSeoFn } from "../lib/api/seo-functions";
+import { setSeoOverrides, type SeoOverrideMap } from "../lib/seoOverrides";
 
 import appCss from "../styles.css?url";
 
@@ -104,12 +106,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient; loca
   // Header Marquee) lives in the "home" CMS page; prefetch it on the server so
   // the strip is in the first HTML on every route (cached by React Query).
   loader: async ({ context }) => {
-    const language = languageForLocale(context.locale ?? DEFAULT_LOCALE);
-    await context.queryClient
-      .ensureQueryData(cmsPageQueryOptions("home", language))
-      .catch(() => null);
+    const locale = context.locale ?? DEFAULT_LOCALE;
+    const language = languageForLocale(locale);
+    // SEO Management Phase 1: Admin → SEO metadata of this language (cached).
+    const [, seo] = await Promise.all([
+      context.queryClient.ensureQueryData(cmsPageQueryOptions("home", language)).catch(() => null),
+      fetchSeoFn({ data: locale }).catch(() => null),
+    ]);
+    return { seo: seo?.pages ?? {} };
   },
-  head: () => {
+  head: ({ loaderData }) => {
+    // Installed before every child head() runs (root first), on the server
+    // and on hydration — buildHead() applies the page's override.
+    setSeoOverrides((loaderData as { seo?: SeoOverrideMap } | undefined)?.seo);
     // Site-wide defaults. Child routes override meta by name/property (TanStack
     // keeps the deepest match); <link> tags are concatenated, so the canonical
     // and hreflang are deliberately NOT emitted here — every indexable route
@@ -120,6 +129,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient; loca
       description: DEFAULT_DESCRIPTION,
       path: "/",
       alternates: [],
+      overridePath: false,
       jsonLd: graphJsonLd([organizationJsonLd(), websiteJsonLd()]),
     });
     return {

@@ -27,6 +27,31 @@ export const SITE_URL: string = (readEnv("VITE_SITE_URL") ?? PREVIEW_ORIGIN).rep
 /** True only when the build is meant to be crawled and indexed (final domain). */
 export const IS_INDEXABLE: boolean = readEnv("VITE_SEO_INDEXABLE") === "true";
 
+/**
+ * SEO Phase 1 safeguard: only a production host may be indexed — the
+ * VITE_SITE_URL host or, with per-language domains, one of the
+ * VITE_LOCALE_DOMAINS hosts. Any other host serving this build (the
+ * *.vercel.app alias, previews) answers noindex + a disallow-all robots.txt
+ * even when VITE_SEO_INDEXABLE is on.
+ */
+export function isIndexableHost(host: string | null | undefined): boolean {
+  if (!IS_INDEXABLE) return false;
+  const h = (host || "").trim().toLowerCase();
+  if (!h) return false;
+  const allowed = new Set<string>();
+  try {
+    allowed.add(new URL(SITE_URL).host.toLowerCase());
+  } catch {
+    /* no site URL */
+  }
+  // Same format as lib/locale LOCALE_DOMAINS: "es:www.artchitectours.es,fr:…".
+  for (const pair of (readEnv("VITE_LOCALE_DOMAINS") ?? "").split(",")) {
+    const host = pair.split(":")[1]?.trim().toLowerCase();
+    if (host) allowed.add(host);
+  }
+  return allowed.has(h);
+}
+
 export const IS_PREVIEW_HOST: boolean = SITE_URL === PREVIEW_ORIGIN;
 
 export const SITE_NAME = "Artchitectours";
@@ -78,6 +103,11 @@ export function absoluteAssetUrl(src: string | null | undefined): string | undef
   const value = src.trim();
   if (!value) return undefined;
   if (value.startsWith("//")) return `https:${value}`;
+  // SEO Phase 1: social images always over https (uploads were stored as
+  // http://<api host>/uploads/… — the API host serves https too).
+  if (/^http:\/\//i.test(value) && !/^http:\/\/(localhost|127\.0\.0\.1)(:|\/)/i.test(value)) {
+    return `https://${value.slice("http://".length)}`;
+  }
   if (/^https?:\/\//i.test(value)) return value;
   if (value.startsWith("data:")) return undefined;
   return absoluteUrl(value);

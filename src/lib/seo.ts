@@ -28,6 +28,7 @@ import {
   stripLocalePrefix,
   type Locale,
 } from "./locale";
+import { getSeoOverride } from "./seoOverrides";
 
 /** Absolute URL of `path` in a given locale (prefix or domain strategy). */
 export function localizedAbsoluteUrl(path: string, locale: Locale): string {
@@ -89,7 +90,10 @@ export interface SeoInput {
   publishedTime?: string;
   modifiedTime?: string;
   authorName?: string;
+  /** Editorial only — never printed (SEO Phase 1). */
   keywords?: string;
+  /** false = no Admin → SEO override / WebPage node (the root's site-wide defaults). */
+  overridePath?: false;
 }
 
 type MetaTag = Record<string, string>;
@@ -126,25 +130,38 @@ export function buildHead(input: SeoInput) {
   const current = getCurrentLocale();
   const locale = (input.locale as Locale | undefined) ?? current.locale;
   const [pathOnly, query = ""] = input.path.split("?");
-  const canonical = `${localizedAbsoluteUrl(pathOnly, locale)}${query ? `?${query}` : ""}`;
-  const title = input.rawTitle ? input.title : `${input.title} · ${SITE_NAME}`;
-  const description = clampDescription(input.description);
-  const image = absoluteAssetUrl(input.image ?? undefined) ?? absoluteUrl(DEFAULT_OG_IMAGE_PATH);
-  const noindex = input.noindex || !IS_INDEXABLE;
+  // SEO Management Phase 1: Admin → SEO (seo_pages) for this path and
+  // language; a non-empty field replaces the built-in value. Not for the
+  // site-wide defaults (root, alternates: []) nor forced-noindex pages.
+  const override =
+    input.noindex || input.overridePath === false ? undefined : getSeoOverride(pathOnly);
+  const canonical =
+    override?.canonical ?? `${localizedAbsoluteUrl(pathOnly, locale)}${query ? `?${query}` : ""}`;
+  const title = override?.title ?? (input.rawTitle ? input.title : `${input.title} · ${SITE_NAME}`);
+  const description = override?.description
+    ? clampDescription(override.description, 320)
+    : clampDescription(input.description);
+  const ogTitle = override?.ogTitle ?? title;
+  const ogDescription = override?.ogDescription
+    ? clampDescription(override.ogDescription, 320)
+    : description;
+  const image =
+    absoluteAssetUrl(override?.image ?? input.image ?? undefined) ??
+    absoluteUrl(DEFAULT_OG_IMAGE_PATH);
+  const forcedNoindex = Boolean(input.noindex) || Boolean(override?.noindex);
+  const noindex = forcedNoindex || !IS_INDEXABLE;
+  const nofollow = !IS_INDEXABLE || Boolean(input.noindex) || Boolean(override?.nofollow);
   const alternates = input.alternates ?? (noindex || query ? [] : hreflangAlternates(pathOnly));
 
+  // No <meta name="keywords"> (ignored by search engines; editorial only).
   const meta: MetaTag[] = [
     { title },
     ...(description ? [{ name: "description", content: description }] : []),
-    ...(input.keywords ? [{ name: "keywords", content: input.keywords }] : []),
-    {
-      name: "robots",
-      content: noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large",
-    },
+    { name: "robots", content: robotsContent(noindex, nofollow) },
     { property: "og:site_name", content: SITE_NAME },
     { property: "og:type", content: input.type ?? "website" },
-    { property: "og:title", content: title },
-    ...(description ? [{ property: "og:description", content: description }] : []),
+    { property: "og:title", content: ogTitle },
+    ...(ogDescription ? [{ property: "og:description", content: ogDescription }] : []),
     { property: "og:url", content: canonical },
     { property: "og:image", content: image },
     ...(input.imageAlt ? [{ property: "og:image:alt", content: input.imageAlt }] : []),
@@ -156,23 +173,61 @@ export function buildHead(input: SeoInput) {
       ? [{ property: "article:modified_time", content: input.modifiedTime }]
       : []),
     ...(input.authorName ? [{ property: "article:author", content: input.authorName }] : []),
-    { name: "twitter:card", content: "summary_large_image" },
-    { name: "twitter:title", content: title },
-    ...(description ? [{ name: "twitter:description", content: description }] : []),
+    { name: "twitter:card", content: override?.twitterCard ?? "summary_large_image" },
+    { name: "twitter:title", content: ogTitle },
+    ...(ogDescription ? [{ name: "twitter:description", content: ogDescription }] : []),
     { name: "twitter:image", content: image },
   ];
 
-  const links: MetaTag[] = [{ rel: "canonical", href: canonical }];
+  // A page marked noindex in the admin advertises no canonical (mixed signals).
+  const links: MetaTag[] = override?.noindex ? [] : [{ rel: "canonical", href: canonical }];
   for (const alt of alternates) {
     links.push({ rel: "alternate", hrefLang: alt.hrefLang, href: alt.href });
   }
 
   const scripts: Array<{ type: string; children: string }> = [];
-  if (input.jsonLd) {
-    scripts.push({ type: "application/ld+json", children: serializeJsonLd(input.jsonLd) });
+  const jsonLd =
+    forcedNoindex || input.overridePath === false
+      ? input.jsonLd
+      : withWebPage(input.jsonLd, { url: canonical, name: title, description, locale });
+  if (jsonLd) {
+    scripts.push({ type: "application/ld+json", children: serializeJsonLd(jsonLd) });
   }
 
   return { meta, links, scripts };
+}
+
+export function robotsContent(noindex: boolean, nofollow: boolean): string {
+  if (noindex) return nofollow ? "noindex, nofollow" : "noindex, follow";
+  return `index, ${nofollow ? "nofollow" : "follow"}, max-image-preview:large`;
+}
+
+/** SEO Phase 1: every indexable page describes itself as a WebPage of the WebSite. */
+export function withWebPage(
+  jsonLd: JsonLd | JsonLd[] | undefined,
+  page: { url: string; name: string; description?: string; locale?: string },
+): JsonLd | JsonLd[] | undefined {
+  const node: JsonLd = {
+    "@type": "WebPage",
+    "@id": `${page.url}#webpage`,
+    url: page.url,
+    name: page.name,
+    ...(page.description ? { description: page.description } : {}),
+    ...(page.locale ? { inLanguage: page.locale } : {}),
+    isPartOf: { "@id": `${SITE_URL}/#website` },
+  };
+  if (!jsonLd) return graphJsonLd([node]);
+  if (Array.isArray(jsonLd)) {
+    return jsonLd.some((n) => n["@type"] === "WebPage") ? jsonLd : [...jsonLd, node];
+  }
+  if (Array.isArray(jsonLd["@graph"])) {
+    const graph = jsonLd["@graph"] as JsonLd[];
+    if (graph.some((n) => n["@type"] === "WebPage")) return jsonLd;
+    return { ...jsonLd, "@graph": [...graph, node] };
+  }
+  if (jsonLd["@type"] === "WebPage") return jsonLd;
+  const { "@context": _context, ...single } = jsonLd;
+  return graphJsonLd([single, node]);
 }
 
 /** Head for a route whose loader found nothing (keeps 404 bodies out of the index). */
