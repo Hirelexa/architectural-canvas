@@ -168,6 +168,8 @@ const SECTION_KEYS = [
 type SectionKey = (typeof SECTION_KEYS)[number];
 
 export interface CityContent {
+  /** Alt text of the hero photo (Admin → SEO → Media); default the H1. */
+  heroAlt?: string | null;
   countryLabel: string;
   cityName: string;
   h1: string;
@@ -656,6 +658,30 @@ interface CityPageProps {
   /** Tours reviews whose context names this city (Content → Reviews), shown after the city's own. */
   tourReviews?: ReviewOut[];
   legacyBlocks: ReactNode;
+  /**
+   * SEO Phase 2 — city landing page (Admin → SEO → City Landing Pages): its
+   * own H1, introduction and hero image (with alt text) for this language,
+   * shown instead of the city page's.
+   */
+  landing?: {
+    h1: string;
+    introHtml?: string | null;
+    heroImage?: string | null;
+    heroAlt?: string | null;
+  } | null;
+}
+
+/** The landing page's texts on top of the city page's (empty values keep the city's). */
+export function applyLanding(c: CityContent, landing: CityPageProps["landing"]): CityContent {
+  if (!landing) return c;
+  const intro = richTextToHtml(landing.introHtml ?? "");
+  return {
+    ...c,
+    h1: landing.h1.trim() || c.h1,
+    introHtml: intro || c.introHtml,
+    ...(landing.heroImage ? { heroImage: landing.heroImage, heroImages: [landing.heroImage] } : {}),
+    heroAlt: landing.heroAlt?.trim() || c.heroAlt,
+  };
 }
 
 export function CityPage({
@@ -669,11 +695,15 @@ export function CityPage({
   others,
   tourReviews = [],
   legacyBlocks,
+  landing = null,
 }: CityPageProps) {
   const { t, language } = useLanguage();
   const html = useHtml();
   const { locale } = getCurrentLocale();
-  const c = useMemo(() => resolveCityContent(dest, page, t, language), [dest, page, t, language]);
+  const c = useMemo(
+    () => applyLanding(resolveCityContent(dest, page, t, language), landing),
+    [dest, page, t, language, landing],
+  );
   const s = c.sections;
   const vars = { city: dest.name, count: totalTours };
   const contactSearch = { city: dest.name };
@@ -783,7 +813,7 @@ export function CityPage({
           <div className="relative aspect-[4/3] lg:aspect-auto border-b-2 lg:border-b-0 lg:border-r-2 border-ink overflow-hidden">
             <HeroSlideshow
               images={c.heroImages.length ? c.heroImages : [c.heroImage]}
-              alt={c.h1}
+              alt={c.heroAlt || c.h1}
               caption={`${c.cityName}, ${c.countryLabel}`}
             />
           </div>
