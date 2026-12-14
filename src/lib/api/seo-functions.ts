@@ -7,9 +7,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { WE_TRAVEL_API_BASE_URL } from "./endpoints";
 import { parseSeoPages, type SeoOverrideMap, type SeoPagePayload } from "@/lib/seoOverrides";
+import { registerSeoCache } from "@/lib/seoCache";
 
 const TTL_MS = 5 * 60 * 1000;
 const cache = new Map<string, { at: number; value: SeoData }>();
+registerSeoCache(() => cache.clear()); // SEO Phase 5: dropped after a publish
 
 export type SeoData = { pages: SeoOverrideMap; robotsExtra: string };
 

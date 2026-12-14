@@ -1,9 +1,25 @@
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { Layout } from "@/components/site/Layout";
-import { CityDestinationView, loadCityExtras } from "@/components/site/CityDestination";
-import { destinationQueryOptions } from "@/hooks/use-api";
-import { fetchLandingFn, fetchLandingListFn } from "@/lib/api/landing-functions";
-import { landingAlternates, landingJsonLd, landingPlainIntro } from "@/lib/landing";
+import {
+  CityDestinationView,
+  loadCityExtras,
+  mappedToursParams,
+} from "@/components/site/CityDestination";
+import type { CityLayoutEntry } from "@/components/site/CityPage";
+import { LandingBlockView } from "@/components/site/LandingBlocks";
+import { destinationQueryOptions, toursQueryOptions } from "@/hooks/use-api";
+import {
+  fetchLandingFn,
+  fetchLandingListFn,
+  fetchLandingPreviewFn,
+} from "@/lib/api/landing-functions";
+import {
+  cityLayout,
+  faqNodes,
+  landingAlternates,
+  landingJsonLd,
+  landingPlainIntro,
+} from "@/lib/landing";
 import { useLanguage } from "@/lib/i18n";
 import {
   breadcrumbJsonLd,
@@ -22,13 +38,19 @@ import { DEFAULT_LOCALE, getCurrentLocale, languageForLocale, localizePath } fro
  * old /destinations/<city> URL here. Unpublished = 404.
  */
 export const Route = createFileRoute("/destinations_/$country/$city")({
-  loader: async ({ params, context }) => {
+  // SEO Phase 5: ?preview=<signed token> from Admin → SEO shows a draft (noindex).
+  validateSearch: (search: Record<string, unknown>): { preview?: string } =>
+    typeof search.preview === "string" && search.preview ? { preview: search.preview } : {},
+  loaderDeps: ({ search }) => ({ preview: search.preview }),
+  loader: async ({ params, context, deps }) => {
     const { queryClient } = context;
     const locale = context.locale ?? DEFAULT_LOCALE;
     const language = languageForLocale(locale);
     const path = `/destinations/${params.country}/${params.city}`.toLowerCase();
     const [lookup, list] = await Promise.all([
-      fetchLandingFn({ data: { path, locale } }),
+      deps.preview
+        ? fetchLandingPreviewFn({ data: deps.preview }).then((page) => ({ page, redirect: null }))
+        : fetchLandingFn({ data: { path, locale } }),
       fetchLandingListFn({ data: locale }).catch(() => []),
     ]);
     // Language switcher on a page whose slugs differ in this language.
@@ -48,6 +70,12 @@ export const Route = createFileRoute("/destinations_/$country/$city")({
       queryClient.setQueryData(destinationQueryOptions(dest.slug, language).queryKey, dest);
     }
     const { cms, cityReviews } = await loadCityExtras(queryClient, language, dest);
+    // SEO Phase 3: the page's own tours (mapping), in its order.
+    if (page.blocks && page.tourSlugs.length) {
+      await queryClient
+        .ensureQueryData(toursQueryOptions(mappedToursParams(page.tourSlugs), language))
+        .catch(() => null);
+    }
     const countryPage = list.find((p) => p.pageType === "country" && p.country === page.country);
     return {
       page,
@@ -55,11 +83,20 @@ export const Route = createFileRoute("/destinations_/$country/$city")({
       cms,
       cityReviews,
       country: countryPage ? { path: countryPage.path, name: countryPage.breadcrumbLabel } : null,
+      preview: Boolean(deps.preview),
     };
   },
   head: ({ loaderData }) => {
     if (!loaderData?.page) return notFoundHead("Destination not found");
     const { page, country } = loaderData;
+    if (loaderData.preview) {
+      return buildHead({
+        title: `Preview – ${page.h1}`,
+        path: page.path,
+        noindex: true,
+        alternates: [],
+      });
+    }
     const { locale } = getCurrentLocale();
     const url = localizedAbsoluteUrl(page.path, locale);
     const crumbs = [
@@ -70,6 +107,7 @@ export const Route = createFileRoute("/destinations_/$country/$city")({
     const nodes = [
       ...(page.schemaTypes.includes("BreadcrumbList") ? [breadcrumbJsonLd(crumbs)] : []),
       ...landingJsonLd(page, url, page.heroImage ?? undefined),
+      ...faqNodes(page),
     ];
     return buildHead({
       title: page.h1,
@@ -106,10 +144,23 @@ export const Route = createFileRoute("/destinations_/$country/$city")({
 
 function CityLandingPage() {
   const { t } = useLanguage();
-  const { page, destSlug, country } = Route.useLoaderData();
+  const { page, destSlug, country, preview } = Route.useLoaderData();
+  // SEO Phase 3: the blocks of the page in its order (older API: the whole city page).
+  const blocksLayout = page.blocks
+    ? (cityLayout(page.blocks, (block) => (
+        <LandingBlockView block={block} page={page} />
+      )) as CityLayoutEntry[])
+    : null;
+  // SEO Phase 5: a draft seen through a preview link says so.
+  const layout =
+    preview && blocksLayout
+      ? ([{ key: "preview-banner", node: <PreviewBanner /> }, ...blocksLayout] as CityLayoutEntry[])
+      : blocksLayout;
   return (
     <CityDestinationView
       slug={destSlug}
+      layout={layout}
+      tourSlugs={page.blocks ? page.tourSlugs : null}
       landing={{
         h1: page.h1,
         introHtml: page.intro,
@@ -124,5 +175,17 @@ function CityLandingPage() {
         { label: page.breadcrumbLabel },
       ]}
     />
+  );
+}
+
+function PreviewBanner() {
+  const { t } = useLanguage();
+  return (
+    <div
+      role="status"
+      className="bg-ink text-paper px-6 md:px-12 py-3 text-xs font-bold uppercase tracking-wider"
+    >
+      {t("landing.preview", "Preview — this version is not public and is not indexed")}
+    </div>
   );
 }
