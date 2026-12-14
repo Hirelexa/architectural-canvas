@@ -2,7 +2,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { ArrowUpRight } from "lucide-react";
 import { Layout } from "@/components/site/Layout";
 import type { BreadcrumbItem } from "@/components/site/Breadcrumbs";
-import { CityPage, isHidden } from "@/components/site/CityPage";
+import { CityPage, isHidden, type CityLayoutEntry } from "@/components/site/CityPage";
 import {
   cityPostsQueryOptions,
   cmsPageQueryOptions,
@@ -192,19 +192,41 @@ function ContentBlocks({ blocks }: { blocks: ContentBlock[] }) {
  * SEO Phase 2: on a city landing page, `landing` puts the landing page's H1,
  * introduction and hero on top and `breadcrumbs` replaces the trail.
  */
+/** SEO Phase 3: the tours of a landing page (its mapping), fetched by slug. */
+export function mappedToursParams(slugs: string[]) {
+  return { slugs: slugs.join(","), limit: 24 };
+}
+
+/** `items` in the order of `slugs` (the API returns catalogue order). */
+export function inSlugOrder<T extends { slug: string }>(items: T[], slugs: string[]): T[] {
+  const bySlug = new Map(items.map((i) => [i.slug, i]));
+  return slugs.map((s) => bySlug.get(s)).filter((x): x is T => Boolean(x));
+}
+
 export function CityDestinationView({
   slug,
   landing = null,
   breadcrumbs,
+  layout = null,
+  tourSlugs = null,
 }: {
   slug: string;
   landing?: CityLanding | null;
   breadcrumbs?: BreadcrumbItem[];
+  /** SEO Phase 3: parts and blocks in the landing page's order. */
+  layout?: CityLayoutEntry[] | null;
+  /** SEO Phase 3: the landing page's tours (mapping) instead of the city's. */
+  tourSlugs?: string[] | null;
 }) {
   const { t, language } = useLanguage();
   const { data: dest } = useDestination(slug);
 
-  const toursQuery = useTours(dest ? cityToursParams(dest) : undefined, { enabled: Boolean(dest) });
+  const toursQuery = useTours(dest ? cityToursParams(dest) : undefined, {
+    enabled: Boolean(dest) && !tourSlugs,
+  });
+  const mappedQuery = useTours(tourSlugs ? mappedToursParams(tourSlugs) : undefined, {
+    enabled: Boolean(tourSlugs?.length),
+  });
   const othersQuery = useDestinations(otherDestinationsParams(slug));
   const reviewsQuery = useReviews(ALL_REVIEWS);
   const cmsQuery = useCmsPage(cmsSlug(slug));
@@ -213,8 +235,10 @@ export function CityDestinationView({
 
   if (!dest) return null;
 
-  const tours = toursQuery.data?.data ?? [];
-  const totalTours = toursQuery.data?.meta.total ?? tours.length;
+  const tours = tourSlugs
+    ? inSlugOrder(mappedQuery.data?.data ?? [], tourSlugs)
+    : (toursQuery.data?.data ?? []);
+  const totalTours = tourSlugs ? tours.length : (toursQuery.data?.meta.total ?? tours.length);
   const vars = { city: dest.name };
   const countryItem = COUNTRIES.find((c) => c.name.toLowerCase() === dest.country.toLowerCase());
   const countryLabel = countryItem ? localizedCountryName(countryItem, language) : dest.country;
@@ -237,11 +261,12 @@ export function CityDestinationView({
         shared={sharedQuery.data}
         tours={tours}
         totalTours={totalTours}
-        toursError={toursQuery.isError}
+        toursError={tourSlugs ? mappedQuery.isError : toursQuery.isError}
         articles={articlesQuery.data?.data ?? []}
         others={othersQuery.data?.data ?? []}
         tourReviews={reviewsForCity(reviewsQuery.data?.data, dest.name)}
         landing={landing}
+        layout={layout}
         legacyBlocks={
           dest.content.blocks.length > 0 ? (
             <ContentBlocks blocks={dest.content.blocks} />

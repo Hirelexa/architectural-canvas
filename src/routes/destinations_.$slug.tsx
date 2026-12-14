@@ -10,8 +10,12 @@ import { CountryLandingView, type CountryLandingData } from "@/components/site/C
 import { destinationQueryOptions, getCmsSection, toursQueryOptions } from "@/hooks/use-api";
 import { ApiError } from "@/lib/api/client";
 import type { CmsPageOut, ReviewOut } from "@/lib/api/types";
-import { fetchLandingFn, fetchLandingListFn } from "@/lib/api/landing-functions";
-import { landingAlternates, landingJsonLd, landingPlainIntro } from "@/lib/landing";
+import {
+  fetchLandingFn,
+  fetchLandingListFn,
+  fetchLandingPreviewFn,
+} from "@/lib/api/landing-functions";
+import { faqNodes, landingAlternates, landingJsonLd, landingPlainIntro } from "@/lib/landing";
 import { originalImageUrl } from "@/lib/images";
 import { useLanguage } from "@/lib/i18n";
 import { absoluteUrl } from "@/lib/site";
@@ -39,8 +43,11 @@ async function loadCountryLanding(
   queryClient: QueryClient,
   locale: Locale,
   slug: string,
+  preview?: string,
 ): Promise<CountryLandingData | null> {
-  const lookup = await fetchLandingFn({ data: { path: `/destinations/${slug}`, locale } });
+  const lookup = preview
+    ? { page: await fetchLandingPreviewFn({ data: preview }), redirect: null }
+    : await fetchLandingFn({ data: { path: `/destinations/${slug}`, locale } });
   if (lookup.redirect) {
     throw redirect({ href: localizePath(lookup.redirect, locale), statusCode: 301 });
   }
@@ -61,7 +68,7 @@ async function loadCountryLanding(
     .filter((p) => p.pageType === "city" && p.country === page.country)
     .map((p) => ({ path: p.path, name: p.breadcrumbLabel }))
     .sort((a, b) => a.name.localeCompare(b.name));
-  return { page, cities, tours: tours?.data ?? [] };
+  return { page, cities, tours: tours?.data ?? [], preview: Boolean(preview) };
 }
 
 function countryHead({ page, cities }: CountryLandingData) {
@@ -91,6 +98,7 @@ function countryHead({ page, cities }: CountryLandingData) {
         ]
       : []),
     ...landingJsonLd(page, url, page.heroImage ?? undefined),
+    ...faqNodes(page),
   ];
   return buildHead({
     title: page.h1,
@@ -114,10 +122,19 @@ function countryHead({ page, cities }: CountryLandingData) {
  * a 301 to the clean slug (`/destinations/barcelona`, §3.2).
  */
 export const Route = createFileRoute("/destinations_/$slug")({
-  loader: async ({ params, context }) => {
+  // SEO Phase 5: ?preview=<signed token> shows a draft country page (noindex).
+  validateSearch: (search: Record<string, unknown>): { preview?: string } =>
+    typeof search.preview === "string" && search.preview ? { preview: search.preview } : {},
+  loaderDeps: ({ search }) => ({ preview: search.preview }),
+  loader: async ({ params, context, deps }) => {
     const { queryClient } = context;
     const locale = context.locale ?? DEFAULT_LOCALE;
     const language = languageForLocale(locale);
+    if (deps.preview) {
+      const country = await loadCountryLanding(queryClient, locale, params.slug, deps.preview);
+      if (!country) throw notFound();
+      return { dest: null, cms: null, cityReviews: [] as ReviewOut[], country };
+    }
     let dest;
     try {
       dest = await queryClient.ensureQueryData(destinationQueryOptions(params.slug, language));
@@ -140,6 +157,14 @@ export const Route = createFileRoute("/destinations_/$slug")({
     return { dest, cms, cityReviews, country: null as CountryLandingData | null };
   },
   head: ({ loaderData }) => {
+    if (loaderData?.country?.preview) {
+      return buildHead({
+        title: `Preview – ${loaderData.country.page.h1}`,
+        path: loaderData.country.page.path,
+        noindex: true,
+        alternates: [],
+      });
+    }
     if (loaderData?.country) return countryHead(loaderData.country);
     if (!loaderData?.dest) return notFoundHead("Destination not found");
     const { dest, cms, cityReviews } = loaderData;
