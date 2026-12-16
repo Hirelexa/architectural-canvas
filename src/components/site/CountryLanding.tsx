@@ -4,6 +4,8 @@ import { TourCard } from "@/components/site/TourCard";
 import { richTextToHtml } from "@/lib/content/rich-text";
 import { useLanguage } from "@/lib/i18n";
 import type { LandingPage } from "@/lib/landing";
+import { LandingBlockView } from "@/components/site/LandingBlocks";
+import { inSlugOrder } from "@/components/site/CityDestination";
 import type { TourListItem } from "@/lib/api/types";
 
 export type CountryLandingData = {
@@ -11,15 +13,46 @@ export type CountryLandingData = {
   /** Published city landing pages of the country (this language). */
   cities: Array<{ path: string; name: string }>;
   tours: TourListItem[];
+  /** SEO Phase 5: a draft seen through a preview link. */
+  preview?: boolean;
 };
 
 /**
  * Country landing page of the Tours site (SEO Management Phase 2,
  * /destinations/<country>): H1, hero, introduction, its city pages and tours.
  */
-export function CountryLandingView({ page, cities, tours }: CountryLandingData) {
+export function CountryLandingView({ page, cities, tours, preview = false }: CountryLandingData) {
   const { t } = useLanguage();
   const intro = richTextToHtml(page.intro);
+  if (page.blocks) {
+    // SEO Phase 3: the page's blocks in their order (breadcrumbs = the trail above).
+    return (
+      <Layout
+        breadcrumbs={[
+          { label: t("nav.destinations", "Destinations"), to: "/destinations" },
+          { label: page.breadcrumbLabel },
+        ]}
+        backFallback="/destinations"
+      >
+        {preview && (
+          <div
+            role="status"
+            className="bg-ink text-paper px-6 md:px-12 py-3 text-xs font-bold uppercase tracking-wider"
+          >
+            {t("landing.preview", "Preview — this version is not public and is not indexed")}
+          </div>
+        )}
+        {page.blocks.map((block) => (
+          <LandingBlockView
+            key={block.id}
+            block={block}
+            page={page}
+            tours={block.type === "featured_tours" ? inSlugOrder(tours, block.slugs) : undefined}
+          />
+        ))}
+      </Layout>
+    );
+  }
   return (
     <Layout
       breadcrumbs={[

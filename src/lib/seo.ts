@@ -180,7 +180,9 @@ export function buildHead(input: SeoInput) {
   ];
 
   // A page marked noindex in the admin advertises no canonical (mixed signals).
-  const links: MetaTag[] = override?.noindex ? [] : [{ rel: "canonical", href: canonical }];
+  // A page kept out of search engines (forced noindex: 404s, previews, login…
+  // or noindex in Admin → SEO) never advertises a canonical (mixed signals).
+  const links: MetaTag[] = forcedNoindex ? [] : [{ rel: "canonical", href: canonical }];
   for (const alt of alternates) {
     links.push({ rel: "alternate", hrefLang: alt.hrefLang, href: alt.href });
   }

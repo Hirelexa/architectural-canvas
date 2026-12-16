@@ -11,6 +11,7 @@
  * API means "no admin redirects" (the static migration matrix still applies).
  */
 import { WE_TRAVEL_API_BASE_URL } from "./api/endpoints";
+import { registerSeoCache } from "./seoCache";
 
 export type SeoRedirectRule = {
   source: string;
@@ -116,3 +117,4 @@ export function resetSeoRedirectCache(): void {
   cache = null;
   inflight = null;
 }
+registerSeoCache(resetSeoRedirectCache);

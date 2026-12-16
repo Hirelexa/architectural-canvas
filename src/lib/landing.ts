@@ -32,10 +32,100 @@ export type LandingPage = {
   schemaTypes: string[];
   /** Published language → path of the same page in that language. */
   alternates: Partial<Record<string, string>>;
-  /** Tours of the city / country (destination link), in the API's order. */
+  /** Tours of the city / country (mapping: pinned, then destination link). */
   tourSlugs: string[];
+  /** Phase 3 blocks; null = older API (Phase 2 layout). */
+  blocks: LandingBlock[] | null;
   updatedAt: string | null;
 };
+
+/** SEO Phase 3: a content block, resolved by the API for this language. */
+export type LandingBlockItem = {
+  title?: string;
+  subtitle?: string;
+  body?: string;
+  image?: string;
+  imageAlt?: string | null;
+  link?: string;
+};
+export type LandingBlock = {
+  id: string;
+  type: string;
+  headingLevel: 2 | 3;
+  layout: string;
+  section?: string;
+  title?: string;
+  subtitle?: string;
+  body?: string;
+  image?: string;
+  imageAlt?: string | null;
+  videoUrl?: string;
+  ctaLabel?: string;
+  ctaUrl?: string;
+  items: LandingBlockItem[];
+  slugs: string[];
+  departures: Array<{
+    tripSlug: string;
+    tripTitle: string;
+    date: string;
+    returnDate: string | null;
+    availableSlots: number | null;
+  }>;
+  pages: Array<{ path: string; name: string; image?: string | null; imageAlt?: string | null }>;
+  reviews: Array<{ body: string; author?: string | null; context?: string | null }>;
+};
+
+function parseBlocks(raw: unknown): LandingBlock[] | null {
+  if (!Array.isArray(raw)) return null;
+  const list = (v: unknown): Raw[] =>
+    Array.isArray(v) ? v.filter((x): x is Raw => Boolean(x) && typeof x === "object") : [];
+  return list(raw)
+    .filter((b) => str(b.type))
+    .map((b) => ({
+      id: str(b.id),
+      type: str(b.type),
+      headingLevel: b.heading_level === 3 ? 3 : 2,
+      layout: str(b.layout) || "default",
+      section: str(b.section) || undefined,
+      title: str(b.title) || undefined,
+      subtitle: str(b.subtitle) || undefined,
+      body: str(b.body) || undefined,
+      image: str(b.image) || undefined,
+      imageAlt: str(b.image_alt) || null,
+      videoUrl: str(b.video_url) || undefined,
+      ctaLabel: str(b.cta_label) || undefined,
+      ctaUrl: str(b.cta_url) || undefined,
+      items: list(b.items).map((it) => ({
+        title: str(it.title) || undefined,
+        subtitle: str(it.subtitle) || undefined,
+        body: str(it.body) || undefined,
+        image: str(it.image) || undefined,
+        imageAlt: str(it.image_alt) || null,
+        link: str(it.link) || undefined,
+      })),
+      slugs: Array.isArray(b.slugs) ? b.slugs.map(String) : [],
+      departures: list(b.departures).map((d) => ({
+        tripSlug: str(d.trip_slug),
+        tripTitle: str(d.trip_title),
+        date: str(d.date),
+        returnDate: str(d.return_date) || null,
+        availableSlots: typeof d.available_slots === "number" ? d.available_slots : null,
+      })),
+      pages: list(b.pages).map((p) => ({
+        path: str(p.path),
+        name: str(p.name),
+        image: str(p.image) || null,
+        imageAlt: str(p.image_alt) || null,
+      })),
+      reviews: list(b.reviews)
+        .filter((r) => str(r.body).trim())
+        .map((r) => ({
+          body: str(r.body),
+          author: str(r.author) || null,
+          context: str(r.context) || null,
+        })),
+    }));
+}
 
 export type LandingLookup = { page: LandingPage | null; redirect: string | null };
 
@@ -73,6 +163,7 @@ export function parseLandingPage(raw: unknown): LandingPage | null {
     schemaTypes: Array.isArray(r.schema_types) ? r.schema_types.map(String) : [],
     alternates,
     tourSlugs: Array.isArray(r.trip_slugs) ? r.trip_slugs.map(String) : [],
+    blocks: parseBlocks(r.blocks),
     updatedAt: str(r.updated_at) || null,
   };
 }
@@ -126,4 +217,71 @@ export function landingJsonLd(page: LandingPage, url: string, image?: string): J
       containedInPlace: { "@type": "Country", name: page.country },
     },
   ];
+}
+
+/** FAQPage node(s): only when chosen in Admin (Schema tab), answered questions only. */
+export function faqNodes(page: Pick<LandingPage, "blocks" | "schemaTypes">): JsonLd[] {
+  if (!page.schemaTypes.includes("FAQPage")) return [];
+  const qa = (page.blocks ?? [])
+    .filter((b) => b.type === "faq")
+    .flatMap((b) => b.items)
+    .filter((it) => it.title && it.body);
+  if (!qa.length) return [];
+  return [
+    {
+      "@type": "FAQPage",
+      mainEntity: qa.map((it) => ({
+        "@type": "Question",
+        name: it.title,
+        acceptedAnswer: { "@type": "Answer", text: landingPlainIntro({ intro: it.body ?? "" }) },
+      })),
+    },
+  ];
+}
+
+/** Embeddable player address of a YouTube / Vimeo link, or null. */
+export function videoEmbedUrl(url: string | undefined): string | null {
+  if (!url) return null;
+  const yt = url.match(
+    /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/,
+  );
+  if (yt) return `https://www.youtube-nocookie.com/embed/${yt[1]}`;
+  const vimeo = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+  if (vimeo) return `https://player.vimeo.com/video/${vimeo[1]}`;
+  return null;
+}
+
+/** Template parts of the Tours city page that a block shows (CityPage). */
+const CITY_PART_OF: Record<string, string> = {
+  hero: "hero",
+  intro: "intro",
+  featured_tours: "tours",
+  testimonials: "reviews",
+  related_articles: "articles",
+};
+
+/**
+ * City landing page layout: each block becomes a part of the city template
+ * (hero, intro, tours, reviews, articles, city sections) or its own block
+ * (`render`). Breadcrumbs are the page's trail (always shown); nearby
+ * destinations fall back to the template's "other destinations".
+ */
+export function cityLayout<N>(
+  blocks: LandingBlock[],
+  render: (block: LandingBlock) => N,
+): Array<string | { key: string; node: N }> {
+  const out: Array<string | { key: string; node: N }> = [];
+  for (const block of blocks) {
+    if (block.type === "breadcrumbs") continue;
+    const part =
+      CITY_PART_OF[block.type] ??
+      (block.type === "city_section" ? block.section : undefined) ??
+      (block.type === "related_destinations" && !block.pages.length ? "others" : undefined);
+    if (part) {
+      if (!out.includes(part)) out.push(part);
+    } else {
+      out.push({ key: block.id, node: render(block) });
+    }
+  }
+  return out;
 }

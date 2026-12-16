@@ -7,6 +7,7 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 import { WE_TRAVEL_API_BASE_URL } from "./endpoints";
+import { registerSeoCache } from "@/lib/seoCache";
 import {
   parseLandingLookup,
   parseLandingPage,
@@ -16,6 +17,7 @@ import {
 
 const TTL_MS = 60_000;
 const cache = new Map<string, { at: number; value: unknown }>();
+registerSeoCache(() => cache.clear()); // SEO Phase 5: dropped after a publish
 
 async function cached<T>(key: string, load: () => Promise<T>, fallback: T): Promise<T> {
   const hit = cache.get(key);
@@ -70,3 +72,17 @@ export const fetchLandingListFn = createServerFn({ method: "GET" })
       [],
     ),
   );
+
+/** SEO Phase 5: a draft through a signed, expiring preview link (noindex, never cached). */
+export const fetchLandingPreviewFn = createServerFn({ method: "GET" })
+  .validator((token: string) => String(token || ""))
+  .handler(async ({ data }): Promise<LandingPage | null> => {
+    try {
+      const raw = await getJson(
+        `${WE_TRAVEL_API_BASE_URL}/seo/landing/preview?token=${encodeURIComponent(data)}`,
+      );
+      return parseLandingPage(raw);
+    } catch {
+      return null;
+    }
+  });
