@@ -10,7 +10,7 @@
  *    second "Loading…" render
  *  - legacy content is sanitised in one place before it reaches any renderer
  */
-import { createServerFn } from "@tanstack/react-start";
+import { createServerFn } from "@/lib/serverFn";
 import type {
   DestinationListResponse,
   DestinationOut,

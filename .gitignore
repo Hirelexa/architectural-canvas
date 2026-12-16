@@ -23,6 +23,7 @@ dist-ssr
 # Env
 .env
 .env.local
+.env.static
 
 # Editor directories and files
 .vscode/*

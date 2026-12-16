@@ -1,3 +1,4 @@
+import type React from "react";
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
 
 export type Language = "ENG" | "ESP" | "FRA" | "PORT" | "CAT";
@@ -3784,7 +3785,13 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
   },
 };
 
-const LanguageContext = createContext<LanguageContextProps | undefined>(undefined);
+// Shared via globalThis: the static (Plesk) build bundles this module twice in the SSR
+// output, and two separate contexts would make useLanguage() miss its provider.
+const LanguageContext: React.Context<LanguageContextProps | undefined> = ((
+  globalThis as { __artchLanguageContext?: unknown }
+).__artchLanguageContext ??= createContext<LanguageContextProps | undefined>(undefined)) as React.Context<
+  LanguageContextProps | undefined
+>;
 
 const LANGUAGE_CODES: Record<Language, string> = {
   ENG: "en",

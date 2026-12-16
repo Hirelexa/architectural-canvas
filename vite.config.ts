@@ -4,6 +4,7 @@
 //     componentTagger (dev-only), VITE_* env injection, @ path alias, React/TanStack dedupe,
 //     error logger plugins, and sandbox detection (port/host/strictPort).
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
+import path from "node:path";
 import { loadEnv } from "vite";
 import { defineConfig, type LovableViteTanstackOptions } from "@lovable.dev/vite-tanstack-config";
 import { IMAGE_WIDTHS, imageHosts } from "./src/lib/image-hosts";
@@ -20,7 +21,10 @@ import { IMAGE_WIDTHS, imageHosts } from "./src/lib/image-hosts";
 if (process.env.VERCEL && process.env.VITE_IMAGE_OPTIMIZER === undefined) {
   process.env.VITE_IMAGE_OPTIMIZER = "vercel";
 }
-const buildEnv = loadEnv("production", process.cwd(), "VITE_");
+// `npm run build:static` (vite build --mode static): a plain static SPA for hosts without Node
+// (e.g. Plesk UAT). No SSR/Nitro; server functions run in the browser. See scripts/postbuild-static.mjs.
+const STATIC_BUILD = process.argv.includes("static") && process.argv.includes("--mode");
+const buildEnv = loadEnv(STATIC_BUILD ? "static" : "production", process.cwd(), "VITE_");
 const vercelImageFormats: Array<"image/avif" | "image/webp"> = ["image/avif", "image/webp"];
 const vercelImages = {
   sizes: [...IMAGE_WIDTHS],
@@ -40,13 +44,17 @@ export default defineConfig({
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
+    ...(STATIC_BUILD ? { spa: { enabled: true } } : {}),
   },
-  nitro: nitroOptions,
+  nitro: STATIC_BUILD ? false : nitroOptions,
   // Pinned to 5174 (tours site). artchitectours-grid-journey (trips) uses 5173 and
   // A-T-T (admin) uses 5175 — see ATAT_backend .env CORS_ORIGINS for the allow-list.
   // strictPort: true so a stray process on 5174 fails loudly instead of silently
   // drifting to another port that the backend's CORS then blocks.
   vite: {
     server: { port: 5174, strictPort: true },
+    resolve: STATIC_BUILD
+      ? { alias: [{ find: /^@\/lib\/serverFn$/, replacement: path.resolve("src/lib/clientServerFn.ts") }] }
+      : undefined,
   },
 });

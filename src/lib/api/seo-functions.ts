@@ -4,7 +4,7 @@
  * 5 minutes per locale on the server. A failing / missing endpoint means no
  * overrides (the pages keep their built-in metadata).
  */
-import { createServerFn } from "@tanstack/react-start";
+import { createServerFn } from "@/lib/serverFn";
 import { WE_TRAVEL_API_BASE_URL } from "./endpoints";
 import { parseSeoPages, type SeoOverrideMap, type SeoPagePayload } from "@/lib/seoOverrides";
 import { registerSeoCache } from "@/lib/seoCache";

@@ -5,7 +5,7 @@
  * the server; a failing API means "no landing page" (the routes answer 404 /
  * keep the city page).
  */
-import { createServerFn } from "@tanstack/react-start";
+import { createServerFn } from "@/lib/serverFn";
 import { WE_TRAVEL_API_BASE_URL } from "./endpoints";
 import { registerSeoCache } from "@/lib/seoCache";
 import {
