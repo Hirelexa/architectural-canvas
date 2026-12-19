@@ -22,6 +22,7 @@ import { LANGUAGE_OPTIONS, languageOptionLabel } from "@/lib/language-options";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Recaptcha, RECAPTCHA_SITE_KEY, type RecaptchaHandle } from "./Recaptcha";
+import { Honeypot, useBotTrap } from "./BotTrap";
 import { useCreateInquiry, useCmsForm, useDestinations } from "@/hooks/use-api";
 import { ApiError, createTripInquiry } from "@/lib/api/client";
 import type { FormType, InquiryCreate } from "@/lib/api/types";
@@ -135,6 +136,7 @@ export function ContactForm({
   );
   const [recaptchaToken, setRecaptchaToken] = useState<string | null>(null);
   const recaptchaRef = useRef<RecaptchaHandle>(null);
+  const botTrap = useBotTrap();
   const formStartedRef = useRef(false);
 
   // SEO-21: form_start once per form instance, on the first interaction.
@@ -355,6 +357,7 @@ export function ContactForm({
       interests: values.interests || undefined,
       source: `Tours Website · ${formType}`,
       recaptchaToken: recaptchaToken || undefined,
+      ...botTrap.payload(),
       fields: fieldsPayload,
       // Form fields 01/12: the required privacy checkbox is stored with its time.
       privacyConsent: consentChecked || undefined,
@@ -400,6 +403,7 @@ export function ContactForm({
           language: values.language,
           subscribeNewsletter: summary.subscribeNewsletter,
           recaptchaToken: recaptchaToken || undefined,
+          ...botTrap.payload(),
           fields: fieldsPayload,
           privacyConsent: consentChecked || undefined,
         };
@@ -456,6 +460,7 @@ export function ContactForm({
     setSelectedDate(undefined);
     setRecaptchaToken(null);
     recaptchaRef.current?.reset();
+    botTrap.restart();
   };
 
   const submitting = status === "submitting";
@@ -1027,7 +1032,8 @@ export function ContactForm({
                 )}
               </div>
 
-              {/* Google reCAPTCHA v2 Widget */}
+              <Honeypot inputRef={botTrap.ref} />
+              {/* Google reCAPTCHA v2 Widget (only when VITE_RECAPTCHA_SITE_KEY is set) */}
               <div className="py-2 flex flex-col items-start gap-1">
                 <Recaptcha
                   lang={language}

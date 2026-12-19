@@ -228,6 +228,9 @@ export interface InquiryCreate {
   language?: string;
   subscribeNewsletter?: boolean;
   recaptchaToken?: string;
+  /** Bot trap (BotTrap.tsx): hidden honeypot value and ms the form was open. */
+  website?: string;
+  formElapsedMs?: number;
   /** Admin-added CMS form fields as {fieldKey: value}; saved on the inquiry and the contact. */
   fields?: Record<string, string>;
   /** Form fields 01/12: the form's privacy checkbox (tours.inquiries.privacy_consent). */

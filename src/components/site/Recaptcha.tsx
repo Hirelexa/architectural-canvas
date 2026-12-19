@@ -3,8 +3,12 @@ import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 // Google reCAPTCHA v2 ("I'm not a robot" checkbox), loaded on demand with explicit rendering.
 // The token is verified server-side by trip-service/tours-service (POST /inquiries, RECAPTCHA_SECRET_KEY).
 
-export const RECAPTCHA_SITE_KEY: string =
-  import.meta.env.VITE_RECAPTCHA_SITE_KEY || "6LdG09stAAAAABcoNMn2SbwcZ92p4XS-pZcYezNb";
+// No built-in fallback key: a key is tied to its registered domains, and one
+// that does not list the current site makes the widget show "Invalid domain for
+// site key" and blocks every form. Without VITE_RECAPTCHA_SITE_KEY the widget is
+// not rendered, the forms need no token, and the bot trap (BotTrap.tsx +
+// trip-service spam_guard.py) and the server's rate limit protect them instead.
+export const RECAPTCHA_SITE_KEY: string = import.meta.env.VITE_RECAPTCHA_SITE_KEY || "";
 
 type Grecaptcha = {
   render: (
