@@ -14,6 +14,7 @@ import { createTripInquiry } from "@/lib/api/client";
 import { track } from "@/lib/analytics";
 import { useLanguage } from "../../lib/i18n";
 import { Recaptcha, RECAPTCHA_SITE_KEY, type RecaptchaHandle } from "./Recaptcha";
+import { Honeypot, useBotTrap } from "./BotTrap";
 import { COUNTRIES, getLocalizedCountryName, getDefaultCountry } from "@/lib/country-data";
 import { CountryFlag } from "./CountryFlag";
 
@@ -41,6 +42,7 @@ export function NewsletterForm() {
   const [consentChecked, setConsentChecked] = useState(false);
   const [recaptchaToken, setRecaptchaToken] = useState<string | null>(null);
   const recaptchaRef = useRef<RecaptchaHandle>(null);
+  const botTrap = useBotTrap();
 
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -97,6 +99,7 @@ export function NewsletterForm() {
       message: form.message.trim() || "Newsletter subscription request.",
       subscribeNewsletter: true,
       recaptchaToken: recaptchaToken || undefined,
+      ...botTrap.payload(),
     };
 
     try {
@@ -121,6 +124,7 @@ export function NewsletterForm() {
     setRecaptchaToken(null);
     setPhoneNumber("");
     recaptchaRef.current?.reset();
+    botTrap.restart();
   };
 
   const sortedCountries = [...COUNTRIES].sort((a, b) =>
@@ -418,7 +422,8 @@ export function NewsletterForm() {
                 )}
               </div>
 
-              {/* reCAPTCHA */}
+              <Honeypot inputRef={botTrap.ref} />
+              {/* reCAPTCHA (only when VITE_RECAPTCHA_SITE_KEY is set) */}
               <div className="py-2 flex flex-col items-start gap-1">
                 <Recaptcha
                   lang={language}
