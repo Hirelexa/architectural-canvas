@@ -19,6 +19,22 @@ interface MarqueeHeaderProps {
 const MIN_PHRASES_PER_GROUP = 8;
 
 /**
+ * Seconds for one group to scroll by. The distance travelled is the group's
+ * width, which grows with the text, so the duration follows the character
+ * count (+ the gap and sparkle after each phrase): about 35 px/s at the 14px
+ * bold, wide-tracked uppercase of the strip — calm enough to read.
+ */
+const SECONDS_PER_CHAR = 0.3;
+const SECONDS_PER_PHRASE_GAP = 2.5;
+function marqueeSeconds(phrases: string[]) {
+  const chars = phrases.reduce((n, p) => n + p.length, 0);
+  return Math.max(
+    40,
+    Math.round(chars * SECONDS_PER_CHAR + phrases.length * SECONDS_PER_PHRASE_GAP),
+  );
+}
+
+/**
  * Scrolling strip (client feedback 23/11 §1.2).
  *
  * Seamless loop: the track holds two identical groups and scrolls by exactly
@@ -78,10 +94,8 @@ export function MarqueeHeader({
     ) : (
       <div
         className="marquee-track flex w-max whitespace-nowrap py-3 text-[13px] md:text-sm font-bold uppercase tracking-wider"
-        // Constant reading speed whatever the number of phrases.
-        style={
-          { "--marquee-duration": `${Math.max(30, groupPhrases.length * 5)}s` } as CSSProperties
-        }
+        // Constant reading speed whatever the number and length of the phrases.
+        style={{ "--marquee-duration": `${marqueeSeconds(groupPhrases)}s` } as CSSProperties}
       >
         {group(false)}
         {group(true)}
