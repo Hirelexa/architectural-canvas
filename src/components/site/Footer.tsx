@@ -1,6 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Logo } from "./Logo";
+import { FooterLogoSlot } from "./FooterLogoSlot";
 import { ObfuscatedEmail } from "./ObfuscatedEmail";
 import { useLanguage } from "../../lib/i18n";
 import { useCmsPage, getCmsSection } from "@/hooks/use-api";
@@ -245,9 +246,10 @@ export function Footer() {
           )}
         </button>
 
-        {/* Right: Legal Note & Copyright */}
+        {/* Right: Legal Note & Copyright + small logo space */}
+        <div className="justify-self-end flex items-center gap-3 min-w-0">
         {/* Stacked (legal note above the copyright) until there is room for one line. */}
-        <div className="justify-self-end flex flex-col items-end gap-0.5 lg:flex-row lg:items-center lg:gap-3 text-[10px] sm:text-xs lg:text-sm leading-tight font-medium uppercase tracking-tight text-neutral-300 text-right whitespace-nowrap">
+        <div className="flex flex-col items-end gap-0.5 lg:flex-row lg:items-center lg:gap-3 text-[10px] sm:text-xs lg:text-sm leading-tight font-medium uppercase tracking-tight text-neutral-300 text-right whitespace-nowrap">
           <Link
             to="/legal-note"
             className="hover:text-[#FF6B5A] transition-colors underline decoration-neutral-600 underline-offset-4"
@@ -257,11 +259,13 @@ export function Footer() {
           <span className="hidden lg:inline text-neutral-600" aria-hidden="true">
             |
           </span>
-          <span className="hidden xl:inline">{copyrightText}</span>
-          <span className="hidden min-[400px]:inline xl:hidden">
+          <span className="hidden 2xl:inline">{copyrightText}</span>
+          <span className="hidden min-[400px]:inline 2xl:hidden">
             © {currentYear} ARTCHITECTOURS
           </span>
           <span className="min-[400px]:hidden">© {currentYear}</span>
+        </div>
+        <FooterLogoSlot className="hidden sm:flex" />
         </div>
       </div>
     </footer>
